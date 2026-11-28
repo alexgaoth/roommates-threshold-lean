@@ -1,5 +1,7 @@
 # The roommates stability threshold, for every `N ≥ 7`, in Lean 4
 
+[![build](https://github.com/alexgaoth/roommates-threshold-lean/actions/workflows/build.yml/badge.svg)](https://github.com/alexgaoth/roommates-threshold-lean/actions/workflows/build.yml)
+
 ```lean
 theorem Roommates.stabilityThreshold_le_half {N : ℕ} (hN : 7 ≤ N) :
     Roommates.stabilityThreshold N ≤ (N - 1) / 2
@@ -10,8 +12,10 @@ One proof for every `N ≥ 7`, odd and even. No SAT solver, no case enumeration,
 
 With the lower bound that other authors proved (see below), this gives the exact value of the
 threshold for every `N`. The two sizes that were still open, `N = 10` and `N = 12`, are closed
-here: `K(10) = 4` and `K(12) = 5`. This also settles the conjecture "Sharp Threshold for
-`N ≥ 7`" in the preprint of Y. Chen (2026): `K(N) = ⌊(N − 1)/2⌋` for every `N ≥ 7`.
+here: `K(10) = 4` and `K(12) = 5`. With the lower bound of Y. Chen, the theorem above
+proves the conjecture "Sharp Threshold for `N ≥ 7`" of Chen's preprint (2026):
+`K(N) = ⌊(N − 1)/2⌋` for every `N ≥ 7`. The sizes other than 10 and 12 were known from the work
+in the table below.
 
 ## The problem
 
