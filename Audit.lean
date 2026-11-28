@@ -1,4 +1,5 @@
 import RoommatesEven
+import RoommatesGraph
 
 /-! Axiom audit. Expected output for each theorem: `propext`, `Classical.choice`, `Quot.sound`
 (or a subset). `sorryAx` must not appear. Run: `lake env lean Audit.lean`. -/
@@ -43,3 +44,40 @@ import RoommatesEven
 #print axioms Roommates.Even.Residual.near
 #print axioms Roommates.Even.Residual.sec6
 #print axioms Roommates.Even.Residual.false
+
+-- Part 2: acceptability graphs (`GRAPHS.md`, library `RoommatesGraph`).
+#check @Roommates.degreeThreshold_eq
+#check @Roommates.stabilityThreshold_lt_degreeThreshold
+#check @Roommates.not_degreeBound
+#check @Roommates.degreeBound_of_le
+#check @Roommates.graphThreshold_mono
+#check @Roommates.graphThreshold_le_of_degree
+#check @Roommates.graphThreshold_le_of_card
+#check @Roommates.graphThreshold_tight
+#check @Roommates.graphThreshold_top
+#check @Roommates.card_ge_of_no_stable
+#check @Roommates.Tight.no_stable
+#check @Roommates.Tight.degree_eq
+#check @Roommates.Tight.card_V
+
+#print axioms Roommates.degreeThreshold_eq
+#print axioms Roommates.stabilityThreshold_lt_degreeThreshold
+#print axioms Roommates.not_degreeBound
+#print axioms Roommates.degreeBound_of_le
+#print axioms Roommates.exists_isKStable_of_rank_self_le
+#print axioms Roommates.not_isKStable_of_party
+#print axioms Roommates.Tight.no_stable
+#print axioms Roommates.Tight.degree_eq
+#print axioms Roommates.Tight.card_V
+#print axioms Roommates.GraphBound.mono
+#print axioms Roommates.GraphBound.of_equiv
+#print axioms Roommates.graphThreshold_mono
+#print axioms Roommates.graphThreshold_le_of_degree
+#print axioms Roommates.graphThreshold_le_of_card
+#print axioms Roommates.graphThreshold_tight
+#print axioms Roommates.graphThreshold_top
+#print axioms Roommates.graphBound_top
+#print axioms Roommates.graphBound_of_card
+#print axioms Roommates.card_ge_of_no_stable
+#print axioms Roommates.exists_degreeThreshold
+#print axioms Roommates.exists_graphThreshold
