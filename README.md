@@ -160,9 +160,10 @@ their mates gives a contradiction ([GRAPHS.md](GRAPHS.md), Lemma O and Section 4
 
 What Part 2 does not add:
 
-- The method is not independent of earlier work. The obstruction (a cyclic party of three agents
-  with pads) is from Fanelli and Moscardelli (Theorem 3). The counting argument is the proof of
-  Y. Chen for the lower bound on complete graphs. New: the statement of what that argument uses
+- The method is not independent of earlier work. The obstruction (an odd cyclic party with pads
+  between its agents) is from Fanelli and Moscardelli (Theorem 3). The party of three agents, the
+  pads in pairs of mates and the counting argument are from the proof of Y. Chen for the lower
+  bound on complete graphs. New: the statement of what that argument uses
   (`not_isKStable_of_party`) and the construction with bounded degree.
 - It gives the worst case for each maximum degree. It does not give `K(G)` for each graph.
 

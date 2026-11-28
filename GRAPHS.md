@@ -37,10 +37,11 @@ New in this text:
    (`K_{3,3,3}`, by computer).
 4. **Data.** `K(G)` for each connected graph with at most 8 vertices (12,111 graphs).
 
-Credits for the method: the obstruction (a cyclic party of three agents, separated by pads) is
-from Fanelli and Moscardelli (Theorem 3). The counting argument of Lemma O is the argument of
-Y. Chen for complete graphs (preprint, "Circulant-Tournament Lower Bound"); Lemma O states what
-that argument uses. The construction `T_k` for bounded degree is new.
+Credits for the method: the obstruction (an odd cyclic party, with pads between its agents) is
+from Fanelli and Moscardelli (Theorem 3). The party of three agents, the pads in pairs of mates
+and the counting argument of Lemma O are from Y. Chen's proof for complete graphs (preprint,
+"Circulant-Tournament Lower Bound"); Lemma O states what that argument uses. The construction
+`T_k` for bounded degree is new.
 
 ## 1. Notation
 
