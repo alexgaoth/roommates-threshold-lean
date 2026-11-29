@@ -11,11 +11,26 @@ edge.  SAT answers are checked again by brute force (independent of the encoding
 """
 import itertools
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 
-CADICAL = os.path.expanduser("~/math-tools/lean-4.24.0-darwin_aarch64/bin/cadical")
+
+def find_cadical():
+    """Locate the CaDiCaL binary via the CADICAL environment variable, then PATH."""
+    env_bin = os.environ.get("CADICAL")
+    if env_bin:
+        return env_bin
+    path_bin = shutil.which("cadical")
+    if path_bin:
+        return path_bin
+    raise FileNotFoundError(
+        "CaDiCaL binary not found: set the CADICAL environment variable or add `cadical` to PATH."
+    )
+
+
+CADICAL = os.environ.get("CADICAL") or shutil.which("cadical") or "cadical"
 
 
 def adjacency(n, edges):
@@ -170,7 +185,7 @@ def bad_profile(n, edges, k, fix=None, timeout=None, cnf_path=None, lrat_path=No
             path = f.name
         cleanup_cnf = True
     try:
-        args = [CADICAL, "-q"]
+        args = [find_cadical(), "-q"]
         if timeout:
             args += ["-t", str(timeout)]
         if lrat_path is not None:

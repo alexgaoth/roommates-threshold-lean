@@ -6,12 +6,12 @@ is in the `bin` folder of each Lean 4 toolchain).
 
 | File | Function |
 |---|---|
-| `certify_all.py` | One-command end-to-end verifier: compiles `check_witness.c` and `lrat_check.c`, verifies all `12,111` census graphs in `data/resultsN.jsonl.gz`, all `11,859` witnesses + extra witnesses in `data/`, all `550` non-LEAN `n ≤ 7` LRAT proofs, all `7,349` `n = 8` embeddings, and all `308` non-LEAN edge-maximal `n = 8` LRAT proofs. Run: `python3 certify_all.py --jobs 4` |
+| `certify_all.py` | One-command end-to-end verifier: compiles `check_witness.c` and `lrat_check.c`, verifies all `12,111` census graphs in `data/resultsN.jsonl.gz`, all `11,859` witnesses + extra witnesses in `data/`, all `550` `n ≤ 7` LRAT proofs (`70` `K = 1` also covered by `Bipartite.lean`, `216` `K = 2` also covered by `TwoHighDeg.lean`, `264` LRAT-only `K = 2`), all `7,349` `n = 8` embeddings, and all `308` non-LEAN edge-maximal `n = 8` LRAT proofs. Run: `python3 certify_all.py --jobs 4` |
 | `kg.py` | `K(G)` for one graph: SAT search for a profile with no `k`-stable matching, with optional `--k`, `--cnf`, `--lrat` (`cadical --lrat --no-binary`), and `--witness` export. `python3 kg.py K5 C7 K3,3,3` |
 | `lrat_check.c` | Independent standalone C ASCII LRAT proof checker (RUP, RAT, deletions; shares no code with CaDiCaL or `kg.py`). Build: `cc -O3 -Wall -Wextra -o lrat_check lrat_check.c`; run: `./lrat_check f.cnf f.lrat` |
 | `check_witness.c` | Independent standalone C exhaustive matching enumerator verifying stored lower-bound witness profiles (shares no code with `kg.py`). Build: `cc -O3 -Wall -Wextra -o check_witness check_witness.c`; run: `./check_witness data/r9_witnesses.txt` |
-| `mono_indep.py` | Second independent implementation verifying connected-graph enumeration counts (`OEIS A001349`), exact vertex-cover distribution `τ(G)`, monotonicity under edge/vertex deletion, minimal forbidden subgraphs, and `n = 8` embeddings (shares no code with `gen.py`, `mono.py`, `kg.py`) |
-| `enum_n11_max.py` | Exact enumeration of all `253` non-isomorphic edge-maximal `(n = 11, Δ ≤ 8)` graphs via the complement characterization (`H` edge-minimal with `δ(H) ≥ 2`), cross-checked on `c = 3..8` against `results3..8.jsonl` |
+| `mono_indep.py` | Second independent implementation (reads `data/resultsN.jsonl.gz` directly) verifying connected-graph enumeration counts (`OEIS A001349`), exact vertex-cover distribution `τ(G)`, Conjecture A/B boundary counts (`degeneracy`, `fvs`, `oct`), monotonicity under edge/vertex deletion, minimal forbidden subgraphs, and `n = 8` embeddings (shares no code with `gen.py`, `mono.py`, `kg.py`). Run: `python3 mono_indep.py` |
+| `enum_n11_max.py` | Exact enumeration of all `253` non-isomorphic edge-maximal `(n = 11, Δ ≤ 8)` graphs via the complement characterization (`H` edge-minimal with `δ(H) ≥ 2`), partitioning them into `6` 8-regular, `245` connected non-regular, and `2` disconnected graphs (`251` connected candidates), cross-checked on `c = 3..8` against `data/results3..8.jsonl.gz` |
 | `gen.py` | All connected graphs with `n` vertices up to isomorphism. `python3 gen.py 7` writes `graphs7.txt` |
 | `sweep.py` | `K(G)` for each graph of `graphsN.txt`, in parallel. `python3 sweep.py 7` writes `results7.jsonl` |
 | `summ.py` | Table of the results by maximum degree. `python3 summ.py 5 6 7` |
@@ -23,7 +23,8 @@ is in the `bin` folder of each Lean 4 toolchain).
 
 - `data/resultsN.jsonl.gz`: the output of `sweep.py` for `N = 3, …, 8` (one line for each connected
   graph: edges, degrees, bipartite or not, `K`, and a profile with no `(K - 1)`-stable matching).
-  Unpack them into this folder to use `summ.py`, `mono.py`, and `mono_indep.py`.
+  `certify_all.py`, `mono_indep.py`, and `enum_n11_max.py` read the `.jsonl.gz` files directly;
+  unpack them into this folder to use `summ.py` and `mono.py`.
 - `data/r9_witnesses.txt`: `k = 3` witnesses for all four 6-regular 9-vertex graphs (`4,497`
   matchings verified by `./check_witness`).
 - `data/sec11_witnesses.txt`: witnesses for all nine computed complete multipartite graphs in
@@ -31,7 +32,7 @@ is in the `bin` folder of each Lean 4 toolchain).
 - `data/sharp_twohighdeg_k2.wit`: `k = 2` witness on 9 vertices showing sharpness of Theorem 8
   (`TwoHighDeg.lean`) at 3 high-degree vertices (`294` matchings verified by `./check_witness`).
 
-The full LRAT archive (~1.3 GB compressed, covering all `550` non-LEAN `n ≤ 7` upper bounds,
+The full LRAT archive (~1.3 GB compressed, covering all `550` `n ≤ 7` LRAT upper-bound proofs,
 all `308` non-LEAN edge-maximal `K ≤ 2` graphs on `n = 8`, and the Section 9/11 UNSAT proofs) is
 not committed to git for size reasons; run `python3 certify_all.py --jobs 4` to regenerate and
 LRAT-check every census certificate end-to-end (~75 s on 4 cores), or regenerate any individual

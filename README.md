@@ -138,9 +138,11 @@ degree `Δ`.
 
 Also proved in Lean:
 
-- **Monotonicity.** Any subgraph (allowing both edge and vertex deletion via an injective
-  adjacency-preserving map) has a smaller or equal threshold (`GraphBound.of_injective`,
-  `graphThreshold_le_of_injective`, and spanning-subgraph `graphThreshold_mono`).
+- **Monotonicity and disjoint unions.** Any subgraph (allowing both edge and vertex deletion via
+  an injective adjacency-preserving map) has a smaller or equal threshold
+  (`GraphBound.of_injective`, `graphThreshold_le_of_injective`, and spanning-subgraph
+  `graphThreshold_mono`), and a disjoint union satisfies `K(G ⊔ H) = max(K(G), K(H))`
+  (`GraphBound.disjointUnion`, `graphThreshold_disjointUnion`).
 - **A bound from the number of agents.** Every graph with `n ≥ 7` vertices has
   `K(G) ≤ ⌊(n − 1)/2⌋` (`graphThreshold_le_of_card`, from Part 1 and monotonicity). A profile
   with no `k`-stable matching, `k ≥ 3`, has at least `2k + 3` agents (`card_ge_of_no_stable`).
@@ -195,10 +197,13 @@ What Part 2 does not add:
 `n = 8` have `K = 3`), independently verified end-to-end by one command
 (`python3 tools/certify_all.py`, compiling and running standalone C checkers
 [`tools/check_witness.c`](tools/check_witness.c) on all `11,859` `K ≥ 2` witnesses and
-[`tools/lrat_check.c`](tools/lrat_check.c) on CaDiCaL LRAT proofs for all `550` non-LEAN `n ≤ 7`
-graphs and all `308` non-LEAN edge-maximal `K ≤ 2` graphs on `n = 8`), Lean's `Bipartite.lean` /
-`Card.lean` / `VertexCover.lean`, and a second independent Python verifier
-[`tools/mono_indep.py`](tools/mono_indep.py). Each of the four 6-regular graphs with 9 vertices
+[`tools/lrat_check.c`](tools/lrat_check.c) on CaDiCaL LRAT proofs for all `550` `n ≤ 7` graphs
+not already covered by `VertexCover.lean` or `Card.lean` (`70` bipartite `K = 1` graphs also
+covered by `Bipartite.lean`, `216` `K = 2` graphs also covered by `TwoHighDeg.lean`, and `264`
+LRAT-only `K = 2` graphs) and all `308` non-LEAN edge-maximal `K ≤ 2` graphs on `n = 8`), Lean's
+`Bipartite.lean` / `Card.lean` / `VertexCover.lean` / `TwoHighDeg.lean`, and a second independent
+Python verifier [`tools/mono_indep.py`](tools/mono_indep.py). Each of the four 6-regular graphs
+with 9 vertices
 (for example `K_{3,3,3}`) has a verified profile with no 3-stable matching
 (`tools/data/r9_witnesses.txt`), so `2k + 3` is sharp for `k = 3`. All claims in
 [GRAPHS.md](GRAPHS.md) carry explicit verification labels (**LEAN**, **HAND**, **COMPUTED**,
@@ -275,6 +280,10 @@ theorem graphThreshold_le_of_injective {α β : Type*} [Fintype α] [Fintype β]
     {G : SimpleGraph α} {H : SimpleGraph β} [DecidableRel G.Adj] [DecidableRel H.Adj]
     (f : α → β) (hf : Function.Injective f) (hmap : ∀ u v, G.Adj u v → H.Adj (f u) (f v)) :
     graphThreshold G ≤ graphThreshold H
+
+theorem graphThreshold_disjointUnion {α β : Type*} [Fintype α] [Fintype β]
+    (G : SimpleGraph α) (H : SimpleGraph β) [DecidableRel G.Adj] [DecidableRel H.Adj] :
+    graphThreshold (disjointUnion G H) = max (graphThreshold G) (graphThreshold H)
 
 theorem graphThreshold_le_of_card (G : SimpleGraph α) [DecidableRel G.Adj]
     (hn : 7 ≤ Fintype.card α) : graphThreshold G ≤ (Fintype.card α - 1) / 2

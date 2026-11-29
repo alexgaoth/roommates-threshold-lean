@@ -77,6 +77,18 @@ theorem graphThreshold_le_of_injective {β : Type*} [Fintype β] {G : SimpleGrap
   graphThreshold_le (graphThreshold_spec H).1
     ((graphThreshold_spec H).2.of_injective f hf_inj hf_adj)
 
+/-- **Disjoint-union decomposition:** `K(G ⊔ H) = max (K(G), K(H))`. -/
+theorem graphThreshold_disjointUnion {β : Type*} [Fintype β] (G : SimpleGraph α)
+    (H : SimpleGraph β) [DecidableRel G.Adj] [DecidableRel H.Adj] :
+    graphThreshold (disjointUnion G H) = max (graphThreshold G) (graphThreshold H) := by
+  apply le_antisymm
+  · refine graphThreshold_le (lt_of_lt_of_le (graphThreshold_spec G).1 (le_max_left _ _)) ?_
+    exact ((graphThreshold_spec G).2.of_le (le_max_left _ _)).disjointUnion
+      ((graphThreshold_spec H).2.of_le (le_max_right _ _))
+  · exact max_le
+      (graphThreshold_le_of_injective Sum.inl Sum.inl_injective fun _ _ h ↦ h)
+      (graphThreshold_le_of_injective Sum.inr Sum.inr_injective fun _ _ h ↦ h)
+
 /-- **Each graph with `n ≥ 7` agents has threshold at most `⌊(n - 1) / 2⌋`.** -/
 theorem graphThreshold_le_of_card (G : SimpleGraph α) [DecidableRel G.Adj]
     (hn : 7 ≤ Fintype.card α) : graphThreshold G ≤ (Fintype.card α - 1) / 2 :=

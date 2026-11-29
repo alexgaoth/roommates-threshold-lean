@@ -6,12 +6,51 @@ endpoint of degree 2, so the set A of vertices of degree >= 3 in H is independen
 
 Cross-checks connected component counts for c = 3..8 directly against results3..8.jsonl.
 """
+import gzip
 import itertools
 import json
 import os
 from collections import Counter
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+
+
+def open_results(n):
+    gz_path = os.path.join(BASE, "data", f"results{n}.jsonl.gz")
+    raw_path = os.path.join(BASE, f"results{n}.jsonl")
+    if os.path.exists(gz_path):
+        return gzip.open(gz_path, "rt", encoding="utf-8")
+    if os.path.exists(raw_path):
+        return open(raw_path, "r", encoding="utf-8")
+    raise FileNotFoundError(f"Neither {gz_path} nor {raw_path} found.")
+
+
+def complement_components(n, h_edges):
+    h_set = {(min(a, b), max(a, b)) for a, b in h_edges}
+    adj = [set() for _ in range(n)]
+    for i in range(n):
+        for j in range(i + 1, n):
+            if (i, j) not in h_set:
+                adj[i].add(j)
+                adj[j].add(i)
+    vis = [False] * n
+    comps = []
+    for s in range(n):
+        if vis[s]:
+            continue
+        comp = []
+        st = [s]
+        vis[s] = True
+        while st:
+            u = st.pop()
+            comp.append(u)
+            for v in adj[u]:
+                if not vis[v]:
+                    vis[v] = True
+                    st.append(v)
+        comps.append(sorted(comp))
+    degs = sorted(len(adj[i]) for i in range(n))
+    return comps, degs
 
 
 def canon(n, edges):
@@ -133,46 +172,70 @@ def partitions(n, min_p=3):
 
 def main():
     conn_by_c = enumerate_connected(11)
-    # Cross-check c = 3..8 against results3..8.jsonl
+    # Cross-check c = 3..8 against data/results3..8.jsonl.gz (or results3..8.jsonl)
     for N in range(3, 9):
         cnt = 0
-        for line in open(os.path.join(BASE, f"results{N}.jsonl")):
-            r = json.loads(line)
-            if min(r["deg"]) < 2:
-                continue
-            es = [tuple(int(x) for x in p.split("-")) for p in r["e"].split(",")]
-            deg = [0] * N
-            for a, b in es:
-                deg[a] += 1
-                deg[b] += 1
-            if all(deg[a] == 2 or deg[b] == 2 for a, b in es):
-                cnt += 1
+        with open_results(N) as f:
+            for line in f:
+                r = json.loads(line)
+                if min(r["deg"]) < 2:
+                    continue
+                es = [tuple(int(x) for x in p.split("-")) for p in r["e"].split(",")]
+                deg = [0] * N
+                for a, b in es:
+                    deg[a] += 1
+                    deg[b] += 1
+                if all(deg[a] == 2 or deg[b] == 2 for a, b in es):
+                    cnt += 1
         assert cnt == len(conn_by_c[N]), f"Mismatch at c={N}: {cnt} vs {len(conn_by_c[N])}"
-        print(f"c={N:2d}: {cnt} connected edge-minimal delta>=2 (matches results{N}.jsonl)")
+        print(f"c={N:2d}: {cnt} connected edge-minimal delta>=2 (matches results{N})")
     for c in range(9, 12):
         print(f"c={c:2d}: {len(conn_by_c[c])} connected edge-minimal delta>=2")
 
+    # Enumerate all 253 complement graphs H (disjoint unions of connected components summing to 11)
+    # and check connectivity of every graph G = K_11 - H directly.
     by_mH = Counter()
     total = 0
+    reg8_conn = 0
+    nonreg_conn = 0
+    disconnected = []
     for part in partitions(11):
         pc = Counter(part)
-        m_dist = {0: 1}
-        for sz, mult in pc.items():
-            ms = [len(es) for es in conn_by_c[sz].values()]
-            cur = Counter()
-            for comb_ms in itertools.combinations_with_replacement(ms, mult):
-                cur[sum(comb_ms)] += 1
-            nxt = Counter()
-            for m1, c1 in m_dist.items():
-                for m2, c2 in cur.items():
-                    nxt[m1 + m2] += c1 * c2
-            m_dist = nxt
-        for mH, c_cnt in m_dist.items():
-            by_mH[mH] += c_cnt
-            total += c_cnt
+        size_choices = []
+        for sz, mult in sorted(pc.items()):
+            es_list = list(conn_by_c[sz].values())
+            size_choices.append((sz, list(itertools.combinations_with_replacement(es_list, mult))))
+        for prod in itertools.product(*(ch for _, ch in size_choices)):
+            h_edges = []
+            offset = 0
+            for (sz, _), comp_tuple in zip(size_choices, prod):
+                for es in comp_tuple:
+                    for a, b in es:
+                        h_edges.append((a + offset, b + offset))
+                    offset += sz
+            assert offset == 11
+            mH = len(h_edges)
+            by_mH[mH] += 1
+            total += 1
+            comps, degs = complement_components(11, h_edges)
+            assert max(degs) <= 8
+            if len(comps) > 1:
+                disconnected.append((part, mH, 55 - mH, [len(c) for c in comps], degs))
+            elif mH == 11:
+                reg8_conn += 1
+            else:
+                nonreg_conn += 1
+
     print(f"TOTAL edge-maximal (n=11, Delta<=8) graphs: {total}")
     for mH, cnt in sorted(by_mH.items()):
         print(f"  m(H)={mH:2d} (m(G)={55 - mH:2d}): {cnt}")
+    print(
+        f"Connectivity of G = K_11 - H: {reg8_conn} 8-regular (connected), "
+        f"{nonreg_conn} connected non-regular, {len(disconnected)} disconnected "
+        f"({reg8_conn + nonreg_conn} connected total)"
+    )
+    for part, mH, mG, csizes, degs in disconnected:
+        print(f"  disconnected G: H_parts={part} m(H)={mH} m(G)={mG} G_comp_sizes={sorted(csizes)} G_degs={degs}")
 
 
 if __name__ == "__main__":
