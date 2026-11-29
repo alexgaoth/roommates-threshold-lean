@@ -162,7 +162,19 @@ def encode(n, nb, k, fix=None):
     return nv, clauses, x, mus
 
 
-def bad_profile(n, edges, k, fix=None, timeout=None, cnf_path=None, lrat_path=None):
+def add_sym_order_clauses(clauses, nb, x, sym_orders):
+    """Enforce rank_v(a) < rank_v(b) for consecutive pairs in each (v, slist).
+    Sound whenever permuting slist is a graph automorphism fixing v."""
+    for v, slist in sym_orders:
+        d = len(nb[v])
+        for idx in range(len(slist) - 1):
+            a, b = slist[idx], slist[idx + 1]
+            for r1 in range(1, d + 1):
+                for r2 in range(1, r1):
+                    clauses.append([-x[v, a, r1], -x[v, b, r2]])
+
+
+def bad_profile(n, edges, k, fix=None, sym_orders=None, timeout=None, cnf_path=None, lrat_path=None):
     """Returns (status, lists).  status 'SAT': lists is a profile with no k-stable matching.
     status 'UNSAT': every profile has a k-stable matching.  status 'UNKNOWN': time limit.
     If cnf_path is given, keep the DIMACS CNF at cnf_path.
@@ -170,6 +182,8 @@ def bad_profile(n, edges, k, fix=None, timeout=None, cnf_path=None, lrat_path=No
     (removing it if the result is not UNSAT)."""
     nb = adjacency(n, edges)
     nv, clauses, x, mus = encode(n, nb, k, fix)
+    if sym_orders:
+        add_sym_order_clauses(clauses, nb, x, sym_orders)
     if cnf_path is not None:
         path = cnf_path
         with open(path, "w") as f:
@@ -296,14 +310,38 @@ if __name__ == "__main__":
     ap.add_argument("--cnf", type=str, default=None, help="Keep CNF at this path (requires --k)")
     ap.add_argument("--lrat", type=str, default=None, help="Write LRAT proof on UNSAT (requires --k)")
     ap.add_argument("--witness", type=str, default=None, help="Write witness record on SAT (requires --k)")
+    ap.add_argument("--fix", action="append", default=[], help="Fix rank_u(v)=r as u,v,r (repeatable, requires --k)")
+    ap.add_argument("--sym-order", action="append", default=[], help="Break twin symmetry as v:a,b,c,... enforcing rank_v(a)<rank_v(b)<... (repeatable, requires --k)")
     ap.add_argument("--timeout", type=int, default=None, help="CaDiCaL timeout in seconds")
     args = ap.parse_args()
+
+    fix_list = None
+    if args.fix:
+        fix_list = []
+        for item in args.fix:
+            u, v, r = (int(t) for t in item.split(","))
+            fix_list.append((u, v, r))
+    sym_list = None
+    if args.sym_order:
+        sym_list = []
+        for item in args.sym_order:
+            v_str, rest = item.split(":")
+            sym_list.append((int(v_str), [int(t) for t in rest.split(",")]))
 
     for spec in args.specs:
         n, e = parse(spec)
         nb = adjacency(n, e)
         if args.k is not None:
-            st, w = bad_profile(n, e, args.k, timeout=args.timeout, cnf_path=args.cnf, lrat_path=args.lrat)
+            st, w = bad_profile(
+                n,
+                e,
+                args.k,
+                fix=fix_list,
+                sym_orders=sym_list,
+                timeout=args.timeout,
+                cnf_path=args.cnf,
+                lrat_path=args.lrat,
+            )
             print(f"{spec}: n={n} m={len(e)} maxdeg={max(len(x) for x in nb)} k={args.k} -> {st}", flush=True)
             if st == "SAT" and w is not None:
                 rec = format_witness_record(n, e, args.k, w)

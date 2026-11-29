@@ -196,14 +196,18 @@ What Part 2 does not add:
 `K(G)` for all `12,111` connected graphs on `3 ≤ n ≤ 8` vertices (`138` on `n = 7` and `3,586` on
 `n = 8` have `K = 3`), independently verified end-to-end by one command
 (`python3 tools/certify_all.py`, compiling and running standalone C checkers
-[`tools/check_witness.c`](tools/check_witness.c) on all `11,859` `K ≥ 2` witnesses and
-[`tools/lrat_check.c`](tools/lrat_check.c) on CaDiCaL LRAT proofs for all `550` `n ≤ 7` graphs
-not already covered by `VertexCover.lean` or `Card.lean` (`70` bipartite `K = 1` graphs also
-covered by `Bipartite.lean`, `216` `K = 2` graphs also covered by `TwoHighDeg.lean`, and `264`
-LRAT-only `K = 2` graphs) and all `308` non-LEAN edge-maximal `K ≤ 2` graphs on `n = 8`), Lean's
-`Bipartite.lean` / `Card.lean` / `VertexCover.lean` / `TwoHighDeg.lean`, and a second independent
-Python verifier [`tools/mono_indep.py`](tools/mono_indep.py). Each of the four 6-regular graphs
-with 9 vertices
+[`tools/check_witness.c`](tools/check_witness.c) on all `11,859` `K ≥ 2` census witnesses plus
+the `14` extra witnesses in `tools/data/`, and [`tools/lrat_check.c`](tools/lrat_check.c) on all
+`872` CaDiCaL LRAT proofs: all `550` `n ≤ 7` graphs not already covered by `Upper.lean`,
+`VertexCover.lean`, or `Card.lean` (the `444` omitted `n ≤ 7` graphs are `300` `K = 2`
+[`40` `Upper.lean` only, `227` `VertexCover.lean` only, `33` both] plus `144` `K = 3` [`6`
+`Upper.lean` on `n ≤ 6`, `138` `Card.lean` on `n = 7`]; the `550` LRAT-checked graphs split
+into `70` bipartite `K = 1` graphs also covered by `Bipartite.lean`, `216` `K = 2` graphs also
+covered by `TwoHighDeg.lean`, and `264` LRAT-only `K = 2` graphs), all `308` non-LEAN
+edge-maximal `K ≤ 2` graphs on `n = 8`, and all `14` Section 9/11 proofs via
+[`tools/certify_sec9_11.py`](tools/certify_sec9_11.py)), Lean's `Bipartite.lean` / `Upper.lean` /
+`Card.lean` / `VertexCover.lean` / `TwoHighDeg.lean`, and a second independent Python verifier
+[`tools/mono_indep.py`](tools/mono_indep.py). Each of the four 6-regular graphs with 9 vertices
 (for example `K_{3,3,3}`) has a verified profile with no 3-stable matching
 (`tools/data/r9_witnesses.txt`), so `2k + 3` is sharp for `k = 3`. All claims in
 [GRAPHS.md](GRAPHS.md) carry explicit verification labels (**LEAN**, **HAND**, **COMPUTED**,
@@ -361,7 +365,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 15 files and 4,608 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 15 files and 4,722 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits

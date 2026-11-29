@@ -175,9 +175,22 @@ in `P`, and in `P'` the agent `i` is single (rank `d_i(G) + 1 ≥ d_i(H) + 1`) o
 neighbour (rank `≥ d_i(H) + 1`). Also `μ(i) ≠ j`, because `{i, j}` is an edge of `H` and
 `μ'(i) ≠ j`. So `{i, j}` k-blocks `μ` in `P'`. ∎
 
+**Proposition 3a (Disjoint union) [LEAN + HAND].** For any finite simple graphs `G` and `H`,
+`K(G ⊔ H) = max(K(G), K(H))`.
+
+*Proof.* Since both `G` and `H` embed into `G ⊔ H` as subgraphs via the left and right component
+inclusions, Theorem 3 gives `K(G) ≤ K(G ⊔ H)` and `K(H) ≤ K(G ⊔ H)`, hence
+`max(K(G), K(H)) ≤ K(G ⊔ H)`. Conversely, set `k = max(K(G), K(H))` and let `P` be any strict
+preference profile on `G ⊔ H`. Because no edge joins `V(G)` to `V(H)`, every vertex's neighbour
+list in `G ⊔ H` stays inside its own component, so `P` restricts to profiles `P_G` on `G` and
+`P_H` on `H`. By definition of `k`, there exist a `k`-stable matching `μ_G` for `P_G` and a
+`k`-stable matching `μ_H` for `P_H`. Their disjoint union `μ = μ_G ⊔ μ_H` is a matching of
+`G ⊔ H`, and every edge of `G ⊔ H` lies wholly inside `G` or wholly inside `H` with the exact
+same endpoint ranks as in `P_G` or `P_H`; hence no edge `k`-blocks `μ`. Thus `K(G ⊔ H) ≤ k`. ∎
+
 The Lean proof covers general subgraph embeddings (both edge and vertex deletion) via an injective
 adjacency-preserving map `f : α → β` (`GraphBound.of_injective` in `Mono.lean`,
-`graphThreshold_le_of_injective` in `Main.lean`), as well as the spanning-subgraph special case
+`graphThreshold_le_of_injective` in `Main.lean`), the spanning-subgraph special case
 (`GraphBound.mono`, `graphThreshold_mono`), isomorphism transport (`GraphBound.of_equiv`), and
 disjoint-union decomposition `K(G ⊔ H) = max(K(G), K(H))` (`GraphBound.disjointUnion` in
 `Mono.lean`, `graphThreshold_disjointUnion` in `Main.lean`).
@@ -342,12 +355,24 @@ Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruct
   neighbours in `M`, so `|E(B, M)| = 18` and `|E(M, M) \ mates| = (64 − 18)/2 − 4 = 19`. Since
   the 8 pads have `8 × 3 = 24` non-mate rank-`{2, 3, 4}` slots, at least `24 − 19 = 5` slots must
   either go to `B` or create mutual top-4 pad–pad pairs (in either case violating (L)).
-- **[COMPUTED]** Fixed-shape LRAT proofs (all verified by `tools/lrat_check.c`):
-  on each of the six 8-regular graphs on 11 vertices (`K_{11}` minus `C_{11}`, `C_8+C_3`,
-  `C_7+C_4`, `C_6+C_5`, `C_5+C_3+C_3`, `C_4+C_4+C_3`), one specific fixed cyclic 3-party plus one
-  specific fixed 4-mate pairing is UNSAT at `k = 4`; on `K_{11} − (C_5+C_6)` and
-  `K_{11} − (C_5+C_3+C_3)`, the fixed cyclic 5-party `[0, 2, 4, 1, 3]` (with no mates fixed) is
-  UNSAT at `k = 4`. These proofs rule out only those fixed placements, not all profiles.
+- **[COMPUTED]** Fixed-shape LRAT proofs (reproduced and verified by `tools/certify_sec9_11.py`
+  and `tools/certify_all.py` via `tools/lrat_check.c`): label the `11` vertices `0, …, 10` so
+  that the complement `H = K_{11} − G` is a disjoint union of cycles on consecutive vertex blocks
+  of lengths given by the cycle partition. At `k = 4`, fixing a cyclic party `(p_0, …, p_{L−1})`
+  means enforcing `rank_{p_r}(p_{r+1}) = 1` and `rank_{p_r}(p_{r−1}) = 5` (indices mod `L`), and
+  fixing a mate pair `(u, v)` means enforcing `rank_u(v) = rank_v(u) = 1`. All `8` probes below
+  are UNSAT (LRAT-verified):
+  - Six cyclic 3-party + 4-mate placements (one per 8-regular graph):
+    `H = C_{11}`: party `(0, 3, 7)`, mates `{(1,4), (2,5), (6,9), (8,10)}`;
+    `H = C_8+C_3`: party `(0, 2, 8)`, mates `{(1,3), (4,6), (5,9), (7,10)}`;
+    `H = C_7+C_4`: party `(0, 2, 7)`, mates `{(1,3), (4,6), (5,9), (8,10)}`;
+    `H = C_6+C_5`: party `(0, 2, 6)`, mates `{(1,3), (4,7), (5,9), (8,10)}`;
+    `H = C_5+C_3+C_3`: party `(0, 5, 8)`, mates `{(1,3), (2,4), (6,9), (7,10)}`;
+    `H = C_4+C_4+C_3`: party `(0, 4, 8)`, mates `{(1,3), (2,5), (6,9), (7,10)}`.
+  - Two cyclic 5-party-only placements (no mates fixed):
+    `H = C_5+C_6` (first block `0..4` is `C_5`, second `5..10` is `C_6`) and `H = C_5+C_3+C_3`
+    (blocks `0..4`, `5..7`, `8..10`), both with fixed cyclic 5-party `(0, 2, 4, 1, 3)`.
+  These proofs rule out only those explicit fixed placements, not arbitrary profiles.
 - **[COMPUTED + LEAN]** Exact enumeration of edge-maximal `(n = 11, Δ ≤ 8)` graphs
   (`enum_n11_max.py`, cross-checked on `c = 3..8` against `results3..8`: `1, 1, 3, 4, 10, 18`): a
   graph `G` on 11 vertices is edge-maximal with `Δ(G) ≤ 8` iff its complement `H = K_{11} − G` is
@@ -360,8 +385,9 @@ Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruct
   `K_1, K_2`; `K(K_9 ⊔ K_2) = 4` also uses the **EXTERNAL** lower bound `K(K_9) ≥ 4`, not built
   here).
 - **[SEARCH (no conclusion)]** Unconstrained CaDiCaL on `K_{11} − C_{11}` at `k = 4` timed out
-  (`UNKNOWN` after 6000 s, `r11_c11.log`). Simulated-annealing local search (`gls.c`) on all six
-  8-regular 11-vertex graphs, six densest non-regular edge-maximal `(n = 11, Δ ≤ 8)` graphs
+  (`UNKNOWN` after 6000 s; local log `r11_c11.log`, not in this repository). Simulated-annealing
+  local search (local harness `gls.c`, not in this repository) on all six 8-regular 11-vertex
+  graphs, six densest non-regular edge-maximal `(n = 11, Δ ≤ 8)` graphs
   (`m = 41..43`), and 8-regular graphs on `13, 15, 17, 19` vertices found no 0-cost profile (best
   counts 5–19 at `n = 11`, 18–31 at `n = 13, 15, 17`, 51 and 764 on warm-start `n = 15, 19`).
   These searches prove nothing; whether any graph with `Δ ≤ 8` and `11 ≤ n ≤ 20` has `K = 5`
@@ -540,7 +566,7 @@ subgraph, and `K(K_3) = K(T_1) = 2`, so Theorem 3 (monotonicity) gives `K ≥ 2`
 Lean: `RoommatesGraph/Multipartite.lean` (`Roommates.graphThreshold_completeMultipartite_eq_two`,
 `Roommates.graphThreshold_completeTripartite_le`, `Roommates.graphThreshold_completeTripartite_ge`).
 
-**Additional computed complete multipartite values (witnesses in `tools/data/sec11_witnesses.txt`):**
+**Additional computed complete multipartite values (witnesses in `tools/data/sec11_witnesses.txt`; LRAT proofs reproduced and verified by `tools/certify_sec9_11.py` and `tools/certify_all.py`):**
 - **[LEAN]** `K(K_{1,1,m}) = K(K_{1,2,m}) = K(K_{1,1,1,m}) = 2` for all `m ≥ 1` (Theorem 6).
 - **[COMPUTED + LEAN]** `K(K_{1,3,3}) = K(K_{2,2,3}) = 3` (`k = 2` witnesses verified by
   `check_witness` in `tools/data/sec11_witnesses.txt`; `K ≤ 3` is **LEAN** by Corollary 4).
@@ -549,12 +575,21 @@ Lean: `RoommatesGraph/Multipartite.lean` (`Roommates.graphThreshold_completeMult
   CaDiCaL LRAT + `./lrat_check`).
 - **[COMPUTED]** `K(K_{1,1,1,1,5}) = K(K_{1,3,6}) = K(K_{2,2,6}) = 3` (`k = 2` witnesses verified
   by `check_witness` in `tools/data/sec11_witnesses.txt`; `k = 3` upper bounds verified by CaDiCaL
-  LRAT + `./lrat_check` with sound twin-automorphism symmetry breaking ordering vertex `0`'s list
-  on the last independent part).
+  LRAT + `./lrat_check` with twin-part symmetry breaking enforcing `rank_0(u) < rank_0(v)` for
+  `u < v` in the last independent part `P_r`, namely `{4..8}` for `K_{1,1,1,1,5}` and `{4..9}`
+  for `K_{1,3,6}` and `K_{2,2,6}`). *Soundness of symmetry breaking:* in a complete multipartite
+  graph `G`, all vertices of `P_r` are pairwise non-adjacent and share the exact same
+  neighbourhood `V(G) \ P_r`, so every permutation `π ∈ Sym(P_r)` fixing `V(G) \ P_r` pointwise
+  is a graph automorphism of `G`. Since `0 ∉ P_r`, every vertex of `P_r` is a neighbour of `0`;
+  given any profile `P` on `G` with no `3`-stable matching, relabelling `P` by the unique
+  `π ∈ Sym(P_r)` that sorts `0`'s preference ranks on `P_r` into increasing index order preserves
+  `G` and the absence of a `3`-stable matching. Hence adding these ordering clauses loses no
+  counterexample.
 - **[COMPUTED + LEAN]** `K(K_{2,2,2,3}) = 4` (`k = 3` witness verified by `check_witness` in
   `tools/data/sec11_witnesses.txt`; `K ≤ 4` is **LEAN** by Theorem 1 for `Δ = 7`).
-- **[LEAN + SEARCH (no conclusion)]** `K(K_{4,4,4}) ∈ {4, 5}` (**LEAN**, Theorem 7); `gls.c` at
-  `k = 4` found `best_cost = 14` (**SEARCH (no conclusion)**).
+- **[LEAN + SEARCH (no conclusion)]** `K(K_{4,4,4}) ∈ {4, 5}` (**LEAN**, Theorem 7); local search
+  (`gls.c`, not in this repository) at `k = 4` found `best_cost = 14` (**SEARCH (no
+  conclusion)**).
 
 ## 12. At most two high-degree vertices and `K(G) ≤ 2` structure (W6b)
 
