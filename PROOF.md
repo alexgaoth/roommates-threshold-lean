@@ -110,10 +110,12 @@ same after a cyclic change of names. So in case (T) some pairing is `m`-stable.
 - Otherwise `l_u = v` for all `u ∈ W'`. In the pairing `{vu} ∪ P'` (`P'` a pairing of `W' − u`)
   the last-matched agents are `u`, and `v` if `l_v = u`. The agent `x_v` is content for `v` as
   above. So the pairing fails only if `x_u ∈ W' − u` and
-  `rank_{x_u}(P'(x_u)) ≥ r_u + m`, where `r_u := rank_{x_u}(u)`. If all pairings fail, then for
-  every `u ∈ W'`: `x_u ∈ W' − u`, and every `z ∈ W' − {u, x_u}` has `rank_{x_u}(z) ≥ r_u + m`
-  (every such `z` is the partner of `x_u` in some `P'`; the set is not empty because `|W'|` is
-  odd). There is no 2-cycle: if `x_u = w` and `x_w = u`, then `r_w = rank_u(w) = m + 1`, and a
+  `rank_{x_u}(P'(x_u)) ≥ r_u + m`, where `r_u := rank_{x_u}(u)`. In particular, if `|W'| = 1`
+  (say `W' = {u}`), then `W' − u` is empty (since `x_u ≠ v`, as `rank_u(x_u) = m + 1 < 2m + 1 = rank_u(v)`),
+  so `{vu}` gives an `m`-stable matching. Hence if all pairings fail, `|W'| ≥ 3` is odd, and for
+  every `u ∈ W'`: `x_u ∈ W' − u`, `W' − {u, x_u}` is nonempty (since `|W'| ≥ 3`), and every
+  `z ∈ W' − {u, x_u}` has `rank_{x_u}(z) ≥ r_u + m` (every such `z` is the partner of `x_u` in
+  some `P'`). There is no 2-cycle: if `x_u = w` and `x_w = u`, then `r_w = rank_u(w) = m + 1`, and a
   `z ∈ W' − {u, w}` has `rank_u(z) ≥ 2m + 1`, so `z = l_u = v ∉ W'`. So
   `x_{x_u} ∈ W' − {u, x_u}`, and `m + 1 = rank_{x_u}(x_{x_u}) ≥ r_u + m` gives `r_u = 1`:
   `f(x_u) = u`. Thus `x` is injective on `W'`, which gives (F2), (F3), (F4); (F1) holds. ∎
