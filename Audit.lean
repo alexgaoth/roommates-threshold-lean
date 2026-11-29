@@ -73,6 +73,22 @@ import RoommatesGraph
 #check @Roommates.graphThreshold_eq_one_of_bipartite
 #check @Roommates.graphBound_of_two_high_degree
 #check @Roommates.graphThreshold_le_of_two_high_degree
+#check @Roommates.not_graphBound_top_two_mul_add_three
+#check @Roommates.stabilityThreshold_mono
+#check @Roommates.half_le_stabilityThreshold
+#check @Roommates.stabilityThreshold_eq_half
+#check @Roommates.stabilityThreshold_le_ceil_half
+#check @Roommates.not_graphBound_top_three
+#check @Roommates.not_graphBound_top_five
+#check @Roommates.stabilityThreshold_one
+#check @Roommates.stabilityThreshold_two
+#check @Roommates.stabilityThreshold_three
+#check @Roommates.stabilityThreshold_four
+#check @Roommates.stabilityThreshold_five
+#check @Roommates.stabilityThreshold_six
+#check @Roommates.stabilityThreshold_eq_of_le_six
+#check @Roommates.stabilityThreshold_eq
+#check @Roommates.graphThreshold_top_eq
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -111,3 +127,19 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_eq_one_of_bipartite
 #print axioms Roommates.graphBound_of_two_high_degree
 #print axioms Roommates.graphThreshold_le_of_two_high_degree
+#print axioms Roommates.not_graphBound_top_two_mul_add_three
+#print axioms Roommates.stabilityThreshold_mono
+#print axioms Roommates.half_le_stabilityThreshold
+#print axioms Roommates.stabilityThreshold_eq_half
+#print axioms Roommates.stabilityThreshold_le_ceil_half
+#print axioms Roommates.not_graphBound_top_three
+#print axioms Roommates.not_graphBound_top_five
+#print axioms Roommates.stabilityThreshold_one
+#print axioms Roommates.stabilityThreshold_two
+#print axioms Roommates.stabilityThreshold_three
+#print axioms Roommates.stabilityThreshold_four
+#print axioms Roommates.stabilityThreshold_five
+#print axioms Roommates.stabilityThreshold_six
+#print axioms Roommates.stabilityThreshold_eq_of_le_six
+#print axioms Roommates.stabilityThreshold_eq
+#print axioms Roommates.graphThreshold_top_eq
