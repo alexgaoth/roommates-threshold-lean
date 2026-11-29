@@ -141,6 +141,16 @@ Also proved in Lean:
 - **A bound from the number of agents.** Every graph with `n ≥ 7` vertices has
   `K(G) ≤ ⌊(n − 1)/2⌋` (`graphThreshold_le_of_card`, from Part 1 and monotonicity). A profile
   with no `k`-stable matching, `k ≥ 3`, has at least `2k + 3` agents (`card_ge_of_no_stable`).
+- **Minimum order for the party-and-pads obstruction.** Any graph of maximum degree at most `2k`
+  admitting a party-and-pads obstruction of Lemma O has at least `6k − 3` vertices
+  (`card_ge_of_party_obstruction`), so `Tight.G k` is minimum-order for Lemma O.
+- **Vertex-cover bound.** Any finite graph with a vertex cover of size at most `3` satisfies
+  `K(G) ≤ 2` (`graphThreshold_le_two_of_vertexCover_le_three`; sharp at `K_5`).
+- **Complete multipartite graphs.** Every complete `r`-partite graph (`r ≥ 3`, nonempty parts)
+  with vertex cover at most `3` has `K = 2` (`graphThreshold_completeMultipartite_eq_two`), and
+  every balanced complete tripartite graph `K_{t,t,t}` (`t ≥ 3`) satisfies
+  `t ≤ K(K_{t,t,t}) ≤ t + 1` (`graphThreshold_completeTripartite_le`,
+  `graphThreshold_completeTripartite_ge`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -241,6 +251,24 @@ theorem graphThreshold_le_of_card (G : SimpleGraph α) [DecidableRel G.Adj]
 
 theorem graphThreshold_top (n : ℕ) :
     graphThreshold (⊤ : SimpleGraph (Fin n)) = stabilityThreshold n
+
+theorem card_ge_of_party_obstruction ... : 6 * k - 3 ≤ Fintype.card α
+
+theorem graphThreshold_le_two_of_vertexCover_le_three {α : Type*} [Fintype α]
+    (G : SimpleGraph α) [DecidableRel G.Adj]
+    (S : Finset α) (hS_cover : ∀ u v, G.Adj u v → u ∈ S ∨ v ∈ S) (hS_card : S.card ≤ 3) :
+    graphThreshold G ≤ 2
+
+theorem graphThreshold_completeMultipartite_eq_two {r : ℕ} (a : Fin r → ℕ)
+    (hr : 3 ≤ r) (hpos : ∀ i, 1 ≤ a i) (i₀ : Fin r)
+    (hcover : ∑ i ∈ Finset.univ.erase i₀, a i ≤ 3) :
+    graphThreshold (completeMultipartite a) = 2
+
+theorem graphThreshold_completeTripartite_le (t : ℕ) :
+    graphThreshold (completeTripartite t) ≤ t + 1
+
+theorem graphThreshold_completeTripartite_ge {t : ℕ} (ht : 3 ≤ t) :
+    t ≤ graphThreshold (completeTripartite t)
 ```
 
 ## The proof of Part 1 in one page
@@ -284,7 +312,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,500 lines. Part 2 (`RoommatesGraph/`) has 10 files and about 1,350 lines;
+17 files, about 4,500 lines. Part 2 (`RoommatesGraph/`) has 13 files and about 3,530 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits

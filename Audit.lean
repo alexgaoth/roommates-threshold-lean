@@ -59,6 +59,14 @@ import RoommatesGraph
 #check @Roommates.Tight.no_stable
 #check @Roommates.Tight.degree_eq
 #check @Roommates.Tight.card_V
+#check @Roommates.card_ge_of_party_obstruction
+#check @Roommates.graphBound_two_of_vertexCover_le_three
+#check @Roommates.graphThreshold_le_two_of_vertexCover_le_three
+#check @Roommates.two_le_graphThreshold_of_triangle
+#check @Roommates.graphThreshold_completeMultipartite_eq_two
+#check @Roommates.completeTripartite_degree
+#check @Roommates.graphThreshold_completeTripartite_le
+#check @Roommates.graphThreshold_completeTripartite_ge
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -81,3 +89,11 @@ import RoommatesGraph
 #print axioms Roommates.card_ge_of_no_stable
 #print axioms Roommates.exists_degreeThreshold
 #print axioms Roommates.exists_graphThreshold
+#print axioms Roommates.card_ge_of_party_obstruction
+#print axioms Roommates.graphBound_two_of_vertexCover_le_three
+#print axioms Roommates.graphThreshold_le_two_of_vertexCover_le_three
+#print axioms Roommates.two_le_graphThreshold_of_triangle
+#print axioms Roommates.graphThreshold_completeMultipartite_eq_two
+#print axioms Roommates.completeTripartite_degree
+#print axioms Roommates.graphThreshold_completeTripartite_le
+#print axioms Roommates.graphThreshold_completeTripartite_ge
