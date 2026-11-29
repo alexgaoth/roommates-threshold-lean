@@ -1,6 +1,9 @@
 import RoommatesGraph.Upper
 import RoommatesGraph.TightStable
 import RoommatesGraph.Card
+import RoommatesGraph.ObstructionMin
+import RoommatesGraph.VertexCover
+import RoommatesGraph.Multipartite
 
 /-!
 # End statements: the degree bound is attained for every maximum degree

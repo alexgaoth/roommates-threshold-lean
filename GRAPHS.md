@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-11-28): hand proof complete. Lean proof complete: library `RoommatesGraph/` (10
-modules, 1,348 lines, standard axioms only; see Section 8). No person has refereed this text.
+Status (2026-11-29): hand proofs complete. Lean proofs complete: library `RoommatesGraph/` (13
+modules, 3,533 lines, standard axioms only; see Section 8). No person has refereed this text.
 
 ## 0. Summary
 
@@ -35,7 +35,18 @@ New in this text:
 3. **Corollary 4.** Each graph with `n ≥ 7` vertices has `K(G) ≤ ⌊(n − 1)/2⌋`. A profile with no
    `k`-stable matching, `k ≥ 3`, has at least `2k + 3` agents. For `k = 3` this is sharp
    (`K_{3,3,3}`, by computer).
-4. **Data.** `K(G)` for each connected graph with at most 8 vertices (12,111 graphs).
+4. **Theorem 5 (minimum order for Lemma O).** Any graph of maximum degree at most `2k` (`k ≥ 1`)
+   admitting a party-and-pads obstruction of Lemma O has at least `6k − 3` vertices; `T_k` is
+   minimum-order for Lemma O.
+5. **Theorem 6 (vertex cover at most 3).** If `G` has a vertex cover of size at most `3`, then
+   `K(G) ≤ 2` (sharp at `K_5`, which has vertex cover `4` and `K = 3`).
+6. **Theorem 7 (complete multipartite graphs with cover at most 3).** If `r ≥ 3`, every part is
+   nonempty, and all parts except one have total size at most `3`, then `K(K_{a_1, …, a_r}) = 2`
+   (in particular `K(K_{1,1,m}) = K(K_{1,2,m}) = K(K_{1,1,1,m}) = 2` for all `m ≥ 1`).
+7. **Theorem 8 (balanced complete tripartite graphs).** For every `t ≥ 3`,
+   `t ≤ K(K_{t,t,t}) ≤ t + 1`.
+8. **Data.** `K(G)` for each connected graph with at most 8 vertices (12,111 graphs), plus
+   computed values for additional complete multipartite and 8-regular graphs.
 
 Credits for the method: the obstruction (an odd cyclic party, with pads between its agents) is
 from Fanelli and Moscardelli (Theorem 3). The party of three agents, the pads in pairs of mates
@@ -227,6 +238,9 @@ Library `RoommatesGraph/` (Lean 4.24.0, Mathlib `v4.24.0`), on top of `Roommates
 | Theorem 3 | `Mono`, `Transport` | `GraphBound.mono`, `GraphBound.of_equiv` |
 | Complete graphs | `Complete` | `graphThreshold_top`, `graphBound_top` |
 | Corollary 4 | `Card` | `graphBound_of_card`, `card_ge_of_no_stable` |
+| Section 9 (Theorem 5) | `ObstructionMin` | `card_ge_of_party_obstruction` |
+| Section 10 (Theorem 6) | `VertexCover` | `graphBound_two_of_vertexCover_le_three`, `graphThreshold_le_two_of_vertexCover_le_three` |
+| Section 11 (Theorems 7–8) | `Multipartite` | `two_le_graphThreshold_of_triangle`, `graphThreshold_completeMultipartite_eq_two`, `completeTripartite_degree`, `graphThreshold_completeTripartite_le`, `graphThreshold_completeTripartite_ge` |
 | End statements | `Main` | `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -235,3 +249,102 @@ theorem Roommates.degreeThreshold_eq (Δ : ℕ) : degreeThreshold Δ = (Δ + 2) 
 theorem Roommates.stabilityThreshold_lt_degreeThreshold {Δ : ℕ} (hΔ : 6 ≤ Δ) :
     stabilityThreshold (Δ + 1) < degreeThreshold Δ
 ```
+
+## 9. Minimum vertex count of Lemma O obstructions
+
+**Theorem 5 (minimum order for Lemma O).** Let `k ≥ 1`, let `G` be a finite simple graph with
+maximum degree at most `2k`, and let `P` be a preference profile on `G` satisfying the hypotheses
+(B1), (B2), (M), (S), (L) of Lemma O. Then `|V(G)| ≥ 6k − 3`. In particular, `T_k` (which has
+`6k − 3` vertices) has the smallest possible vertex count among all graphs of maximum degree at
+most `2k` admitting a party-and-pads obstruction of Lemma O.
+
+*Proof.* Let `B = {b_0, b_1, b_2}` (`|B| = 3`) and let `M` be the set of pads (`m = |M|`). Since
+no pad is in `B`, `|V(G)| ≥ 3 + m`.
+
+1. By (B1) and `rank_{b_r}(b_{r+1}) ≥ 1`, each party agent satisfies
+   `2k + 1 ≤ rank_{b_r}(b_r) = d(b_r) + 1`, so `d(b_r) = 2k`. By (B2), every neighbour of `b_r`
+   outside `B` is in `M`, so `b_r` has at least `2k − 2` neighbours in `M`. Double-counting edges
+   between `B` and `M` gives `∑_{x ∈ M} |N(x) ∩ B| ≥ 3(2k − 2) = 6k − 6`.
+2. For each `x ∈ M`, define `S_out(x) = { y ∈ N(x) : y ≠ mate(x) ∧ rank_x(y) ≤ k }` and
+   `S_in(x) = { y ∈ N(x) ∩ M : x ≠ mate(y) ∧ rank_y(x) ≤ k }`. By (S), `d(x) ≥ k`, so
+   `|S_out(x)| ≥ k − 1`. By (L), `y ∈ S_out(x)` implies `y ∈ M` and `rank_y(x) > k`, so
+   `∑_{x ∈ M} |S_in(x)| = ∑_{x ∈ M} |S_out(x)| ≥ m(k − 1)`.
+3. For each `x ∈ M`, the four subsets `N(x) ∩ B`, `{mate(x)}`, `S_out(x)`, and `S_in(x)` of
+   `N(x)` are pairwise disjoint, so `|N(x) ∩ B| + 1 + |S_out(x)| + |S_in(x)| ≤ d(x) ≤ 2k`.
+4. Summing over `x ∈ M` yields `(6k − 6) + m + 2m(k − 1) ≤ 2km`, so `m ≥ 6k − 6` and
+   `|V(G)| ≥ 3 + m ≥ 6k − 3`. ∎
+
+Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruction`).
+
+## 10. Vertex-cover bound: `τ(G) ≤ 3` implies `K(G) ≤ 2`
+
+**Lemma (size-2 cover with degree-at-most-3 independent set).** Let `V = B ⊔ S' ⊔ I'` be a
+partition of `V(G)` such that `I'` is independent with `d_G(u) ≤ 3` for all `u ∈ I'`, `|S'| ≤ 2`,
+and `μ_0` is an acceptable matching supported on `B` with `rank_x(μ_0(x)) ≤ 2` for all `x ∈ B`.
+Then `μ_0` extends to a `2`-stable matching of `G`.
+
+*Proof.* No edge incident to `B` can `2`-block any extension of `μ_0`. If `|S'| ≤ 1`, match the
+sole vertex of `S'` (if any) to its best neighbour in `I'`. If `S' = {b, c}`, extend `μ_0` by a
+`1`-stable matching `μ'` of the bipartite graph `G[S', I']` to obtain `μ_1`. If `{b, c}` does not
+`2`-block `μ_1`, then `μ_1` is `2`-stable. Otherwise extend `μ_0` by `{b, c}` to obtain `ν`. If
+`ν` is not `2`-stable, some `{x, w}` (`x ∈ {b, c}`, `w ∈ I'`) `2`-blocks `ν`; letting `y` be the
+other vertex of `{b, c}`, `d_G(w) ≤ 3` forces `rank_w(x) ≤ 2`, and `1`-stability of `μ'` forces
+`w = μ'(y)`. Extending `μ_0` by `{x, w}` and `{y, v}` (where `v` is `y`'s best neighbour in
+`I' \ {w}`, if any) is then `2`-stable. ∎
+
+**Theorem 6 (vertex cover at most 3).** If a finite simple graph `G` has a vertex cover `S` of
+size `|S| ≤ 3`, then `K(G) ≤ 2`.
+
+*Proof.* Let `I = V \ S`; every `u ∈ I` has `d_G(u) ≤ |S| ≤ 3`. If `|S| ≤ 2`, apply the Lemma
+with `B = ∅`. Assume `S = {a, b, c}`.
+- If some `x ∈ S` has `d_G(x) ≤ 1`, apply the Lemma with `B = {x}`, `μ_0 = id`.
+- If some edge `{x, y}` is *good* (`rank_x(y) ≤ 2` and `rank_y(x) ≤ 2`), apply the Lemma with
+  `B = {x, y}` and `μ_0` swapping `x` and `y`.
+- Otherwise every `x ∈ S` has `d_G(x) ≥ 2` and no edge is good, so no `u ∈ I` lies in the top 2
+  of two distinct vertices of `S` (since `d_G(u) ≤ 3`).
+  - If every `x ∈ S` has a top-2 neighbour `u_x ∈ I`, then `u_a, u_b, u_c` are pairwise distinct
+    and `{{a, u_a}, {b, u_b}, {c, u_c}}` is `2`-stable.
+  - Otherwise some `a ∈ S` has its top 2 neighbours in `S`, namely `b` and `c`. Then neither `b`
+    nor `c` has `a` in its top 2, and without loss of generality `b` does not have `c` in its top
+    2. Thus `b`'s top-2 neighbours `u_1, u_2` lie in `I`, and `c` has a top-2 neighbour `u_c ∈ I`
+    distinct from `u_1, u_2`. Label `{u_1, u_2} = {p, q}` so that `eff(q) ≤ eff(p)`, where
+    `eff(w) = rank_a(w)` if `{a, w} ∈ E` and `d_G(a) + 1` otherwise. Matching `{b, p}`,
+    `{c, u_c}`, and `a` to its best neighbour in `I \ {p, u_c}` (if any) is `2`-stable: no edge
+    incident to `b` or `c` `2`-blocks, and if `{a, w}` `2`-blocked then `w = u_c`, the neighbour
+    `v` of `a` at rank `rank_a(u_c) + 1` would lie in `I \ {u_c}` and hence equal `p`, forcing
+    `q ∈ N(a) ∩ (I \ {p, u_c})` with `rank_a(q) < rank_a(p) < rank_a(μ(a))`, contradiction. ∎
+
+Sharp at `K_5` (`τ = 4`, `K = 3`). Lean: `RoommatesGraph/VertexCover.lean`
+(`Roommates.graphBound_two_of_vertexCover_le_three`,
+`Roommates.graphThreshold_le_two_of_vertexCover_le_three`).
+
+## 11. Complete multipartite graphs
+
+**Theorem 7 (complete multipartite graphs with cover at most 3).** If `r ≥ 3`, every `a_i ≥ 1`,
+and for some `i_0` we have `∑_{i ≠ i_0} a_i ≤ 3`, then `K(K_{a_1, …, a_r}) = 2`. In particular,
+`K(K_{1,1,m}) = K(K_{1,2,m}) = K(K_{1,1,1,m}) = 2` for every `m ≥ 1`.
+
+*Proof.* Removing part `i_0` leaves a vertex cover of size `≤ 3`, so `K ≤ 2` by Theorem 6;
+picking one vertex from each of three parts yields a triangle, so `K ≥ 2`. ∎
+
+**Theorem 8 (balanced complete tripartite graphs).** For every `t ≥ 3`,
+`t ≤ K(K_{t,t,t}) ≤ t + 1`.
+
+*Proof.* `K_{t,t,t}` is `2t`-regular, giving `K(K_{t,t,t}) ≤ t + 1` by Theorem 1. For the lower
+bound, label vertices `(c, j)` (`c ∈ Z_3`, `0 ≤ j < t`) and apply Lemma O at `k = t − 1` with
+party `b_c = (c, 0)`:
+- **Odd `t = 2m + 1` (`m ≥ 1`):** Pair the `6m` non-party vertices across parts into `3m` mate
+  pairs (`(0, j) ↔ (1, j)`, `(1, m+j) ↔ (2, m+j)`, `(2, j) ↔ (0, m+j)` for `1 ≤ j ≤ m`) and
+  orient every non-mate pad–pad edge cyclically `c → c + 1`. Every pad has at least
+  `2m − 1 = k − 1` out-neighbours.
+- **Even `t = 2m` (`m ≥ 2`):** Pass to the subgraph `H ≤ K_{t,t,t}` isolating `(0, 2m − 1)`. Pair
+  the `6m − 4` remaining non-party vertices into `3m − 2` mate pairs (`(0, j) ↔ (1, j)` and
+  `(0, m−1+j) ↔ (2, j)` for `1 ≤ j ≤ m − 1`; `(1, m−1+j) ↔ (2, m−1+j)` for `1 ≤ j ≤ m`). Orient
+  non-mate pad–pad edges cyclically `c → c + 1`, except reverse `{(1, j), (2, j)}` (`1 ≤ j ≤ m−1`)
+  to `(2, j) → (1, j)`. Every pad has at least `2m − 2 = k − 1` out-neighbours, so Lemma O gives
+  `K(H) ≥ t`, and monotonicity gives `K(K_{t,t,t}) ≥ t`. ∎
+
+Lean: `RoommatesGraph/Multipartite.lean` (`Roommates.two_le_graphThreshold_of_triangle`,
+`Roommates.graphThreshold_completeMultipartite_eq_two`, `Roommates.completeTripartite_degree`,
+`Roommates.graphThreshold_completeTripartite_le`,
+`Roommates.graphThreshold_completeTripartite_ge`).
