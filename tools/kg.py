@@ -11,14 +11,11 @@ edge.  SAT answers are checked again by brute force (independent of the encoding
 """
 import itertools
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 
-# CaDiCaL: set the environment variable CADICAL, or have `cadical` in PATH. A copy is in the
-# `bin` folder of each Lean 4 toolchain.
-CADICAL = os.environ.get("CADICAL") or shutil.which("cadical") or "cadical"
+CADICAL = os.path.expanduser("~/math-tools/lean-4.24.0-darwin_aarch64/bin/cadical")
 
 
 def adjacency(n, edges):
@@ -150,21 +147,40 @@ def encode(n, nb, k, fix=None):
     return nv, clauses, x, mus
 
 
-def bad_profile(n, edges, k, fix=None, timeout=None):
+def bad_profile(n, edges, k, fix=None, timeout=None, cnf_path=None, lrat_path=None):
     """Returns (status, lists).  status 'SAT': lists is a profile with no k-stable matching.
-    status 'UNSAT': every profile has a k-stable matching.  status 'UNKNOWN': time limit."""
+    status 'UNSAT': every profile has a k-stable matching.  status 'UNKNOWN': time limit.
+    If cnf_path is given, keep the DIMACS CNF at cnf_path.
+    If lrat_path is given, invoke CaDiCaL with --lrat --no-binary and write the LRAT proof there
+    (removing it if the result is not UNSAT)."""
     nb = adjacency(n, edges)
     nv, clauses, x, mus = encode(n, nb, k, fix)
-    with tempfile.NamedTemporaryFile("w", suffix=".cnf", delete=False) as f:
-        f.write(f"p cnf {nv} {len(clauses)}\n")
-        for c in clauses:
-            f.write(" ".join(map(str, c)) + " 0\n")
-        path = f.name
+    if cnf_path is not None:
+        path = cnf_path
+        with open(path, "w") as f:
+            f.write(f"p cnf {nv} {len(clauses)}\n")
+            for c in clauses:
+                f.write(" ".join(map(str, c)) + " 0\n")
+        cleanup_cnf = False
+    else:
+        with tempfile.NamedTemporaryFile("w", suffix=".cnf", delete=False) as f:
+            f.write(f"p cnf {nv} {len(clauses)}\n")
+            for c in clauses:
+                f.write(" ".join(map(str, c)) + " 0\n")
+            path = f.name
+        cleanup_cnf = True
     try:
-        args = [CADICAL, "-q"] + (["-t", str(timeout)] if timeout else []) + [path]
+        args = [CADICAL, "-q"]
+        if timeout:
+            args += ["-t", str(timeout)]
+        if lrat_path is not None:
+            args += ["--lrat", "--no-binary", path, lrat_path]
+        else:
+            args += [path]
         res = subprocess.run(args, capture_output=True, text=True)
     finally:
-        os.unlink(path)
+        if cleanup_cnf:
+            os.unlink(path)
     status, model = None, []
     for line in res.stdout.splitlines():
         if line.startswith("s "):
@@ -173,6 +189,8 @@ def bad_profile(n, edges, k, fix=None, timeout=None):
             model += [int(t) for t in line[2:].split()]
     if status == "UNSATISFIABLE":
         return "UNSAT", None
+    if lrat_path is not None and os.path.exists(lrat_path):
+        os.unlink(lrat_path)
     if status != "SATISFIABLE":
         return "UNKNOWN", None
     pos = set(v for v in model if v > 0)
@@ -248,11 +266,38 @@ def parse(spec):
     return 1 + max(max(p) for p in e), e
 
 
+def format_witness_record(n, edges, k, lists):
+    estr = ",".join(f"{a}-{b}" for a, b in edges)
+    lstr = "; ".join(f"{i}:{' '.join(map(str, row))}" for i, row in enumerate(lists))
+    return f"GRAPH n={n} k={k} edges={estr}\nLISTS {lstr}\n"
+
+
 if __name__ == "__main__":
-    for spec in sys.argv[1:]:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Compute K(G) or certify a single k via SAT/LRAT.")
+    ap.add_argument("specs", nargs="+", help="Graph specs (e.g. K5, K2,2,2, or edge list)")
+    ap.add_argument("--k", type=int, default=None, help="Test a single k instead of full threshold")
+    ap.add_argument("--cnf", type=str, default=None, help="Keep CNF at this path (requires --k)")
+    ap.add_argument("--lrat", type=str, default=None, help="Write LRAT proof on UNSAT (requires --k)")
+    ap.add_argument("--witness", type=str, default=None, help="Write witness record on SAT (requires --k)")
+    ap.add_argument("--timeout", type=int, default=None, help="CaDiCaL timeout in seconds")
+    args = ap.parse_args()
+
+    for spec in args.specs:
         n, e = parse(spec)
         nb = adjacency(n, e)
-        K, w = threshold(n, e)
-        print(f"{spec}: n={n} m={len(e)} maxdeg={max(len(x) for x in nb)} K={K}", flush=True)
-        if w and K is not None:
-            print("   profile with no %d-stable matching: %s" % (K - 1, "; ".join(f"{i}:{' '.join(map(str, row))}" for i, row in enumerate(w))))
+        if args.k is not None:
+            st, w = bad_profile(n, e, args.k, timeout=args.timeout, cnf_path=args.cnf, lrat_path=args.lrat)
+            print(f"{spec}: n={n} m={len(e)} maxdeg={max(len(x) for x in nb)} k={args.k} -> {st}", flush=True)
+            if st == "SAT" and w is not None:
+                rec = format_witness_record(n, e, args.k, w)
+                if args.witness:
+                    with open(args.witness, "w") as wf:
+                        wf.write(rec)
+                print("   " + rec.splitlines()[1])
+        else:
+            K, w = threshold(n, e, timeout=args.timeout)
+            print(f"{spec}: n={n} m={len(e)} maxdeg={max(len(x) for x in nb)} K={K}", flush=True)
+            if w and K is not None:
+                print("   profile with no %d-stable matching: %s" % (K - 1, "; ".join(f"{i}:{' '.join(map(str, row))}" for i, row in enumerate(w))))

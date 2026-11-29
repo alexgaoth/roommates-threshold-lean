@@ -67,6 +67,10 @@ import RoommatesGraph
 #check @Roommates.completeTripartite_degree
 #check @Roommates.graphThreshold_completeTripartite_le
 #check @Roommates.graphThreshold_completeTripartite_ge
+#check @Roommates.graphBound_one_of_bipartite
+#check @Roommates.graphThreshold_eq_one_of_bipartite
+#check @Roommates.graphBound_of_two_high_degree
+#check @Roommates.graphThreshold_le_of_two_high_degree
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -97,3 +101,7 @@ import RoommatesGraph
 #print axioms Roommates.completeTripartite_degree
 #print axioms Roommates.graphThreshold_completeTripartite_le
 #print axioms Roommates.graphThreshold_completeTripartite_ge
+#print axioms Roommates.graphBound_one_of_bipartite
+#print axioms Roommates.graphThreshold_eq_one_of_bipartite
+#print axioms Roommates.graphBound_of_two_high_degree
+#print axioms Roommates.graphThreshold_le_of_two_high_degree

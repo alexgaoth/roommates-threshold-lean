@@ -151,6 +151,13 @@ Also proved in Lean:
   every balanced complete tripartite graph `K_{t,t,t}` (`t ≥ 3`) satisfies
   `t ≤ K(K_{t,t,t}) ≤ t + 1` (`graphThreshold_completeTripartite_le`,
   `graphThreshold_completeTripartite_ge`).
+- **Bipartite graphs.** Every bipartite graph satisfies `K(G) = 1` via Gale–Shapley deferred
+  acceptance (`graphBound_one_of_bipartite`, `graphThreshold_eq_one_of_bipartite`).
+- **At most two high-degree vertices.** For every `k ≥ 1`, if at most two vertices of `G` have
+  degree `≥ 2k`, then `K(G) ≤ k` (`graphBound_of_two_high_degree`,
+  `graphThreshold_le_of_two_high_degree`), generalizing Fanelli–Moscardelli Theorem 1 from `0` to
+  `2` exceptional vertices (sharp at 3 high-degree vertices for `k = 1` via `K_3` and `k = 2` via
+  a 9-vertex witness in `tools/data/sharp_twohighdeg_k2.wit`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -163,10 +170,11 @@ their mates gives a contradiction ([GRAPHS.md](GRAPHS.md), Lemma O and Section 4
 | Part | Who | In this repository |
 |---|---|---|
 | `K(G) ≤ ⌈(Δ + 1)/2⌉` | Fanelli and Moscardelli (Theorem 1); static form: Y. Chen (preprint, and `formal-conjectures` pull request 8616) | proved again (`exists_isKStable_of_rank_self_le`) |
+| `K(G) = 1` for bipartite graphs | Gale and Shapley (1962); Abeledo and Isaak (1991) | formalized (`Bipartite.lean`) |
 | The bound is attained for `Δ ≤ 5` | complete graphs (Fanelli and Moscardelli, Section 5; in Lean: yingchen066); odd cycles for `Δ = 2` (Chen) | follows from `Tight.no_stable` |
-| The bound is attained for every `Δ ≥ 6` | no earlier public result found | **new** |
+| The bound is attained for every `Δ ≥ 6`; `6k − 3` minimality for Lemma O | no earlier public result found | **new** |
 | Monotonicity for subgraphs | for complete graphs only: yingchen066, samuelburbulla, pull request 8616 | **new** for general graphs |
-| `K(G) = 1` exactly for bipartite graphs | Abeledo and Isaak (1991) | not here |
+| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds; `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k` | no earlier public result found | **new** |
 
 What Part 2 does not add:
 
@@ -174,20 +182,28 @@ What Part 2 does not add:
   between its agents) is from Fanelli and Moscardelli (Theorem 3). The party of three agents, the
   pads in pairs of mates and the counting argument are from the proof of Y. Chen for the lower
   bound on complete graphs. New: the statement of what that argument uses
-  (`not_isKStable_of_party`) and the construction with bounded degree.
+  (`not_isKStable_of_party`), the construction with bounded degree and its minimality for Lemma O,
+  and the structural upper bounds.
 - It gives the worst case for each maximum degree. It does not give `K(G)` for each graph.
 
-**Computed data (not in Lean).** `K(G)` for each connected graph with at most 8 vertices
-(12,111 graphs), by SAT with an independent check of each SAT answer; programs and results are in
-[tools/](tools/). For 7 and 8 vertices, 138 and 3,586 graphs have `K = 3`. Each of the four
-6-regular graphs with 9 vertices (for example `K_{3,3,3}`) has a profile with no 3-stable
-matching, so the bound `2k + 3` on the number of agents is sharp for `k = 3`.
+**Certified computed data (not in Lean; labeled COMPUTED in [GRAPHS.md](GRAPHS.md)).** Exact
+`K(G)` for all `12,111` connected graphs on `3 ≤ n ≤ 8` vertices (`138` on `n = 7` and `3,586` on
+`n = 8` have `K = 3`), independently verified by standalone C checkers
+[`tools/check_witness.c`](tools/check_witness.c) (exhaustive matching enumeration for all `11,859`
+`K ≥ 2` witnesses) and [`tools/lrat_check.c`](tools/lrat_check.c) (RUP+RAT ASCII LRAT verification
+of CaDiCaL UNSAT proofs for all `550` non-LEAN `n ≤ 7` graphs and all `308` non-LEAN edge-maximal
+`K ≤ 2` graphs on `n = 8`), Lean's `Bipartite.lean` / `Card.lean` / `VertexCover.lean`, and a
+second independent Python verifier [`tools/mono_indep.py`](tools/mono_indep.py). Each of the four
+6-regular graphs with 9 vertices (for example `K_{3,3,3}`) has a verified profile with no 3-stable
+matching (`tools/data/r9_witnesses.txt`), so `2k + 3` is sharp for `k = 3`. All claims in
+[GRAPHS.md](GRAPHS.md) carry explicit verification labels (**LEAN**, **HAND**, **COMPUTED**, or
+**SEARCH (no conclusion)**).
 
-**Search for earlier work on non-complete graphs.** Same sources as above; last run on
-2026-11-28 at 23:13 UTC. Found: forests and even cycles (`K = 1`), odd cycles (`K = 2`, Chen),
-the bipartite characterisation (Abeledo–Isaak), and monotonicity for complete graphs. Nothing
-was found on `Δ ≥ 6`, on monotonicity for general graphs, or on other graph families. If you
-know earlier work, please open an issue.
+**Search for earlier work on non-complete graphs.** Same sources as above (plus arXiv, Zenodo,
+Palomar, aiXiv); last run on 2026-11-29 at 02:14 UTC. Found: forests and even cycles (`K = 1`),
+odd cycles (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and
+monotonicity for complete graphs. Nothing was found on `Δ ≥ 6`, on monotonicity for general
+graphs, or on Theorems 4–8. If you know earlier work, please open an issue.
 
 ## Check it
 
@@ -269,6 +285,16 @@ theorem graphThreshold_completeTripartite_le (t : ℕ) :
 
 theorem graphThreshold_completeTripartite_ge {t : ℕ} (ht : 3 ≤ t) :
     t ≤ graphThreshold (completeTripartite t)
+
+theorem graphThreshold_eq_one_of_bipartite {α : Type*} [Fintype α]
+    {G : SimpleGraph α} [DecidableRel G.Adj]
+    (col : α → Bool) (hcol : ∀ u v, G.Adj u v → col u ≠ col v) :
+    graphThreshold G = 1
+
+theorem graphThreshold_le_of_two_high_degree {α : Type*} [Fintype α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ} (hk : 1 ≤ k)
+    (S : Finset α) (hS_card : S.card ≤ 2) (hlow : ∀ v ∉ S, G.degree v ≤ 2 * k - 1) :
+    graphThreshold G ≤ k
 ```
 
 ## The proof of Part 1 in one page
@@ -312,7 +338,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,500 lines. Part 2 (`RoommatesGraph/`) has 13 files and about 3,530 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 15 files and 4,476 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
