@@ -51,6 +51,7 @@ import RoommatesGraph
 #check @Roommates.not_degreeBound
 #check @Roommates.degreeBound_of_le
 #check @Roommates.graphThreshold_mono
+#check @Roommates.graphThreshold_le_of_injective
 #check @Roommates.graphThreshold_le_of_degree
 #check @Roommates.graphThreshold_le_of_card
 #check @Roommates.graphThreshold_tight
@@ -83,7 +84,9 @@ import RoommatesGraph
 #print axioms Roommates.Tight.card_V
 #print axioms Roommates.GraphBound.mono
 #print axioms Roommates.GraphBound.of_equiv
+#print axioms Roommates.GraphBound.of_injective
 #print axioms Roommates.graphThreshold_mono
+#print axioms Roommates.graphThreshold_le_of_injective
 #print axioms Roommates.graphThreshold_le_of_degree
 #print axioms Roommates.graphThreshold_le_of_card
 #print axioms Roommates.graphThreshold_tight

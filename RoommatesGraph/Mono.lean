@@ -154,4 +154,127 @@ theorem GraphBound.mono {α : Type*} [Fintype α] {G H : SimpleGraph α} [Decida
       rw [extRank_of_adj H p hadj.symm]
       exact hrj.trans (key j)
 
+/-- **General subgraph monotonicity (edge and vertex deletion):** if `f : α → β` is an injective
+graph homomorphism from `G` into `H`, then `GraphBound H k` implies `GraphBound G k`. -/
+theorem GraphBound.of_injective {α β : Type*} [Fintype α] [Fintype β] {G : SimpleGraph α}
+    {H : SimpleGraph β} [DecidableRel G.Adj] [DecidableRel H.Adj]
+    (f : α → β) (hf_inj : Function.Injective f) (hf_adj : ∀ a b, G.Adj a b → H.Adj (f a) (f b))
+    {k : ℕ} (h : GraphBound H k) : GraphBound G k := by
+  classical
+  -- Image copy of `G` inside `β`, with isolated vertices outside `Set.range f`.
+  let G' : SimpleGraph β :=
+    { Adj := fun x y ↦ ∃ a b : α, f a = x ∧ f b = y ∧ G.Adj a b
+      symm := by
+        rintro x y ⟨a, b, rfl, rfl, hab⟩
+        exact ⟨b, a, rfl, rfl, hab.symm⟩
+      loopless := by
+        rintro x ⟨a, b, ha, hb, hab⟩
+        have hEq : a = b := hf_inj (ha.trans hb.symm)
+        exact G.loopless a (hEq ▸ hab) }
+  have hG'H : G' ≤ H := by
+    rintro x y ⟨a, b, rfl, rfl, hab⟩
+    exact hf_adj a b hab
+  have hG' : GraphBound G' k := h.mono hG'H
+  have hG'_adj : ∀ a b, G'.Adj (f a) (f b) ↔ G.Adj a b := fun a b ↦
+    ⟨fun ⟨a', b', ha', hb', hab⟩ ↦ by
+      have ha : a' = a := hf_inj ha'
+      have hb : b' = b := hf_inj hb'
+      exact ha ▸ hb ▸ hab,
+     fun hab ↦ ⟨a, b, rfl, rfl, hab⟩⟩
+  have hG'_deg : ∀ a, G'.degree (f a) = G.degree a := fun a ↦ by
+    rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree]
+    symm
+    refine Finset.card_bij (fun b _ ↦ f b) ?_ ?_ ?_
+    · intro b hb
+      rw [SimpleGraph.mem_neighborFinset] at hb ⊢
+      exact (hG'_adj a b).2 hb
+    · intro b₁ _ b₂ _ hEq
+      exact hf_inj hEq
+    · intro y hy
+      rw [SimpleGraph.mem_neighborFinset] at hy
+      rcases hy with ⟨a', b', ha', rfl, hab⟩
+      have ha : a' = a := hf_inj ha'
+      exact ⟨b', (SimpleGraph.mem_neighborFinset _ _ _).2 (ha ▸ hab), rfl⟩
+  intro p
+  let r : β → β → ℕ := fun x y ↦
+    if hx : ∃ a, f a = x then
+      if hy : ∃ b, f b = y then
+        if G.Adj hx.choose hy.choose then p.rank hx.choose hy.choose
+        else G'.degree x + 1
+      else G'.degree x + 1
+    else G'.degree x + 1
+  have hr_adj : ∀ a b, G.Adj a b → r (f a) (f b) = p.rank a b := fun a b hab ↦ by
+    have hx : ∃ a', f a' = f a := ⟨a, rfl⟩
+    have hy : ∃ b', f b' = f b := ⟨b, rfl⟩
+    have hcx : hx.choose = a := hf_inj hx.choose_spec
+    have hcy : hy.choose = b := hf_inj hy.choose_spec
+    simp only [r, dif_pos hx, dif_pos hy, hcx, hcy, if_pos hab]
+  have hr_self : ∀ x, r x x = G'.degree x + 1 := fun x ↦ by
+    unfold r
+    by_cases hx : ∃ a, f a = x
+    · rw [dif_pos hx, dif_pos hx, if_neg (G.irrefl)]
+    · rw [dif_neg hx]
+  let q : GraphProfile G' :=
+    { rank := r
+      rank_pos := fun x y hxy ↦ by
+        rcases hxy with ⟨a, b, rfl, rfl, hab⟩
+        rw [hr_adj a b hab]
+        exact p.rank_pos a b hab
+      rank_le := fun x y hxy ↦ by
+        rcases hxy with ⟨a, b, rfl, rfl, hab⟩
+        rw [hr_adj a b hab, hG'_deg a]
+        exact p.rank_le a b hab
+      rank_inj := fun x y y' hxy hxy' hEq ↦ by
+        rcases hxy with ⟨a, b, rfl, rfl, hab⟩
+        rcases hxy' with ⟨a', b', ha', rfl, hab'⟩
+        have ha : a' = a := hf_inj ha'
+        subst ha
+        rw [hr_adj a' b hab, hr_adj a' b' hab'] at hEq
+        exact congrArg f (p.rank_inj a' b b' hab hab' hEq)
+      rank_self := hr_self }
+  obtain ⟨μ, hacc, hstab⟩ := hG' q
+  have hμ_inv : ∀ x, μ.val (μ.val x) = x := μ.property
+  have hex : ∀ a, ∃ b, f b = μ.val (f a) := fun a ↦ by
+    rcases hacc (f a) with hfix | hadj
+    · exact ⟨a, hfix.symm⟩
+    · rcases hadj with ⟨_, b, _, hb, _⟩
+      exact ⟨b, hb⟩
+  let m : α → α := fun a ↦ (hex a).choose
+  have hfm : ∀ a, f (m a) = μ.val (f a) := fun a ↦ (hex a).choose_spec
+  have hm_inv : Function.Involutive m := fun a ↦ by
+    apply hf_inj
+    rw [hfm, hfm, hμ_inv]
+  refine ⟨⟨hm_inv.toPerm m, hm_inv⟩, ?_, ?_⟩
+  · intro a
+    change m a = a ∨ G.Adj a (m a)
+    rcases hacc (f a) with hfix | hadj
+    · left
+      exact hf_inj ((hfm a).trans hfix)
+    · right
+      rw [← hfm a] at hadj
+      exact (hG'_adj a (m a)).1 hadj
+  · rintro a b ⟨hab, hne, h1, h2⟩
+    change m a ≠ b at hne
+    change p.rank a b + k ≤ p.rank a (m a) at h1
+    change p.rank b a + k ≤ p.rank b (m b) at h2
+    have hrank_m : ∀ c, q.rank (f c) (μ.val (f c)) = p.rank c (m c) := fun c ↦ by
+      rw [← hfm c]
+      rcases hacc (f c) with hfix | hadj
+      · have hmc : m c = c := hf_inj ((hfm c).trans hfix)
+        rw [hmc]
+        change r (f c) (f c) = p.rank c c
+        rw [hr_self, hG'_deg c, p.rank_self c]
+      · rw [← hfm c] at hadj
+        have hcm : G.Adj c (m c) := (hG'_adj c (m c)).1 hadj
+        exact hr_adj c (m c) hcm
+    refine hstab (f a) (f b) ⟨(hG'_adj a b).2 hab, ?_, ?_, ?_⟩
+    · intro hEq
+      exact hne (hf_inj ((hfm a).trans hEq))
+    · change r (f a) (f b) + k ≤ q.rank (f a) (μ.val (f a))
+      rw [hr_adj a b hab, hrank_m a]
+      exact h1
+    · change r (f b) (f a) + k ≤ q.rank (f b) (μ.val (f b))
+      rw [hr_adj b a hab.symm, hrank_m b]
+      exact h2
+
 end Roommates

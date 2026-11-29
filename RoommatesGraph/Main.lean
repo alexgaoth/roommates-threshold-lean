@@ -63,10 +63,19 @@ theorem graphThreshold_le_of_degree (G : SimpleGraph α) [DecidableRel G.Adj] {�
   have h2 := h i
   omega
 
-/-- **Monotonicity:** a subgraph has a smaller or equal threshold. -/
+/-- **Monotonicity:** a subgraph on the same vertex set has a smaller or equal threshold. -/
 theorem graphThreshold_mono {G H : SimpleGraph α} [DecidableRel G.Adj] [DecidableRel H.Adj]
     (hGH : G ≤ H) : graphThreshold G ≤ graphThreshold H :=
   graphThreshold_le (graphThreshold_spec H).1 ((graphThreshold_spec H).2.mono hGH)
+
+/-- **General subgraph monotonicity (edge and vertex deletion):** an injective graph homomorphism
+`G → H` implies `graphThreshold G ≤ graphThreshold H`. -/
+theorem graphThreshold_le_of_injective {β : Type*} [Fintype β] {G : SimpleGraph α}
+    {H : SimpleGraph β} [DecidableRel G.Adj] [DecidableRel H.Adj]
+    (f : α → β) (hf_inj : Function.Injective f) (hf_adj : ∀ a b, G.Adj a b → H.Adj (f a) (f b)) :
+    graphThreshold G ≤ graphThreshold H :=
+  graphThreshold_le (graphThreshold_spec H).1
+    ((graphThreshold_spec H).2.of_injective f hf_inj hf_adj)
 
 /-- **Each graph with `n ≥ 7` agents has threshold at most `⌊(n - 1) / 2⌋`.** -/
 theorem graphThreshold_le_of_card (G : SimpleGraph α) [DecidableRel G.Adj]

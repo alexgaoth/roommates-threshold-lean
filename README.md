@@ -130,14 +130,17 @@ every `Δ`,
 
 `max { K(G) : G has maximum degree at most Δ } = ⌈(Δ + 1)/2⌉` (`degreeThreshold_eq`).
 
-By Part 1 the complete graph `K_{Δ+1}` has `K = ⌊Δ/2⌋` for `Δ ≥ 6`, so it does not attain this
-maximum (`stabilityThreshold_lt_degreeThreshold`). The conjecture of Fanelli and Moscardelli is
-false on complete graphs, but its value `⌈(Δ + 1)/2⌉` is correct for the class of all graphs of
-maximum degree `Δ`.
+By Part 1 the complete graph `K_{Δ+1}` has `K(K_{Δ+1}) ≤ ⌊Δ/2⌋` for `Δ ≥ 6` (with equality from
+Y. Chen's external lower bound, not built here), so it does not attain this maximum
+(`stabilityThreshold_lt_degreeThreshold`). The conjecture of Fanelli and Moscardelli is false on
+complete graphs, but its value `⌈(Δ + 1)/2⌉` is correct for the class of all graphs of maximum
+degree `Δ`.
 
 Also proved in Lean:
 
-- **Monotonicity.** A subgraph has a smaller or equal threshold (`graphThreshold_mono`).
+- **Monotonicity.** Any subgraph (allowing both edge and vertex deletion via an injective
+  adjacency-preserving map) has a smaller or equal threshold (`GraphBound.of_injective`,
+  `graphThreshold_le_of_injective`, and spanning-subgraph `graphThreshold_mono`).
 - **A bound from the number of agents.** Every graph with `n ≥ 7` vertices has
   `K(G) ≤ ⌊(n − 1)/2⌋` (`graphThreshold_le_of_card`, from Part 1 and monotonicity). A profile
   with no `k`-stable matching, `k ≥ 3`, has at least `2k + 3` agents (`card_ge_of_no_stable`).
@@ -145,7 +148,8 @@ Also proved in Lean:
   admitting a party-and-pads obstruction of Lemma O has at least `6k − 3` vertices
   (`card_ge_of_party_obstruction`), so `Tight.G k` is minimum-order for Lemma O.
 - **Vertex-cover bound.** Any finite graph with a vertex cover of size at most `3` satisfies
-  `K(G) ≤ 2` (`graphThreshold_le_two_of_vertexCover_le_three`; sharp at `K_5`).
+  `K(G) ≤ 2` (`graphThreshold_le_two_of_vertexCover_le_three`; sharp at `K_5`, **COMPUTED** +
+  **EXTERNAL**).
 - **Complete multipartite graphs.** Every complete `r`-partite graph (`r ≥ 3`, nonempty parts)
   with vertex cover at most `3` has `K = 2` (`graphThreshold_completeMultipartite_eq_two`), and
   every balanced complete tripartite graph `K_{t,t,t}` (`t ≥ 3`) satisfies
@@ -188,22 +192,27 @@ What Part 2 does not add:
 
 **Certified computed data (not in Lean; labeled COMPUTED in [GRAPHS.md](GRAPHS.md)).** Exact
 `K(G)` for all `12,111` connected graphs on `3 ≤ n ≤ 8` vertices (`138` on `n = 7` and `3,586` on
-`n = 8` have `K = 3`), independently verified by standalone C checkers
-[`tools/check_witness.c`](tools/check_witness.c) (exhaustive matching enumeration for all `11,859`
-`K ≥ 2` witnesses) and [`tools/lrat_check.c`](tools/lrat_check.c) (RUP+RAT ASCII LRAT verification
-of CaDiCaL UNSAT proofs for all `550` non-LEAN `n ≤ 7` graphs and all `308` non-LEAN edge-maximal
-`K ≤ 2` graphs on `n = 8`), Lean's `Bipartite.lean` / `Card.lean` / `VertexCover.lean`, and a
-second independent Python verifier [`tools/mono_indep.py`](tools/mono_indep.py). Each of the four
-6-regular graphs with 9 vertices (for example `K_{3,3,3}`) has a verified profile with no 3-stable
-matching (`tools/data/r9_witnesses.txt`), so `2k + 3` is sharp for `k = 3`. All claims in
-[GRAPHS.md](GRAPHS.md) carry explicit verification labels (**LEAN**, **HAND**, **COMPUTED**, or
-**SEARCH (no conclusion)**).
+`n = 8` have `K = 3`), independently verified end-to-end by one command
+(`python3 tools/certify_all.py`, compiling and running standalone C checkers
+[`tools/check_witness.c`](tools/check_witness.c) on all `11,859` `K ≥ 2` witnesses and
+[`tools/lrat_check.c`](tools/lrat_check.c) on CaDiCaL LRAT proofs for all `550` non-LEAN `n ≤ 7`
+graphs and all `308` non-LEAN edge-maximal `K ≤ 2` graphs on `n = 8`), Lean's `Bipartite.lean` /
+`Card.lean` / `VertexCover.lean`, and a second independent Python verifier
+[`tools/mono_indep.py`](tools/mono_indep.py). Each of the four 6-regular graphs with 9 vertices
+(for example `K_{3,3,3}`) has a verified profile with no 3-stable matching
+(`tools/data/r9_witnesses.txt`), so `2k + 3` is sharp for `k = 3`. All claims in
+[GRAPHS.md](GRAPHS.md) carry explicit verification labels (**LEAN**, **HAND**, **COMPUTED**,
+**EXTERNAL (not built here)**, or **SEARCH (no conclusion)**).
 
 **Search for earlier work on non-complete graphs.** Same sources as above (plus arXiv, Zenodo,
-Palomar, aiXiv); last run on 2026-11-29 at 02:14 UTC. Found: forests and even cycles (`K = 1`),
-odd cycles (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and
-monotonicity for complete graphs. Nothing was found on `Δ ≥ 6`, on monotonicity for general
-graphs, or on Theorems 4–8. If you know earlier work, please open an issue.
+Palomar, aiXiv, and targeted searches for degree bounds with exceptional vertices, `"stable
+roommates"` with `"vertex cover"`, and `"almost stable"` on graph classes); last run on
+2026-11-29 at 04:06 UTC. Found: forests and even cycles (`K = 1`), odd cycles (`K = 2`, Chen),
+the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and monotonicity for complete graphs;
+unrelated `"almost stable"` and vertex-cover roommates papers minimize blocking-pair counts or
+study exact SRTI rather than Fanelli–Moscardelli's rank-gap threshold `K(G)`. Nothing was found on
+`Δ ≥ 6`, on monotonicity for general graphs, or on Theorems 4–8. If you know earlier work, please
+open an issue.
 
 ## Check it
 
@@ -261,6 +270,11 @@ theorem graphThreshold_tight {k : ℕ} (hk : 1 ≤ k) : graphThreshold (Tight.G 
 
 theorem graphThreshold_mono {G H : SimpleGraph α} [DecidableRel G.Adj] [DecidableRel H.Adj]
     (hGH : G ≤ H) : graphThreshold G ≤ graphThreshold H
+
+theorem graphThreshold_le_of_injective {α β : Type*} [Fintype α] [Fintype β]
+    {G : SimpleGraph α} {H : SimpleGraph β} [DecidableRel G.Adj] [DecidableRel H.Adj]
+    (f : α → β) (hf : Function.Injective f) (hmap : ∀ u v, G.Adj u v → H.Adj (f u) (f v)) :
+    graphThreshold G ≤ graphThreshold H
 
 theorem graphThreshold_le_of_card (G : SimpleGraph α) [DecidableRel G.Adj]
     (hn : 7 ≤ Fintype.card α) : graphThreshold G ≤ (Fintype.card α - 1) / 2
@@ -338,7 +352,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 15 files and 4,476 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 15 files and 4,608 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
@@ -350,7 +364,7 @@ the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 - The definitions in `Upstream.lean` are restated from `formal-conjectures` (commit `f606af1`)
   for Lean 4.24. The Lean 4.33 keywords `module` and `public import` are removed; the
   declarations are otherwise the same text.
-- The proof search and the formalization were done with AI agents (Claude Code).
+- The proof search and the formalization were done with AI agents (Claude Code and Factory Droid).
 
 ## License
 
