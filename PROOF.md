@@ -24,11 +24,15 @@ rank last; the Theorem gives an `m`-stable perfect matching; delete `d`. The par
 becomes single, and `rank_s(d) = 2m + 1` is the rank of "single" for `2m + 1` agents, so no
 condition changes. The odd case was known before this work; see the README.)
 
-**Corollary 2 (uses a result that is not in this repository).** The lower bound
-`⌊(N − 1)/2⌋ ≤ K(N)` for every `N ≥ 7` is a result of Ying Chen
+**Corollary 2 (lower bound credited to Y. Chen; formalized here in `CompleteLower.lean`).** The
+lower bound `⌊(N − 1)/2⌋ ≤ K(N)` for every `N ≥ 7` is a result of Ying Chen
 (`yingchen066/stable-roommates-threshold-lean`, 2026-11-27, in Lean); it is also in
-`Doooo4love/fanelli-moscardelli-threshold`. With it, `K(N) = ⌊(N − 1)/2⌋` for every `N ≥ 7`:
-`K(7) = K(8) = 3`, `K(9) = K(10) = 4`, `K(11) = K(12) = 5`, and so on.
+`Doooo4love/fanelli-moscardelli-threshold`. While `RoommatesEven/` proves only the upper bound
+(`stabilityThreshold_le_half`, `stabilityThreshold_eq_of_lower`), Y. Chen's lower bound and the
+exact values of Corollary 2 (`K(N) = ⌊(N − 1)/2⌋` for every `N ≥ 7`: `K(7) = K(8) = 3`,
+`K(9) = K(10) = 4`, `K(11) = K(12) = 5`, and so on, as well as `K(N) = ⌈N/2⌉` for `1 ≤ N ≤ 6`) are
+also formalized in Lean inside this repository in `RoommatesGraph/CompleteLower.lean`
+(`half_le_stabilityThreshold`, `stabilityThreshold_eq_half`, `stabilityThreshold_eq`).
 
 The condition `m ≥ 3` is necessary: `K(6) = 3`. It is used only at the end of Section 7.
 
@@ -398,5 +402,9 @@ The exchange step has a set form (`FPlus.not_exchange`) with one argument for al
 | 6 | `Comp`, `Sec6` | `Residual.near`, `Residual.sec6` |
 | 7 | `Sec7` | `Residual.false` |
 | Corollary 1 | `Main` | `stabilityThreshold_le_half` |
+| Lower bound & Corollary 2 | `RoommatesGraph/CompleteLower` | `half_le_stabilityThreshold`, `stabilityThreshold_eq_half`, `stabilityThreshold_eq` |
 
-NOT in Lean here: the lower bound, thus the exact values of Corollary 2.
+Note: `RoommatesEven/` proves the upper bound (`stabilityThreshold_le_half`,
+`stabilityThreshold_eq_of_lower`); Y. Chen's lower bound and the exact values of Corollary 2 (plus
+`1 ≤ N ≤ 6`) are formalized in Lean in `RoommatesGraph/CompleteLower.lean` (no hand proof of the
+lower bound is written in this file).
