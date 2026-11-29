@@ -36,12 +36,13 @@ The bound `⌈(Δ + 1)/2⌉` of Fanelli and Moscardelli is attained by some grap
 
 One proof for every `N ≥ 7`, odd and even.
 
-With the lower bound that other authors proved (see below), this gives the exact value of the
-threshold for every `N`. The two sizes that were still open, `N = 10` and `N = 12`, are closed
-here: `K(10) = 4` and `K(12) = 5`. With the lower bound of Y. Chen, the theorem above
-proves the conjecture "Sharp Threshold for `N ≥ 7`" of Chen's preprint (2026):
-`K(N) = ⌊(N − 1)/2⌋` for every `N ≥ 7`. The sizes other than 10 and 12 were known from the work
-in the table below.
+With the lower bound that other authors proved (see below; formalized here in
+`RoommatesGraph/CompleteLower.lean`), this gives the exact value of the threshold for every `N`.
+The two sizes that were still open, `N = 10` and `N = 12`, are closed here: `K(10) = 4` and
+`K(12) = 5`. Combined with Y. Chen's lower bound (formalized here as `half_le_stabilityThreshold`),
+the theorem above proves the conjecture "Sharp Threshold for `N ≥ 7`" of Chen's preprint (2026):
+`K(N) = ⌊(N − 1)/2⌋` for every `N ≥ 7` (`stabilityThreshold_eq_half`). The sizes other than 10 and
+12 were known from the work in the table below.
 
 ## The problem
 
@@ -387,7 +388,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 16 files and 5,355 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 16 files and 5,354 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits

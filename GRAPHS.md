@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
 Status (2026-11-29): hand proofs audited; Lean library `RoommatesGraph/` complete (16 modules,
-5,355 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+5,354 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers and a second independent
 enumeration implementation (one-command verifier: `python3 tools/certify_all.py`). Every claim
 below carries a label: **LEAN**, **HAND**, **COMPUTED**, **EXTERNAL (not built here)**, or
@@ -151,10 +151,11 @@ each `Δ ≥ 0`.
 there is nothing to prove. If `k ≥ 1`, `T_k` has maximum degree `2k ≤ Δ` and a profile with no
 `k`-stable matching, so `D(Δ) ≥ k + 1 = ⌈(Δ + 1)/2⌉`. ∎
 
-**Corollary (complete graphs are not extremal) [LEAN + HAND].** For `Δ ≥ 6`,
-`K(K_{Δ+1}) ≤ ⌊Δ/2⌋ < ⌈(Δ + 1)/2⌉ = D(Δ)` (from Part 1's upper bound `stabilityThreshold_le_half`
-and Theorem 2; equality `K(K_{Δ+1}) = ⌊Δ/2⌋` uses the external lower bound of Y. Chen, not built
-here).
+**Corollary (complete graphs are not extremal).** For `Δ ≥ 6`,
+`K(K_{Δ+1}) ≤ ⌊Δ/2⌋ < ⌈(Δ + 1)/2⌉ = D(Δ)` **[LEAN + HAND]** (via
+`stabilityThreshold_lt_degreeThreshold`, from Part 1's upper bound and Theorem 2); moreover the
+exact equality `K(K_{Δ+1}) = ⌊Δ/2⌋` is **[LEAN]** here via `stabilityThreshold_eq_half`,
+formalizing Y. Chen's 2026 lower bound in `CompleteLower.lean`.
 
 Checks by computer (`tools/tight2.py`, exhaustive search over all matchings): for
 `k = 1, 2, 3, 4` the profile has no `k`-stable matching and has a `(k + 1)`-stable matching.
@@ -284,7 +285,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (16 modules, 5,355 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (16 modules, 5,354 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
