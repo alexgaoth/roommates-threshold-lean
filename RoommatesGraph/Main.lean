@@ -1,4 +1,5 @@
 import RoommatesGraph.Upper
+import RoommatesGraph.CompleteLower
 import RoommatesGraph.Bipartite
 import RoommatesGraph.TightStable
 import RoommatesGraph.Card
@@ -6,6 +7,7 @@ import RoommatesGraph.ObstructionMin
 import RoommatesGraph.VertexCover
 import RoommatesGraph.TwoHighDeg
 import RoommatesGraph.Multipartite
+import RoommatesGraph.CompleteLower
 
 /-!
 # End statements: the degree bound is attained for every maximum degree

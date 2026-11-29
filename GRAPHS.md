@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-11-29): hand proofs audited; Lean library `RoommatesGraph/` complete (15 modules,
-4,722 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-11-29): hand proofs audited; Lean library `RoommatesGraph/` complete (16 modules,
+5,355 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers and a second independent
 enumeration implementation (one-command verifier: `python3 tools/certify_all.py`). Every claim
 below carries a label: **LEAN**, **HAND**, **COMPUTED**, **EXTERNAL (not built here)**, or
@@ -284,7 +284,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (15 modules, 4,722 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (16 modules, 5,355 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -296,7 +296,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Lemma O | `Obstruction` | `not_isKStable_of_party` |
 | Section 4 | `Tight`, `TightStable` | `Tight.G`, `Tight.profile`, `Tight.degree_eq`, `Tight.no_stable` |
 | Theorem 3 & disjoint union | `Mono`, `Transport`, `Main` | `GraphBound.mono`, `GraphBound.of_equiv`, `GraphBound.of_injective`, `GraphBound.disjointUnion`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion` |
-| Complete graphs | `Complete` | `graphThreshold_top`, `graphBound_top` |
+| Complete graphs (exact `K(K_N)` for all `N ≥ 1`) | `Complete`, `CompleteLower` | `graphThreshold_top`, `graphBound_top`, `not_graphBound_top_two_mul_add_three`, `stabilityThreshold_mono`, `half_le_stabilityThreshold`, `stabilityThreshold_eq_half`, `stabilityThreshold_le_ceil_half`, `not_graphBound_top_three`, `not_graphBound_top_five`, `stabilityThreshold_one`..`stabilityThreshold_six`, `stabilityThreshold_eq_of_le_six`, `stabilityThreshold_eq`, `graphThreshold_top_eq` |
 | Corollary 4 | `Card`, `Main` | `graphBound_of_card`, `graphThreshold_le_of_card`, `card_ge_of_no_stable` |
 | Theorem 4 | `ObstructionMin` | `card_ge_of_party_obstruction` |
 | Theorem 5 | `VertexCover` | `graphBound_two_of_vertexCover_le_three`, `graphThreshold_le_two_of_vertexCover_le_three` |
@@ -309,6 +309,9 @@ theorem Roommates.degreeThreshold_eq (Δ : ℕ) : degreeThreshold Δ = (Δ + 2) 
 
 theorem Roommates.stabilityThreshold_lt_degreeThreshold {Δ : ℕ} (hΔ : 6 ≤ Δ) :
     stabilityThreshold (Δ + 1) < degreeThreshold Δ
+
+theorem Roommates.stabilityThreshold_eq {N : ℕ} (hN : 1 ≤ N) :
+    stabilityThreshold N = if N ≤ 6 then (N + 1) / 2 else (N - 1) / 2
 ```
 
 ## 9. Minimum vertex count of Lemma O obstructions and search at `k = 4` (T3)
@@ -382,8 +385,8 @@ Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruct
   `K_{11} − F_5 = K_1 ⊔ (K_{10} − 5K_2)`, `m(G) = 40`, where `F_5` is the 5-triangle friendship
   graph), leaving `251` connected candidates. Both disconnected graphs satisfy `K ≤ 4` by **LEAN**
   (`graphThreshold_disjointUnion` + Corollary 4 on each component of order `≤ 10` and Theorem 1 on
-  `K_1, K_2`; `K(K_9 ⊔ K_2) = 4` also uses the **EXTERNAL** lower bound `K(K_9) ≥ 4`, not built
-  here).
+  `K_1, K_2`), and `K(K_9 ⊔ K_2) = 4` is also **LEAN** (`graphThreshold_disjointUnion` +
+  `graphThreshold_top_eq` on `N = 9, 2`).
 - **[SEARCH (no conclusion)]** Unconstrained CaDiCaL on `K_{11} − C_{11}` at `k = 4` timed out
   (`UNKNOWN` after 6000 s; local log `r11_c11.log`, not in this repository). Simulated-annealing
   local search (local harness `gls.c`, not in this repository) on all six 8-regular 11-vertex
@@ -491,7 +494,8 @@ the Lemma with `B = ∅`. Now assume `S = {a, b, c}` with `a, b, c` distinct.
       `2`-stable. ∎
 
 **Sharpness and `n ≤ 8` data [COMPUTED (`mono_indep.py`) + LEAN]:** Theorem 5 is sharp because
-`K_5` (**COMPUTED** in `tools/data/results5.jsonl.gz` + **EXTERNAL** Fanelli–Moscardelli / `yingchen066`) and
+`K_5` (**LEAN** `Roommates.stabilityThreshold_five`, also **COMPUTED** in
+`tools/data/results5.jsonl.gz`; known Fanelli–Moscardelli 2025) and
 `K_{1,3,3}` (**COMPUTED** + **LEAN** upper bound) have `τ = 4` and `K = 3`. Across all
 `12,111` connected graphs on `3 ≤ n ≤ 8` vertices (verified independently by `mono_indep.py`):
 - `τ = 1`: 6 graphs (`K = 1`: 6, `K = 2`: 0, `K = 3`: 0).

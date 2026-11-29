@@ -6,12 +6,16 @@ Two results on the approximate stability of Fanelli and Moscardelli (ECAI 2025),
 proofs. No SAT solver, no case enumeration and no `native_decide` in the proofs. Axioms:
 `propext`, `Classical.choice`, `Quot.sound`.
 
-**Part 1. Complete graphs: every `N ≥ 7`** (library `RoommatesEven/`, hand proof
-[PROOF.md](PROOF.md)).
+**Part 1. Complete graphs: exact `K(N)` for every `N ≥ 1`** (upper bound for `N ≥ 7` in
+`RoommatesEven/`, hand proof [PROOF.md](PROOF.md); lower bounds for `N ≥ 7` and exact `N ≤ 6` in
+`RoommatesGraph/CompleteLower.lean`).
 
 ```lean
 theorem Roommates.stabilityThreshold_le_half {N : ℕ} (hN : 7 ≤ N) :
     Roommates.stabilityThreshold N ≤ (N - 1) / 2
+
+theorem Roommates.stabilityThreshold_eq {N : ℕ} (hN : 1 ≤ N) :
+    Roommates.stabilityThreshold N = if N ≤ 6 then (N + 1) / 2 else (N - 1) / 2
 ```
 
 **Part 2. Graphs of bounded degree: every `Δ`** (library `RoommatesGraph/`, hand proof
@@ -81,8 +85,8 @@ So the conjectured value `⌈N/2⌉` is too large at every `N ≥ 7`, not only f
 | Upper bound, `N = 8` | s66lem reports a DRAT-checked SAT computation; no certificate file was found in that repository | proved without a computer search (`stabilityThreshold_eight_le`) |
 | Upper bound, `N = 10` and `N = 12` | no earlier public result found (see the search below). Later, for `N = 10`: yingchen066, pull request 1 of that repository (2026-11-28, 21:37 UTC) | **new** when this repository was published (2026-11-28, 18:10 UTC) (`stabilityThreshold_ten_le`, `stabilityThreshold_twelve_le`) |
 | Upper bound, even `N ≥ 14` | [Doooo4love](https://github.com/Doooo4love/fanelli-moscardelli-threshold) (2026-11-28) | proved independently, by a different method (`even_case`) |
-| Lower bound `⌊(N − 1)/2⌋ ≤ K(N)`, `N ≥ 7` | [yingchen066](https://github.com/yingchen066/stable-roommates-threshold-lean) (2026-11-27); also Doooo4love | **not here** |
-| `K(N)` for `N ≤ 6` | Fanelli and Moscardelli (as the later preprints report); in Lean: yingchen066 (all `N ≤ 6`), samuelburbulla (`N = 5, 6`) | not here |
+| Lower bound `⌊(N − 1)/2⌋ ≤ K(N)`, `N ≥ 7` | [yingchen066](https://github.com/yingchen066/stable-roommates-threshold-lean) (2026-11-27); also Doooo4love | proved again via Chen's `2k + 3` construction (`CompleteLower.lean`: `half_le_stabilityThreshold`, `stabilityThreshold_eq_half`) |
+| `K(N)` for `N ≤ 6` | Fanelli and Moscardelli (as the later preprints report); in Lean: yingchen066 (all `N ≤ 6`), samuelburbulla (`N = 5, 6`) | proved again (`CompleteLower.lean`: `stabilityThreshold_one`..`six`, `stabilityThreshold_eq_of_le_six`) |
 | The conjecture is false | follows from the odd case (the first three groups above) | proved again (`not_stability_threshold_tight`) |
 
 What this repository adds:
@@ -99,8 +103,11 @@ What it does not add:
   agent matched to its last choice does the work of the single agent of the odd case), Lemma E2
   with structure F+, the exchange step, Corollary V, the second matching in Lemma B, and the
   last step of Section 7.
-- The exact values use the lower bound of other authors. In Lean, the exact value is
-  `stabilityThreshold_eq_of_lower`, with the lower bound as a hypothesis.
+- The complete-graph lower bound (`N ≥ 7`, Y. Chen 2026) and the `N ≤ 6` values
+  (Fanelli–Moscardelli 2025) are not new; they are formalized here in
+  `RoommatesGraph/CompleteLower.lean` so that the exact characterization
+  `stabilityThreshold_eq` (`graphThreshold_top_eq`) for every `N ≥ 1` is self-contained inside
+  this repository (`stabilityThreshold_eq_of_lower` is also kept unchanged).
 
 **Search for earlier work.** The search covered GitHub repositories and code, the open pull
 requests of `formal-conjectures` (#8470, #8547), the Palomar registry, the `open-math-agents`
@@ -130,8 +137,8 @@ every `Δ`,
 
 `max { K(G) : G has maximum degree at most Δ } = ⌈(Δ + 1)/2⌉` (`degreeThreshold_eq`).
 
-By Part 1 the complete graph `K_{Δ+1}` has `K(K_{Δ+1}) ≤ ⌊Δ/2⌋` for `Δ ≥ 6` (with equality from
-Y. Chen's external lower bound, not built here), so it does not attain this maximum
+By Part 1 and `CompleteLower.lean`, the complete graph `K_{Δ+1}` has `K(K_{Δ+1}) = ⌊Δ/2⌋` for
+`Δ ≥ 6` (`stabilityThreshold_eq_half`), so it does not attain this maximum
 (`stabilityThreshold_lt_degreeThreshold`). The conjecture of Fanelli and Moscardelli is false on
 complete graphs, but its value `⌈(Δ + 1)/2⌉` is correct for the class of all graphs of maximum
 degree `Δ`.
@@ -150,8 +157,8 @@ Also proved in Lean:
   admitting a party-and-pads obstruction of Lemma O has at least `6k − 3` vertices
   (`card_ge_of_party_obstruction`), so `Tight.G k` is minimum-order for Lemma O.
 - **Vertex-cover bound.** Any finite graph with a vertex cover of size at most `3` satisfies
-  `K(G) ≤ 2` (`graphThreshold_le_two_of_vertexCover_le_three`; sharp at `K_5`, **COMPUTED** +
-  **EXTERNAL**).
+  `K(G) ≤ 2` (`graphThreshold_le_two_of_vertexCover_le_three`; sharp at `K_5`, **LEAN** via
+  `stabilityThreshold_five` and **COMPUTED**).
 - **Complete multipartite graphs.** Every complete `r`-partite graph (`r ≥ 3`, nonempty parts)
   with vertex cover at most `3` has `K = 2` (`graphThreshold_completeMultipartite_eq_two`), and
   every balanced complete tripartite graph `K_{t,t,t}` (`t ≥ 3`) satisfies
@@ -295,6 +302,21 @@ theorem graphThreshold_le_of_card (G : SimpleGraph α) [DecidableRel G.Adj]
 theorem graphThreshold_top (n : ℕ) :
     graphThreshold (⊤ : SimpleGraph (Fin n)) = stabilityThreshold n
 
+theorem half_le_stabilityThreshold {N : ℕ} (hN : 7 ≤ N) :
+    (N - 1) / 2 ≤ stabilityThreshold N
+
+theorem stabilityThreshold_eq_half {N : ℕ} (hN : 7 ≤ N) :
+    stabilityThreshold N = (N - 1) / 2
+
+theorem stabilityThreshold_eq_of_le_six {N : ℕ} (h1 : 1 ≤ N) (h6 : N ≤ 6) :
+    stabilityThreshold N = (N + 1) / 2
+
+theorem stabilityThreshold_eq {N : ℕ} (hN : 1 ≤ N) :
+    stabilityThreshold N = if N ≤ 6 then (N + 1) / 2 else (N - 1) / 2
+
+theorem graphThreshold_top_eq {N : ℕ} (hN : 1 ≤ N) :
+    graphThreshold (⊤ : SimpleGraph (Fin N)) = if N ≤ 6 then (N + 1) / 2 else (N - 1) / 2
+
 theorem card_ge_of_party_obstruction ... : 6 * k - 3 ≤ Fintype.card α
 
 theorem graphThreshold_le_two_of_vertexCover_le_three {α : Type*} [Fintype α]
@@ -365,15 +387,14 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 15 files and 4,722 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 16 files and 5,355 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
 
-- No person has refereed the proofs. The Lean kernel checks the formal statements above; it does
-  not check this README, and it does not check the computed data of Part 2.
-- The lower bound is not in this repository, so the exact values depend on the repositories of
-  other authors, which use other Lean versions.
+- No person has refereed the proofs. The Lean kernel checks the formal statements above (including
+  the complete exact formula `stabilityThreshold_eq` for all `N ≥ 1`); it does not check this
+  README, and it does not check the computed data of Part 2.
 - The definitions in `Upstream.lean` are restated from `formal-conjectures` (commit `f606af1`)
   for Lean 4.24. The Lean 4.33 keywords `module` and `public import` are removed; the
   declarations are otherwise the same text.
