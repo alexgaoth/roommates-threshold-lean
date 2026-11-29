@@ -6,6 +6,7 @@ is in the `bin` folder of each Lean 4 toolchain).
 
 | File | Function |
 |---|---|
+| `certify_all.py` | One-command end-to-end verifier: compiles `check_witness.c` and `lrat_check.c`, verifies all `12,111` census graphs in `data/resultsN.jsonl.gz`, all `11,859` witnesses + extra witnesses in `data/`, all `550` non-LEAN `n ≤ 7` LRAT proofs, all `7,349` `n = 8` embeddings, and all `308` non-LEAN edge-maximal `n = 8` LRAT proofs. Run: `python3 certify_all.py --jobs 4` |
 | `kg.py` | `K(G)` for one graph: SAT search for a profile with no `k`-stable matching, with optional `--k`, `--cnf`, `--lrat` (`cadical --lrat --no-binary`), and `--witness` export. `python3 kg.py K5 C7 K3,3,3` |
 | `lrat_check.c` | Independent standalone C ASCII LRAT proof checker (RUP, RAT, deletions; shares no code with CaDiCaL or `kg.py`). Build: `cc -O3 -Wall -Wextra -o lrat_check lrat_check.c`; run: `./lrat_check f.cnf f.lrat` |
 | `check_witness.c` | Independent standalone C exhaustive matching enumerator verifying stored lower-bound witness profiles (shares no code with `kg.py`). Build: `cc -O3 -Wall -Wextra -o check_witness check_witness.c`; run: `./check_witness data/r9_witnesses.txt` |
@@ -32,9 +33,10 @@ is in the `bin` folder of each Lean 4 toolchain).
 
 The full LRAT archive (~1.3 GB compressed, covering all `550` non-LEAN `n ≤ 7` upper bounds,
 all `308` non-LEAN edge-maximal `K ≤ 2` graphs on `n = 8`, and the Section 9/11 UNSAT proofs) is
-not committed to git for size reasons; any individual CNF + LRAT proof can be regenerated and
-checked directly via `python3 kg.py ... --k K --cnf out.cnf --lrat out.lrat` followed by
+not committed to git for size reasons; run `python3 certify_all.py --jobs 4` to regenerate and
+LRAT-check every census certificate end-to-end (~75 s on 4 cores), or regenerate any individual
+CNF + LRAT proof via `python3 kg.py ... --k K --cnf out.cnf --lrat out.lrat` followed by
 `./lrat_check out.cnf out.lrat`.
 
-For 7 and 8 vertices `sweep.py` uses the bound `K(G) ≤ 3`, which follows from `K(K_7) = K(K_8) = 3`
-and monotonicity (GRAPHS.md, Corollary 4).
+For 7 and 8 vertices `sweep.py` uses the bound `K(G) ≤ 3`, which follows from Part 1's upper bound
+`K(K_7) ≤ 3`, `K(K_8) ≤ 3` and monotonicity (GRAPHS.md, Corollary 4).

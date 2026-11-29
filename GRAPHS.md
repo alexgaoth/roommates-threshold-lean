@@ -1,11 +1,11 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
 Status (2026-11-29): hand proofs audited; Lean library `RoommatesGraph/` complete (15 modules,
-4,476 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+4,608 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers and a second independent
-enumeration implementation (see `tools/README.md`). Every claim below carries a label: **LEAN**,
-**HAND**, **COMPUTED**, or **SEARCH (no conclusion)**. No external human referee has reviewed
-this text.
+enumeration implementation (one-command verifier: `python3 tools/certify_all.py`). Every claim
+below carries a label: **LEAN**, **HAND**, **COMPUTED**, **EXTERNAL (not built here)**, or
+**SEARCH (no conclusion)**. No external human referee has reviewed this text.
 
 ## 0. Summary
 
@@ -30,7 +30,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-11-29 02:14 UTC):
+New in this text (prior-work novelty checked 2026-11-29 04:06 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -63,7 +63,10 @@ and the counting argument of Lemma O are from Y. Chen's proof for complete graph
 
 `rank_i(j)` is the rank of the neighbour `j` for agent `i`; `rank_i(i) = d_i + 1`. A matching `μ`
 is an involution with `μ(i) = i` (single) or `μ(i)` adjacent to `i`. The edge `{i, j}` k-blocks
-`μ` when `μ(i) ≠ j`, `rank_i(j) + k ≤ rank_i(μ(i))` and `rank_j(i) + k ≤ rank_j(μ(j))`.
+`μ` when `μ(i) ≠ j`, `rank_i(j) + k ≤ rank_i(μ(i))` and `rank_j(i) + k ≤ rank_j(μ(j))`. By
+convention, `K(G) = graphThreshold G` is the least `k ≥ 1` such that every strict profile on `G`
+admits a `k`-stable matching (so `K(G) ≥ 1` even on edgeless or empty graphs, matching
+`stabilityThreshold`).
 
 ## 2. Theorem 1 (degree bound; known)
 
@@ -148,15 +151,17 @@ each `Δ ≥ 0`.
 there is nothing to prove. If `k ≥ 1`, `T_k` has maximum degree `2k ≤ Δ` and a profile with no
 `k`-stable matching, so `D(Δ) ≥ k + 1 = ⌈(Δ + 1)/2⌉`. ∎
 
-**Corollary (complete graphs are not extremal).** For `Δ ≥ 6`,
-`K(K_{Δ+1}) = ⌊Δ/2⌋ < ⌈(Δ + 1)/2⌉ = D(Δ)`.
+**Corollary (complete graphs are not extremal) [LEAN + HAND].** For `Δ ≥ 6`,
+`K(K_{Δ+1}) ≤ ⌊Δ/2⌋ < ⌈(Δ + 1)/2⌉ = D(Δ)` (from Part 1's upper bound `stabilityThreshold_le_half`
+and Theorem 2; equality `K(K_{Δ+1}) = ⌊Δ/2⌋` uses the external lower bound of Y. Chen, not built
+here).
 
-Checks by computer (`Roommates/graphs/tight2.py`, exhaustive search over all matchings): for
+Checks by computer (`tools/tight2.py`, exhaustive search over all matchings): for
 `k = 1, 2, 3, 4` the profile has no `k`-stable matching and has a `(k + 1)`-stable matching.
 
 ## 5. Theorem 3 (monotonicity)
 
-**Theorem 3.** Let `H` be a subgraph of `G` (some edges and vertices deleted). Then
+**Theorem 3 [LEAN + HAND].** Let `H` be a subgraph of `G` (some edges and vertices deleted). Then
 `K(H) ≤ K(G)`.
 
 *Proof.* It is sufficient to show: if a profile `P` on `H` has no `k`-stable matching, some
@@ -170,8 +175,10 @@ in `P`, and in `P'` the agent `i` is single (rank `d_i(G) + 1 ≥ d_i(H) + 1`) o
 neighbour (rank `≥ d_i(H) + 1`). Also `μ(i) ≠ j`, because `{i, j}` is an edge of `H` and
 `μ'(i) ≠ j`. So `{i, j}` k-blocks `μ` in `P'`. ∎
 
-The Lean proof has two parts: the same vertex set (`GraphBound.mono`) and a bijection of the
-vertex sets (`GraphBound.of_equiv`). These are sufficient for Corollary 4.
+The Lean proof covers general subgraph embeddings (both edge and vertex deletion) via an injective
+adjacency-preserving map `f : α → β` (`GraphBound.of_injective` in `Mono.lean`,
+`graphThreshold_le_of_injective` in `Main.lean`), as well as the spanning-subgraph special case
+(`GraphBound.mono`, `graphThreshold_mono`) and isomorphism transport (`GraphBound.of_equiv`).
 
 **Corollary 4.** (a) Each graph with `n ≥ 7` vertices has `K(G) ≤ ⌊(n − 1)/2⌋`. (b) If a
 profile on a graph has no `k`-stable matching and `k ≥ 3`, the graph has at least `2k + 3`
@@ -187,7 +194,7 @@ Thus the complete-graph theorem gives the smallest possible order of a graph of 
 
 - `k = 3`: sharp [**COMPUTED** + **LEAN**]. Each of the four 6-regular graphs with 9 vertices
   has a profile with no 3-stable matching (lower bounds in `tools/data/r9_witnesses.txt`, all 4
-  verified by independent C checker `tools/check_witness.c`, 4,497 matchings checked; upper bound `K ≤ 4`
+  verified by independent C checker `check_witness`, 4,497 matchings checked; upper bound `K ≤ 4`
   is **LEAN** via Theorem 1 and Corollary 4). Example on `K_{3,3,3}` with parts `{0,1,2}`,
   `{3,4,5}`, `{6,7,8}`:
   `0: 3 7 6 8 4 5; 1: 7 3 4 5 6 8; 2: 4 7 5 8 3 6; 3: 0 8 6 7 2 1; 4: 8 0 7 2 6 1;`
@@ -198,23 +205,25 @@ Thus the complete-graph theorem gives the smallest possible order of a graph of 
 ## 6. Data: all connected graphs with at most 8 vertices [COMPUTED + LEAN]
 
 Programs: `tools/gen.py`, `kg.py`, `sweep.py`, `mono.py`, and independent verification
-tools `tools/check_witness.c`, `tools/lrat_check.c`, `tools/mono_indep.py`.
+tools `tools/check_witness.c`, `tools/lrat_check.c`, `tools/mono_indep.py`, and
+`tools/certify_all.py` (one-command end-to-end certificate verifier reading
+`tools/data/resultsN.jsonl.gz`).
 
 Certification of all `12,111` connected graphs on `3 ≤ n ≤ 8`:
-- *Enumeration & non-isomorphism*: independently confirmed by `tools/mono_indep.py` (Weisfeiler–Lehman
-  canonical signatures; counts `2, 6, 21, 112, 853, 11,117` match OEIS A001349).
+- *Enumeration & non-isomorphism*: independently confirmed by `tools/mono_indep.py`
+  (Weisfeiler–Lehman canonical signatures; counts `2, 6, 21, 112, 853, 11,117` match OEIS A001349).
 - *Lower bounds (`K ≥ 2` and `K = 3`)*: all `11,859` witnesses (`924` on `n ≤ 7`, `51,508`
-  matchings; `10,935` on `n = 8`, `1,505,415` matchings; profiles stored in
-  `tools/data/results*.jsonl.gz`) verified by independent C checker `tools/check_witness.c`.
+  matchings; `10,935` on `n = 8`, `1,505,415` matchings) verified by independent C checker
+  `tools/check_witness.c` (via `python3 tools/certify_all.py`).
 - *Upper bounds*: all `3,730` `K = 3` graphs are **LEAN** (Theorem 1 / Corollary 4); all `252`
   bipartite `K = 1` graphs are **LEAN** (`RoommatesGraph/Bipartite.lean`, plus 70 direct LRAT
   proofs on `n ≤ 7` and 182 verified 2-colorings on `n = 8`); on `n ≤ 7`, the `780` `K = 2`
   graphs split into `300` **LEAN** (`Δ ≤ 3` or `τ ≤ 3`) and `480` direct CNF + CaDiCaL LRAT
   proofs verified by `tools/lrat_check.c`; on `n = 8`, all `7,349` `K = 2` graphs are explicitly
-  embedded (independently verified by `tools/mono_indep.py`) into the `309` edge-maximal `K ≤ 2`
-  graphs on 8 vertices (`1` **LEAN** with `τ = 3`, and `308` direct CNF + CaDiCaL LRAT proofs
-  verified by `tools/lrat_check.c`, combined with **LEAN** `graphThreshold_mono` and
-  `GraphBound.of_equiv`).
+  embedded (independently verified by `tools/mono_indep.py` and `tools/certify_all.py`) into the
+  `309` edge-maximal `K ≤ 2` graphs on 8 vertices (`1` **LEAN** with `τ = 3`, and `308` direct
+  CNF + CaDiCaL LRAT proofs verified by `tools/lrat_check.c`, combined with **LEAN**
+  `graphThreshold_mono` / `graphThreshold_le_of_injective`).
 
 | Vertices | Connected graphs | `K = 1` | `K = 2` | `K = 3` |
 |---|---|---|---|---|
@@ -225,7 +234,8 @@ Certification of all `12,111` connected graphs on `3 ≤ n ≤ 8`:
 | 7 | 853 | 44 | 671 | 138 |
 | 8 | 11,117 | 182 | 7,349 | 3,586 |
 
-For 7 and 8 vertices the search used `K(G) ≤ 3` (Corollary 4 with `K(K_7) = K(K_8) = 3`).
+For 7 and 8 vertices the search used `K(G) ≤ 3` (Corollary 4, from Part 1's upper bound
+`K(K_7) ≤ 3`, `K(K_8) ≤ 3` and Theorem 3).
 
 Observations:
 
@@ -233,25 +243,32 @@ Observations:
 - No violation of monotonicity (deletion of one edge or one vertex) for the graphs with at most
   8 vertices. (This is a check of Theorem 3, not a part of its proof.)
 - The graphs with `K = 3` that are minimal under deletion of edges and vertices, up to 8
-  vertices: `K_5`, 28 graphs with 7 vertices (13 or 14 edges) and 16 graphs with 8 vertices
-  (12 of them have a vertex of degree 1). 17 graphs with 7 vertices and `K = 3` have no
-  4-clique. A simple description of the graphs with `K ≤ 2` is not known.
+  vertices: `K_5`, 28 graphs with 7 vertices (5 with 13 edges, 23 with 14 edges; 6 are
+  `K_4`-free) and 16 graphs with 8 vertices (12 of them have a vertex of degree 1). Across all
+  138 graphs with 7 vertices and `K = 3`, 17 have no 4-clique. A simple description of the graphs
+  with `K ≤ 2` is not known.
 - Of the two 4-regular graphs with 7 vertices, the complement of `C_7` has `K = 3` and the
   complement of `C_3 + C_4` has `K = 2`.
 
 ## 7. Open questions
 
-1. Which graphs have `K(G) ≤ 2`? (Monotone property; the minimal excluded graphs up to 7
-   vertices are in the data.)
+1. Which graphs have `K(G) ≤ 2`? (Monotone property; all 45 minimal excluded graphs up to 8
+   vertices are in the certified dataset, and Theorems 5 and 8 plus the two conjectures in
+   Section 12 give partial structure.)
 2. For each `k ≥ 4`, is there a graph with `2k + 3` vertices, maximum degree `2k`, and
-   `K = k + 1`?
-3. `K` for the complete multipartite graphs. Known here: `K(K_{2,2,2}) = 2`, `K(K_{3,3,3}) = 4`.
+   `K = k + 1`? (See Section 9 for Theorem 4's `6k − 3` barrier under Lemma O and the exact
+   enumeration of all 253 edge-maximal `(n = 11, Δ ≤ 8)` graphs.)
+3. `K` for the complete multipartite graphs. Proved in Section 11: `K(K_{a_1,…,a_r}) = 2`
+   whenever `r ≥ 3`, `a_i ≥ 1`, and cover `≤ 3` (Theorem 6); `t ≤ K(K_{t,t,t}) ≤ t + 1` for
+   `t ≥ 3` (Theorem 7); plus exact certified values `K(K_{2,2,2}) = 2`, `K(K_{3,3,3}) = 4`,
+   `K(K_{2,2,2,3}) = 4`, and `K = 3` on eight 3- to 5-partite graphs. Open: close
+   `K(K_{4,4,4}) ∈ {4, 5}` and determine `K(K_{t,…,t})` for `r ≥ 4`.
 4. Convergence (Fanelli–Moscardelli, Section 5): for which `k` does each sequence of
    `k`-blocking moves stop, as a function of the graph?
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (15 modules, 4,476 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (15 modules, 4,608 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -262,14 +279,14 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Bipartite (`K = 1`) | `Bipartite` | `graphBound_one_of_bipartite`, `graphThreshold_eq_one_of_bipartite` |
 | Lemma O | `Obstruction` | `not_isKStable_of_party` |
 | Section 4 | `Tight`, `TightStable` | `Tight.G`, `Tight.profile`, `Tight.degree_eq`, `Tight.no_stable` |
-| Theorem 3 | `Mono`, `Transport` | `GraphBound.mono`, `GraphBound.of_equiv` |
+| Theorem 3 | `Mono`, `Transport`, `Main` | `GraphBound.mono`, `GraphBound.of_equiv`, `GraphBound.of_injective`, `graphThreshold_mono`, `graphThreshold_le_of_injective` |
 | Complete graphs | `Complete` | `graphThreshold_top`, `graphBound_top` |
-| Corollary 4 | `Card` | `graphBound_of_card`, `card_ge_of_no_stable` |
+| Corollary 4 | `Card`, `Main` | `graphBound_of_card`, `graphThreshold_le_of_card`, `card_ge_of_no_stable` |
 | Theorem 4 | `ObstructionMin` | `card_ge_of_party_obstruction` |
 | Theorem 5 | `VertexCover` | `graphBound_two_of_vertexCover_le_three`, `graphThreshold_le_two_of_vertexCover_le_three` |
 | Theorems 6–7 | `Multipartite` | `two_le_graphThreshold_of_triangle`, `graphThreshold_completeMultipartite_eq_two`, `completeTripartite_degree`, `graphThreshold_completeTripartite_le`, `graphThreshold_completeTripartite_ge` |
 | Theorem 8 | `TwoHighDeg` | `graphBound_of_two_high_degree`, `graphThreshold_le_of_two_high_degree` |
-| End statements | `Main` | `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
+| End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
 theorem Roommates.degreeThreshold_eq (Δ : ℕ) : degreeThreshold Δ = (Δ + 2) / 2
@@ -314,7 +331,7 @@ Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruct
 **Partial/negative findings for `k = 4`, `Δ ≤ 8`, `n < 21`:**
 
 - **[COMPUTED]** At `k = 3`, `n = 9 < 15 = 6(3) − 3`, all four 6-regular witnesses
-  (`tools/data/r9_witnesses.txt`, verified by `tools/check_witness.c`) consist of a cyclic 3-party plus 3 mate
+  (`tools/data/r9_witnesses.txt`, verified by `check_witness`) consist of a cyclic 3-party plus 3 mate
   pairs in which exactly 3 pad-to-party edges lie at rank `≤ 3` and 0 mutual non-mate pad–pad
   edges lie in both pads' top 3, violating (L).
 - **[HAND]** At `k = 4`, `n = 11 = 2k + 3`, in any 8-regular graph with a triangle party `B`
@@ -322,14 +339,14 @@ Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruct
   neighbours in `M`, so `|E(B, M)| = 18` and `|E(M, M) \ mates| = (64 − 18)/2 − 4 = 19`. Since
   the 8 pads have `8 × 3 = 24` non-mate rank-`{2, 3, 4}` slots, at least `24 − 19 = 5` slots must
   either go to `B` or create mutual top-4 pad–pad pairs (in either case violating (L)).
-- **[COMPUTED]** Fixed-shape LRAT proofs (all 8 CNFs + CaDiCaL LRAT proofs verified by `tools/lrat_check.c`):
+- **[COMPUTED]** Fixed-shape LRAT proofs (all verified by `tools/lrat_check.c`):
   on each of the six 8-regular graphs on 11 vertices (`K_{11}` minus `C_{11}`, `C_8+C_3`,
   `C_7+C_4`, `C_6+C_5`, `C_5+C_3+C_3`, `C_4+C_4+C_3`), one specific fixed cyclic 3-party plus one
   specific fixed 4-mate pairing is UNSAT at `k = 4`; on `K_{11} − (C_5+C_6)` and
   `K_{11} − (C_5+C_3+C_3)`, the fixed cyclic 5-party `[0, 2, 4, 1, 3]` (with no mates fixed) is
   UNSAT at `k = 4`. These proofs rule out only those fixed placements, not all profiles.
 - **[COMPUTED + LEAN]** Exact enumeration of edge-maximal `(n = 11, Δ ≤ 8)` graphs
-  (`tools/enum_n11_max.py`, cross-checked on `c = 3..8` against `results3..8.jsonl`:
+  (`tools/enum_n11_max.py`, cross-checked on `c = 3..8` against `tools/data/results3..8.jsonl.gz`:
   `1, 1, 3, 4, 10, 18`): a graph `G` on 11 vertices is edge-maximal with `Δ(G) ≤ 8` iff its
   complement `H = K_{11} − G` is edge-minimal with `δ(H) ≥ 2` (every edge of `H` meets a
   degree-2 vertex). There are exactly `253` such graphs: `6` 8-regular (`m(G) = 44`), `246`
@@ -377,10 +394,11 @@ inside `S' ∪ I'`.
      unmatched). If `ν` is `2`-stable, we are done.
   4. Otherwise some edge `{x, w}` (`x ∈ {b, c}`, `w ∈ I'`) `2`-blocks `ν`. Let `y` be the other
      vertex of `{b, c}`. Since `w` is unmatched in `ν` and `d_G(w) ≤ 3`, `rank_w(w) ≤ 4`, so
-     `rank_w(x) + 2 ≤ 4` gives `rank_w(x) ≤ 2`. Also `rank_x(w) + 2 ≤ rank_x(y) < rank_x(μ_1(x))`.
-     Since `rank_w(x) < rank_w(w)` and `rank_x(w) < rank_x(μ'(x))`, `1`-stability of `μ'` in
-     `G[S', I']` forces `w` to be matched in `μ'` to a vertex of `S'` other than `x`, hence
-     `w = μ'(y)`.
+     `rank_w(x) + 2 ≤ rank_w(w) ≤ 4` gives `rank_w(x) ≤ 2` and `rank_w(x) + 1 < rank_w(w)`.
+     Also `rank_x(w) + 2 ≤ rank_x(y) < rank_x(μ_1(x)) = rank_x(μ'(x))`, which forces `μ'(x) ≠ w`
+     and `rank_x(w) + 1 ≤ rank_x(μ'(x))`. If `w` were unmatched in `μ'`, then `{x, w}` would
+     `1`-block `μ'` in `G[S', I']`, contradicting `1`-stability of `μ'`. Thus `w` is matched in
+     `μ'` to a vertex of `S'` other than `x`, hence `w = μ'(y)`.
   5. Extend `μ_0` by `{x, w}` and `{y, v}` (where `v` is `y`'s best neighbour in `I' \ {w}`, if
      any) to a matching `σ`. Check every edge inside `S' ∪ I'`:
      - `{x, y}`: `rank_x(w) < rank_x(y)`, so `x` prefers `w` to `y`.
@@ -440,7 +458,8 @@ the Lemma with `B = ∅`. Now assume `S = {a, b, c}` with `a, b, c` distinct.
       `2`-stable. ∎
 
 **Sharpness and `n ≤ 8` data [COMPUTED (`mono_indep.py`) + LEAN]:** Theorem 5 is sharp because
-`K_5` (**LEAN**) and `K_{1,3,3}` (**COMPUTED** + **LEAN**) have `τ = 4` and `K = 3`. Across all
+`K_5` (**COMPUTED** in `tools/data/results5.jsonl.gz` + **EXTERNAL** Fanelli–Moscardelli / `yingchen066`) and
+`K_{1,3,3}` (**COMPUTED** + **LEAN** upper bound) have `τ = 4` and `K = 3`. Across all
 `12,111` connected graphs on `3 ≤ n ≤ 8` vertices (verified independently by `mono_indep.py`):
 - `τ = 1`: 6 graphs (`K = 1`: 6, `K = 2`: 0, `K = 3`: 0).
 - `τ = 2`: 71 graphs (`K = 1`: 37, `K = 2`: 34, `K = 3`: 0).
@@ -517,13 +536,15 @@ Lean: `RoommatesGraph/Multipartite.lean` (`Roommates.graphThreshold_completeMult
 **Additional computed complete multipartite values (witnesses in `tools/data/sec11_witnesses.txt`):**
 - **[LEAN]** `K(K_{1,1,m}) = K(K_{1,2,m}) = K(K_{1,1,1,m}) = 2` for all `m ≥ 1` (Theorem 6).
 - **[COMPUTED + LEAN]** `K(K_{1,3,3}) = K(K_{2,2,3}) = 3` (`k = 2` witnesses verified by
-  `tools/check_witness.c` in `tools/data/sec11_witnesses.txt`; `K ≤ 3` is **LEAN** by Corollary 4).
+  `check_witness` in `tools/data/sec11_witnesses.txt`; `K ≤ 3` is **LEAN** by Corollary 4).
 - **[COMPUTED]** `K(K_{1,3,5}) = K(K_{2,2,5}) = K(K_{2,3,4}) = 3` (`k = 2` witnesses verified by
-  `tools/check_witness.c`; `k = 3` upper bounds verified by plain-CNF CaDiCaL LRAT + `tools/lrat_check.c`).
+  `check_witness` in `tools/data/sec11_witnesses.txt`; `k = 3` upper bounds verified by plain-CNF
+  CaDiCaL LRAT + `./lrat_check`).
 - **[COMPUTED]** `K(K_{1,1,1,1,5}) = K(K_{1,3,6}) = K(K_{2,2,6}) = 3` (`k = 2` witnesses verified
-  by `tools/check_witness.c`; `k = 3` upper bounds verified by CaDiCaL LRAT + `tools/lrat_check.c` with sound
-  twin-automorphism symmetry breaking ordering vertex `0`'s list on the last independent part).
-- **[COMPUTED + LEAN]** `K(K_{2,2,2,3}) = 4` (`k = 3` witness verified by `tools/check_witness.c` in
+  by `check_witness` in `tools/data/sec11_witnesses.txt`; `k = 3` upper bounds verified by CaDiCaL
+  LRAT + `./lrat_check` with sound twin-automorphism symmetry breaking ordering vertex `0`'s list
+  on the last independent part).
+- **[COMPUTED + LEAN]** `K(K_{2,2,2,3}) = 4` (`k = 3` witness verified by `check_witness` in
   `tools/data/sec11_witnesses.txt`; `K ≤ 4` is **LEAN** by Theorem 1 for `Δ = 7`).
 - **[LEAN + SEARCH (no conclusion)]** `K(K_{4,4,4}) ∈ {4, 5}` (**LEAN**, Theorem 7); `gls.c` at
   `k = 4` found `best_cost = 14` (**SEARCH (no conclusion)**).
@@ -566,7 +587,7 @@ Lean: `RoommatesGraph/TwoHighDeg.lean` (`Roommates.graphBound_of_two_high_degree
 - At `k = 2`, the `9`-vertex graph with triangle `{0, 1, 2}` of degree `6`, six vertices `{3,…,8}`
   of degree `3` (edges `0-{3,4,5,6}`, `1-{3,4,7,8}`, `2-{5,6,7,8}`, plus matching
   `3-5, 4-7, 6-8`) has `K ≥ 3` (**COMPUTED**, `tools/data/sharp_twohighdeg_k2.wit`, 294 matchings
-  verified by `tools/check_witness.c`). Across all `12,111` connected graphs on `n ≤ 8`, `0` graphs with
+  verified by `./check_witness`). Across all `12,111` connected graphs on `n ≤ 8`, `0` graphs with
   `≤ 3` vertices of degree `≥ 4` have `K = 3`, so `n = 9` is the minimum order for sharpness at
   `k = 2`. This also refutes the natural relaxation of Theorem 5 (`τ(G) ≤ 3`) to
   `|{v : d_G(v) ≥ 4}| ≤ 3`, demonstrating that patterns holding for all `n ≤ 8` can fail at `n = 9`.
