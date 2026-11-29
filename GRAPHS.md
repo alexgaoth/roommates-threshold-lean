@@ -1,7 +1,11 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-11-29): hand proofs complete. Lean proofs complete: library `RoommatesGraph/` (13
-modules, 3,533 lines, standard axioms only; see Section 8). No person has refereed this text.
+Status (2026-11-29): hand proofs audited; Lean library `RoommatesGraph/` complete (15 modules,
+4,476 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+computed results certified by independent C witness/LRAT checkers and a second independent
+enumeration implementation (see `tools/README.md`). Every claim below carries a label: **LEAN**,
+**HAND**, **COMPUTED**, or **SEARCH (no conclusion)**. No external human referee has reviewed
+this text.
 
 ## 0. Summary
 
@@ -16,37 +20,38 @@ Known before this text:
 
 - `K(G) ≤ ⌈(Δ + 1)/2⌉`, `Δ` = maximum degree (Fanelli–Moscardelli, Theorem 1; static form:
   Y. Chen, preprint 2026, doi:10.5281/zenodo.24593322, "General Graph Degree Bound").
-- `K(G) = 1` if and only if `G` is bipartite (Abeledo and Isaak, Math. Social Sci. 22, 1991).
+- `K(G) = 1` if and only if `G` is bipartite (Gale and Shapley, 1962; Abeledo and Isaak, Math.
+  Social Sci. 22, 1991). The bipartite sufficiency `K(G) = 1` is formalized here in
+  `RoommatesGraph/Bipartite.lean` (**LEAN**).
 - `K = 2` for odd cycles (Chen).
 - Complete graphs: `K(K_N) = ⌈N/2⌉` for `N ≤ 6` and `⌊(N − 1)/2⌋` for `N ≥ 7` (five groups,
-  November 2026; see [README.md](README.md)). Thus `K_{Δ+1}` attains
+  November 2026; see the README of `alexgaoth/roommates-threshold-lean`). Thus `K_{Δ+1}` attains
   the degree bound only for `Δ ≤ 5`.
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text:
+New in this text (prior-work novelty checked 2026-11-29 02:14 UTC):
 
-1. **Theorem 2 (the degree bound is attained for every degree).** For each `k ≥ 1` there is a
-   `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable matching.
-   Thus, for each `Δ ≥ 0`,
+1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
+   there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
+   matching. Thus, for each `Δ ≥ 0`,
    `max { K(G) : G has maximum degree at most Δ } = ⌈(Δ + 1)/2⌉`.
    For `Δ ≥ 6` the complete graph `K_{Δ+1}` does not attain this maximum.
-2. **Theorem 3 (monotonicity).** If `H` is a subgraph of `G`, then `K(H) ≤ K(G)`.
-3. **Corollary 4.** Each graph with `n ≥ 7` vertices has `K(G) ≤ ⌊(n − 1)/2⌋`. A profile with no
-   `k`-stable matching, `k ≥ 3`, has at least `2k + 3` agents. For `k = 3` this is sharp
-   (`K_{3,3,3}`, by computer).
-4. **Theorem 5 (minimum order for Lemma O).** Any graph of maximum degree at most `2k` (`k ≥ 1`)
-   admitting a party-and-pads obstruction of Lemma O has at least `6k − 3` vertices; `T_k` is
-   minimum-order for Lemma O.
-5. **Theorem 6 (vertex cover at most 3).** If `G` has a vertex cover of size at most `3`, then
-   `K(G) ≤ 2` (sharp at `K_5`, which has vertex cover `4` and `K = 3`).
-6. **Theorem 7 (complete multipartite graphs with cover at most 3).** If `r ≥ 3`, every part is
-   nonempty, and all parts except one have total size at most `3`, then `K(K_{a_1, …, a_r}) = 2`
-   (in particular `K(K_{1,1,m}) = K(K_{1,2,m}) = K(K_{1,1,1,m}) = 2` for all `m ≥ 1`).
-7. **Theorem 8 (balanced complete tripartite graphs).** For every `t ≥ 3`,
-   `t ≤ K(K_{t,t,t}) ≤ t + 1`.
-8. **Data.** `K(G)` for each connected graph with at most 8 vertices (12,111 graphs), plus
-   computed values for additional complete multipartite and 8-regular graphs.
+2. **Theorem 3 (monotonicity) [LEAN + HAND].** If `H` is a subgraph of `G`, then `K(H) ≤ K(G)`.
+3. **Corollary 4 [LEAN + HAND].** Each graph with `n ≥ 7` vertices has `K(G) ≤ ⌊(n − 1)/2⌋`. A
+   profile with no `k`-stable matching, `k ≥ 3`, has at least `2k + 3` agents. For `k = 3` this is
+   sharp (`K_{3,3,3}` and the other three 6-regular 9-vertex graphs, **COMPUTED** + **LEAN**).
+4. **Theorem 4 (minimum order of Lemma O obstructions) [LEAN + HAND].** Every graph of maximum
+   degree `≤ 2k` (`k ≥ 1`) admitting a Lemma O obstruction has at least `6k − 3` vertices.
+5. **Theorem 5 (vertex cover at most 3) [LEAN + HAND].** `τ(G) ≤ 3 ⇒ K(G) ≤ 2` (sharp at `K_5`).
+6. **Theorems 6 and 7 (complete multipartite graphs) [LEAN + HAND].** `K(K_{a_1,…,a_r}) = 2`
+   whenever `r ≥ 3`, `a_i ≥ 1`, and cover `≤ 3`; and `t ≤ K(K_{t,t,t}) ≤ t + 1` for all `t ≥ 3`.
+7. **Theorem 8 (at most two high-degree vertices) [LEAN + HAND].** For every `k ≥ 1`, if at most
+   two vertices of `G` have degree `≥ 2k`, then `K(G) ≤ k` (generalizing Theorem 1 from `0` to `2`
+   unrestricted vertices; sharp at 3 vertices for `k = 1` [**LEAN**] and `k = 2` [**COMPUTED**]).
+8. **Certified data [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
+   `3 ≤ n ≤ 8` vertices, independently verified with `check_witness`, `lrat_check`, `Bipartite.lean`,
+   and `mono_indep.py`.
 
 Credits for the method: the obstruction (an odd cyclic party, with pads between its agents) is
 from Fanelli and Moscardelli (Theorem 3). The party of three agents, the pads in pairs of mates
@@ -72,8 +77,9 @@ good matching `μ` with the largest number of matched agents. A matched agent ga
 
 ## 3. Lemma O (obstruction)
 
-**Lemma O.** Let `k ≥ 1`. Let `b_0, b_1, b_2` be three agents (the *party*) and let all other
-agents that we use be *pads*, with a map `mate` on the pads. Assume:
+**Lemma O [LEAN + HAND].** Let `k ≥ 1`. Let `b_0, b_1, b_2` be three **pairwise distinct** agents
+(the *party*) and let `M` be a set of agents disjoint from `{b_0, b_1, b_2}` (the *pads*), with a
+map `mate : M → M`. Assume:
 
 - (B1) `b_r` and `b_{r+1}` are adjacent (indices mod 3); `rank_{b_r}(b_{r+1}) + k ≤
   rank_{b_r}(b_{r+2})` and `rank_{b_r}(b_{r+2}) + k ≤ rank_{b_r}(b_r)`.
@@ -145,7 +151,7 @@ there is nothing to prove. If `k ≥ 1`, `T_k` has maximum degree `2k ≤ Δ` an
 **Corollary (complete graphs are not extremal).** For `Δ ≥ 6`,
 `K(K_{Δ+1}) = ⌊Δ/2⌋ < ⌈(Δ + 1)/2⌉ = D(Δ)`.
 
-Checks by computer (`tools/tight2.py`, exhaustive search over all matchings): for
+Checks by computer (`Roommates/graphs/tight2.py`, exhaustive search over all matchings): for
 `k = 1, 2, 3, 4` the profile has no `k`-stable matching and has a `(k + 1)`-stable matching.
 
 ## 5. Theorem 3 (monotonicity)
@@ -179,18 +185,36 @@ vertices.
 Thus the complete-graph theorem gives the smallest possible order of a graph of maximum degree
 `2k` that attains the degree bound: at least `2k + 3` vertices for `k ≥ 3`.
 
-- `k = 3`: sharp. Each of the four 6-regular graphs with 9 vertices has a profile with no
-  3-stable matching (SAT, then exhaustive check). Example on `K_{3,3,3}` with parts `{0,1,2}`,
+- `k = 3`: sharp [**COMPUTED** + **LEAN**]. Each of the four 6-regular graphs with 9 vertices
+  has a profile with no 3-stable matching (lower bounds in `tools/data/r9_witnesses.txt`, all 4
+  verified by independent C checker `tools/check_witness.c`, 4,497 matchings checked; upper bound `K ≤ 4`
+  is **LEAN** via Theorem 1 and Corollary 4). Example on `K_{3,3,3}` with parts `{0,1,2}`,
   `{3,4,5}`, `{6,7,8}`:
   `0: 3 7 6 8 4 5; 1: 7 3 4 5 6 8; 2: 4 7 5 8 3 6; 3: 0 8 6 7 2 1; 4: 8 0 7 2 6 1;`
   `5: 6 1 0 2 7 8; 6: 5 1 2 0 3 4; 7: 1 5 3 4 2 0; 8: 2 0 1 4 5 3`.
 - `k = 1, 2`: the smallest examples are `K_3` and `K_5` (fewer than `2k + 3` vertices).
 - `k ≥ 4`: open. `T_k` has `6k − 3` vertices.
 
-## 6. Data: all connected graphs with at most 8 vertices
+## 6. Data: all connected graphs with at most 8 vertices [COMPUTED + LEAN]
 
-Programs (folder `tools/`): `gen.py` (graphs up to isomorphism), `kg.py` (SAT encoding with
-CaDiCaL; each SAT answer is checked again by exhaustive search), `sweep.py`, `mono.py`.
+Programs: `tools/gen.py`, `kg.py`, `sweep.py`, `mono.py`, and independent verification
+tools `tools/check_witness.c`, `tools/lrat_check.c`, `tools/mono_indep.py`.
+
+Certification of all `12,111` connected graphs on `3 ≤ n ≤ 8`:
+- *Enumeration & non-isomorphism*: independently confirmed by `tools/mono_indep.py` (Weisfeiler–Lehman
+  canonical signatures; counts `2, 6, 21, 112, 853, 11,117` match OEIS A001349).
+- *Lower bounds (`K ≥ 2` and `K = 3`)*: all `11,859` witnesses (`924` on `n ≤ 7`, `51,508`
+  matchings; `10,935` on `n = 8`, `1,505,415` matchings; profiles stored in
+  `tools/data/results*.jsonl.gz`) verified by independent C checker `tools/check_witness.c`.
+- *Upper bounds*: all `3,730` `K = 3` graphs are **LEAN** (Theorem 1 / Corollary 4); all `252`
+  bipartite `K = 1` graphs are **LEAN** (`RoommatesGraph/Bipartite.lean`, plus 70 direct LRAT
+  proofs on `n ≤ 7` and 182 verified 2-colorings on `n = 8`); on `n ≤ 7`, the `780` `K = 2`
+  graphs split into `300` **LEAN** (`Δ ≤ 3` or `τ ≤ 3`) and `480` direct CNF + CaDiCaL LRAT
+  proofs verified by `tools/lrat_check.c`; on `n = 8`, all `7,349` `K = 2` graphs are explicitly
+  embedded (independently verified by `tools/mono_indep.py`) into the `309` edge-maximal `K ≤ 2`
+  graphs on 8 vertices (`1` **LEAN** with `τ = 3`, and `308` direct CNF + CaDiCaL LRAT proofs
+  verified by `tools/lrat_check.c`, combined with **LEAN** `graphThreshold_mono` and
+  `GraphBound.of_equiv`).
 
 | Vertices | Connected graphs | `K = 1` | `K = 2` | `K = 3` |
 |---|---|---|---|---|
@@ -227,21 +251,25 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (Lean 4.24.0, Mathlib `v4.24.0`), on top of `RoommatesEven/` ([PROOF.md](PROOF.md)).
+Library `RoommatesGraph/` (15 modules, 4,476 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+`RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
+only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
 | This text | Module | Declarations |
 |---|---|---|
 | Section 1 | `Defs` | `GraphProfile`, `GraphBound`, `graphThreshold`, `DegreeBound`, `degreeThreshold` |
 | Theorem 1 | `Upper` | `exists_isKStable_of_rank_self_le` |
+| Bipartite (`K = 1`) | `Bipartite` | `graphBound_one_of_bipartite`, `graphThreshold_eq_one_of_bipartite` |
 | Lemma O | `Obstruction` | `not_isKStable_of_party` |
 | Section 4 | `Tight`, `TightStable` | `Tight.G`, `Tight.profile`, `Tight.degree_eq`, `Tight.no_stable` |
 | Theorem 3 | `Mono`, `Transport` | `GraphBound.mono`, `GraphBound.of_equiv` |
 | Complete graphs | `Complete` | `graphThreshold_top`, `graphBound_top` |
 | Corollary 4 | `Card` | `graphBound_of_card`, `card_ge_of_no_stable` |
-| Section 9 (Theorem 5) | `ObstructionMin` | `card_ge_of_party_obstruction` |
-| Section 10 (Theorem 6) | `VertexCover` | `graphBound_two_of_vertexCover_le_three`, `graphThreshold_le_two_of_vertexCover_le_three` |
-| Section 11 (Theorems 7–8) | `Multipartite` | `two_le_graphThreshold_of_triangle`, `graphThreshold_completeMultipartite_eq_two`, `completeTripartite_degree`, `graphThreshold_completeTripartite_le`, `graphThreshold_completeTripartite_ge` |
-| End statements | `Main` | `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
+| Theorem 4 | `ObstructionMin` | `card_ge_of_party_obstruction` |
+| Theorem 5 | `VertexCover` | `graphBound_two_of_vertexCover_le_three`, `graphThreshold_le_two_of_vertexCover_le_three` |
+| Theorems 6–7 | `Multipartite` | `two_le_graphThreshold_of_triangle`, `graphThreshold_completeMultipartite_eq_two`, `completeTripartite_degree`, `graphThreshold_completeTripartite_le`, `graphThreshold_completeTripartite_ge` |
+| Theorem 8 | `TwoHighDeg` | `graphBound_of_two_high_degree`, `graphThreshold_le_of_two_high_degree` |
+| End statements | `Main` | `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
 theorem Roommates.degreeThreshold_eq (Δ : ℕ) : degreeThreshold Δ = (Δ + 2) / 2
@@ -250,9 +278,9 @@ theorem Roommates.stabilityThreshold_lt_degreeThreshold {Δ : ℕ} (hΔ : 6 ≤ 
     stabilityThreshold (Δ + 1) < degreeThreshold Δ
 ```
 
-## 9. Minimum vertex count of Lemma O obstructions
+## 9. Minimum vertex count of Lemma O obstructions and search at `k = 4` (T3)
 
-**Theorem 5 (minimum order for Lemma O).** Let `k ≥ 1`, let `G` be a finite simple graph with
+**Theorem 4 (minimum order for Lemma O).** Let `k ≥ 1`, let `G` be a finite simple graph with
 maximum degree at most `2k`, and let `P` be a preference profile on `G` satisfying the hypotheses
 (B1), (B2), (M), (S), (L) of Lemma O. Then `|V(G)| ≥ 6k − 3`. In particular, `T_k` (which has
 `6k − 3` vertices) has the smallest possible vertex count among all graphs of maximum degree at
@@ -262,89 +290,297 @@ most `2k` admitting a party-and-pads obstruction of Lemma O.
 no pad is in `B`, `|V(G)| ≥ 3 + m`.
 
 1. By (B1) and `rank_{b_r}(b_{r+1}) ≥ 1`, each party agent satisfies
-   `2k + 1 ≤ rank_{b_r}(b_r) = d(b_r) + 1`, so `d(b_r) = 2k`. By (B2), every neighbour of `b_r`
-   outside `B` is in `M`, so `b_r` has at least `2k − 2` neighbours in `M`. Double-counting edges
-   between `B` and `M` gives `∑_{x ∈ M} |N(x) ∩ B| ≥ 3(2k − 2) = 6k − 6`.
-2. For each `x ∈ M`, define `S_out(x) = { y ∈ N(x) : y ≠ mate(x) ∧ rank_x(y) ≤ k }` and
-   `S_in(x) = { y ∈ N(x) ∩ M : x ≠ mate(y) ∧ rank_y(x) ≤ k }`. By (S), `d(x) ≥ k`, so
-   `|S_out(x)| ≥ k − 1`. By (L), `y ∈ S_out(x)` implies `y ∈ M` and `rank_y(x) > k`, so
-   `∑_{x ∈ M} |S_in(x)| = ∑_{x ∈ M} |S_out(x)| ≥ m(k − 1)`.
-3. For each `x ∈ M`, the four subsets `N(x) ∩ B`, `{mate(x)}`, `S_out(x)`, and `S_in(x)` of
-   `N(x)` are pairwise disjoint, so `|N(x) ∩ B| + 1 + |S_out(x)| + |S_in(x)| ≤ d(x) ≤ 2k`.
-4. Summing over `x ∈ M` yields `(6k − 6) + m + 2m(k − 1) ≤ 2km`, so `m ≥ 6k − 6` and
+   `2k + 1 ≤ rank_{b_r}(b_r) = d(b_r) + 1`, so `d(b_r) ≥ 2k` (hence `d(b_r) = 2k`). By (B2),
+   every neighbour of `b_r` outside `B` is in `M`, so `b_r` has at least `2k − 2` neighbours in
+   `M`. Double-counting edges between `B` and `M` gives
+   `∑_{x ∈ M} |N(x) ∩ B| = ∑_{r=0}^2 |N(b_r) ∩ M| ≥ 3(2k − 2) = 6k − 6`.
+2. For each `x ∈ M`, define
+   `S_out(x) = { y ∈ N(x) : y ≠ mate(x) ∧ rank_x(y) ≤ k }` and
+   `S_in(x) = { y ∈ N(x) ∩ M : x ≠ mate(y) ∧ rank_y(x) ≤ k }`.
+   By (S), `d(x) ≥ k`, so ranks `2, …, k` are all realized by neighbours of `x` distinct from
+   `mate(x)` (which has rank 1 by (M)); hence `|S_out(x)| ≥ k − 1`. By (L), `y ∈ S_out(x)` implies
+   `y ∈ M` and `rank_y(x) > k`. Therefore `x ∈ S_out(y)` if and only if `y ∈ S_in(x)` (for
+   `x, y ∈ M`), so double-counting gives `∑_{x ∈ M} |S_in(x)| = ∑_{x ∈ M} |S_out(x)| ≥ m(k − 1)`.
+3. For each `x ∈ M`, the four subsets `N(x) ∩ B`, `{mate(x)}`, `S_out(x)`, and `S_in(x)` of `N(x)`
+   are pairwise disjoint: `{mate(x)}`, `S_out(x)`, and `S_in(x)` lie in `M` (disjoint from `B`),
+   `mate(x)` is excluded from `S_out(x)` and `S_in(x)` (since `mate(mate(x)) = x`), and
+   `S_out(x) ∩ S_in(x) = ∅` by (L). Since `d(x) ≤ 2k`,
+   `|N(x) ∩ B| + 1 + |S_out(x)| + |S_in(x)| ≤ 2k`.
+4. Summing over `x ∈ M` yields `(6k − 6) + m + 2m(k − 1) ≤ 2km`, so `6k − 6 ≤ m` and
    `|V(G)| ≥ 3 + m ≥ 6k − 3`. ∎
 
 Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruction`).
 
-## 10. Vertex-cover bound: `τ(G) ≤ 3` implies `K(G) ≤ 2`
+**Partial/negative findings for `k = 4`, `Δ ≤ 8`, `n < 21`:**
 
-**Lemma (size-2 cover with degree-at-most-3 independent set).** Let `V = B ⊔ S' ⊔ I'` be a
-partition of `V(G)` such that `I'` is independent with `d_G(u) ≤ 3` for all `u ∈ I'`, `|S'| ≤ 2`,
-and `μ_0` is an acceptable matching supported on `B` with `rank_x(μ_0(x)) ≤ 2` for all `x ∈ B`.
-Then `μ_0` extends to a `2`-stable matching of `G`.
+- **[COMPUTED]** At `k = 3`, `n = 9 < 15 = 6(3) − 3`, all four 6-regular witnesses
+  (`tools/data/r9_witnesses.txt`, verified by `tools/check_witness.c`) consist of a cyclic 3-party plus 3 mate
+  pairs in which exactly 3 pad-to-party edges lie at rank `≤ 3` and 0 mutual non-mate pad–pad
+  edges lie in both pads' top 3, violating (L).
+- **[HAND]** At `k = 4`, `n = 11 = 2k + 3`, in any 8-regular graph with a triangle party `B`
+  (`|B| = 3`) and 4 mate pairs covering `M = V \ B` (`|M| = 8`), each party vertex has 6
+  neighbours in `M`, so `|E(B, M)| = 18` and `|E(M, M) \ mates| = (64 − 18)/2 − 4 = 19`. Since
+  the 8 pads have `8 × 3 = 24` non-mate rank-`{2, 3, 4}` slots, at least `24 − 19 = 5` slots must
+  either go to `B` or create mutual top-4 pad–pad pairs (in either case violating (L)).
+- **[COMPUTED]** Fixed-shape LRAT proofs (all 8 CNFs + CaDiCaL LRAT proofs verified by `tools/lrat_check.c`):
+  on each of the six 8-regular graphs on 11 vertices (`K_{11}` minus `C_{11}`, `C_8+C_3`,
+  `C_7+C_4`, `C_6+C_5`, `C_5+C_3+C_3`, `C_4+C_4+C_3`), one specific fixed cyclic 3-party plus one
+  specific fixed 4-mate pairing is UNSAT at `k = 4`; on `K_{11} − (C_5+C_6)` and
+  `K_{11} − (C_5+C_3+C_3)`, the fixed cyclic 5-party `[0, 2, 4, 1, 3]` (with no mates fixed) is
+  UNSAT at `k = 4`. These proofs rule out only those fixed placements, not all profiles.
+- **[COMPUTED + LEAN]** Exact enumeration of edge-maximal `(n = 11, Δ ≤ 8)` graphs
+  (`tools/enum_n11_max.py`, cross-checked on `c = 3..8` against `results3..8.jsonl`:
+  `1, 1, 3, 4, 10, 18`): a graph `G` on 11 vertices is edge-maximal with `Δ(G) ≤ 8` iff its
+  complement `H = K_{11} − G` is edge-minimal with `δ(H) ≥ 2` (every edge of `H` meets a
+  degree-2 vertex). There are exactly `253` such graphs: `6` 8-regular (`m(G) = 44`), `246`
+  connected non-regular (`38 ≤ m(G) ≤ 43`), and `1` disconnected (`K_{11} − K_{2,9} = K_9 ⊔ K_2`,
+  `m(G) = 37`, which has `K = 4` by **LEAN** Corollary 4).
+- **[SEARCH (no conclusion)]** Unconstrained CaDiCaL on `K_{11} − C_{11}` at `k = 4` timed out
+  (`UNKNOWN` after 6000 s, `r11_c11.log`). Simulated-annealing local search (`gls.c`) on all six
+  8-regular 11-vertex graphs, six densest non-regular edge-maximal `(n = 11, Δ ≤ 8)` graphs
+  (`m = 41..43`), and 8-regular graphs on `13, 15, 17, 19` vertices found no 0-cost profile (best
+  counts 5–19 at `n = 11`, 18–31 at `n = 13, 15, 17`, 51 and 764 on warm-start `n = 15, 19`).
+  These searches prove nothing; whether any graph with `Δ ≤ 8` and `11 ≤ n ≤ 20` has `K = 5`
+  remains open.
 
-*Proof.* No edge incident to `B` can `2`-block any extension of `μ_0`. If `|S'| ≤ 1`, match the
-sole vertex of `S'` (if any) to its best neighbour in `I'`. If `S' = {b, c}`, extend `μ_0` by a
-`1`-stable matching `μ'` of the bipartite graph `G[S', I']` to obtain `μ_1`. If `{b, c}` does not
-`2`-block `μ_1`, then `μ_1` is `2`-stable. Otherwise extend `μ_0` by `{b, c}` to obtain `ν`. If
-`ν` is not `2`-stable, some `{x, w}` (`x ∈ {b, c}`, `w ∈ I'`) `2`-blocks `ν`; letting `y` be the
-other vertex of `{b, c}`, `d_G(w) ≤ 3` forces `rank_w(x) ≤ 2`, and `1`-stability of `μ'` forces
-`w = μ'(y)`. Extending `μ_0` by `{x, w}` and `{y, v}` (where `v` is `y`'s best neighbour in
-`I' \ {w}`, if any) is then `2`-stable. ∎
+## 10. Vertex-cover bound: `τ(G) ≤ 3` implies `K(G) ≤ 2` (T5)
 
-**Theorem 6 (vertex cover at most 3).** If a finite simple graph `G` has a vertex cover `S` of
-size `|S| ≤ 3`, then `K(G) ≤ 2`.
+Let `τ(G)` denote the minimum size of a vertex cover of `G` (a set `S ⊆ V(G)` meeting every edge,
+so `I = V(G) \ S` is an independent set).
 
-*Proof.* Let `I = V \ S`; every `u ∈ I` has `d_G(u) ≤ |S| ≤ 3`. If `|S| ≤ 2`, apply the Lemma
-with `B = ∅`. Assume `S = {a, b, c}`.
-- If some `x ∈ S` has `d_G(x) ≤ 1`, apply the Lemma with `B = {x}`, `μ_0 = id`.
-- If some edge `{x, y}` is *good* (`rank_x(y) ≤ 2` and `rank_y(x) ≤ 2`), apply the Lemma with
-  `B = {x, y}` and `μ_0` swapping `x` and `y`.
-- Otherwise every `x ∈ S` has `d_G(x) ≥ 2` and no edge is good, so no `u ∈ I` lies in the top 2
-  of two distinct vertices of `S` (since `d_G(u) ≤ 3`).
-  - If every `x ∈ S` has a top-2 neighbour `u_x ∈ I`, then `u_a, u_b, u_c` are pairwise distinct
-    and `{{a, u_a}, {b, u_b}, {c, u_c}}` is `2`-stable.
-  - Otherwise some `a ∈ S` has its top 2 neighbours in `S`, namely `b` and `c`. Then neither `b`
-    nor `c` has `a` in its top 2, and without loss of generality `b` does not have `c` in its top
-    2. Thus `b`'s top-2 neighbours `u_1, u_2` lie in `I`, and `c` has a top-2 neighbour `u_c ∈ I`
-    distinct from `u_1, u_2`. Label `{u_1, u_2} = {p, q}` so that `eff(q) ≤ eff(p)`, where
-    `eff(w) = rank_a(w)` if `{a, w} ∈ E` and `d_G(a) + 1` otherwise. Matching `{b, p}`,
-    `{c, u_c}`, and `a` to its best neighbour in `I \ {p, u_c}` (if any) is `2`-stable: no edge
-    incident to `b` or `c` `2`-blocks, and if `{a, w}` `2`-blocked then `w = u_c`, the neighbour
-    `v` of `a` at rank `rank_a(u_c) + 1` would lie in `I \ {u_c}` and hence equal `p`, forcing
-    `q ∈ N(a) ∩ (I \ {p, u_c})` with `rank_a(q) < rank_a(p) < rank_a(μ(a))`, contradiction. ∎
+**Lemma (size-2 cover with degree-at-most-3 independent set).** Let `G = (V, E)` be a finite simple
+graph with a preference profile, and let `V = B ⊔ S' ⊔ I'` be a partition such that:
+(i) `I'` is an independent set and `d_G(u) ≤ 3` for every `u ∈ I'`;
+(ii) `|S'| ≤ 2`;
+(iii) `μ_0` is an acceptable matching supported on `B` (mapping `B` to `B` and fixing `V \ B`)
+such that `rank_x(μ_0(x)) ≤ 2` for every `x ∈ B` (either matched at rank `≤ 2`, or single with
+`d_G(x) ≤ 1`).
+Then there exists a `2`-stable matching `μ` of `G` that agrees with `μ_0` on `B`.
 
-Sharp at `K_5` (`τ = 4`, `K = 3`). Lean: `RoommatesGraph/VertexCover.lean`
-(`Roommates.graphBound_two_of_vertexCover_le_three`,
+*Proof.* Every `x ∈ B` has `rank_x(μ_0(x)) ≤ 2`, so no edge incident to `B` can `2`-block any
+extension `μ` of `μ_0` (as `rank_x(y) + 2 ≥ 3 > 2`). It suffices to avoid `2`-blocking edges
+inside `S' ∪ I'`.
+
+- If `S' = ∅`, `μ_0` itself is `2`-stable (as `I'` is independent).
+- If `S' = {b}`, match `b` to its best neighbour in `I'` (if any). Then `b` prefers its partner
+  to all neighbours in `I'`, and `I'` has no edges.
+- If `S' = {b, c}` (`b ≠ c`):
+  1. Let `μ'` be a `1`-stable matching of the bipartite subgraph `G[S', I']` under `G`'s ranks.
+     Explicitly: let `w_b` (resp. `w_c`) be the best neighbour of `b` (resp. `c`) in `I'` if one
+     exists. If `w_b` and `w_c` are not the same vertex, match each of `b, c` to its best neighbour
+     in `I'`. If `w_b = w_c = w`, match `w` to whichever of `b, c` it prefers, and match the other
+     to its best neighbour in `I' \ {w}` (if any).
+  2. Extend `μ_0` by `μ'` to a matching `μ_1`. No edge between `S'` and `I'` even `1`-blocks `μ_1`.
+     If `{b, c}` does not `2`-block `μ_1` (or is not an edge), then `μ_1` is `2`-stable.
+  3. Otherwise `{b, c} ∈ E` `2`-blocks `μ_1`, so `rank_b(c) + 2 ≤ rank_b(μ_1(b))` and
+     `rank_c(b) + 2 ≤ rank_c(μ_1(c))`. Extend `μ_0` by `{b, c}` to a matching `ν` (leaving `I'`
+     unmatched). If `ν` is `2`-stable, we are done.
+  4. Otherwise some edge `{x, w}` (`x ∈ {b, c}`, `w ∈ I'`) `2`-blocks `ν`. Let `y` be the other
+     vertex of `{b, c}`. Since `w` is unmatched in `ν` and `d_G(w) ≤ 3`, `rank_w(w) ≤ 4`, so
+     `rank_w(x) + 2 ≤ 4` gives `rank_w(x) ≤ 2`. Also `rank_x(w) + 2 ≤ rank_x(y) < rank_x(μ_1(x))`.
+     Since `rank_w(x) < rank_w(w)` and `rank_x(w) < rank_x(μ'(x))`, `1`-stability of `μ'` in
+     `G[S', I']` forces `w` to be matched in `μ'` to a vertex of `S'` other than `x`, hence
+     `w = μ'(y)`.
+  5. Extend `μ_0` by `{x, w}` and `{y, v}` (where `v` is `y`'s best neighbour in `I' \ {w}`, if
+     any) to a matching `σ`. Check every edge inside `S' ∪ I'`:
+     - `{x, y}`: `rank_x(w) < rank_x(y)`, so `x` prefers `w` to `y`.
+     - `{y, w}`: `rank_w(x) ≤ 2`, so `w` cannot `2`-block.
+     - `{x, z}` (`z ∈ I' \ {w}`): if `rank_x(z) < rank_x(w)`, then `rank_x(z) < rank_x(μ_1(x))`,
+       so by `1`-stability of `μ'` in `G[S', I']`, `z` must be matched to `y` in `μ'`, forcing
+       `z = μ'(y) = w`, contradiction. Thus `rank_x(w) < rank_x(z)`.
+     - `{y, z}` (`z ∈ I' \ {w}`): by choice of `v`, `rank_y(σ(y)) ≤ rank_y(z)`.
+     - Edges inside `I'`: none (`I'` is independent).
+     Hence `σ` is `2`-stable. ∎
+
+**Theorem 5 (vertex cover at most 3).** If a finite simple graph `G` has a vertex cover `S` of
+size `|S| ≤ 3`, then every preference profile on `G` admits a `2`-stable matching (that is,
+`K(G) ≤ 2`).
+
+*Proof.* Let `I = V \ S`. Every `u ∈ I` has `N(u) ⊆ S`, so `d_G(u) ≤ |S| ≤ 3`. If `|S| ≤ 2`, apply
+the Lemma with `B = ∅`. Now assume `S = {a, b, c}` with `a, b, c` distinct.
+
+- **Case 0:** Some `x ∈ S` has `d_G(x) ≤ 1`. Then `rank_x(x) ≤ 2`; apply the Lemma with `B = {x}`,
+  `μ_0 = id`, `S' = S \ {x}`, `I' = I`.
+- **Case 1:** Some edge `{x, y} ∈ E` is *good*, meaning `rank_x(y) ≤ 2` and `rank_y(x) ≤ 2`. Since
+  `S` is a vertex cover, at least one of `x, y` lies in `S`, so `|S \ {x, y}| ≤ 2`. Apply the Lemma
+  with `B = {x, y}`, `μ_0` swapping `x` and `y`, `S' = S \ {x, y}`, `I' = I \ {x, y}`.
+- **Case 2:** Every `x ∈ S` has `d_G(x) ≥ 2` and no edge of `G` is good.
+  *Claim:* No `u ∈ I` lies in the top 2 of two distinct vertices `x, y ∈ S`.
+  *Proof:* Otherwise `rank_x(u) ≤ 2` and `rank_y(u) ≤ 2`. Since `d_G(u) ≤ 3`, `rank_u(x)` and
+  `rank_u(y)` are distinct elements of `{1, 2, 3}`, so at least one is `≤ 2`, giving a good edge.
+  - **Subcase 2.1:** Every `x ∈ S` has a neighbour `u_x ∈ I` with `rank_x(u_x) ≤ 2`. By the Claim,
+    `u_a, u_b, u_c` are pairwise distinct. Matching `{a, u_a}, {b, u_b}, {c, u_c}` gives every
+    vertex of `S` rank `≤ 2`. Since every edge of `G` meets `S`, this matching is `2`-stable.
+  - **Subcase 2.2:** Some vertex of `S` (say `a`) has no neighbour in `I` among its top 2 choices.
+    Since `d_G(a) ≥ 2` and `a` has at most 2 neighbours in `S`, `a`'s top 2 neighbours are `b` and
+    `c` (`rank_a(b) ≤ 2`, `rank_a(c) ≤ 2`). Because no edge is good, neither `b` nor `c` has `a`
+    in its top 2, and at most one of `b, c` has the other in its top 2. Without loss of generality
+    `b` does not have `c` in its top 2. Then both top-2 neighbours `u_1, u_2` of `b` lie in `I`,
+    and `c` (having `d_G(c) ≥ 2` and `a` outside its top 2) has at least one top-2 neighbour
+    `u_c ∈ I`. By the Claim, `u_c ∉ {u_1, u_2}`.
+
+    Define `eff(w) = rank_a(w)` if `{a, w} ∈ E` and `eff(w) = d_G(a) + 1` otherwise, and label
+    `{u_1, u_2} = {p, q}` so that `eff(q) ≤ eff(p)` (if `p ∈ N(a)` then `q ∈ N(a)` and
+    `rank_a(q) < rank_a(p)`). Let `u_a` be `a`'s best neighbour in `I \ {p, u_c}` if one exists,
+    and set `μ = {{b, p}, {c, u_c}}` together with `{a, u_a}` if `u_a` exists.
+
+    Since `rank_b(p) ≤ 2` and `rank_c(u_c) ≤ 2`, no edge incident to `b` or `c` can `2`-block `μ`.
+    Every remaining edge is `{a, w}` with `w ∈ I`. Suppose `{a, w}` `2`-blocks `μ`; then
+    `rank_a(w) + 2 ≤ rank_a(μ(a)) ≤ d_G(a) + 1`.
+    - `w ∉ I \ {p, u_c}`, since `μ(a)` is `a`'s best neighbour in `I \ {p, u_c}` (so
+      `rank_a(μ(a)) ≤ rank_a(w)`).
+    - `w ≠ p`, since `p ∈ N(a)` implies `q ∈ N(a) ∩ (I \ {p, u_c})` with
+      `rank_a(μ(a)) ≤ rank_a(q) < rank_a(p)`.
+    - Hence `w = u_c`. Let `r = rank_a(u_c) + 1`. Then `1 ≤ r ≤ d_G(a)`, so `a` has a neighbour
+      `v` with `rank_a(v) = r`, satisfying `rank_a(u_c) < rank_a(v) < rank_a(μ(a))`. Since
+      `rank_a(b), rank_a(c) ≤ 2 < rank_a(u_c) < r`, we have `v ∉ {b, c, u_c}`, so `v ∈ I \ {u_c}`.
+      Because `rank_a(v) < rank_a(μ(a))` (whether `μ(a) = u_a` or `μ(a) = a`), `v ∉ I \ {p, u_c}`,
+      forcing `v = p`. Then `p ∈ N(a)`, so `q ∈ N(a) ∩ (I \ {p, u_c})` has
+      `rank_a(q) < rank_a(p) < rank_a(μ(a))`, contradicting the choice of `μ(a)`. Hence `μ` is
+      `2`-stable. ∎
+
+**Sharpness and `n ≤ 8` data [COMPUTED (`mono_indep.py`) + LEAN]:** Theorem 5 is sharp because
+`K_5` (**LEAN**) and `K_{1,3,3}` (**COMPUTED** + **LEAN**) have `τ = 4` and `K = 3`. Across all
+`12,111` connected graphs on `3 ≤ n ≤ 8` vertices (verified independently by `mono_indep.py`):
+- `τ = 1`: 6 graphs (`K = 1`: 6, `K = 2`: 0, `K = 3`: 0).
+- `τ = 2`: 71 graphs (`K = 1`: 37, `K = 2`: 34, `K = 3`: 0).
+- `τ = 3`: 793 graphs (`K = 1`: 127, `K = 2`: 666, `K = 3`: 0).
+- `τ = 4`: 4,867 graphs (`K = 1`: 82, `K = 2`: 4,232, `K = 3`: 553).
+- `τ = 5`: 5,967 graphs (`K = 1`: 0, `K = 2`: 3,173, `K = 3`: 2,794).
+- `τ = 6`: 406 graphs (`K = 1`: 0, `K = 2`: 24, `K = 3`: 382).
+- `τ = 7`: 1 graph (`K_8`: `K = 3`).
+
+Lean: `RoommatesGraph/VertexCover.lean` (`Roommates.graphBound_two_of_vertexCover_le_three`,
 `Roommates.graphThreshold_le_two_of_vertexCover_le_three`).
 
-## 11. Complete multipartite graphs
+## 11. Complete multipartite graphs (T4)
 
-**Theorem 7 (complete multipartite graphs with cover at most 3).** If `r ≥ 3`, every `a_i ≥ 1`,
-and for some `i_0` we have `∑_{i ≠ i_0} a_i ≤ 3`, then `K(K_{a_1, …, a_r}) = 2`. In particular,
-`K(K_{1,1,m}) = K(K_{1,2,m}) = K(K_{1,1,1,m}) = 2` for every `m ≥ 1`.
+Let `K_{a_1, …, a_r}` denote the complete `r`-partite graph with parts of sizes `a_1, …, a_r ≥ 1`,
+and `K_{t,t,t}` the balanced complete tripartite graph (`3t` vertices, `2t`-regular).
 
-*Proof.* Removing part `i_0` leaves a vertex cover of size `≤ 3`, so `K ≤ 2` by Theorem 6;
-picking one vertex from each of three parts yields a triangle, so `K ≥ 2`. ∎
+**Theorem 6 (complete multipartite graphs with vertex cover at most 3).** If `r ≥ 3`, every
+`a_i ≥ 1`, and for some `i_0` we have `∑_{i ≠ i_0} a_i ≤ 3`, then `K(K_{a_1, …, a_r}) = 2`. In
+particular, for every `m ≥ 1`,
+`K(K_{1,1,m}) = K(K_{1,2,m}) = K(K_{1,1,1,m}) = 2`.
 
-**Theorem 8 (balanced complete tripartite graphs).** For every `t ≥ 3`,
+*Proof.* The union of all parts except part `i_0` is a vertex cover of size `≤ 3`, so Theorem 5
+gives `K ≤ 2`. Picking one vertex from each of three distinct parts gives a triangle `K_3` as a
+subgraph, and `K(K_3) = K(T_1) = 2`, so Theorem 3 (monotonicity) gives `K ≥ 2`. ∎
+
+**Theorem 7 (balanced complete tripartite graphs).** For every `t ≥ 3`,
 `t ≤ K(K_{t,t,t}) ≤ t + 1`.
 
-*Proof.* `K_{t,t,t}` is `2t`-regular, giving `K(K_{t,t,t}) ≤ t + 1` by Theorem 1. For the lower
-bound, label vertices `(c, j)` (`c ∈ Z_3`, `0 ≤ j < t`) and apply Lemma O at `k = t − 1` with
-party `b_c = (c, 0)`:
-- **Odd `t = 2m + 1` (`m ≥ 1`):** Pair the `6m` non-party vertices across parts into `3m` mate
-  pairs (`(0, j) ↔ (1, j)`, `(1, m+j) ↔ (2, m+j)`, `(2, j) ↔ (0, m+j)` for `1 ≤ j ≤ m`) and
-  orient every non-mate pad–pad edge cyclically `c → c + 1`. Every pad has at least
-  `2m − 1 = k − 1` out-neighbours.
-- **Even `t = 2m` (`m ≥ 2`):** Pass to the subgraph `H ≤ K_{t,t,t}` isolating `(0, 2m − 1)`. Pair
-  the `6m − 4` remaining non-party vertices into `3m − 2` mate pairs (`(0, j) ↔ (1, j)` and
-  `(0, m−1+j) ↔ (2, j)` for `1 ≤ j ≤ m − 1`; `(1, m−1+j) ↔ (2, m−1+j)` for `1 ≤ j ≤ m`). Orient
-  non-mate pad–pad edges cyclically `c → c + 1`, except reverse `{(1, j), (2, j)}` (`1 ≤ j ≤ m−1`)
-  to `(2, j) → (1, j)`. Every pad has at least `2m − 2 = k − 1` out-neighbours, so Lemma O gives
-  `K(H) ≥ t`, and monotonicity gives `K(K_{t,t,t}) ≥ t`. ∎
+*Proof.*
+- *Upper bound:* `K_{t,t,t}` is `2t`-regular, so Theorem 1 gives `K(K_{t,t,t}) ≤ ⌈(2t + 1)/2⌉ = t + 1`.
+- *Lower bound:* We apply Lemma O with `k = t − 1 ≥ 2`. Label the vertices of `K_{t,t,t}` as
+  `(c, j)` with `c ∈ Z_3` and `0 ≤ j < t`. Take the party `b_c = (c, 0)` (`c ∈ Z_3`).
+  - **Odd `t = 2m + 1` (`m ≥ 1`):** Let all remaining `6m` vertices `(c, j)` (`1 ≤ j ≤ 2m`) be
+    pads. Pair them into `3m` mate pairs across parts:
+    - `(0, j)` with `(1, j)` for `1 ≤ j ≤ m`;
+    - `(1, m + j)` with `(2, m + j)` for `1 ≤ j ≤ m`;
+    - `(2, j)` with `(0, m + j)` for `1 ≤ j ≤ m`.
+    Orient every non-mate pad–pad edge cyclically `c → c + 1`. Each pad in part `c` has `2m`
+    pad neighbours in part `c + 1`, at most one of which is its mate, so it has at least
+    `2m − 1 = t − 2 = k − 1` out-neighbours in part `c + 1`. Each pad puts its mate at rank 1,
+    its `k − 1` chosen out-neighbours (all in part `c + 1`) at ranks `2, …, k`, and all remaining
+    neighbours (including all pads in part `c + 2` and the two party neighbours) at ranks `> k`.
+    Each party agent `b_c` has degree `2t = 2k + 2 ≥ 2k`, and puts `b_{c+1}` at rank 1 and
+    `b_{c+2}` at rank `k + 1`. Every condition of Lemma O holds, so no `(t − 1)`-stable matching
+    exists.
+  - **Even `t = 2m` (`m ≥ 2`):** Consider the subgraph `H ≤ K_{t,t,t}` obtained by isolating the
+    single vertex `(0, 2m − 1)` (deleting all its incident edges). Take all remaining `6m − 4`
+    non-party vertices as pads: `(0, j)` (`1 ≤ j ≤ 2m − 2`) and `(c, j)` (`c ∈ {1, 2}`,
+    `1 ≤ j ≤ 2m − 1`). Pair them into `3m − 2` mate pairs across parts:
+    - `(0, j)` with `(1, j)` for `1 ≤ j ≤ m − 1`;
+    - `(0, m − 1 + j)` with `(2, j)` for `1 ≤ j ≤ m − 1`;
+    - `(1, m − 1 + j)` with `(2, m − 1 + j)` for `1 ≤ j ≤ m`.
+    Orient every non-mate pad–pad edge of `H` cyclically `c → c + 1`, EXCEPT reverse the `m − 1`
+    edges `{(1, j), (2, j)}` (`1 ≤ j ≤ m − 1`) to `(2, j) → (1, j)`. Every pad has at least
+    `2m − 2 = t − 2 = k − 1` out-neighbours:
+    - each pad in part 0 has `2m − 1` pad neighbours in part 1, at most one its mate (`≥ 2m − 2`);
+    - `(1, j)` (`1 ≤ j ≤ m − 1`, mate in part 0) has `2m − 1` pad neighbours in part 2, minus the
+      single reversed edge to `(2, j)` (`= 2m − 2`);
+    - `(1, m − 1 + j)` (`1 ≤ j ≤ m`, mate in part 2) has `2m − 2` non-mate pad neighbours in
+      part 2, none reversed (`= 2m − 2`);
+    - `(2, j)` (`1 ≤ j ≤ m − 1`, mate in part 0) has `2m − 3` non-mate pad neighbours in part 0
+      plus the reversed edge to `(1, j)` (`= 2m − 2`);
+    - `(2, m − 1 + j)` (`1 ≤ j ≤ m`, mate in part 1) has all `2m − 2` pads of part 0 (`= 2m − 2`).
+    No undirected edge is oriented both ways, so choosing `k − 1` out-neighbours for ranks `2, …, k`
+    of each pad satisfies (L). Since `(0, 2m − 1)` is isolated in `H`, every neighbour of a party
+    agent in `H` is a party agent or a pad, so (B2) holds. Each party agent has degree `2t` or
+    `2t − 1 ≥ 2k`, and each pad has degree `2t` or `2t − 1 = 2k + 1 > k`. By Lemma O, `H` has no
+    `(t − 1)`-stable matching; by Theorem 3 (monotonicity), `K(K_{t,t,t}) ≥ K(H) ≥ t`. ∎
 
-Lean: `RoommatesGraph/Multipartite.lean` (`Roommates.two_le_graphThreshold_of_triangle`,
-`Roommates.graphThreshold_completeMultipartite_eq_two`, `Roommates.completeTripartite_degree`,
-`Roommates.graphThreshold_completeTripartite_le`,
-`Roommates.graphThreshold_completeTripartite_ge`).
+Lean: `RoommatesGraph/Multipartite.lean` (`Roommates.graphThreshold_completeMultipartite_eq_two`,
+`Roommates.graphThreshold_completeTripartite_le`, `Roommates.graphThreshold_completeTripartite_ge`).
+
+**Additional computed complete multipartite values (witnesses in `tools/data/sec11_witnesses.txt`):**
+- **[LEAN]** `K(K_{1,1,m}) = K(K_{1,2,m}) = K(K_{1,1,1,m}) = 2` for all `m ≥ 1` (Theorem 6).
+- **[COMPUTED + LEAN]** `K(K_{1,3,3}) = K(K_{2,2,3}) = 3` (`k = 2` witnesses verified by
+  `tools/check_witness.c` in `tools/data/sec11_witnesses.txt`; `K ≤ 3` is **LEAN** by Corollary 4).
+- **[COMPUTED]** `K(K_{1,3,5}) = K(K_{2,2,5}) = K(K_{2,3,4}) = 3` (`k = 2` witnesses verified by
+  `tools/check_witness.c`; `k = 3` upper bounds verified by plain-CNF CaDiCaL LRAT + `tools/lrat_check.c`).
+- **[COMPUTED]** `K(K_{1,1,1,1,5}) = K(K_{1,3,6}) = K(K_{2,2,6}) = 3` (`k = 2` witnesses verified
+  by `tools/check_witness.c`; `k = 3` upper bounds verified by CaDiCaL LRAT + `tools/lrat_check.c` with sound
+  twin-automorphism symmetry breaking ordering vertex `0`'s list on the last independent part).
+- **[COMPUTED + LEAN]** `K(K_{2,2,2,3}) = 4` (`k = 3` witness verified by `tools/check_witness.c` in
+  `tools/data/sec11_witnesses.txt`; `K ≤ 4` is **LEAN** by Theorem 1 for `Δ = 7`).
+- **[LEAN + SEARCH (no conclusion)]** `K(K_{4,4,4}) ∈ {4, 5}` (**LEAN**, Theorem 7); `gls.c` at
+  `k = 4` found `best_cost = 14` (**SEARCH (no conclusion)**).
+
+## 12. At most two high-degree vertices and `K(G) ≤ 2` structure (W6b)
+
+**Theorem 8 (at most two high-degree vertices) [LEAN + HAND].** Let `k ≥ 1`, and let `G` be a
+finite simple graph having a vertex subset `S` of size `|S| ≤ 2` such that every vertex
+`u ∈ V(G) \ S` satisfies `d_G(u) ≤ 2k − 1`. Then every preference profile on `G` admits a
+`k`-stable matching (that is, `K(G) ≤ k`).
+
+*Proof.* Let `p` be a profile on `G`. Call a matching `μ_0` *good* if it fixes every vertex of
+`S` and satisfies `rank_x(μ_0(x)) ≤ k` for every matched vertex `x`. Pick a good matching `μ_0`
+maximizing the number of matched vertices, and let `U = { u ∈ V \ S : μ_0(u) = u }`.
+
+- By maximality of `μ_0`, no edge `{u, v}` with `u, v ∈ U` satisfies both `rank_u(v) ≤ k` and
+  `rank_v(u) ≤ k`.
+- For **any** acceptable matching `μ` agreeing with `μ_0` on every `μ_0`-matched vertex `x`:
+  1. No edge incident to a `μ_0`-matched vertex `x` can `k`-block `μ` (since `rank_x(μ(x)) ≤ k`).
+  2. No edge `{u, v}` with both `u, v ∈ U` can `k`-block `μ`: since `u, v ∉ S`,
+     `rank_u(μ(u)) ≤ d_G(u) + 1 ≤ 2k` and `rank_v(μ(v)) ≤ 2k`, so `k`-blocking would force
+     `rank_u(v) ≤ k` and `rank_v(u) ≤ k`, impossible.
+- Thus it suffices to extend `μ_0` inside `S ∪ U` so no edge meeting `S` `k`-blocks:
+  - If `S = ∅`, `μ_0` is `k`-stable.
+  - If `S = {a}`, match `a` to its best neighbour in `U` (if any).
+  - If `S = {a, b}` (`a ≠ b`), form a `1`-stable matching `μ_1` of the bipartite subgraph between
+    `{a, b}` and `U` extending `μ_0`. If `{a, b}` does not `k`-block `μ_1`, we are done. Otherwise
+    set `ν = μ_0 ∪ {{a, b}}`. If `ν` is not `k`-stable, some edge `{x, w}` (`x ∈ {a, b}`, `w ∈ U`)
+    `k`-blocks `ν`; let `y` be the other vertex of `{a, b}`. Then `rank_w(x) + k ≤ d_G(w) + 1 ≤ 2k`
+    gives `rank_w(x) ≤ k`, and `rank_x(w) + k ≤ rank_x(y) < rank_x(μ_1(x))` forces `μ_1(w) = y`
+    by `1`-stability of `μ_1`. Extending `μ_0` by `{x, w}` and `{y, v}` (`v` = best neighbour of
+    `y` in `U \ {w}`, if any) yields a `k`-stable matching `σ` by the same edge check as Step 5 of
+    the Lemma in Section 10. ∎
+
+Lean: `RoommatesGraph/TwoHighDeg.lean` (`Roommates.graphBound_of_two_high_degree`,
+`Roommates.graphThreshold_le_of_two_high_degree`).
+
+**Sharpness:** Theorem 8 generalizes Theorem 1 (`|S| = 0`) to `|S| ≤ 2`, and is sharp at `|S| = 3`:
+- At `k = 1`, `K_3` has `3` vertices of degree `2` and `K(K_3) = 2` (**LEAN**).
+- At `k = 2`, the `9`-vertex graph with triangle `{0, 1, 2}` of degree `6`, six vertices `{3,…,8}`
+  of degree `3` (edges `0-{3,4,5,6}`, `1-{3,4,7,8}`, `2-{5,6,7,8}`, plus matching
+  `3-5, 4-7, 6-8`) has `K ≥ 3` (**COMPUTED**, `tools/data/sharp_twohighdeg_k2.wit`, 294 matchings
+  verified by `tools/check_witness.c`). Across all `12,111` connected graphs on `n ≤ 8`, `0` graphs with
+  `≤ 3` vertices of degree `≥ 4` have `K = 3`, so `n = 9` is the minimum order for sharpness at
+  `k = 2`. This also refutes the natural relaxation of Theorem 5 (`τ(G) ≤ 3`) to
+  `|{v : d_G(v) ≥ 4}| ≤ 3`, demonstrating that patterns holding for all `n ≤ 8` can fail at `n = 9`.
+
+**Conjectures for `K(G) ≤ 2` [OPEN / CONJECTURE]:** Screening all `12,111` certified graphs on
+`n ≤ 8` together with exploratory `n = 9..11` probes suggests two natural candidate theorems:
+1. *Conjecture A (`2`-degenerate graphs):* Every `2`-degenerate graph (hence every outerplanar,
+   series-parallel, or treewidth-`≤ 2` graph) has `K(G) ≤ 2`. Evidence for: `0` counterexamples on
+   `n ≤ 8` (**COMPUTED**) and quick UNSAT probes on `9`-, `10`-, `11`-vertex maximal `2`-trees
+   (**SEARCH**). Boundary: `3`-degenerate fails (`1,889` graphs on `n ≤ 8`, starting at `n = 7`).
+2. *Conjecture B (feedback vertex number `≤ 1`):* Every graph with feedback vertex number `≤ 1`
+   (deleting one vertex leaves a forest) has `K(G) ≤ 2`. Evidence for: `0` counterexamples on
+   `n ≤ 8` (**COMPUTED**) and quick UNSAT probes on `W_8` (`n = 9`) and `K_1 + T_9` (`n = 10`)
+   (**SEARCH**). Boundary: `fvs = 2` fails (`110` graphs on `n ≤ 8`), and odd-cycle transversal
+   `oct = 1` fails (`35` graphs on `n ≤ 8`, starting at `n = 7`).
+
+

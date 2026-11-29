@@ -1,8 +1,10 @@
 import RoommatesGraph.Upper
+import RoommatesGraph.Bipartite
 import RoommatesGraph.TightStable
 import RoommatesGraph.Card
 import RoommatesGraph.ObstructionMin
 import RoommatesGraph.VertexCover
+import RoommatesGraph.TwoHighDeg
 import RoommatesGraph.Multipartite
 
 /-!
