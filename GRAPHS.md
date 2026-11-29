@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
 Status (2026-11-29): hand proofs audited; Lean library `RoommatesGraph/` complete (15 modules,
-4,608 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+4,722 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers and a second independent
 enumeration implementation (one-command verifier: `python3 tools/certify_all.py`). Every claim
 below carries a label: **LEAN**, **HAND**, **COMPUTED**, **EXTERNAL (not built here)**, or
@@ -178,7 +178,9 @@ neighbour (rank `≥ d_i(H) + 1`). Also `μ(i) ≠ j`, because `{i, j}` is an ed
 The Lean proof covers general subgraph embeddings (both edge and vertex deletion) via an injective
 adjacency-preserving map `f : α → β` (`GraphBound.of_injective` in `Mono.lean`,
 `graphThreshold_le_of_injective` in `Main.lean`), as well as the spanning-subgraph special case
-(`GraphBound.mono`, `graphThreshold_mono`) and isomorphism transport (`GraphBound.of_equiv`).
+(`GraphBound.mono`, `graphThreshold_mono`), isomorphism transport (`GraphBound.of_equiv`), and
+disjoint-union decomposition `K(G ⊔ H) = max(K(G), K(H))` (`GraphBound.disjointUnion` in
+`Mono.lean`, `graphThreshold_disjointUnion` in `Main.lean`).
 
 **Corollary 4.** (a) Each graph with `n ≥ 7` vertices has `K(G) ≤ ⌊(n − 1)/2⌋`. (b) If a
 profile on a graph has no `k`-stable matching and `k ≥ 3`, the graph has at least `2k + 3`
@@ -206,23 +208,24 @@ Thus the complete-graph theorem gives the smallest possible order of a graph of 
 
 Programs: `tools/gen.py`, `kg.py`, `sweep.py`, `mono.py`, and independent verification
 tools `tools/check_witness.c`, `tools/lrat_check.c`, `tools/mono_indep.py`, and
-`tools/certify_all.py` (one-command end-to-end certificate verifier reading
-`tools/data/resultsN.jsonl.gz`).
+`tools/certify_all.py` (reading `tools/data/resultsN.jsonl.gz`).
 
 Certification of all `12,111` connected graphs on `3 ≤ n ≤ 8`:
 - *Enumeration & non-isomorphism*: independently confirmed by `tools/mono_indep.py`
   (Weisfeiler–Lehman canonical signatures; counts `2, 6, 21, 112, 853, 11,117` match OEIS A001349).
 - *Lower bounds (`K ≥ 2` and `K = 3`)*: all `11,859` witnesses (`924` on `n ≤ 7`, `51,508`
   matchings; `10,935` on `n = 8`, `1,505,415` matchings) verified by independent C checker
-  `tools/check_witness.c` (via `python3 tools/certify_all.py`).
+  `tools/check_witness.c` via `python3 tools/certify_all.py`.
 - *Upper bounds*: all `3,730` `K = 3` graphs are **LEAN** (Theorem 1 / Corollary 4); all `252`
   bipartite `K = 1` graphs are **LEAN** (`RoommatesGraph/Bipartite.lean`, plus 70 direct LRAT
   proofs on `n ≤ 7` and 182 verified 2-colorings on `n = 8`); on `n ≤ 7`, the `780` `K = 2`
-  graphs split into `300` **LEAN** (`Δ ≤ 3` or `τ ≤ 3`) and `480` direct CNF + CaDiCaL LRAT
-  proofs verified by `tools/lrat_check.c`; on `n = 8`, all `7,349` `K = 2` graphs are explicitly
-  embedded (independently verified by `tools/mono_indep.py` and `tools/certify_all.py`) into the
+  graphs split into `300` **LEAN** (`Δ ≤ 3` or `τ ≤ 3`) and `480` directly CNF + CaDiCaL LRAT
+  checked proofs verified by `./lrat_check` (of which `216` are also covered by **LEAN**
+  `TwoHighDeg.lean`, leaving `264` truly without a Lean upper bound; total `550` direct `n ≤ 7`
+  LRAT proofs = `70` bipartite + `480` `K = 2`); on `n = 8`, all `7,349` `K = 2` graphs are
+  explicitly embedded (independently verified by `mono_indep.py` and `certify_all.py`) into the
   `309` edge-maximal `K ≤ 2` graphs on 8 vertices (`1` **LEAN** with `τ = 3`, and `308` direct
-  CNF + CaDiCaL LRAT proofs verified by `tools/lrat_check.c`, combined with **LEAN**
+  CNF + CaDiCaL LRAT proofs verified by `./lrat_check`, combined with **LEAN**
   `graphThreshold_mono` / `graphThreshold_le_of_injective`).
 
 | Vertices | Connected graphs | `K = 1` | `K = 2` | `K = 3` |
@@ -268,7 +271,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (15 modules, 4,608 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (15 modules, 4,722 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -279,14 +282,14 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Bipartite (`K = 1`) | `Bipartite` | `graphBound_one_of_bipartite`, `graphThreshold_eq_one_of_bipartite` |
 | Lemma O | `Obstruction` | `not_isKStable_of_party` |
 | Section 4 | `Tight`, `TightStable` | `Tight.G`, `Tight.profile`, `Tight.degree_eq`, `Tight.no_stable` |
-| Theorem 3 | `Mono`, `Transport`, `Main` | `GraphBound.mono`, `GraphBound.of_equiv`, `GraphBound.of_injective`, `graphThreshold_mono`, `graphThreshold_le_of_injective` |
+| Theorem 3 & disjoint union | `Mono`, `Transport`, `Main` | `GraphBound.mono`, `GraphBound.of_equiv`, `GraphBound.of_injective`, `GraphBound.disjointUnion`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion` |
 | Complete graphs | `Complete` | `graphThreshold_top`, `graphBound_top` |
 | Corollary 4 | `Card`, `Main` | `graphBound_of_card`, `graphThreshold_le_of_card`, `card_ge_of_no_stable` |
 | Theorem 4 | `ObstructionMin` | `card_ge_of_party_obstruction` |
 | Theorem 5 | `VertexCover` | `graphBound_two_of_vertexCover_le_three`, `graphThreshold_le_two_of_vertexCover_le_three` |
 | Theorems 6–7 | `Multipartite` | `two_le_graphThreshold_of_triangle`, `graphThreshold_completeMultipartite_eq_two`, `completeTripartite_degree`, `graphThreshold_completeTripartite_le`, `graphThreshold_completeTripartite_ge` |
 | Theorem 8 | `TwoHighDeg` | `graphBound_of_two_high_degree`, `graphThreshold_le_of_two_high_degree` |
-| End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
+| End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
 theorem Roommates.degreeThreshold_eq (Δ : ℕ) : degreeThreshold Δ = (Δ + 2) / 2
@@ -346,12 +349,16 @@ Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruct
   `K_{11} − (C_5+C_3+C_3)`, the fixed cyclic 5-party `[0, 2, 4, 1, 3]` (with no mates fixed) is
   UNSAT at `k = 4`. These proofs rule out only those fixed placements, not all profiles.
 - **[COMPUTED + LEAN]** Exact enumeration of edge-maximal `(n = 11, Δ ≤ 8)` graphs
-  (`tools/enum_n11_max.py`, cross-checked on `c = 3..8` against `tools/data/results3..8.jsonl.gz`:
-  `1, 1, 3, 4, 10, 18`): a graph `G` on 11 vertices is edge-maximal with `Δ(G) ≤ 8` iff its
-  complement `H = K_{11} − G` is edge-minimal with `δ(H) ≥ 2` (every edge of `H` meets a
-  degree-2 vertex). There are exactly `253` such graphs: `6` 8-regular (`m(G) = 44`), `246`
-  connected non-regular (`38 ≤ m(G) ≤ 43`), and `1` disconnected (`K_{11} − K_{2,9} = K_9 ⊔ K_2`,
-  `m(G) = 37`, which has `K = 4` by **LEAN** Corollary 4).
+  (`enum_n11_max.py`, cross-checked on `c = 3..8` against `results3..8`: `1, 1, 3, 4, 10, 18`): a
+  graph `G` on 11 vertices is edge-maximal with `Δ(G) ≤ 8` iff its complement `H = K_{11} − G` is
+  edge-minimal with `δ(H) ≥ 2` (every edge of `H` meets a degree-2 vertex). There are exactly `253`
+  such graphs: `6` 8-regular (all connected, `m(G) = 44`), `245` connected non-regular
+  (`38 ≤ m(G) ≤ 43`), and `2` disconnected (`K_{11} − K_{2,9} = K_9 ⊔ K_2`, `m(G) = 37`, and
+  `K_{11} − F_5 = K_1 ⊔ (K_{10} − 5K_2)`, `m(G) = 40`, where `F_5` is the 5-triangle friendship
+  graph), leaving `251` connected candidates. Both disconnected graphs satisfy `K ≤ 4` by **LEAN**
+  (`graphThreshold_disjointUnion` + Corollary 4 on each component of order `≤ 10` and Theorem 1 on
+  `K_1, K_2`; `K(K_9 ⊔ K_2) = 4` also uses the **EXTERNAL** lower bound `K(K_9) ≥ 4`, not built
+  here).
 - **[SEARCH (no conclusion)]** Unconstrained CaDiCaL on `K_{11} − C_{11}` at `k = 4` timed out
   (`UNKNOWN` after 6000 s, `r11_c11.log`). Simulated-annealing local search (`gls.c`) on all six
   8-regular 11-vertex graphs, six densest non-regular edge-maximal `(n = 11, Δ ≤ 8)` graphs
@@ -596,12 +603,15 @@ Lean: `RoommatesGraph/TwoHighDeg.lean` (`Roommates.graphBound_of_two_high_degree
 `n ≤ 8` together with exploratory `n = 9..11` probes suggests two natural candidate theorems:
 1. *Conjecture A (`2`-degenerate graphs):* Every `2`-degenerate graph (hence every outerplanar,
    series-parallel, or treewidth-`≤ 2` graph) has `K(G) ≤ 2`. Evidence for: `0` counterexamples on
-   `n ≤ 8` (**COMPUTED**) and quick UNSAT probes on `9`-, `10`-, `11`-vertex maximal `2`-trees
-   (**SEARCH**). Boundary: `3`-degenerate fails (`1,889` graphs on `n ≤ 8`, starting at `n = 7`).
+   `n ≤ 8` (**COMPUTED**, `mono_indep.py`) and quick UNSAT probes on `9`-, `10`-, `11`-vertex
+   maximal `2`-trees (**SEARCH**). Boundary: `3`-degenerate fails (`57` graphs on `n = 7` starting
+   at `13` edges — `5` with `13`, `37` with `14`, `15` with `15`, of which `27` are minimal — and
+   `1,889` total on `n ≤ 8`, **COMPUTED**, `mono_indep.py`).
 2. *Conjecture B (feedback vertex number `≤ 1`):* Every graph with feedback vertex number `≤ 1`
    (deleting one vertex leaves a forest) has `K(G) ≤ 2`. Evidence for: `0` counterexamples on
-   `n ≤ 8` (**COMPUTED**) and quick UNSAT probes on `W_8` (`n = 9`) and `K_1 + T_9` (`n = 10`)
-   (**SEARCH**). Boundary: `fvs = 2` fails (`110` graphs on `n ≤ 8`), and odd-cycle transversal
-   `oct = 1` fails (`35` graphs on `n ≤ 8`, starting at `n = 7`).
+   `n ≤ 8` (**COMPUTED**, `mono_indep.py`) and quick UNSAT probes on `W_8` (`n = 9`) and `K_1 + T_9`
+   (`n = 10`) (**SEARCH**). Boundary: `fvs = 2` fails (`110` graphs on `n ≤ 8`), and odd-cycle
+   transversal `oct = 1` fails (`35` graphs on `n ≤ 8`, starting at `n = 7`; **COMPUTED**,
+   `mono_indep.py`).
 
 

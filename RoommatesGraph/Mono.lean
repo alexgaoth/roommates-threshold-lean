@@ -277,4 +277,106 @@ theorem GraphBound.of_injective {α β : Type*} [Fintype α] [Fintype β] {G : S
       rw [hr_adj b a hab.symm, hrank_m b]
       exact h2
 
+/-- Disjoint union of two simple graphs on `α ⊕ β`. -/
+def disjointUnion {α β : Type*} (G : SimpleGraph α) (H : SimpleGraph β) : SimpleGraph (α ⊕ β) where
+  Adj
+    | .inl a₁, .inl a₂ => G.Adj a₁ a₂
+    | .inr b₁, .inr b₂ => H.Adj b₁ b₂
+    | _, _ => False
+  symm := by
+    rintro (a₁ | b₁) (a₂ | b₂) h
+    · exact h.symm
+    · exact False.elim h
+    · exact False.elim h
+    · exact h.symm
+  loopless := by
+    rintro (a | b) h
+    · exact G.loopless a h
+    · exact H.loopless b h
+
+instance instDecidableRelDisjointUnion {α β : Type*} (G : SimpleGraph α) (H : SimpleGraph β)
+    [DecidableRel G.Adj] [DecidableRel H.Adj] : DecidableRel (disjointUnion G H).Adj := by
+  rintro (a₁ | b₁) (a₂ | b₂)
+  · exact inferInstanceAs (Decidable (G.Adj a₁ a₂))
+  · exact isFalse id
+  · exact isFalse id
+  · exact inferInstanceAs (Decidable (H.Adj b₁ b₂))
+
+/-- **Disjoint-union upper bound:** `GraphBound G k` and `GraphBound H k` imply
+`GraphBound (disjointUnion G H) k`. -/
+theorem GraphBound.disjointUnion {α β : Type*} [Fintype α] [Fintype β] {G : SimpleGraph α}
+    {H : SimpleGraph β} [DecidableRel G.Adj] [DecidableRel H.Adj] {k : ℕ}
+    (hG : GraphBound G k) (hH : GraphBound H k) : GraphBound (Roommates.disjointUnion G H) k := by
+  have hdegL : ∀ a, (Roommates.disjointUnion G H).degree (Sum.inl a) = G.degree a := fun a ↦ by
+    rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree]
+    symm
+    refine Finset.card_bij (fun a' _ ↦ Sum.inl a') ?_ ?_ ?_
+    · intro a' ha'
+      rw [SimpleGraph.mem_neighborFinset] at ha' ⊢
+      exact ha'
+    · intro a₁ _ a₂ _ hEq
+      exact Sum.inl.inj hEq
+    · rintro (a' | b') hy
+      · rw [SimpleGraph.mem_neighborFinset] at hy
+        exact ⟨a', (SimpleGraph.mem_neighborFinset _ _ _).2 hy, rfl⟩
+      · rw [SimpleGraph.mem_neighborFinset] at hy
+        exact False.elim hy
+  have hdegR : ∀ b, (Roommates.disjointUnion G H).degree (Sum.inr b) = H.degree b := fun b ↦ by
+    rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree]
+    symm
+    refine Finset.card_bij (fun b' _ ↦ Sum.inr b') ?_ ?_ ?_
+    · intro b' hb'
+      rw [SimpleGraph.mem_neighborFinset] at hb' ⊢
+      exact hb'
+    · intro b₁ _ b₂ _ hEq
+      exact Sum.inr.inj hEq
+    · rintro (a' | b') hy
+      · rw [SimpleGraph.mem_neighborFinset] at hy
+        exact False.elim hy
+      · rw [SimpleGraph.mem_neighborFinset] at hy
+        exact ⟨b', (SimpleGraph.mem_neighborFinset _ _ _).2 hy, rfl⟩
+  intro p
+  let pG : GraphProfile G :=
+    { rank := fun a₁ a₂ ↦ p.rank (.inl a₁) (.inl a₂)
+      rank_pos := fun a₁ a₂ h ↦ p.rank_pos (.inl a₁) (.inl a₂) h
+      rank_le := fun a₁ a₂ h ↦ by
+        rw [← hdegL a₁]
+        exact p.rank_le (.inl a₁) (.inl a₂) h
+      rank_inj := fun a₁ a₂ a₂' h h' hEq ↦
+        Sum.inl.inj (p.rank_inj (.inl a₁) (.inl a₂) (.inl a₂') h h' hEq)
+      rank_self := fun a ↦ by
+        rw [← hdegL a]
+        exact p.rank_self (.inl a) }
+  let pH : GraphProfile H :=
+    { rank := fun b₁ b₂ ↦ p.rank (.inr b₁) (.inr b₂)
+      rank_pos := fun b₁ b₂ h ↦ p.rank_pos (.inr b₁) (.inr b₂) h
+      rank_le := fun b₁ b₂ h ↦ by
+        rw [← hdegR b₁]
+        exact p.rank_le (.inr b₁) (.inr b₂) h
+      rank_inj := fun b₁ b₂ b₂' h h' hEq ↦
+        Sum.inr.inj (p.rank_inj (.inr b₁) (.inr b₂) (.inr b₂') h h' hEq)
+      rank_self := fun b ↦ by
+        rw [← hdegR b]
+        exact p.rank_self (.inr b) }
+  obtain ⟨μG, haccG, hstabG⟩ := hG pG
+  obtain ⟨μH, haccH, hstabH⟩ := hH pH
+  let m : α ⊕ β → α ⊕ β := Sum.map μG.val μH.val
+  have hm_inv : Function.Involutive m := by
+    rintro (a | b)
+    · exact congrArg Sum.inl (μG.property a)
+    · exact congrArg Sum.inr (μH.property b)
+  refine ⟨⟨hm_inv.toPerm m, hm_inv⟩, ?_, ?_⟩
+  · rintro (a | b)
+    · rcases haccG a with hfix | hadj
+      · exact Or.inl (by simp [m, hfix])
+      · exact Or.inr hadj
+    · rcases haccH b with hfix | hadj
+      · exact Or.inl (by simp [m, hfix])
+      · exact Or.inr hadj
+  · rintro (a₁ | b₁) (a₂ | b₂) ⟨hadj, hne, h1, h2⟩
+    · exact hstabG a₁ a₂ ⟨hadj, fun h ↦ hne (by simp [m, h]), h1, h2⟩
+    · exact False.elim hadj
+    · exact False.elim hadj
+    · exact hstabH b₁ b₂ ⟨hadj, fun h ↦ hne (by simp [m, h]), h1, h2⟩
+
 end Roommates

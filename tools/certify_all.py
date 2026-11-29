@@ -10,13 +10,15 @@ Checks:
   3. Extracts all 11,859 lower-bound witnesses (924 for n<=7, 10,935 for n=8) and checks
      every witness via `check_witness` (exhaustive matching enumeration).
   4. Checks extra witness files if present (`data/r9_witnesses.txt`,
-     `data/sec11_witnesses.txt`, `data/sharp_twohighdeg_k2.wit`, or in `certs/`).
+     `data/sec11_witnesses.txt`, `data/sharp_twohighdeg_k2.wit`).
   5. Regenerates DIMACS CNF + CaDiCaL ASCII LRAT proofs and checks every proof via
-     `lrat_check` for all 550 non-LEAN upper-bound graphs on n <= 7
-     (70 bipartite K=1 graphs at k=1, plus 480 K=2 graphs with maxdeg>=4 and tau>=4 at k=2).
-  6. Finds all 309 edge-maximal K<=2 graphs on n = 8 (1 LEAN with tau=3, 308 non-LEAN),
+     `lrat_check` for all 550 directly LRAT-checked graphs on n <= 7:
+     70 bipartite K=1 graphs at k=1 (also covered by Bipartite.lean) and 480 K=2 graphs with
+     maxdeg>=4 and tau>=4 at k=2 (of which 216 are also covered by TwoHighDeg.lean, leaving
+     264 without a Lean upper bound).
+  6. Finds all 309 edge-maximal K<=2 graphs on n = 8 (1 LEAN with tau=3, 308 LRAT-checked),
      constructs and independently verifies explicit bijective subgraph embeddings for all
-     7,349 K=2 graphs on n = 8, and regenerates + LRAT-checks all 308 non-LEAN maximal graphs.
+     7,349 K=2 graphs on n = 8, and regenerates + LRAT-checks all 308 maximal graphs.
 
 By default deletes each temporary `.cnf`/`.lrat` file immediately after `lrat_check` succeeds
 so disk usage stays negligible. Pass `--keep-lrat DIR` to retain `.cnf` and `.lrat.gz` files.
@@ -200,7 +202,7 @@ def main():
     args = ap.parse_args()
 
     t_start = time.time()
-    print(f"Using CaDiCaL: {kg.CADICAL}", flush=True)
+    print(f"Using CaDiCaL: {kg.find_cadical()}", flush=True)
 
     with tempfile.TemporaryDirectory(prefix="certify_all_") as tmpdir:
         check_witness_bin = os.path.join(tmpdir, "check_witness")
@@ -232,6 +234,7 @@ def main():
         le7_lrat_jobs = []
         le7_lean_k2 = 0
         le7_lean_k3 = 0
+        le7_lrat_k2_twohigh = 0
 
         for n in range(3, 9):
             recs = []
@@ -265,6 +268,8 @@ def main():
                             if max(degs) <= 3 or min_vertex_cover(n, edges) <= 3:
                                 le7_lean_k2 += 1
                             else:
+                                if sum(1 for d in degs if d >= 4) <= 2:
+                                    le7_lrat_k2_twohigh += 1
                                 le7_lrat_jobs.append((f"n{n}_i{idx:04d}_k2", n, r["e"], 2))
                         else:
                             le7_lean_k3 += 1
@@ -317,9 +322,9 @@ def main():
                 extra_summary.append(f"{label}={rc} ({mc} matchings)")
         print(f"[4/6] Extra witnesses verified: {', '.join(extra_summary) or 'none present'}.", flush=True)
 
-        # 5. Regenerate and LRAT-check all 550 non-LEAN n <= 7 upper bounds.
+        # 5. Regenerate and LRAT-check all 550 directly LRAT-checked n <= 7 upper bounds.
         assert len(le7_lrat_jobs) == 550, f"expected 550 n<=7 LRAT jobs, got {len(le7_lrat_jobs)}"
-        assert le7_lean_k2 == 300 and le7_lean_k3 == 144
+        assert le7_lean_k2 == 300 and le7_lean_k3 == 144 and le7_lrat_k2_twohigh == 216
         t5 = time.time()
         keep_le7 = os.path.join(args.keep_lrat, "lrat_le7") if args.keep_lrat else None
         with Pool(
@@ -332,7 +337,8 @@ def main():
                 done += 1
         print(
             f"[5/6] Regenerated & LRAT-checked {done} proofs for n<=7 in {time.time()-t5:.1f}s "
-            f"(70 K=1 + 480 K=2; plus {le7_lean_k2} LEAN K=2 and {le7_lean_k3} LEAN K=3).",
+            f"(70 K=1 bipartite [also Bipartite.lean] + 480 K=2 [216 also TwoHighDeg.lean, "
+            f"264 LRAT-only]; plus {le7_lean_k2} LEAN K=2 and {le7_lean_k3} LEAN K=3).",
             flush=True,
         )
 
@@ -441,7 +447,11 @@ def main():
         print("\n=== CERTIFICATION SUMMARY ===")
         print(f"connected_graphs_le8      = {total_graphs}")
         print(f"witnesses_checked_le8     = {rec7 + rec8} (n<=7: {rec7}, n=8: {rec8}; matchings: {m7 + m8})")
-        print(f"lrat_checked_le7          = {done} (70 K=1 + 480 K=2; LEAN: {le7_lean_k2} K=2, {le7_lean_k3} K=3)")
+        print(
+            f"lrat_checked_le7          = {done} (70 K=1 bipartite [also Bipartite.lean] + "
+            f"480 K=2 [{le7_lrat_k2_twohigh} also TwoHighDeg.lean, {480 - le7_lrat_k2_twohigh} LRAT-only]; "
+            f"other LEAN: {le7_lean_k2} K=2, {le7_lean_k3} K=3)"
+        )
         print(f"n8_k2_embeddings_verified = {n8_k2_verified}")
         print(f"lrat_checked_n8_maximal   = {done8} (of 309 edge-maximal K<=2; {n8_lean_max} LEAN tau=3)")
         print(f"n8_lean_k1_bipartite      = {bip_counts[8]}")
