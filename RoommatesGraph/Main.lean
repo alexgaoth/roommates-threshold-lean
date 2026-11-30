@@ -8,6 +8,7 @@ import RoommatesGraph.VertexCover
 import RoommatesGraph.TwoHighDeg
 import RoommatesGraph.Multipartite
 import RoommatesGraph.MaxDegBound
+import RoommatesGraph.Tri3Bound
 
 /-!
 # End statements: the degree bound is attained for every maximum degree

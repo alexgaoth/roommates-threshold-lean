@@ -8,7 +8,7 @@ is in the `bin` folder of each Lean 4 toolchain).
 |---|---|
 | `certify_all.py` | One-command end-to-end verifier: compiles `check_witness.c` and `lrat_check.c`, verifies all `12,111` census graphs in `data/resultsN.jsonl.gz`, all `11,859` census witnesses + `14` extra witnesses in `data/`, all `550` `n ≤ 7` LRAT proofs (`70` `K = 1` also covered by `Bipartite.lean`, `216` `K = 2` also covered by `TwoHighDeg.lean`, `264` LRAT-only `K = 2`; `444` omitted graphs covered by `Upper.lean`, `VertexCover.lean`, `Card.lean`), all `7,349` `n = 8` embeddings, all `308` non-LEAN edge-maximal `n = 8` LRAT proofs, and all `14` Section 9/11 LRAT proofs (calling `certify_sec9_11.py`). Run: `python3 certify_all.py --jobs 4` |
 | `certify_sec9_11.py` | Standalone verifier for all `14` Section 9 and Section 11 LRAT proofs (`8` explicit fixed-shape 11-vertex 8-regular probes at `k = 4`, plus `6` complete multipartite upper bounds at `k = 3`: `3` plain CNF and `3` with twin-part automorphism symmetry breaking). Run: `python3 certify_sec9_11.py --jobs 4` |
-| `certify_n11.py` | LRAT-certified cube-and-conquer verifier for all `251` connected edge-maximal `(n = 11, Δ ≤ 8)` graphs at `k = 4` (soundness proved in `RoommatesGraph/MaxDegBound.lean`), plus a second independent subdivided-multigraph + Weisfeiler–Lehman enumerator cross-check (`--verify-enum`). Run: `python3 certify_n11.py --verify-enum --jobs 4` (or `--enum-only` / `--only-regular`) |
+| `certify_n11.py` | LRAT-certified cube-and-conquer verifier for all `251` connected edge-maximal `(n = 11, Δ ≤ 8)` graphs at `k = 4` (soundness proved in `RoommatesGraph/MaxDegBound.lean`), plus a second independent subdivided-multigraph + Weisfeiler–Lehman enumerator cross-check (`--verify-enum`). Dispatches an adaptive unified `18,359`-cube partition (`9,052 U + 2,049 TRI3 + 7,258 M4`) using Theorem 9(3) on every graph. Run: `python3 certify_n11.py --verify-enum --jobs 4` (or `--enum-only` / `--only-regular`) |
 | `kg.py` | `K(G)` for one graph: SAT search for a profile with no `k`-stable matching, with optional `--k`, `--cnf`, `--lrat` (`cadical --lrat --no-binary`), `--witness`, `--fix u,v,r` (fixed rank), and `--sym-order v:a,b,...` (twin-part symmetry breaking). `python3 kg.py K5 C7 K3,3,3` |
 | `lrat_check.c` | Independent standalone C ASCII LRAT proof checker (RUP, RAT, deletions; shares no code with CaDiCaL or `kg.py`). Build: `cc -O3 -Wall -Wextra -o lrat_check lrat_check.c`; run: `./lrat_check f.cnf f.lrat` |
 | `check_witness.c` | Independent standalone C exhaustive matching enumerator verifying stored lower-bound witness profiles (shares no code with `kg.py`). Build: `cc -O3 -Wall -Wextra -o check_witness check_witness.c`; run: `./check_witness data/r9_witnesses.txt` |
@@ -35,8 +35,15 @@ is in the `bin` folder of each Lean 4 toolchain).
   (`TwoHighDeg.lean`) at 3 high-degree vertices (`294` matchings verified by `./check_witness`).
 - `data/results_n11.jsonl.gz`: full per-graph certification log for all `251` connected
   edge-maximal `(n = 11, Δ ≤ 8)` graphs at `k = 4` (`251/251` `LRAT_UNSAT`, `43,138` cubes,
-  `1,514,819,279` LRAT clause additions verified by `./lrat_check`), proving `K(G) ≤ 4` for every
-  graph on `≤ 11` vertices with `Δ(G) ≤ 8`.
+  `1,514,819,279` LRAT clause additions verified by `./lrat_check`, `6,355.1 s` summed wall time
+  on `4` cores), proving `K(G) ≤ 4` for every graph on `≤ 11` vertices with `Δ(G) ≤ 8`. This
+  archived log records the two-stage run (`g000..g188` used individual `M4` cubes with
+  `tri3_cubes = 0`; `g189..g250` used collapsed degree-`8` triangle `TRI3` cubes with
+  `m4_cubes = 0`; all `251` rows carry the normalized 12-key schema of `certify_n11.py`).
+  Re-running the refactored `python3 certify_n11.py --verify-enum --jobs 4` proves the same `251`
+  graphs via the strictly smaller adaptive `18,359`-cube partition (`9,052 U + 2,049 TRI3 + 7,258 M4`),
+  so its cube counts and LRAT add counts differ from the archived `43,138`-cube log while
+  certifying the exact same `251/251` graphs.
 
 The full LRAT archive (~1.3 GB compressed, covering all `872 = 550 + 308 + 14` LRAT proofs:
 all `550` `n ≤ 7` proofs, all `308` non-LEAN edge-maximal `K ≤ 2` graphs on `n = 8`, and all

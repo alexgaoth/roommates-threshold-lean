@@ -197,7 +197,7 @@ their mates gives a contradiction ([GRAPHS.md](GRAPHS.md), Lemma O and Section 4
 | The bound is attained for `Δ ≤ 5` | complete graphs (Fanelli and Moscardelli, Section 5; in Lean: yingchen066); odd cycles for `Δ = 2` (Chen) | follows from `Tight.no_stable` |
 | The bound is attained for every `Δ ≥ 6`; `6k − 3` minimality for Lemma O | no earlier public result found | **new** |
 | Monotonicity for subgraphs | for complete graphs only: yingchen066, samuelburbulla, pull request 8616 | **new** for general graphs |
-| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds; `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; independent high-degree set `{v : d(v) ≥ 2k}` ⇒ `K(G) ≤ k`; factor-critical cube-and-conquer soundness | no earlier public result found | **new** |
+| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds; `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; independent high-degree set `{v : d(v) ≥ 2k}` ⇒ `K(G) ≤ k`; factor-critical cube-and-conquer soundness; `|U| = 3` pad-to-party mate constraint & master order bound `6k − 3 ≤ |V| + 2|R| + |Q|`; even-order `|U| ≥ 4` | no earlier public result found | **new** |
 
 What Part 2 does not add:
 
@@ -232,21 +232,30 @@ disconnected edge-maximal `(n = 11, Δ ≤ 8)` graphs are **LEAN**, and all `251
 edge-maximal graphs (verified by two independent enumerators in `tools/enum_n11_max.py` and
 `tools/certify_n11.py --verify-enum`) are certified `LRAT_UNSAT` using Lean's factor-critical
 cube-and-conquer soundness (`MaxDegBound.lean`) and `lrat_check` across `43,138` cubes
-(`1,514,819,279` verified LRAT clause additions; full per-graph log in
-`tools/data/results_n11.jsonl.gz`, reproducible via `python3 tools/certify_n11.py --verify-enum --jobs 4`).
+(`1,514,819,279` verified LRAT clause additions, `6,355.1 s` summed wall time on `4` cores;
+full normalized 12-key per-graph log of this two-stage run in `tools/data/results_n11.jsonl.gz`).
+Re-running `python3 tools/certify_n11.py --verify-enum --jobs 4` independently certifies the exact
+same `251` graphs via a strictly smaller adaptive `18,359`-cube partition
+(`9,052 U + 2,049 TRI3 + 7,258 M4`, using Theorem 9(3) on every graph), so its cube and LRAT
+add counts differ from the archived `43,138`-cube log.
 Thus `n = 2k + 3 = 11` is **not** sharp for `Δ ≤ 2k` at `k = 4`. All claims in
 [GRAPHS.md](GRAPHS.md) carry explicit verification labels (**LEAN**, **HAND**, **COMPUTED**,
 **EXTERNAL (not built here)**, or **SEARCH (no conclusion)**).
 
 **Search for earlier work on non-complete graphs.** Same sources as above (plus arXiv, Zenodo,
-Palomar, aiXiv, and targeted searches for degree bounds with exceptional vertices, `"stable
-roommates"` with `"vertex cover"`, and `"almost stable"` on graph classes); last run on
-2026-11-29 at 04:06 UTC. Found: forests and even cycles (`K = 1`), odd cycles (`K = 2`, Chen),
-the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and monotonicity for complete graphs;
-unrelated `"almost stable"` and vertex-cover roommates papers minimize blocking-pair counts or
-study exact SRTI rather than Fanelli–Moscardelli's rank-gap threshold `K(G)`. Nothing was found on
-`Δ ≥ 6`, on monotonicity for general graphs, or on Theorems 4–8. If you know earlier work, please
-open an issue.
+Palomar, aiXiv, the five competing GitHub repositories, `google-deepmind/formal-conjectures` PRs
+`#7853`, `#8470`, `#8547`, `#8616`, `#8635`, and targeted searches for degree bounds with
+exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail party"`,
+`"factor-critical"`, `"independent set"`, `"2k+3"`, and `"almost stable"` on graph classes); last
+run on 2026-11-30 at 07:39 UTC. Found: forests and even cycles (`K = 1`), odd cycles (`K = 2`,
+Chen), the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and monotonicity for complete
+graphs; unrelated `"almost stable"`, coalition-size `"k-stable"` (ACM TEAC 2025), and vertex-cover
+roommates papers study different stability notions rather than Fanelli–Moscardelli's rank-gap
+threshold `K(G)`. All five competing repositories and all `formal-conjectures` PRs address only
+complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on monotonicity for general graphs, on
+Theorems 4–14 (`ObstructionMin.lean`, `VertexCover.lean`, `Multipartite.lean`, `TwoHighDeg.lean`,
+`MaxDegBound.lean`, `Tri3Bound.lean`), or on the `(n = 11, Δ ≤ 8)` settlement. If you know earlier
+work, please open an issue.
 
 ## Check it
 
@@ -368,8 +377,8 @@ theorem no_isKStable_card_unmatched_eq_three ...
 
 theorem graphThreshold_le_of_even_minDegree_sub_two {α : Type*} [Fintype α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ} (hk : 1 ≤ k)
-    (heven : Even (Fintype.card α))
-    (hmin : ∀ v, Fintype.card α - 2 ≤ G.degree v) (hmax : ∀ v, G.degree v ≤ 2 * k) :
+    (heven : 2 ∣ Fintype.card α)
+    (hmaxdeg : ∀ v, G.degree v ≤ 2 * k) (hmindeg : ∀ v, Fintype.card α - 2 ≤ G.degree v) :
     graphThreshold G ≤ k
 
 theorem graphThreshold_cocktailParty_le {k : ℕ} (hk : 1 ≤ k) :
@@ -379,6 +388,18 @@ theorem graphThreshold_le_of_highDeg_indep {α : Type*} [Fintype α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ} (hk : 1 ≤ k)
     (hindep : ∀ u v, G.Adj u v → ¬(2 * k ≤ G.degree u ∧ 2 * k ≤ G.degree v)) :
     graphThreshold G ≤ k
+
+-- RoommatesGraph/Tri3Bound.lean (|U| = 3 pad-to-party constraint, master order bound, even |U| ≥ 4):
+theorem no_isKStable_card_unmatched_eq_three_pad_to_party ...
+theorem no_isKStable_card_unmatched_eq_three_pad_unique_party ...
+theorem no_isKStable_card_unmatched_eq_three_master_bound ...
+  -- 6 * k - 3 ≤ Fintype.card α + 2 * R.card + Q.card
+theorem card_ge_six_mul_sub_three_of_card_unmatched_eq_three ...
+  -- R = ∅ ∧ Q = ∅ → 6 * k - 3 ≤ Fintype.card α
+theorem exists_both_mates_rank_party_top_of_card_eq_two_mul_add_three ...
+  -- 4 ≤ k ∧ |V| = 2 * k + 3 ∧ Q = ∅ → ∃ mate pair {v, μ₀ v} both ranking distinct u₁ ≠ u₂ ∈ U in top k
+theorem no_isKStable_even_card_unmatched_ge_four ...
+  -- 2 ∣ Fintype.card α → 4 ≤ |U| ∧ 2 ∣ |U|
 ```
 
 ## The proof of Part 1 in one page
