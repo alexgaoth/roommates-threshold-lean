@@ -181,6 +181,14 @@ Also proved in Lean:
   `k ≥ 1` (`graphBound_of_even_minDegree_sub_two`, `graphThreshold_cocktailParty_le`); and if
   `{v : d_G(v) ≥ 2k}` is an independent set (with no upper bound on degrees inside it), then
   `K(G) ≤ k` (`graphBound_of_highDeg_indep`, `graphThreshold_le_of_highDeg_indep`).
+- **Even-order `|V| − 3` dense bound and near-perfect shielding.** In
+  `RoommatesGraph/DenseBound.lean`: every even-order graph with `|V| − 3 ≤ d_G(v) ≤ 2k`
+  satisfies `K(G) ≤ k` (`graphBound_of_even_minDeg_sub_three`,
+  `graphThreshold_le_of_even_minDeg_sub_three`), strictly extending the cocktail party bound to
+  all `2`-factor complements on `2k + 2` vertices (`graphThreshold_le_of_order_twoK_add_two`) and
+  sharp in both hypotheses (`K_3 ⊔ K_3` formalized as `not_graphBound_twoTrianglesGraph_one` /
+  `two_le_graphThreshold_twoTrianglesGraph`), together with the general near-perfect shielding
+  and forced-blocker theorems (`isKStable_union_nearPerfect`, `no_stable_nearPerfect_blocker`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -197,7 +205,7 @@ their mates gives a contradiction ([GRAPHS.md](GRAPHS.md), Lemma O and Section 4
 | The bound is attained for `Δ ≤ 5` | complete graphs (Fanelli and Moscardelli, Section 5; in Lean: yingchen066); odd cycles for `Δ = 2` (Chen) | follows from `Tight.no_stable` |
 | The bound is attained for every `Δ ≥ 6`; `6k − 3` minimality for Lemma O | no earlier public result found | **new** |
 | Monotonicity for subgraphs | for complete graphs only: yingchen066, samuelburbulla, pull request 8616 | **new** for general graphs |
-| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds; `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; independent high-degree set `{v : d(v) ≥ 2k}` ⇒ `K(G) ≤ k`; factor-critical cube-and-conquer soundness; `|U| = 3` pad-to-party mate constraint & master order bound `6k − 3 ≤ |V| + 2|R| + |Q|`; even-order `|U| ≥ 4` | no earlier public result found | **new** |
+| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds; `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; even-order `|V| − 3 ≤ d(v) ≤ 2k ⇒ K(G) ≤ k` (incl. `2`-factor complements, sharp at `K_3 ⊔ K_3`); independent high-degree set `{v : d(v) ≥ 2k}` ⇒ `K(G) ≤ k`; factor-critical cube-and-conquer soundness; near-perfect shielding & forced blocker; `|U| = 3` pad-to-party mate constraint & master order bound `6k − 3 ≤ |V| + 2|R| + |Q|`; even-order `|U| ≥ 4` | no earlier public result found | **new** |
 
 What Part 2 does not add:
 
@@ -246,16 +254,17 @@ Thus `n = 2k + 3 = 11` is **not** sharp for `Δ ≤ 2k` at `k = 4`. All claims i
 Palomar, aiXiv, the five competing GitHub repositories, `google-deepmind/formal-conjectures` PRs
 `#7853`, `#8470`, `#8547`, `#8616`, `#8635`, and targeted searches for degree bounds with
 exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail party"`,
-`"factor-critical"`, `"independent set"`, `"2k+3"`, and `"almost stable"` on graph classes); last
-run on 2026-11-30 at 07:39 UTC. Found: forests and even cycles (`K = 1`), odd cycles (`K = 2`,
-Chen), the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and monotonicity for complete
-graphs; unrelated `"almost stable"`, coalition-size `"k-stable"` (ACM TEAC 2025), and vertex-cover
-roommates papers study different stability notions rather than Fanelli–Moscardelli's rank-gap
-threshold `K(G)`. All five competing repositories and all `formal-conjectures` PRs address only
-complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on monotonicity for general graphs, on
-Theorems 4–14 (`ObstructionMin.lean`, `VertexCover.lean`, `Multipartite.lean`, `TwoHighDeg.lean`,
-`MaxDegBound.lean`, `Tri3Bound.lean`), or on the `(n = 11, Δ ≤ 8)` settlement. If you know earlier
-work, please open an issue.
+`"factor-critical"`, `"independent set"`, `"2k+3"`, `"2-factor"`, `"near-perfect"`, `"unmatched"`,
+`"6k - 3"`, and `"almost stable"` on graph classes); last run on 2026-11-30 at 12:07 UTC (after
+both `Tri3Bound.lean` and `DenseBound.lean`). Found: forests and even cycles (`K = 1`), odd cycles
+(`K = 2`, Chen), the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and monotonicity for
+complete graphs; unrelated `"almost stable"`, coalition-size `"k-stable"` (ACM TEAC 2025), and
+vertex-cover roommates papers study different stability notions rather than Fanelli–Moscardelli's
+rank-gap threshold `K(G)`. All five competing repositories and all `formal-conjectures` PRs address
+only complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on monotonicity for general graphs, on
+Theorems 4–16 (`ObstructionMin.lean`, `VertexCover.lean`, `Multipartite.lean`, `TwoHighDeg.lean`,
+`MaxDegBound.lean`, `Tri3Bound.lean`, `DenseBound.lean`), or on the `(n = 11, Δ ≤ 8)` settlement.
+If you know earlier work, please open an issue.
 
 ## Check it
 
@@ -400,6 +409,16 @@ theorem exists_both_mates_rank_party_top_of_card_eq_two_mul_add_three ...
   -- 4 ≤ k ∧ |V| = 2 * k + 3 ∧ Q = ∅ → ∃ mate pair {v, μ₀ v} both ranking distinct u₁ ≠ u₂ ∈ U in top k
 theorem no_isKStable_even_card_unmatched_ge_four ...
   -- 2 ∣ Fintype.card α → 4 ≤ |U| ∧ 2 ∣ |U|
+
+-- RoommatesGraph/DenseBound.lean (even-order |V| − 3 dense bound, sharpness, near-perfect shielding):
+theorem exists_pm_of_minDeg_sub_three ...
+theorem graphBound_of_even_minDeg_sub_three ...
+theorem graphThreshold_le_of_even_minDeg_sub_three ...
+theorem graphThreshold_le_of_order_twoK_add_two ...
+theorem not_graphBound_twoTrianglesGraph_one ...
+theorem two_le_graphThreshold_twoTrianglesGraph : 2 ≤ graphThreshold twoTrianglesGraph
+theorem isKStable_union_nearPerfect ...
+theorem no_stable_nearPerfect_blocker ...
 ```
 
 ## The proof of Part 1 in one page
@@ -443,7 +462,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 17 files and 6,469 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 19 files and 8,240 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits

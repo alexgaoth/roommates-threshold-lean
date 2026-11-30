@@ -112,6 +112,14 @@ import RoommatesGraph
 #check @Roommates.pad_top_party_and_nonMate_ge_of_card_eq_two_mul_add_three
 #check @Roommates.exists_both_mates_rank_party_top_of_card_eq_two_mul_add_three
 #check @Roommates.no_isKStable_even_card_unmatched_ge_four
+#check @Roommates.exists_pm_of_minDeg_sub_three
+#check @Roommates.graphBound_of_even_minDeg_sub_three
+#check @Roommates.graphThreshold_le_of_even_minDeg_sub_three
+#check @Roommates.graphThreshold_le_of_order_twoK_add_two
+#check @Roommates.not_graphBound_twoTrianglesGraph_one
+#check @Roommates.two_le_graphThreshold_twoTrianglesGraph
+#check @Roommates.isKStable_union_nearPerfect
+#check @Roommates.no_stable_nearPerfect_blocker
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -189,3 +197,11 @@ import RoommatesGraph
 #print axioms Roommates.pad_top_party_and_nonMate_ge_of_card_eq_two_mul_add_three
 #print axioms Roommates.exists_both_mates_rank_party_top_of_card_eq_two_mul_add_three
 #print axioms Roommates.no_isKStable_even_card_unmatched_ge_four
+#print axioms Roommates.exists_pm_of_minDeg_sub_three
+#print axioms Roommates.graphBound_of_even_minDeg_sub_three
+#print axioms Roommates.graphThreshold_le_of_even_minDeg_sub_three
+#print axioms Roommates.graphThreshold_le_of_order_twoK_add_two
+#print axioms Roommates.not_graphBound_twoTrianglesGraph_one
+#print axioms Roommates.two_le_graphThreshold_twoTrianglesGraph
+#print axioms Roommates.isKStable_union_nearPerfect
+#print axioms Roommates.no_stable_nearPerfect_blocker
