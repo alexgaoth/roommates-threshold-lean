@@ -120,6 +120,26 @@ import RoommatesGraph
 #check @Roommates.two_le_graphThreshold_twoTrianglesGraph
 #check @Roommates.isKStable_union_nearPerfect
 #check @Roommates.no_stable_nearPerfect_blocker
+#check @Roommates.tri3_qEdge_pad_to_party
+#check @Roommates.tri3_qEdge_same_party
+#check @Roommates.tri3_qEdge_unique_party
+#check @Roommates.exists_pm_of_minDeg_sub_three_alpha_le_two
+#check @Roommates.exists_maximum_good_matching
+#check @Roommates.IsMaximumGoodMatching.toMaxGood
+#check @Roommates.dense_odd_unmatched_bijection
+#check @Roommates.dense_alpha2_unmatched_bijection
+#check @Roommates.dense_odd_unmatched_card_le
+#check @Roommates.dense_odd_unmatched_quad_bound
+#check @Roommates.dense_odd_unmatched_le_seven
+#check @Roommates.dense_alpha2_unmatched_card_le
+#check @Roommates.dense_alpha2_unmatched_quad_bound
+#check @Roommates.dense_alpha2_unmatched_le_five
+#check @Roommates.graphBound_of_even_multipartite
+#check @Roommates.graphBound_completeMultipartite_of_even
+#check @Roommates.graphThreshold_completeMultipartite_le_even
+#check @Roommates.graphBound_completeTripartite_of_even
+#check @Roommates.graphThreshold_completeTripartite_eq_even
+#check @Roommates.graphThreshold_completeTripartite_four
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -205,3 +225,23 @@ import RoommatesGraph
 #print axioms Roommates.two_le_graphThreshold_twoTrianglesGraph
 #print axioms Roommates.isKStable_union_nearPerfect
 #print axioms Roommates.no_stable_nearPerfect_blocker
+#print axioms Roommates.tri3_qEdge_pad_to_party
+#print axioms Roommates.tri3_qEdge_same_party
+#print axioms Roommates.tri3_qEdge_unique_party
+#print axioms Roommates.exists_pm_of_minDeg_sub_three_alpha_le_two
+#print axioms Roommates.exists_maximum_good_matching
+#print axioms Roommates.IsMaximumGoodMatching.toMaxGood
+#print axioms Roommates.dense_odd_unmatched_bijection
+#print axioms Roommates.dense_alpha2_unmatched_bijection
+#print axioms Roommates.dense_odd_unmatched_card_le
+#print axioms Roommates.dense_odd_unmatched_quad_bound
+#print axioms Roommates.dense_odd_unmatched_le_seven
+#print axioms Roommates.dense_alpha2_unmatched_card_le
+#print axioms Roommates.dense_alpha2_unmatched_quad_bound
+#print axioms Roommates.dense_alpha2_unmatched_le_five
+#print axioms Roommates.graphBound_of_even_multipartite
+#print axioms Roommates.graphBound_completeMultipartite_of_even
+#print axioms Roommates.graphThreshold_completeMultipartite_le_even
+#print axioms Roommates.graphBound_completeTripartite_of_even
+#print axioms Roommates.graphThreshold_completeTripartite_eq_even
+#print axioms Roommates.graphThreshold_completeTripartite_four
