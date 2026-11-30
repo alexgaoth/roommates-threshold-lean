@@ -172,6 +172,15 @@ Also proved in Lean:
   `graphThreshold_le_of_two_high_degree`), generalizing Fanelli–Moscardelli Theorem 1 from `0` to
   `2` exceptional vertices (sharp at 3 high-degree vertices for `k = 1` via `K_3` and `k = 2` via
   a 9-vertex witness in `tools/data/sharp_twohighdeg_k2.wit`).
+- **Factor-critical extension, cocktail party family, and independent high-degree sets.**
+  In `RoommatesGraph/MaxDegBound.lean`: formal soundness of the maximal-`M_k` + factor-critical
+  cube-and-conquer split (`isKStable_union_of_covers_highDeg`,
+  `no_isKStable_imp_exists_uncovered_max_good`) and exact `|U| = 3` cyclic-3-party structure
+  (`no_isKStable_card_unmatched_eq_three`); every even-order graph with `|V| − 2 ≤ d_G(v) ≤ 2k`
+  satisfies `K(G) ≤ k`, in particular the cocktail party family `K(K_{2k+2} − M) ≤ k` for all
+  `k ≥ 1` (`graphBound_of_even_minDegree_sub_two`, `graphThreshold_cocktailParty_le`); and if
+  `{v : d_G(v) ≥ 2k}` is an independent set (with no upper bound on degrees inside it), then
+  `K(G) ≤ k` (`graphBound_of_highDeg_indep`, `graphThreshold_le_of_highDeg_indep`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -188,7 +197,7 @@ their mates gives a contradiction ([GRAPHS.md](GRAPHS.md), Lemma O and Section 4
 | The bound is attained for `Δ ≤ 5` | complete graphs (Fanelli and Moscardelli, Section 5; in Lean: yingchen066); odd cycles for `Δ = 2` (Chen) | follows from `Tight.no_stable` |
 | The bound is attained for every `Δ ≥ 6`; `6k − 3` minimality for Lemma O | no earlier public result found | **new** |
 | Monotonicity for subgraphs | for complete graphs only: yingchen066, samuelburbulla, pull request 8616 | **new** for general graphs |
-| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds; `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k` | no earlier public result found | **new** |
+| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds; `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; independent high-degree set `{v : d(v) ≥ 2k}` ⇒ `K(G) ≤ k`; factor-critical cube-and-conquer soundness | no earlier public result found | **new** |
 
 What Part 2 does not add:
 
@@ -217,7 +226,15 @@ edge-maximal `K ≤ 2` graphs on `n = 8`, and all `14` Section 9/11 proofs via
 `Card.lean` / `VertexCover.lean` / `TwoHighDeg.lean`, and a second independent Python verifier
 [`tools/mono_indep.py`](tools/mono_indep.py). Each of the four 6-regular graphs with 9 vertices
 (for example `K_{3,3,3}`) has a verified profile with no 3-stable matching
-(`tools/data/r9_witnesses.txt`), so `2k + 3` is sharp for `k = 3`. All claims in
+(`tools/data/r9_witnesses.txt`), so `2k + 3` is sharp for `k = 3`. By contrast, at `k = 4`,
+**every graph on `≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`**: `|V| ≤ 10` and the `2`
+disconnected edge-maximal `(n = 11, Δ ≤ 8)` graphs are **LEAN**, and all `251/251` connected
+edge-maximal graphs (verified by two independent enumerators in `tools/enum_n11_max.py` and
+`tools/certify_n11.py --verify-enum`) are certified `LRAT_UNSAT` using Lean's factor-critical
+cube-and-conquer soundness (`MaxDegBound.lean`) and `lrat_check` across `43,138` cubes
+(`1,514,819,279` verified LRAT clause additions; full per-graph log in
+`tools/data/results_n11.jsonl.gz`, reproducible via `python3 tools/certify_n11.py --verify-enum --jobs 4`).
+Thus `n = 2k + 3 = 11` is **not** sharp for `Δ ≤ 2k` at `k = 4`. All claims in
 [GRAPHS.md](GRAPHS.md) carry explicit verification labels (**LEAN**, **HAND**, **COMPUTED**,
 **EXTERNAL (not built here)**, or **SEARCH (no conclusion)**).
 
@@ -345,6 +362,23 @@ theorem graphThreshold_le_of_two_high_degree {α : Type*} [Fintype α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ} (hk : 1 ≤ k)
     (S : Finset α) (hS_card : S.card ≤ 2) (hlow : ∀ v ∉ S, G.degree v ≤ 2 * k - 1) :
     graphThreshold G ≤ k
+
+theorem no_isKStable_imp_exists_uncovered_max_good ...
+theorem no_isKStable_card_unmatched_eq_three ...
+
+theorem graphThreshold_le_of_even_minDegree_sub_two {α : Type*} [Fintype α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ} (hk : 1 ≤ k)
+    (heven : Even (Fintype.card α))
+    (hmin : ∀ v, Fintype.card α - 2 ≤ G.degree v) (hmax : ∀ v, G.degree v ≤ 2 * k) :
+    graphThreshold G ≤ k
+
+theorem graphThreshold_cocktailParty_le {k : ℕ} (hk : 1 ≤ k) :
+    graphThreshold (cocktailParty (k + 1)) ≤ k
+
+theorem graphThreshold_le_of_highDeg_indep {α : Type*} [Fintype α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ} (hk : 1 ≤ k)
+    (hindep : ∀ u v, G.Adj u v → ¬(2 * k ≤ G.degree u ∧ 2 * k ≤ G.degree v)) :
+    graphThreshold G ≤ k
 ```
 
 ## The proof of Part 1 in one page
@@ -388,7 +422,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 16 files and 5,354 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 17 files and 6,469 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
