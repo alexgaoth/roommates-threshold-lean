@@ -1,10 +1,12 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-11-30): hand proofs audited; Lean library `RoommatesGraph/` complete (23 modules,
-12,076 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
-computed results certified by independent C witness/LRAT checkers and independent enumeration
-implementations (one-command census verifier: `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)`
-verifier: `python3 tools/certify_n11.py --verify-enum --jobs 4`). Every claim below carries a label:
+Status (2026-11-30): hand proofs audited; Lean library `RoommatesGraph/` complete (25 modules,
+15,116 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
+and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
+`python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
+`python3 tools/certify_n11.py --verify-enum --jobs 4`; `6k − 9` family verifier:
+`python3 tools/smalltight.py`). Every claim below carries a label:
 **LEAN**, **HAND**, **COMPUTED**, **EXTERNAL (not built here)**, or **SEARCH (no conclusion)**.
 No external human referee has reviewed this text.
 
@@ -31,7 +33,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-11-30 16:35 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-11-30 21:13 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -101,13 +103,34 @@ New in this text (prior-work novelty checked 2026-11-30 16:35 UTC; see `README.m
     across `U` and disjoint from `μ_0(R_u)`; `μ_0(R_u)` is an independent set in the `Q`-graph;
     `|R_u ∪ S_u| ≤ k − 1` for each `u ∈ U`, with `∑_{u ∈ U} |R_u ∪ S_u| ≤ min(3(k − 1), |V| − 3)`;
     and every `x ∈ μ_0(R_u)` has at most `k − 2` `Q`-neighbours in `P` (`Tri3QBound.lean`).
-15. **Certified data and `(n = 11, Δ ≤ 8)` settlement [COMPUTED + LEAN].** Exact `K(G)` for all
+15. **Theorem 22 (multi-trap obstruction lemma) [LEAN + HAND].** Generalizing Lemma O to nonempty
+    pad-to-party top-`k` edge sets `R_0, R_1, R_2` paired with closed trap sets `T_0, T_1, T_2`:
+    whenever every `w ∈ R_r` has `mate(w) ∈ T_r`, `b_r` blocks `w` with every `a ∈ T_r`, `T_r` is
+    closed under incoming non-mate top-`k` pad arcs, and `b_{r+1}` cannot hijack `T_r` above
+    `b_{r+2}`, no `k`-stable matching exists (`TrapObstruction.lean`: `not_isKStable_of_traps`,
+    `not_graphBound_of_traps`, `graphThreshold_eq_of_traps`). This breaks the `6k − 3` order
+    barrier (which holds for Lemma O with `R` empty only).
+16. **Theorem 23 (explicit `2k`-regular `6k − 9` family for `k ≥ 4`, and `f(4) ≤ 15`)
+    [LEAN + HAND + COMPUTED].** For every `k ≥ 4`, the explicit `2k`-regular graph
+    `SmallTight.G k` on `6k − 9` vertices (constructed via Theorem 22 with `|R_0| = 1`, `|R_2| = 2`)
+    has `K(SmallTight.G k) = k + 1` (`SmallTight.lean`: `SmallTight.card_V`,
+    `SmallTight.degree_eq`, `SmallTight.not_graphBound`, `SmallTight.graphThreshold_eq`,
+    `exists_regular_card_six_mul_sub_nine`, `exists_eight_regular_fifteen_threshold_five`),
+    strictly improving `f(k) ≤ 6k − 3` to **`f(k) ≤ 6k − 9`** for every `k ≥ 4` and narrowing
+    `f(4)` to **`12 ≤ f(4) ≤ 15`**. Independently corroborated by `tools/smalltight.py`
+    (byte-for-byte identical graph and profile to `SmallTight.lean` on `k = 4, 5, 6`; direct
+    trap-hypothesis check on `k = 4..30`; exhaustive `check_witness` verification on `k = 4`,
+    `520,206` matchings; and CaDiCaL LRAT UNSAT proofs verified by both `lrat_check` and
+    `cake_lpr` for `k = 4, 5, 6`).
+17. **Certified data and `(n = 11, Δ ≤ 8)` settlement [COMPUTED + LEAN].** Exact `K(G)` for all
     `12,111` connected graphs on `3 ≤ n ≤ 8` vertices, independently verified with `check_witness`,
     `lrat_check`, `Bipartite.lean`, and `mono_indep.py`; and a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (settling all `253`
-    edge-maximal graphs via `2` disconnected **LEAN** + `251/251` connected `LRAT_UNSAT` cubes
+    edge-maximal graphs via `2` disconnected **LEAN** + `251/251` connected `LRAT_UNSAT`
     backed by Theorem 9 across `18,359` cubes and `1,185,296,837` verified LRAT clause additions,
-    proving `n = 2k + 3 = 11` is not sharp for `Δ ≤ 2k` at `k = 4`).
+    proving `n = 2k + 3 = 11` is not sharp for `Δ ≤ 2k` at `k = 4`). In a supervisor run of
+    2026-11-30 with the public tools at `fac02bf`, 18,906 LRAT proofs covered the 18,359 cubes;
+    `lrat_check` and `cake_lpr` (commit `033aad5`) accepted each proof.
 
 Credits for the method: the obstruction (an odd cyclic party, with pads between its agents) is
 from Fanelli and Moscardelli (Theorem 3). The party of three agents, the pads in pairs of mates
@@ -272,7 +295,7 @@ Thus the complete-graph theorem gives the smallest possible order of a graph of 
   `0: 3 7 6 8 4 5; 1: 7 3 4 5 6 8; 2: 4 7 5 8 3 6; 3: 0 8 6 7 2 1; 4: 8 0 7 2 6 1;`
   `5: 6 1 0 2 7 8; 6: 5 1 2 0 3 4; 7: 1 5 3 4 2 0; 8: 2 0 1 4 5 3`.
 - `k = 1, 2`: the smallest examples are `K_3` and `K_5` (fewer than `2k + 3` vertices).
-- `k ≥ 4`: open. `T_k` has `6k − 3` vertices.
+- `k ≥ 4`: open. `SmallTight.G k` (Section 21) has `6k − 9` vertices (improving `T_k`'s `6k − 3`).
 
 ## 6. Data: all connected graphs with at most 8 vertices [COMPUTED + LEAN]
 
@@ -330,9 +353,10 @@ Observations:
    Section 12 give partial structure.)
 2. What is the minimum order `f(k)` of a graph with `Δ(G) ≤ 2k` and `K(G) = k + 1`? At `k = 3`,
    `f(3) = 9 = 2k + 3` (all four 6-regular 9-vertex graphs). At `k = 4`, Section 9 proves
-   **`K(G) ≤ 4` for every graph on `≤ 11` vertices with `Δ(G) ≤ 8`**, so `f(4) ≥ 12 > 2k + 3`
-   (`12 ≤ f(4) ≤ 21`). Does `f(k) > 2k + 3` hold for all `k ≥ 4`? (See Section 9 for Theorem 4's
-   `6k − 3` barrier under Lemma O and the complete `(n = 11, Δ ≤ 8)` LRAT certification.)
+   **`K(G) ≤ 4` for every graph on `≤ 11` vertices with `Δ(G) ≤ 8`**, and Section 21 constructs an
+   `8`-regular `15`-vertex graph with `K = 5`, so **`12 ≤ f(4) ≤ 15`** (and `f(k) ≤ 6k − 9` for
+   all `k ≥ 4`). Does `f(k) > 2k + 3` hold for all `k ≥ 4`? (Theorem 4's `6k − 3` barrier holds
+   for Lemma O with `R` empty only; Theorem 22/23 break it via nonempty `R`.)
 3. `K` for the complete multipartite graphs. Proved in Sections 11 and 17: `K(K_{a_1,…,a_r}) = 2`
    whenever `r ≥ 3`, `a_i ≥ 1`, and cover `≤ 3` (Theorem 6); `t ≤ K(K_{t,t,t}) ≤ t + 1` for
    `t ≥ 3` (Theorem 7); **`K(K_{t,t,t}) = t` for all even `t ≥ 2` (in particular
@@ -346,7 +370,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (23 modules, 12,076 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (25 modules, 15,116 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -371,6 +395,8 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 19 | `EvenMultipartite` | `graphBound_of_even_multipartite`, `graphBound_completeMultipartite_of_even`, `graphThreshold_completeMultipartite_le_even`, `graphBound_completeTripartite_of_even`, `graphThreshold_completeTripartite_eq_even`, `graphThreshold_completeTripartite_four` |
 | Theorem 20 | `EvenDense4` | `exists_pm_of_minDeg_half`, `exists_pm_of_minDeg_sub_four`, `even_four_trichotomy`, `even_six_minDeg_two_trichotomy`, `even_minDeg_sub_four_unmatched_dichotomy`, `graphBound_of_even_minDeg_sub_four_clawFree`, `graphThreshold_le_of_even_minDeg_sub_four_clawFree`, `graphThreshold_le_of_order_twoK_add_four_clawFree` |
 | Theorem 21 | `Tri3QBound` | `tri3_qReach_disjoint_party`, `tri3_qReach_disjoint_mates`, `tri3_mates_R_qIndep`, `tri3_card_qReach_le`, `tri3_sum_card_qReach_le`, `tri3_qDeg_le_of_mate_in_R` |
+| Theorem 22 | `TrapObstruction` | `not_isKStable_of_traps`, `not_graphBound_of_traps`, `graphThreshold_eq_of_traps` |
+| Theorem 23 | `SmallTight` | `SmallTight.card_V`, `SmallTight.degree_eq`, `SmallTight.not_graphBound`, `SmallTight.graphThreshold_eq`, `exists_regular_card_six_mul_sub_nine`, `exists_eight_regular_fifteen_threshold_five` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -463,7 +489,7 @@ Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruct
   graph `G` on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`.* Thus the vertex-order
   bound `|V(G)| ≥ 2k + 3` of Corollary 4 (sharp at `k = 3` for all four 6-regular 9-vertex graphs)
   is **strictly exceeded** for `Δ ≤ 2k` at `k = 4`: the minimum order of a graph with `Δ(G) ≤ 8`
-  and `K(G) = 5` lies in `[12, 21]`.
+  and `K(G) = 5` lies in `[12, 15]` (upper bound `15` proved in Lean in Section 21).
   *Proof chain:*
   1. For `|V(G)| ≤ 10`, `K(G) ≤ 4` by **LEAN** (Theorem 1 for `|V| ≤ 6`, Corollary 4 for
      `7 ≤ |V| ≤ 10`).
@@ -492,13 +518,20 @@ Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruct
      in `195.80 s` across `51 U + 5 TRI3 + 0 M4` cubes and `29,792,474` adds; all `6` 8-regular
      graphs in `308` cubes and `69,958,128` adds). Full normalized 12-key per-graph log produced
      directly by the shipped `tools/certify_n11.py` is in `tools/data/results_n11.jsonl.gz`.
+     In a supervisor run of 2026-11-30 with the public tools at `fac02bf`, 18,906 LRAT proofs
+     covered the 18,359 cubes; `lrat_check` and `cake_lpr` (commit `033aad5`) accepted each proof
+     (`0` rejected, `exit=0`; because the earlier `fac02bf` certifier split timed-out cubes on
+     wall-clock seconds, the proof count exceeded `18,359`, whereas the cube counts are fixed; the
+     updated general certifier uses a deterministic conflict limit `cadical -c` so the cube count,
+     split-cube count, and proof count are all fixed across runs).
 - **[SEARCH (no conclusion)]** Earlier unconstrained CaDiCaL on `K_{11} − C_{11}` at `k = 4` timed
   out (`UNKNOWN` after 6000 s; superseded by the certified LRAT proof above).
   Simulated-annealing local search (local harness `gls.c`, not in this repository) on 8-regular
   graphs on `13, 15, 17, 19` vertices found no 0-cost profile (best counts `18–31` at
   `n = 13, 15, 17`, `51` and `764` on warm-start `n = 15, 19`). These searches prove nothing;
-  whether any graph with `Δ ≤ 8` and `12 ≤ n ≤ 20` has `K = 5` remains open (Theorem 19 below
-  rules out `K_{4,4,4}` on `12` vertices by proving `K(K_{4,4,4}) = 4`).
+  Section 21 below proves `f(4) ≤ 15` (`8`-regular `15`-vertex witness in Lean), so only
+  `12 ≤ n ≤ 14` remains open for `f(4)` (Theorem 19 below rules out `K_{4,4,4}` on `12` vertices
+  by proving `K(K_{4,4,4}) = 4`).
 
 ## 10. Vertex-cover bound: `τ(G) ≤ 3` implies `K(G) ≤ 2` (T5)
 
@@ -1378,6 +1411,106 @@ Lean: `RoommatesGraph/Tri3QBound.lean` (`Roommates.tri3_qReach_disjoint_party`,
 `Roommates.tri3_qReach_disjoint_mates`, `Roommates.tri3_mates_R_qIndep`,
 `Roommates.tri3_card_qReach_le`, `Roommates.tri3_sum_card_qReach_le`,
 `Roommates.tri3_qDeg_le_of_mate_in_R`).
+
+## 20. Multi-trap obstruction lemma (Theorem 22)
+
+Theorem 4 (`ObstructionMin.lean`) shows that any Lemma O party-and-pads obstruction (`R = ∅`,
+where no pad ranks a party agent in its top `k`) requires at least `6k − 3` vertices under
+`Δ(G) ≤ 2k`. Allowing nonempty pad-to-party top-`k` edge sets `R_r` unlocks smaller graphs:
+when a party agent `b_r` matches to a pad `w ∈ R_r`, `w`'s mate `a = mate(w)` is left free to
+block `b_r` — and if `a` is instead paired with some non-mate pad `y`, a closed *trap set*
+`T_r` forces a chain of blocking edges until `T_r` cannot be simultaneously stabilized.
+
+**Theorem 22 (multi-trap obstruction lemma) [LEAN + HAND].** Let `k ≥ 1`, let `G = (V, E)` be a
+finite simple graph with strict profile `p`, and let `B = {b_0, b_1, b_2}` be three distinct
+party vertices forming a cyclic `3`-party (`G.Adj b_r b_{r+1}`,
+`rank_{b_r}(b_{r+1}) + k ≤ rank_{b_r}(b_{r+2})`, and `rank_{b_r}(b_{r+2}) + k ≤ rank_{b_r}(b_r)`).
+Let `P ⊆ V \ B` be a set of *pads* with a fixed-point-free involution `mate : P → P` such that
+every `x ∈ P` satisfies `G.Adj x (mate x)`, `rank_x(mate x) = 1`, `k < rank_x(x)`, and every
+neighbour of any vertex in `B ∪ P` lies in `B ∪ P`. Let `T_0, T_1, T_2 ⊆ P` (the *traps*) and
+`R_0, R_1, R_2 ⊆ P` satisfy:
+1. *(Disjoint traps)* `T_0, T_1, T_2` are pairwise disjoint, and `mate(a) ∉ T_s` for all
+   `a ∈ T_r` and all `r, s ∈ Fin 3`.
+2. *(Top-`k` `R`-sets)* For each `r ∈ Fin 3` and every `w ∈ R_r`: `mate(w) ∈ T_r`,
+   `G.Adj w b_r`, `rank_w(b_r) ≤ k`, and `rank_{b_r}(b_{r+1}) + k ≤ rank_{b_r}(w)`.
+3. *(Low-rank condition, generalizing (L) to `R ≠ ∅`)* For every `x ∈ P` and every neighbour
+   `y ≠ mate(x)` with `rank_x(y) ≤ k`, either `(y ∈ P ∧ k < rank_y(x))` or
+   `(∃ r, y = b_r ∧ x ∈ R_r)`.
+4. *(Trap blocking)* For each `r`, every `w ∈ R_r`, and every `a ∈ T_r`: `G.Adj b_r a`,
+   `rank_{b_r}(a) + k ≤ rank_{b_r}(w)`, and `rank_a(b_r) + k ≤ rank_a(a)`.
+5. *(Trap closure)* For each `r`, every `a ∈ T_r`, and every `y ∈ P` with `y ≠ mate(a)`,
+   `G.Adj y a`, and `rank_y(a) ≤ k`: `mate(y) ∈ T_r`.
+6. *(No hijack from `b_{r+1}`)* For each `r` and every `a ∈ T_r`, if `G.Adj b_{r+1} a`, then
+   `rank_{b_{r+1}}(b_{r+2}) + k ≤ rank_{b_{r+1}}(a)`.
+
+Then `p` admits **no** `k`-stable matching (`not_isKStable_of_traps`), so `¬ GraphBound G k`
+(`not_graphBound_of_traps`), and if `Δ(G) ≤ 2k`, then `K(G) = k + 1`
+(`graphThreshold_eq_of_traps`).
+
+*Proof idea.* Suppose `μ` is `k`-stable. Partition the displaced pads
+`D = {x ∈ P : μ(x) ≠ mate(x)}` into `SD` (unmatched), `DR` (matched to `b_r` with `x ∈ R_r`),
+`D0` (matched to `b_r` with `x ∉ R_r`), `E0` (matched inside `D` with neither endpoint in `Good`),
+and `E1` (matched inside `D` with one endpoint in `Good`, where `Good = {x ∈ D : rank_x(μ(x)) ≤ k}`).
+Condition (3) forces every `E1`-edge to have exactly one endpoint in `Good`, yielding the exact
+balance identity `|SD| + |D0| + |E0| + |Both| = |Active|`, where
+`Active = {r ∈ Fin 3 : μ(b_r) ∈ R_r}` and `Both = {x ∈ D : x ∈ Good ∧ mate(x) ∈ Good}`.
+On the other hand, for each active `r ∈ Active`, trap closure (5) and trap blocking (4) force at
+least one displaced vertex in `A_r = T_r ∪ mate(T_r)` to fall into `Both ∪ E0 ∪ D0` (via
+`1 ≤ |A_r ∩ Both| + |A_r ∩ E0| + |A_r ∩ D0|`). Since the sets `A_r` are pairwise disjoint by (1),
+summing over `Active` cancels `|Active|` against `|Both| + |E0| + |D0|`, forcing `SD = ∅`,
+`Both = ∅` (on the inactive part and in fact globally after parity), and `|Active| + |NonR|` even,
+reducing every remaining case via (6) to a `k`-blocking edge inside `{b_0, b_1, b_2}`. ∎
+
+Lean: `RoommatesGraph/TrapObstruction.lean` (`Roommates.not_isKStable_of_traps`,
+`Roommates.not_graphBound_of_traps`, `Roommates.graphThreshold_eq_of_traps`).
+
+## 21. Explicit `2k`-regular `6k − 9` family for `k ≥ 4` (Theorem 23)
+
+Applying Theorem 22 with nonempty `R_0` (`|R_0| = 1`) and `R_2` (`|R_2| = 2`) breaks the `6k − 3`
+barrier of Lemma O (`Tight.G k`) by `6` vertices for every `k ≥ 4`.
+
+**Theorem 23 (`6k − 9` tight `2k`-regular family and `f(4) ≤ 15`) [LEAN + HAND + COMPUTED].**
+For every `k ≥ 4`, define the explicit `2k`-regular graph `SmallTight.G k` on `6k − 9` vertices:
+- **Vertices:** `3` party vertices `B = {b_0, b_1, b_2}` plus `3k − 6` mate pairs (`6k − 12`
+  pads) partitioned into five blocks:
+  - `T_0` (`k − 1` vertices) mated one-to-one with `W_0` (`k − 1` vertices), where
+    `R_0 = {W_0[0]}` (`|R_0| = 1`) ranks `b_0` in its top `k`;
+  - `T_2` (`k − 2` vertices) mated one-to-one with `W_2` (`k − 2` vertices), where
+    `R_2 = {W_2[0], W_2[1]}` (`|R_2| = 2`) rank `b_2` in their top `k` (with `T_1 = R_1 = ∅`);
+  - `O` (`2k − 6` remaining pads, paired internally as `k − 3` mate pairs);
+  total `3 + 2(k − 1) + 2(k − 2) + (2k − 6) = 6k − 9` vertices (explicitly constructed in
+  `RoommatesGraph/SmallTight.lean` with computable `posInBand`, `bandRankAux`, `cyclicHit`,
+  `padOut`, and `DecidableRel (SmallTight.G k).Adj`).
+- **Directed pad-to-pad non-mate arcs (`padOut`):** `W_0 → T_0` (non-mate), `W_2 → T_2`
+  (non-mate), closed-form `t0ToW2` (`T_0 → W_2`) and `t2ToW0` (`T_2 → W_0`), cyclic interval
+  cover `cyclicHit (dT k)` (`T_0 ∪ T_2 → O`), cyclic shift `oToW` (`O → W_0 ∪ W_2`), and strictly
+  decreasing `wToW` inside `W_0 ∪ W_2`. No undirected non-mate pad edge is oriented both ways,
+  every trap `T_r` is closed under incoming non-mate top-`k` pad arcs (only `W_r` sends arcs into
+  `T_r`, and `mate(W_r) = T_r`), and every vertex has exact degree `2k`.
+- **Exact properties [LEAN]:**
+  1. `|V(SmallTight.G k)| = 6k − 9` (`SmallTight.card_V`);
+  2. Every vertex of `SmallTight.G k` has exact degree `2k` (`SmallTight.degree_eq`);
+  3. `SmallTight.profile k` admits no `k`-stable matching (`SmallTight.not_graphBound`), hence
+     `K(SmallTight.G k) = k + 1` (`SmallTight.graphThreshold_eq`);
+  4. In particular, `f(k) ≤ 6k − 9` for every `k ≥ 4`
+     (`exists_regular_card_six_mul_sub_nine`), and at `k = 4`, there is an explicit `8`-regular
+     `15`-vertex graph with `K(G) = 5` (`exists_eight_regular_fifteen_threshold_five`), narrowing
+     `f(4)` to **`12 ≤ f(4) ≤ 15`**.
+- **Independent computational corroboration [COMPUTED]:** `tools/smalltight.py` reproduces
+  `SmallTight.G k` and `SmallTight.profile k` **byte-for-byte** against Lean `#eval` for
+  `k = 4, 5, 6`, checks `6k − 9` vertices, `2k`-regularity, and all Theorem 22 hypotheses for
+  `k = 4..30` (`n = 15..171`), verifies `k = 4` (`n = 15`) exhaustively via `./check_witness`
+  (`520,206` matchings in `0.12 s`), and certifies `k = 4, 5, 6` (`n = 15, 21, 27`) UNSAT via
+  CaDiCaL LRAT checked by both `./lrat_check` and `cake_lpr` (`s VERIFIED UNSAT`):
+  - `k = 4` (`n = 15`): `60` vars, `441` clauses, `581` adds / `142` dels, `0.006 s`, `cake_lpr` OK;
+  - `k = 5` (`n = 21`): `105` vars, `975` clauses, `10,747` adds / `3,785` dels, `0.064 s`, `cake_lpr` OK;
+  - `k = 6` (`n = 27`): `162` vars, `1,821` clauses, `116,063` adds / `42,029` dels, `1.05 s`, `cake_lpr` OK.
+
+Lean: `RoommatesGraph/SmallTight.lean` (`Roommates.SmallTight.card_V`,
+`Roommates.SmallTight.degree_eq`, `Roommates.SmallTight.not_graphBound`,
+`Roommates.SmallTight.graphThreshold_eq`, `Roommates.exists_regular_card_six_mul_sub_nine`,
+`Roommates.exists_eight_regular_fifteen_threshold_five`).
+
 
 
 

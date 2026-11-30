@@ -154,9 +154,16 @@ Also proved in Lean:
 - **A bound from the number of agents.** Every graph with `n ≥ 7` vertices has
   `K(G) ≤ ⌊(n − 1)/2⌋` (`graphThreshold_le_of_card`, from Part 1 and monotonicity). A profile
   with no `k`-stable matching, `k ≥ 3`, has at least `2k + 3` agents (`card_ge_of_no_stable`).
-- **Minimum order for the party-and-pads obstruction.** Any graph of maximum degree at most `2k`
-  admitting a party-and-pads obstruction of Lemma O has at least `6k − 3` vertices
-  (`card_ge_of_party_obstruction`), so `Tight.G k` is minimum-order for Lemma O.
+- **Minimum order for Lemma O (`R = ∅`), multi-trap obstruction, and `6k − 9` family.**
+  Any graph of maximum degree at most `2k` admitting a Lemma O party-and-pads obstruction
+  (`R = ∅`, no pad ranking a party agent in its top `k`) has at least `6k − 3` vertices
+  (`card_ge_of_party_obstruction`), so `Tight.G k` is minimum-order for Lemma O (`R` empty).
+  Allowing nonempty pad-to-party sets `R_r` paired with closed traps `T_r` breaks this barrier:
+  `TrapObstruction.lean` proves the general multi-trap obstruction lemma (`not_isKStable_of_traps`,
+  `graphThreshold_eq_of_traps`), and `SmallTight.lean` constructs an explicit `2k`-regular graph
+  `SmallTight.G k` on **`6k − 9` vertices** with `K(SmallTight.G k) = k + 1` for every `k ≥ 4`
+  (`exists_regular_card_six_mul_sub_nine`), including an `8`-regular `15`-vertex graph with
+  `K = 5` (`exists_eight_regular_fifteen_threshold_five`), narrowing `f(4)` to **`12 ≤ f(4) ≤ 15`**.
 - **Vertex-cover bound.** Any finite graph with a vertex cover of size at most `3` satisfies
   `K(G) ≤ 2` (`graphThreshold_le_two_of_vertexCover_le_three`; sharp at `K_5`, **LEAN** via
   `stabilityThreshold_five` and **COMPUTED**).
@@ -236,7 +243,7 @@ their mates gives a contradiction ([GRAPHS.md](GRAPHS.md), Lemma O and Section 4
 | `K(G) ≤ ⌈(Δ + 1)/2⌉` | Fanelli and Moscardelli (Theorem 1); static form: Y. Chen (preprint, and `formal-conjectures` pull request 8616) | proved again (`exists_isKStable_of_rank_self_le`) |
 | `K(G) = 1` for bipartite graphs | Gale and Shapley (1962); Abeledo and Isaak (1991) | formalized (`Bipartite.lean`) |
 | The bound is attained for `Δ ≤ 5` | complete graphs (Fanelli and Moscardelli, Section 5; in Lean: yingchen066); odd cycles for `Δ = 2` (Chen) | follows from `Tight.no_stable` |
-| The bound is attained for every `Δ ≥ 6`; `6k − 3` minimality for Lemma O | no earlier public result found | **new** |
+| The bound is attained for every `Δ ≥ 6`; `6k − 3` minimality for Lemma O (`R = ∅`); multi-trap obstruction & explicit `2k`-regular `6k − 9` family (`k ≥ 4`, `f(4) ≤ 15`) | no earlier public result found | **new** |
 | Monotonicity for subgraphs | for complete graphs only: yingchen066, samuelburbulla, pull request 8616 | **new** for general graphs |
 | `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds & even-order complete multipartite (`Δ ≤ 2k ⇒ K(G) ≤ k`, exact `K(K_{2m,2m,2m}) = 2m`); `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; even-order `|V| − 3 ≤ d(v) ≤ 2k ⇒ K(G) ≤ k` (incl. `2`-factor complements, sharp at `K_3 ⊔ K_3`); even-order `|V| − 4 ≤ d(v) ≤ 2k` `K_3 ⊔ K_1 / K_3 ⊔ K_3` dichotomy & claw-free complement bound (incl. `2k`-regular `2k + 4`-vertex claw-free cubic complements); independent high-degree set `{v : d(v) ≥ 2k}` ⇒ `K(G) ≤ k`; factor-critical cube-and-conquer soundness; near-perfect shielding & forced blocker; `|U| = 3` pad-to-party constraint, `Q`-propagation, `Q`-reachability zones (`|R_u ∪ S_u| ≤ k − 1`, `Q`-degree `≤ k − 2`), & master order bound `6k − 3 ≤ |V| + 2|R| + |Q|`; even-order `|U| ≥ 4`; odd dense unmatched-set bijection & bounds | no earlier public result found | **new** |
 
@@ -276,7 +283,14 @@ cube-and-conquer soundness (`MaxDegBound.lean`) and `lrat_check` across `18,359`
 (`9,052 U + 2,049 TRI3 + 7,258 M4`; `1,185,296,837` verified LRAT clause additions, `5,971.7 s`
 wall time in one command `python3 tools/certify_n11.py --verify-enum --jobs 4`; exact per-graph
 12-key log shipped in `tools/data/results_n11.jsonl.gz`).
-Thus `n = 2k + 3 = 11` is **not** sharp for `Δ ≤ 2k` at `k = 4`. All claims in
+Thus `n = 2k + 3 = 11` is **not** sharp for `Δ ≤ 2k` at `k = 4`, and combined with
+`SmallTight.lean` (`f(4) ≤ 15`), `12 ≤ f(4) ≤ 15`. In a supervisor run of 2026-11-30 with the
+public tools at `fac02bf`, 18,906 LRAT proofs covered the 18,359 cubes; `lrat_check` and
+`cake_lpr` (commit `033aad5`) accepted each proof (`0` rejected; cube counts are fixed, and the
+updated general certifier uses a deterministic conflict limit `cadical -c` so proof counts and
+split-cube counts are also fixed across runs). Furthermore, `tools/smalltight.py` independently
+verifies `SmallTight.G k` (`k = 4..30` structure, `k = 4` `check_witness`, and `k = 4, 5, 6`
+LRAT proofs under both `lrat_check` and `cake_lpr`). All claims in
 [GRAPHS.md](GRAPHS.md) carry explicit verification labels (**LEAN**, **HAND**, **COMPUTED**,
 **EXTERNAL (not built here)**, or **SEARCH (no conclusion)**).
 
@@ -285,18 +299,19 @@ Palomar, aiXiv, the five competing GitHub repositories, `google-deepmind/formal-
 `#7853`, `#8470`, `#8547`, `#8616`, `#8635`, and targeted searches for degree bounds with
 exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail party"`,
 `"factor-critical"`, `"independent set"`, `"2k+3"`, `"2-factor"`, `"near-perfect"`, `"unmatched"`,
-`"complete tripartite"`, `"complete multipartite"`, `"claw-free"`, `"6k - 3"`, and
-`"almost stable"` on graph classes); last run on 2026-11-30 at 16:35 UTC (after `EvenDense4.lean`
-and `Tri3QBound.lean`). Found: forests and even cycles (`K = 1`), odd cycles
+`"complete tripartite"`, `"complete multipartite"`, `"claw-free"`, `"6k - 3"`, `"6k - 9"`,
+`8`-regular `15`-vertex witnesses, multi-trap obstructions, and
+`"almost stable"` on graph classes); last run on 2026-11-30 at 21:13 UTC (after `TrapObstruction.lean`
+and `SmallTight.lean`). Found: forests and even cycles (`K = 1`), odd cycles
 (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and monotonicity for
 complete graphs; unrelated `"almost stable"`, coalition-size `"k-stable"` (ACM TEAC 2025), and
 vertex-cover roommates papers study different stability notions rather than Fanelli–Moscardelli's
 rank-gap threshold `K(G)`. All five competing repositories and all `formal-conjectures` PRs address
 only complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on monotonicity for general graphs, on
-Theorems 4–21 (`ObstructionMin.lean`, `VertexCover.lean`, `Multipartite.lean`, `TwoHighDeg.lean`,
+Theorems 4–23 (`ObstructionMin.lean`, `VertexCover.lean`, `Multipartite.lean`, `TwoHighDeg.lean`,
 `MaxDegBound.lean`, `Tri3Bound.lean`, `DenseBound.lean`, `OddDenseBound.lean`,
-`EvenMultipartite.lean`, `EvenDense4.lean`, `Tri3QBound.lean`), or on the `(n = 11, Δ ≤ 8)`
-settlement.
+`EvenMultipartite.lean`, `EvenDense4.lean`, `Tri3QBound.lean`, `TrapObstruction.lean`,
+`SmallTight.lean`), or on the `(n = 11, Δ ≤ 8)` settlement.
 If you know earlier work, please open an issue.
 
 ## Check it
@@ -498,6 +513,23 @@ theorem tri3_mates_R_qIndep ...
 theorem tri3_card_qReach_le ...
 theorem tri3_sum_card_qReach_le ...
 theorem tri3_qDeg_le_of_mate_in_R ...
+
+-- RoommatesGraph/TrapObstruction.lean (multi-trap obstruction lemma, nonempty R_r):
+theorem not_isKStable_of_traps ...
+theorem not_graphBound_of_traps ...
+theorem graphThreshold_eq_of_traps ...
+
+-- RoommatesGraph/SmallTight.lean (explicit 2k-regular 6k − 9 family for k ≥ 4, f(4) ≤ 15):
+theorem SmallTight.card_V (k : ℕ) (hk : 4 ≤ k) : Fintype.card (SmallTight.V k) = 6 * k - 9
+theorem SmallTight.degree_eq (k : ℕ) (hk : 4 ≤ k) (v : SmallTight.V k) : (SmallTight.G k).degree v = 2 * k
+theorem SmallTight.not_graphBound (k : ℕ) (hk : 4 ≤ k) : ¬ GraphBound (SmallTight.G k) k
+theorem SmallTight.graphThreshold_eq (k : ℕ) (hk : 4 ≤ k) : graphThreshold (SmallTight.G k) = k + 1
+theorem exists_regular_card_six_mul_sub_nine {k : ℕ} (hk : 4 ≤ k) :
+    ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V) (_ : DecidableRel G.Adj),
+      Fintype.card V = 6 * k - 9 ∧ (∀ v, G.degree v = 2 * k) ∧ graphThreshold G = k + 1
+theorem exists_eight_regular_fifteen_threshold_five :
+    ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V) (_ : DecidableRel G.Adj),
+      Fintype.card V = 15 ∧ (∀ v, G.degree v = 8) ∧ graphThreshold G = 5
 ```
 
 ## The proof of Part 1 in one page
@@ -541,7 +573,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 23 files and 12,076 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 25 files and 15,116 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits

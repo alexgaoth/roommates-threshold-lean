@@ -154,6 +154,15 @@ import RoommatesGraph
 #check @Roommates.tri3_card_qReach_le
 #check @Roommates.tri3_sum_card_qReach_le
 #check @Roommates.tri3_qDeg_le_of_mate_in_R
+#check @Roommates.not_isKStable_of_traps
+#check @Roommates.not_graphBound_of_traps
+#check @Roommates.graphThreshold_eq_of_traps
+#check @Roommates.SmallTight.card_V
+#check @Roommates.SmallTight.degree_eq
+#check @Roommates.SmallTight.not_graphBound
+#check @Roommates.SmallTight.graphThreshold_eq
+#check @Roommates.exists_regular_card_six_mul_sub_nine
+#check @Roommates.exists_eight_regular_fifteen_threshold_five
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -273,3 +282,12 @@ import RoommatesGraph
 #print axioms Roommates.tri3_card_qReach_le
 #print axioms Roommates.tri3_sum_card_qReach_le
 #print axioms Roommates.tri3_qDeg_le_of_mate_in_R
+#print axioms Roommates.not_isKStable_of_traps
+#print axioms Roommates.not_graphBound_of_traps
+#print axioms Roommates.graphThreshold_eq_of_traps
+#print axioms Roommates.SmallTight.card_V
+#print axioms Roommates.SmallTight.degree_eq
+#print axioms Roommates.SmallTight.not_graphBound
+#print axioms Roommates.SmallTight.graphThreshold_eq
+#print axioms Roommates.exists_regular_card_six_mul_sub_nine
+#print axioms Roommates.exists_eight_regular_fifteen_threshold_five

@@ -4,11 +4,20 @@ These programs are not a part of the Lean proof. They need Python 3, a C compile
 CaDiCaL (set the environment variable `CADICAL` to the binary, or have `cadical` in `PATH`; a copy
 is in the `bin` folder of each Lean 4 toolchain).
 
+**Optional second LRAT checker (`cake_lpr`).** Set the environment variable `CAKE_LPR` to the
+path of the formally verified CakeML LRAT checker `cake_lpr`
+([github.com/tanyongkiam/cake_lpr](https://github.com/tanyongkiam/cake_lpr), e.g., commit
+`033aad5`). When `CAKE_LPR` is set, `certify_all.py`, `certify_sec9_11.py`, `certify_n11.py`, and
+`smalltight.py` check every LRAT proof with **both** `lrat_check` and `cake_lpr`. Because
+`cake_lpr` exits with code `0` even on rejected proofs, every script accepts a proof only when
+`cake_lpr` exits `0` **and** prints the exact stdout line `s VERIFIED UNSAT`.
+
 | File | Function |
 |---|---|
-| `certify_all.py` | One-command end-to-end verifier: compiles `check_witness.c` and `lrat_check.c`, verifies all `12,111` census graphs in `data/resultsN.jsonl.gz`, all `11,859` census witnesses + `14` extra witnesses in `data/`, all `550` `n ≤ 7` LRAT proofs (`70` `K = 1` also covered by `Bipartite.lean`, `216` `K = 2` also covered by `TwoHighDeg.lean`, `264` LRAT-only `K = 2`; `444` omitted graphs covered by `Upper.lean`, `VertexCover.lean`, `Card.lean`), all `7,349` `n = 8` embeddings, all `308` non-LEAN edge-maximal `n = 8` LRAT proofs, and all `14` Section 9/11 LRAT proofs (calling `certify_sec9_11.py`). Run: `python3 certify_all.py --jobs 4` |
-| `certify_sec9_11.py` | Standalone verifier for all `14` Section 9 and Section 11 LRAT proofs (`8` explicit fixed-shape 11-vertex 8-regular probes at `k = 4`, plus `6` complete multipartite upper bounds at `k = 3`: `3` plain CNF and `3` with twin-part automorphism symmetry breaking). Run: `python3 certify_sec9_11.py --jobs 4` |
-| `certify_n11.py` | LRAT-certified cube-and-conquer verifier for all `251` connected edge-maximal `(n = 11, Δ ≤ 8)` graphs at `k = 4` (soundness proved in `RoommatesGraph/MaxDegBound.lean`), plus a second independent subdivided-multigraph + Weisfeiler–Lehman enumerator cross-check (`--verify-enum`). Dispatches an adaptive unified `18,359`-cube partition (`9,052 U + 2,049 TRI3 + 7,258 M4`) using Theorem 9(3) on every graph. Run: `python3 certify_n11.py --verify-enum --jobs 4` (or `--enum-only` / `--only-regular`) |
+| `certify_all.py` | One-command end-to-end verifier: compiles `check_witness.c` and `lrat_check.c`, verifies all `12,111` census graphs in `data/resultsN.jsonl.gz`, all `11,859` census witnesses + `14` extra witnesses in `data/`, all `550` `n ≤ 7` LRAT proofs (`70` `K = 1` also covered by `Bipartite.lean`, `216` `K = 2` also covered by `TwoHighDeg.lean`, `264` LRAT-only `K = 2`; `444` omitted graphs covered by `Upper.lean`, `VertexCover.lean`, `Card.lean`), all `7,349` `n = 8` embeddings, all `308` non-LEAN edge-maximal `n = 8` LRAT proofs, all `14` Section 9/11 LRAT proofs (calling `certify_sec9_11.py`), the `6k − 9` family (`smalltight.py`: `k = 4..30` trap hypotheses, `k = 4` `check_witness`, `k = 4, 5, 6` LRAT), and the `n = 9, k = 3` positive control (`certify_n11.py` on all four 6-regular 9-vertex graphs in both default and `--force-tri3` modes). Respects `CAKE_LPR`. Run: `python3 certify_all.py --jobs 4` |
+| `certify_sec9_11.py` | Standalone verifier for all `14` Section 9 and Section 11 LRAT proofs (`8` explicit fixed-shape 11-vertex 8-regular probes at `k = 4`, plus `6` complete multipartite upper bounds at `k = 3`: `3` plain CNF and `3` with twin-part automorphism symmetry breaking). Respects `CAKE_LPR`. Run: `python3 certify_sec9_11.py --jobs 4` |
+| `certify_n11.py` | Generalized LRAT-certified cube-and-conquer verifier for any `(n, k)` graph with `Δ(G) ≤ 2k` (`--n`, `--k`, `--comp-cycles`, `--h-edges`, `--force-tri3`), plus the batch verifier and independent subdivided-multigraph + Weisfeiler–Lehman enumerator cross-check (`--verify-enum`) for all `251` connected edge-maximal `(n = 11, Δ ≤ 8)` graphs at `k = 4` (soundness proved in `RoommatesGraph/MaxDegBound.lean`). Uses deterministic CaDiCaL conflict limits (`-c`, default `--tri3-conflicts 100000 --u-conflicts 500000`) rather than wall-clock seconds, so cube counts (`9,052 U + 2,049 TRI3 + 7,258 M4 = 18,359` at `n = 11, k = 4`), `split_cubes`, and `lrat_proofs` are fixed across runs. Respects `CAKE_LPR` and records `lrat_proofs`, `split_cubes`, and `cake_lpr_checked` in every output row. Run: `python3 certify_n11.py --verify-enum --jobs 4` |
+| `smalltight.py` | Independent builder and verifier for the `2k`-regular `6k − 9` family `SmallTight.G k` (`k ≥ 4`, Theorem 23 in GRAPHS.md): verifies all `TrapObstruction` hypotheses for `k = 4..30`, dumps byte-for-byte Lean-matching witness records, and generates + verifies CaDiCaL LRAT UNSAT proofs via `lrat_check` and optional `CAKE_LPR` (`k = 4, 5, 6`). Run: `python3 smalltight.py --k-min 4 --k-max 30` |
 | `kg.py` | `K(G)` for one graph: SAT search for a profile with no `k`-stable matching, with optional `--k`, `--cnf`, `--lrat` (`cadical --lrat --no-binary`), `--witness`, `--fix u,v,r` (fixed rank), and `--sym-order v:a,b,...` (twin-part symmetry breaking). `python3 kg.py K5 C7 K3,3,3` |
 | `lrat_check.c` | Independent standalone C ASCII LRAT proof checker (RUP, RAT, deletions; shares no code with CaDiCaL or `kg.py`). Build: `cc -O3 -Wall -Wextra -o lrat_check lrat_check.c`; run: `./lrat_check f.cnf f.lrat` |
 | `check_witness.c` | Independent standalone C exhaustive matching enumerator verifying stored lower-bound witness profiles (shares no code with `kg.py`). Build: `cc -O3 -Wall -Wextra -o check_witness check_witness.c`; run: `./check_witness data/r9_witnesses.txt` |
@@ -34,18 +43,24 @@ is in the `bin` folder of each Lean 4 toolchain).
 - `data/sharp_twohighdeg_k2.wit`: `k = 2` witness on 9 vertices showing sharpness of Theorem 8
   (`TwoHighDeg.lean`) at 3 high-degree vertices (`294` matchings verified by `./check_witness`).
 - `data/results_n11.jsonl.gz`: full per-graph certification log produced directly by
-  `python3 certify_n11.py --verify-enum --jobs 4` for all `251` connected edge-maximal
-  `(n = 11, Δ ≤ 8)` graphs at `k = 4` (`251/251` `LRAT_UNSAT`, `18,359` cubes =
+  `python3 certify_n11.py --verify-enum --jobs 4` (at commit `fac02bf`) for all `251` connected
+  edge-maximal `(n = 11, Δ ≤ 8)` graphs at `k = 4` (`251/251` `LRAT_UNSAT`, `18,359` cubes =
   `9,052 U + 2,049 TRI3 + 7,258 M4`, `1,185,296,837` verified LRAT clause additions via
   `./lrat_check`, `5,971.7 s` wall time on `2` jobs, `5,971.33 s` summed per-graph `elapsed_s`),
-  proving `K(G) ≤ 4` for every graph on `≤ 11` vertices with `Δ(G) ≤ 8`. Every row carries the
-  exact 12-key schema of `certify_n11.py`.
+  proving `K(G) ≤ 4` for every graph on `≤ 11` vertices with `Δ(G) ≤ 8`. In a supervisor run of
+  2026-11-30 with the public tools at `fac02bf`, 18,906 LRAT proofs covered the 18,359 cubes;
+  `lrat_check` and `cake_lpr` (commit `033aad5`) accepted each proof. (The cube counts
+  `9,052 U + 2,049 TRI3 + 7,258 M4 = 18,359` are fixed; in the updated `certify_n11.py`,
+  wall-clock timeouts are replaced by deterministic CaDiCaL conflict limits `-c`, so the number
+  of split cubes and the number of LRAT proofs are also fixed across runs.)
 
-The full LRAT archive (~1.3 GB compressed, covering all `872 = 550 + 308 + 14` LRAT proofs:
-all `550` `n ≤ 7` proofs, all `308` non-LEAN edge-maximal `K ≤ 2` graphs on `n = 8`, and all
-`14` Section 9/11 UNSAT proofs) is not committed to git for size reasons; run
-`python3 certify_all.py --jobs 4` to regenerate and LRAT-check all `872` proofs and all
-`11,873` witnesses end-to-end (~95 s on 4 cores), run `python3 certify_sec9_11.py --jobs 4` for
+The full LRAT archive (~1.3 GB compressed, covering all `875 = 550 + 308 + 14 + 3` LRAT proofs:
+all `550` `n ≤ 7` proofs, all `308` non-LEAN edge-maximal `K ≤ 2` graphs on `n = 8`, all
+`14` Section 9/11 UNSAT proofs, and `3` `SmallTight` proofs at `k = 4, 5, 6`) is not committed
+to git for size reasons; run `python3 certify_all.py --jobs 4` (optionally with `CAKE_LPR` set)
+to regenerate and LRAT-check all `875` proofs, all `11,874` witnesses (`11,859` census + `14`
+extra + `SmallTight k = 4`), `SmallTight` `k = 4..30` trap hypotheses, and the `n = 9, k = 3`
+positive control end-to-end (~100 s on 4 cores), run `python3 certify_sec9_11.py --jobs 4` for
 just the `14` Section 9/11 proofs (~25 s on 4 cores), or regenerate any individual CNF + LRAT
 proof via `python3 kg.py ... --k K [--fix u,v,r] [--sym-order v:a,b,...] --cnf out.cnf --lrat out.lrat`
 followed by `./lrat_check out.cnf out.lrat`.
