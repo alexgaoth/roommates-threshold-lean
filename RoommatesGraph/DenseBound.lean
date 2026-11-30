@@ -572,10 +572,10 @@ theorem graphThreshold_le_of_even_minDeg_sub_three {G : SimpleGraph α} [Decidab
   graphThreshold_le hk (graphBound_of_even_minDeg_sub_three heven hmaxdeg hmindeg)
 
 /-- Corollary for `2`-factor complements and `(2k-1)`-to-`2k` degree graphs on `2k + 2` vertices:
-every graph on `2 * k + 2` vertices with `2 * k - 1 ≤ d_G(v) ≤ 2 * k` for all `v` (in particular
-`K_{2k+2} - C_{2k+2}` and every complement of a subgraph of max degree `≤ 2` with no isolated
-vertex in the complement? More simply, every graph `K_{2k+2} - H` with `1 ≤ d_H(v) ≤ 2`)
-satisfies `graphThreshold G ≤ k`. -/
+every graph on `2 * k + 2` vertices with `2 * k - 1 ≤ d_G(v) ≤ 2 * k` for all `v` — equivalently,
+every graph `K_{2k+2} - H` where `H` is a spanning subgraph with `1 ≤ d_H(v) ≤ 2` for every vertex
+(such as `K_{2k+2} - C_{2k+2}` or any `2`-factor complement on `2k + 2` vertices) — satisfies
+`graphThreshold G ≤ k`. -/
 theorem graphThreshold_le_of_order_twoK_add_two {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
     (hk : 1 ≤ k) (hcard : Fintype.card α = 2 * k + 2)
     (hmaxdeg : ∀ v, G.degree v ≤ 2 * k)
