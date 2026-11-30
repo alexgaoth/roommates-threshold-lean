@@ -23,8 +23,18 @@ Checks:
   7. Regenerates and LRAT-checks all 14 Section 9 and Section 11 proofs (8 fixed-shape
      11-vertex 8-regular probes at k = 4, plus 6 complete multipartite upper bounds at k = 3:
      3 plain CNF and 3 with twin-part automorphism symmetry breaking).
+  8. Verifies the explicit `6k - 9` family (`smalltight.py`): trap-obstruction hypotheses for
+     `k = 4..30`, exhaustive `check_witness` verification for `k = 4` (`n = 15`), and CaDiCaL
+     LRAT UNSAT proofs for `k = 4, 5, 6`.
+  9. Positive control for the generalized `(n, k)` certifier (`certify_n11.py`): certifies all
+     four 6-regular 9-vertex graphs at `k = 3`, both with the default split and with every
+     `|U| = 3` case forced through `TRI3` clauses, verifying that all 8 runs return `SAT` with
+     witnesses accepted by `check_witness`.
 
-By default deletes each temporary `.cnf`/`.lrat` file immediately after `lrat_check` succeeds
+When the environment variable `CAKE_LPR` is set to the `cake_lpr` executable, every LRAT proof in
+steps 5–8 is also verified by `cake_lpr` (accepting ONLY the exact stdout line `s VERIFIED UNSAT`).
+
+By default deletes each temporary `.cnf`/`.lrat` file immediately after verification succeeds
 so disk usage stays negligible. Pass `--keep-lrat DIR` to retain `.cnf` and `.lrat.gz` files.
 Uses at most 4 worker processes (`--jobs N`, capped at 4 by default).
 """
@@ -46,9 +56,11 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
+import certify_n11
 import certify_sec9_11
 import gen
 import kg
+import smalltight
 
 OEIS_A001349 = {3: 2, 4: 6, 5: 21, 6: 112, 7: 853, 8: 11117}
 
@@ -56,13 +68,26 @@ OEIS_A001349 = {3: 2, 4: 6, 5: 21, 6: 112, 7: 853, 8: 11117}
 _LRAT_CHECK = None
 _WORK_DIR = None
 _KEEP_DIR = None
+_CAKE_LPR = None
 
 
-def _init_worker(lrat_check_bin, work_dir, keep_dir):
-    global _LRAT_CHECK, _WORK_DIR, _KEEP_DIR
+def _init_worker(lrat_check_bin, work_dir, keep_dir, cake_lpr=None):
+    global _LRAT_CHECK, _WORK_DIR, _KEEP_DIR, _CAKE_LPR
     _LRAT_CHECK = lrat_check_bin
     _WORK_DIR = work_dir
     _KEEP_DIR = keep_dir
+    _CAKE_LPR = cake_lpr
+
+
+def verify_cake_lpr(cake_lpr, cnf_path, lrat_path):
+    """Run cake_lpr; accept ONLY exact stdout line 's VERIFIED UNSAT' (cake_lpr exits 0 on reject)."""
+    chk = subprocess.run([cake_lpr, cnf_path, lrat_path], capture_output=True, text=True)
+    lines = [ln.strip() for ln in chk.stdout.splitlines()]
+    if chk.returncode != 0 or "s VERIFIED UNSAT" not in lines:
+        raise RuntimeError(
+            f"cake_lpr REJECTED {cnf_path} {lrat_path}: rc={chk.returncode} "
+            f"stdout={chk.stdout[:200]!r} stderr={chk.stderr[:200]!r}"
+        )
 
 
 def open_results(n):
@@ -179,6 +204,8 @@ def run_lrat_job(job):
         chk = subprocess.run([_LRAT_CHECK, cnf_path, lrat_path], capture_output=True, text=True)
         if chk.returncode != 0:
             raise RuntimeError(f"{tag}: lrat_check failed: {chk.stderr}")
+        if _CAKE_LPR:
+            verify_cake_lpr(_CAKE_LPR, cnf_path, lrat_path)
         if _KEEP_DIR:
             os.makedirs(_KEEP_DIR, exist_ok=True)
             shutil.copy2(cnf_path, os.path.join(_KEEP_DIR, f"{tag}.cnf"))
@@ -207,7 +234,9 @@ def main():
     args = ap.parse_args()
 
     t_start = time.time()
-    print(f"Using CaDiCaL: {kg.find_cadical()}", flush=True)
+    cadical_bin = kg.find_cadical()
+    cake_lpr = os.environ.get("CAKE_LPR") or None
+    print(f"Using CaDiCaL: {cadical_bin} (cake_lpr: {cake_lpr or 'OFF'})", flush=True)
 
     with tempfile.TemporaryDirectory(prefix="certify_all_") as tmpdir:
         check_witness_bin = os.path.join(tmpdir, "check_witness")
@@ -227,7 +256,7 @@ def main():
             )
             if res.returncode != 0:
                 raise RuntimeError(f"Failed compiling {src}:\n{res.stderr}")
-        print("[1/7] Compiled check_witness.c and lrat_check.c (-Wall -Wextra -Werror clean).", flush=True)
+        print("[1/9] Compiled check_witness.c and lrat_check.c (-Wall -Wextra -Werror clean).", flush=True)
 
         # 2. Load all 12,111 connected graphs on 3 <= n <= 8 and check basic properties.
         by_n = {}
@@ -297,7 +326,7 @@ def main():
 
         assert total_graphs == 12111
         print(
-            f"[2/7] Loaded {total_graphs} connected graphs (n=3..8, OEIS A001349 exact; "
+            f"[2/9] Loaded {total_graphs} connected graphs (n=3..8, OEIS A001349 exact; "
             f"bipartite K=1: {sum(bip_counts.values())}, all 2-colorings verified).",
             flush=True,
         )
@@ -315,7 +344,7 @@ def main():
         rec8, m8 = parse_witness_stdout(r8.stdout)
         assert rec7 == 924 and rec8 == 10935 and rec7 + rec8 == 11859
         print(
-            f"[3/7] Verified {rec7 + rec8} lower-bound witnesses (n<=7: {rec7}, n=8: {rec8}; "
+            f"[3/9] Verified {rec7 + rec8} lower-bound witnesses (n<=7: {rec7}, n=8: {rec8}; "
             f"total matchings checked: {m7 + m8}).",
             flush=True,
         )
@@ -338,7 +367,7 @@ def main():
                 rc, mc = parse_witness_stdout(res.stdout)
                 assert rc == expected_recs, f"{fname}: got {rc}, expected {expected_recs}"
                 extra_summary.append(f"{label}={rc} ({mc} matchings)")
-        print(f"[4/7] Extra witnesses verified: {', '.join(extra_summary) or 'none present'}.", flush=True)
+        print(f"[4/9] Extra witnesses verified: {', '.join(extra_summary) or 'none present'}.", flush=True)
 
         # 5. Regenerate and LRAT-check all 550 directly LRAT-checked n <= 7 upper bounds.
         le7_lean_k2 = le7_lean_k2_upper_only + le7_lean_k2_vc_only + le7_lean_k2_both
@@ -359,13 +388,13 @@ def main():
         with Pool(
             processes=args.jobs,
             initializer=_init_worker,
-            initargs=(lrat_check_bin, lrat_work, keep_le7),
+            initargs=(lrat_check_bin, lrat_work, keep_le7, cake_lpr),
         ) as pool:
             done = 0
             for _ in pool.imap_unordered(run_lrat_job, le7_lrat_jobs):
                 done += 1
         print(
-            f"[5/7] Regenerated & LRAT-checked {done} proofs for n<=7 in {time.time()-t5:.1f}s "
+            f"[5/9] Regenerated & LRAT-checked {done} proofs for n<=7 in {time.time()-t5:.1f}s "
             f"(70 K=1 bipartite [also Bipartite.lean] + 480 K=2 [216 also TwoHighDeg.lean, "
             f"264 LRAT-only]; omitted 444 LEAN: 300 K=2 [40 Upper.lean only, 227 VertexCover.lean "
             f"only, 33 both] + 144 K=3 [6 Upper.lean on n<=6, 138 Card.lean on n=7]).",
@@ -463,13 +492,13 @@ def main():
         with Pool(
             processes=args.jobs,
             initializer=_init_worker,
-            initargs=(lrat_check_bin, lrat_work, keep_n8),
+            initargs=(lrat_check_bin, lrat_work, keep_n8, cake_lpr),
         ) as pool:
             done8 = 0
             for _ in pool.imap_unordered(run_lrat_job, n8_lrat_jobs):
                 done8 += 1
         print(
-            f"[6/7] Verified {n8_k2_verified} n=8 K=2 embeddings and regenerated & LRAT-checked "
+            f"[6/9] Verified {n8_k2_verified} n=8 K=2 embeddings and regenerated & LRAT-checked "
             f"{done8} maximal proofs (of 309; {n8_lean_max} LEAN tau=3) in {time.time()-t6:.1f}s.",
             flush=True,
         )
@@ -477,13 +506,73 @@ def main():
         # 7. Regenerate and LRAT-check all 14 Section 9 & 11 proofs.
         keep_sec9_11 = os.path.join(args.keep_lrat, "sec9_11") if args.keep_lrat else None
         n9, n11p, n11s, dt7 = certify_sec9_11.verify_sec9_11(
-            lrat_check_bin, jobs=args.jobs, keep_dir=keep_sec9_11
+            lrat_check_bin, jobs=args.jobs, keep_dir=keep_sec9_11, cake_lpr=cake_lpr
         )
         done911 = n9 + n11p + n11s
         print(
-            f"[7/7] Regenerated & LRAT-checked {done911} Section 9/11 proofs "
+            f"[7/9] Regenerated & LRAT-checked {done911} Section 9/11 proofs "
             f"({n9} sec9 fixed-shape probes + {n11p} sec11 plain + {n11s} sec11 twin-part symmetry) "
             f"in {dt7:.1f}s.",
+            flush=True,
+        )
+
+        # 8. Verify SmallTight.G k (6k - 9 family): trap hypotheses k=4..30, check_witness k=4, LRAT k=4,5,6.
+        t8 = time.time()
+        for k_st in range(4, 31):
+            inst_st = smalltight.build_smalltight(k_st)
+            smalltight.check_trap_hypotheses(inst_st)
+        inst_k4 = smalltight.build_smalltight(4)
+        st_k4_wit = os.path.join(tmpdir, "smalltight_k4.wit")
+        with open(st_k4_wit, "w") as f:
+            f.write(smalltight.format_witness_record(inst_k4))
+        st_wres = subprocess.run([check_witness_bin, st_k4_wit], capture_output=True, text=True, check=True)
+        st_recs, st_m = parse_witness_stdout(st_wres.stdout)
+        assert st_recs == 1, f"smalltight k=4 check_witness records={st_recs}"
+        keep_st = os.path.join(args.keep_lrat, "smalltight") if args.keep_lrat else None
+        st_lrat_done = 0
+        for k_st in (4, 5, 6):
+            inst_st = smalltight.build_smalltight(k_st)
+            smalltight.verify_lrat_unsat(
+                inst_st, lrat_check_bin, cadical_bin, cake_lpr=cake_lpr, keep_dir=keep_st
+            )
+            st_lrat_done += 1
+        print(
+            f"[8/9] Verified SmallTight 6k-9 family (k=4..30 trap hypotheses, k=4 check_witness "
+            f"[{st_m} matchings], k=4,5,6 LRAT{' + cake_lpr' if cake_lpr else ''}) in {time.time()-t8:.1f}s.",
+            flush=True,
+        )
+
+        # 9. Positive control: generalized certify_n11.py on all four 6-regular 9-vertex graphs at k = 3
+        #    (both default split and forced TRI3).
+        t9 = time.time()
+        pos_ctrl_dir = os.path.join(tmpdir, "pos_ctrl_n9_k3")
+        os.makedirs(pos_ctrl_dir, exist_ok=True)
+        r9_specs = [("C9", [9]), ("C6_3", [6, 3]), ("C5_4", [5, 4]), ("C3_3_3", [3, 3, 3])]
+        pos_ctrl_ok = 0
+        for name, lens in r9_specs:
+            n_g, h_edges = certify_n11.comp_cycles_h_edges(lens)
+            assert n_g == 9
+            for force_tri3 in (False, True):
+                mode = "tri3" if force_tri3 else "default"
+                rec = certify_n11.certify_single_graph(
+                    f"pos_{name}_{mode}",
+                    9,
+                    3,
+                    h_edges,
+                    jobs=args.jobs,
+                    out_dir=pos_ctrl_dir,
+                    force_tri3=force_tri3,
+                    cake_lpr=cake_lpr,
+                    lrat_check_bin=lrat_check_bin,
+                    check_witness_bin=check_witness_bin,
+                )
+                if rec["status"] != "SAT" or rec.get("check_witness_rc") != 0:
+                    raise RuntimeError(f"Positive control FAILED for {name} ({mode}): {rec}")
+                pos_ctrl_ok += 1
+        assert pos_ctrl_ok == 8
+        print(
+            f"[9/9] Positive control PASS: all 4 6-regular 9-vertex graphs at k=3 returned SAT + "
+            f"check_witness PASS in both default and forced-TRI3 modes (8/8 runs) in {time.time()-t9:.1f}s.",
             flush=True,
         )
 
@@ -502,7 +591,10 @@ def main():
             f"lrat_checked_sec9_11      = {done911} ({n9} sec9 fixed-shape probes + "
             f"{n11p} sec11 plain + {n11s} sec11 twin-part symmetry)"
         )
-        print(f"total_lrat_checked        = {done + done8 + done911}")
+        print(f"lrat_checked_smalltight   = {st_lrat_done} (k=4,5,6; k=4..30 trap check; k=4 check_witness {st_m} matchings)")
+        print(f"positive_control_n9_k3    = {pos_ctrl_ok}/8 (4 6-regular graphs x default + force_tri3)")
+        print(f"total_lrat_checked        = {done + done8 + done911 + st_lrat_done}")
+        print(f"cake_lpr_checked          = {bool(cake_lpr)}")
         print(f"n8_lean_k1_bipartite      = {bip_counts[8]}")
         print(f"n8_lean_k3_card           = {k_counts[8][3]}")
         if extra_summary:

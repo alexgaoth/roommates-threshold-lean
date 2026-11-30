@@ -134,13 +134,26 @@ def build_jobs():
 _WORKER_LRAT_BIN = None
 _WORKER_TMP = None
 _WORKER_KEEP = None
+_WORKER_CAKE_LPR = None
 
 
-def _init_worker(lrat_bin, tmp_dir, keep_dir):
-    global _WORKER_LRAT_BIN, _WORKER_TMP, _WORKER_KEEP
+def _init_worker(lrat_bin, tmp_dir, keep_dir, cake_lpr=None):
+    global _WORKER_LRAT_BIN, _WORKER_TMP, _WORKER_KEEP, _WORKER_CAKE_LPR
     _WORKER_LRAT_BIN = lrat_bin
     _WORKER_TMP = tmp_dir
     _WORKER_KEEP = keep_dir
+    _WORKER_CAKE_LPR = cake_lpr
+
+
+def verify_cake_lpr(cake_lpr, cnf_path, lrat_path):
+    """Run cake_lpr; accept ONLY exact stdout line 's VERIFIED UNSAT' (cake_lpr exits 0 on reject)."""
+    chk = subprocess.run([cake_lpr, cnf_path, lrat_path], capture_output=True, text=True)
+    lines = [ln.strip() for ln in chk.stdout.splitlines()]
+    if chk.returncode != 0 or "s VERIFIED UNSAT" not in lines:
+        raise RuntimeError(
+            f"cake_lpr REJECTED {cnf_path} {lrat_path}: rc={chk.returncode} "
+            f"stdout={chk.stdout[:200]!r} stderr={chk.stderr[:200]!r}"
+        )
 
 
 def _run_one(job):
@@ -148,33 +161,40 @@ def _run_one(job):
     cnf_path = os.path.join(_WORKER_TMP, f"{tag}.cnf")
     lrat_path = os.path.join(_WORKER_TMP, f"{tag}.lrat")
     t0 = time.time()
-    st, _ = kg.bad_profile(
-        n,
-        edges,
-        k,
-        fix=fix,
-        sym_orders=sym,
-        timeout=timeout,
-        cnf_path=cnf_path,
-        lrat_path=lrat_path,
-    )
-    if st != "UNSAT":
-        raise RuntimeError(f"{tag}: expected UNSAT, got {st}")
-    chk = subprocess.run([_WORKER_LRAT_BIN, cnf_path, lrat_path], capture_output=True, text=True)
-    if chk.returncode != 0:
-        raise RuntimeError(f"{tag}: lrat_check failed: {chk.stderr}")
-    dt = time.time() - t0
-    if _WORKER_KEEP:
-        os.makedirs(_WORKER_KEEP, exist_ok=True)
-        for src, name in ((cnf_path, f"{tag}.cnf.gz"), (lrat_path, f"{tag}.lrat.gz")):
-            with open(src, "rb") as fin, gzip.open(os.path.join(_WORKER_KEEP, name), "wb", compresslevel=6) as fout:
-                shutil.copyfileobj(fin, fout)
-    os.unlink(cnf_path)
-    os.unlink(lrat_path)
-    return kind, tag, dt, chk.stdout.strip()
+    try:
+        st, _ = kg.bad_profile(
+            n,
+            edges,
+            k,
+            fix=fix,
+            sym_orders=sym,
+            timeout=timeout,
+            cnf_path=cnf_path,
+            lrat_path=lrat_path,
+        )
+        if st != "UNSAT":
+            raise RuntimeError(f"{tag}: expected UNSAT, got {st}")
+        chk = subprocess.run([_WORKER_LRAT_BIN, cnf_path, lrat_path], capture_output=True, text=True)
+        if chk.returncode != 0:
+            raise RuntimeError(f"{tag}: lrat_check failed: {chk.stderr}")
+        if _WORKER_CAKE_LPR:
+            verify_cake_lpr(_WORKER_CAKE_LPR, cnf_path, lrat_path)
+        dt = time.time() - t0
+        if _WORKER_KEEP:
+            os.makedirs(_WORKER_KEEP, exist_ok=True)
+            for src, name in ((cnf_path, f"{tag}.cnf.gz"), (lrat_path, f"{tag}.lrat.gz")):
+                with open(src, "rb") as fin, gzip.open(os.path.join(_WORKER_KEEP, name), "wb", compresslevel=6) as fout:
+                    shutil.copyfileobj(fin, fout)
+        return kind, tag, dt, chk.stdout.strip()
+    finally:
+        for p in (cnf_path, lrat_path):
+            if os.path.exists(p):
+                os.unlink(p)
 
 
-def verify_sec9_11(lrat_check_bin, jobs=4, keep_dir=None, verbose=False):
+def verify_sec9_11(lrat_check_bin, jobs=4, keep_dir=None, verbose=False, cake_lpr=None):
+    if cake_lpr is None:
+        cake_lpr = os.environ.get("CAKE_LPR") or None
     all_jobs = build_jobs()
     t0 = time.time()
     counts = {"sec9": 0, "sec11_plain": 0, "sec11_sym": 0}
@@ -182,7 +202,7 @@ def verify_sec9_11(lrat_check_bin, jobs=4, keep_dir=None, verbose=False):
         with Pool(
             processes=jobs,
             initializer=_init_worker,
-            initargs=(lrat_check_bin, work, keep_dir),
+            initargs=(lrat_check_bin, work, keep_dir, cake_lpr),
         ) as pool:
             for kind, tag, dt, out in pool.imap_unordered(_run_one, all_jobs):
                 counts[kind] += 1

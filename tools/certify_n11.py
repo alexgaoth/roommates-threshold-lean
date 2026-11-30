@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
 """LRAT-certified solver and independent enumerator cross-check for all 251 connected
-edge-maximal graphs on n = 11, Delta <= 8, at k = 4.
+edge-maximal graphs on n = 11, Delta <= 8, at k = 4, plus generalized (n, k) certification
+for any graph with Delta(G) <= 2k.
 
-Soundness of the maximal-M_4-matching + factor-critical cube-and-conquer split is formally proved
+Soundness of the maximal-M_k-matching + factor-critical cube-and-conquer split is formally proved
 in Lean 4 (`RoommatesGraph/MaxDegBound.lean`: `no_isKStable_imp_exists_uncovered_max_good` and
 `no_isKStable_card_unmatched_eq_three`) combined with graph-automorphism invariance
 (`RoommatesGraph/Transport.lean`: `GraphBound.of_equiv`) and subgraph monotonicity
 (`RoommatesGraph/Main.lean`: `graphThreshold_mono`, `graphThreshold_le_of_injective`).
 
 Every UNSAT cube is certified by CaDiCaL (`--lrat --no-binary`) and independently checked by the
-standalone C verifier `lrat_check`, deleting temporary `.cnf`/`.lrat` files immediately after each
-check succeeds. If any cube is SAT, the witness is extracted and verified via `check_witness`.
+standalone C verifier `lrat_check` (and optionally by CakeML `cake_lpr` when the `CAKE_LPR`
+environment variable is set, accepting ONLY exact stdout line `s VERIFIED UNSAT`), deleting
+temporary `.cnf`/`.lrat` files immediately after each check succeeds. If any cube is SAT, the
+witness is extracted and verified via `check_witness`.
 
 Usage:
   python3 certify_n11.py --verify-enum --enum-only
   python3 certify_n11.py --verify-enum --jobs 4 [--only-regular] [--limit N] [--out results.jsonl]
+  python3 certify_n11.py --n 9 --k 3 --comp-cycles 3,3,3 [--force-tri3] [--jobs 4]
 """
 import argparse
 import itertools
@@ -292,8 +296,8 @@ def find_auts(n, h_edges):
     return auts
 
 
-def has_covering_matching(U, Fset, degs):
-    """True iff G[U] admits a matching covering every non-isolated deg-8 vertex of G[U]."""
+def has_covering_matching(U, Fset, degs, k=4):
+    """True iff G[U] admits a matching covering every non-isolated deg-(2k) vertex of G[U]."""
     U_list = list(U)
     adjU = {u: [] for u in U_list}
     for i in range(len(U_list)):
@@ -302,7 +306,7 @@ def has_covering_matching(U, Fset, degs):
             if (min(a, b), max(a, b)) not in Fset:
                 adjU[a].append(b)
                 adjU[b].append(a)
-    must = [u for u in U_list if degs[u] == 8 and adjU[u]]
+    must = [u for u in U_list if degs[u] == 2 * k and adjU[u]]
     if not must:
         return True
     used = set()
@@ -343,15 +347,17 @@ def pm_on_subset(verts, Fset):
     return res
 
 
-def build_cubes(h_edges, auts):
-    """Build complete, sound orbit-reduced list of U-cubes (|U|>=5), TRI3-cubes, and M4-cubes (|U|=3)."""
-    n = 11
+def build_cubes(h_edges, auts, n=11, k=4, force_tri3=False):
+    """Build complete, sound orbit-reduced list of U-cubes (|U|!=3), TRI3-cubes, and M4-cubes (|U|=3)
+    for any graph on n vertices with Delta(G) <= 2k (complement edge list `h_edges`)."""
     Fset = {(min(a, b), max(a, b)) for a, b in h_edges}
-    degs = [10 - sum(1 for a, b in h_edges if a == v or b == v) for v in range(n)]
+    degs = [n - 1 - sum(1 for a, b in h_edges if a == v or b == v) for v in range(n)]
+    assert max(degs) <= 2 * k, f"Delta(G)={max(degs)} exceeds 2k={2 * k}"
     u_cubes = []
     tri3_Us = []
     legacy_tri_Us = []
-    for u_sz in [3, 5, 7, 9, 11]:
+    u_start = 3 if n % 2 == 1 else 4
+    for u_sz in range(u_start, n + 1, 2):
         seen = set()
         for comb in itertools.combinations(range(n), u_sz):
             best = min(tuple(sorted(p[v] for v in comb)) for p in auts)
@@ -360,19 +366,19 @@ def build_cubes(h_edges, auts):
                 V_mu = [v for v in range(n) if v not in best]
                 if not pm_on_subset(V_mu, Fset):
                     continue
-                if has_covering_matching(best, Fset, degs):
+                if has_covering_matching(best, Fset, degs, k=k):
                     continue
                 if u_sz == 3:
                     legacy_tri_Us.append(best)
                     a, b, c = best
-                    # By Lean `no_isKStable_card_unmatched_eq_three`, |U|=3 must be a deg-8 triangle.
+                    # By Lean `no_isKStable_card_unmatched_eq_three`, |U|=3 must be a deg-(2k) triangle.
                     if ((a, b) not in Fset and (a, c) not in Fset and (b, c) not in Fset
-                            and degs[a] == 8 and degs[b] == 8 and degs[c] == 8):
+                            and degs[a] == 2 * k and degs[b] == 2 * k and degs[c] == 2 * k):
                         tri3_Us.append(best)
                 else:
                     u_cubes.append(best)
-    # For each deg-8 triangle orbit U, compute Aut(G)-orbit-reduced M4 matchings;
-    # if <= 12 M4 orbits (high symmetry), dispatch individual M4 cubes directly, else collapsed TRI3 cube!
+    # For each deg-(2k) triangle orbit U, compute Aut(G)-orbit-reduced matching orbits;
+    # if <= 12 orbits (and not force_tri3), dispatch individual matching cubes directly, else collapsed TRI3 cube!
     tri3_cubes = []
     m4_cubes = []
     seen_m_tri = set()
@@ -386,7 +392,7 @@ def build_cubes(h_edges, auts):
                 local_orbits.append(best)
         if not local_orbits:
             continue
-        if len(local_orbits) <= 12:
+        if (not force_tri3) and len(local_orbits) <= 12:
             m4_cubes.extend(local_orbits)
         else:
             tri3_cubes.append((U, local_orbits))
@@ -399,6 +405,8 @@ def build_cubes(h_edges, auts):
     return u_cubes, tri3_cubes, m4_cubes, len(seen_m)
 
 
+_G_N = None
+_G_K = None
 _G_NV = None
 _G_BASE_LEN = None
 _G_BASE_TEXT = None
@@ -407,10 +415,30 @@ _G_DEGS = None
 _G_FSET = None
 _G_NB = None
 _G_CADICAL = None
+_G_LRAT_CHECK = None
+_G_CAKE_LPR = None
+_G_TRI3_CONFLICTS = None
+_G_U_CONFLICTS = None
 
 
-def _init_graph_worker(nv, base_len, base_text, x_map, degs, fset, nb, cadical_bin):
-    global _G_NV, _G_BASE_LEN, _G_BASE_TEXT, _G_X, _G_DEGS, _G_FSET, _G_NB, _G_CADICAL
+def verify_cake_lpr(cake_lpr, cnf_path, lrat_path):
+    """Run cake_lpr; accept ONLY exact stdout line 's VERIFIED UNSAT' (cake_lpr exits 0 on reject)."""
+    chk = subprocess.run([cake_lpr, cnf_path, lrat_path], capture_output=True, text=True)
+    lines = [ln.strip() for ln in chk.stdout.splitlines()]
+    if chk.returncode != 0 or "s VERIFIED UNSAT" not in lines:
+        raise RuntimeError(
+            f"cake_lpr REJECTED {cnf_path} {lrat_path}: rc={chk.returncode} "
+            f"stdout={chk.stdout[:200]!r} stderr={chk.stderr[:200]!r}"
+        )
+
+
+def _init_graph_worker(
+    n, k, nv, base_len, base_text, x_map, degs, fset, nb, cadical_bin, lrat_check_bin, cake_lpr, tri3_conflicts, u_conflicts
+):
+    global _G_N, _G_K, _G_NV, _G_BASE_LEN, _G_BASE_TEXT, _G_X, _G_DEGS, _G_FSET, _G_NB
+    global _G_CADICAL, _G_LRAT_CHECK, _G_CAKE_LPR, _G_TRI3_CONFLICTS, _G_U_CONFLICTS
+    _G_N = n
+    _G_K = k
     _G_NV = nv
     _G_BASE_LEN = base_len
     _G_BASE_TEXT = base_text
@@ -419,10 +447,14 @@ def _init_graph_worker(nv, base_len, base_text, x_map, degs, fset, nb, cadical_b
     _G_FSET = fset
     _G_NB = nb
     _G_CADICAL = cadical_bin
+    _G_LRAT_CHECK = lrat_check_bin
+    _G_CAKE_LPR = cake_lpr
+    _G_TRI3_CONFLICTS = tri3_conflicts
+    _G_U_CONFLICTS = u_conflicts
 
 
-def _run_cnf_lrat(nv, extra_clauses, timeout_s=90):
-    fd_c, cnf_path = tempfile.mkstemp(prefix="n11_", suffix=".cnf")
+def _run_cnf_lrat(nv, extra_clauses, max_conflicts=None):
+    fd_c, cnf_path = tempfile.mkstemp(prefix=f"n{_G_N}_k{_G_K}_", suffix=".cnf")
     lrat_path = cnf_path + ".lrat"
     try:
         with os.fdopen(fd_c, "w") as f:
@@ -431,10 +463,11 @@ def _run_cnf_lrat(nv, extra_clauses, timeout_s=90):
             for c in extra_clauses:
                 f.write(" ".join(map(str, c)) + " 0\n")
         t0 = time.time()
-        res = subprocess.run(
-            [_G_CADICAL, "-q", "--lrat", "--no-binary", "-t", str(timeout_s), cnf_path, lrat_path],
-            capture_output=True, text=True,
-        )
+        cmd = [_G_CADICAL, "-q", "--lrat", "--no-binary"]
+        if max_conflicts is not None:
+            cmd += ["-c", str(max_conflicts)]
+        cmd += [cnf_path, lrat_path]
+        res = subprocess.run(cmd, capture_output=True, text=True)
         dt_sol = time.time() - t0
         status = next((l[2:].strip() for l in res.stdout.splitlines() if l.startswith("s ")), "UNKNOWN")
         if status == "SATISFIABLE":
@@ -448,12 +481,14 @@ def _run_cnf_lrat(nv, extra_clauses, timeout_s=90):
             return ("SAT", vals, 0, dt_sol)
         if status != "UNSATISFIABLE":
             return (status, None, 0, dt_sol)
-        chk = subprocess.run([LRAT_CHECK, cnf_path, lrat_path], capture_output=True, text=True)
+        chk = subprocess.run([_G_LRAT_CHECK, cnf_path, lrat_path], capture_output=True, text=True)
         if chk.returncode != 0:
             raise RuntimeError(f"lrat_check FAILED (rc={chk.returncode}): {chk.stdout} {chk.stderr}")
         m = LRAT_RE.search(chk.stdout)
         if not m:
             raise RuntimeError(f"Unexpected lrat_check output: {chk.stdout}")
+        if _G_CAKE_LPR:
+            verify_cake_lpr(_G_CAKE_LPR, cnf_path, lrat_path)
         adds = int(m.group(2))
         return ("UNSAT", None, adds, time.time() - t0)
     finally:
@@ -463,26 +498,29 @@ def _run_cnf_lrat(nv, extra_clauses, timeout_s=90):
             os.unlink(lrat_path)
 
 
-def _tri3_struct_clauses(U, V_mu, nv_start, x, degs, Fset):
+def _tri3_struct_clauses(U, V_mu, nv_start, x, degs, Fset, k=4):
     """Clauses formally proved necessary by Lean `no_isKStable_card_unmatched_eq_three`."""
     a, b, c = U
     extra = []
     cyc = nv_start + 1
-    for lit in (x[a, b, 1], x[b, c, 1], x[c, a, 1], x[a, c, 5], x[b, a, 5], x[c, b, 5]):
+    bk = k + 1
+    for lit in (x[a, b, 1], x[b, c, 1], x[c, a, 1], x[a, c, bk], x[b, a, bk], x[c, b, bk]):
         extra.append([-cyc, lit])
-    for lit in (x[a, c, 1], x[c, b, 1], x[b, a, 1], x[a, b, 5], x[c, a, 5], x[b, c, 5]):
+    for lit in (x[a, c, 1], x[c, b, 1], x[b, a, 1], x[a, b, bk], x[c, a, bk], x[b, c, bk]):
         extra.append([cyc, lit])
     for u in U:
         for v in V_mu:
             if (min(u, v), max(u, v)) not in Fset:
-                for r1 in range(1, min(4, degs[u]) + 1):
-                    for r2 in range(1, min(4, degs[v]) + 1):
+                for r1 in range(1, min(k, degs[u]) + 1):
+                    for r2 in range(1, min(k, degs[v]) + 1):
                         extra.append([-x[u, v, r1], -x[v, u, r2]])
     return cyc, extra
 
 
 def _solve_cube_task(task):
     kind, obj = task
+    n = _G_N
+    k = _G_K
     x = _G_X
     degs = _G_DEGS
     Fset = _G_FSET
@@ -490,23 +528,23 @@ def _solve_cube_task(task):
     if kind == "M4":
         m = obj
         used = {v for e in m for v in e}
-        U = tuple(v for v in range(11) if v not in used)
+        U = tuple(v for v in range(n) if v not in used)
         V_mu = sorted(used)
         extra = []
         for u, v in m:
-            extra.append([x[u, v, r] for r in range(1, min(4, degs[u]) + 1)])
-            extra.append([x[v, u, r] for r in range(1, min(4, degs[v]) + 1)])
-        nv2, s_clauses = _tri3_struct_clauses(U, V_mu, nv, x, degs, Fset)
+            extra.append([x[u, v, r] for r in range(1, min(k, degs[u]) + 1)])
+            extra.append([x[v, u, r] for r in range(1, min(k, degs[v]) + 1)])
+        nv2, s_clauses = _tri3_struct_clauses(U, V_mu, nv, x, degs, Fset, k=k)
         extra.extend(s_clauses)
-        st, vals, adds, dt = _run_cnf_lrat(nv2, extra, timeout_s=90)
-        return (kind, obj, st, vals, adds, dt)
+        st, vals, adds, dt = _run_cnf_lrat(nv2, extra, max_conflicts=None)
+        return (kind, obj, st, vals, adds, dt, 1 if st == "UNSAT" else 0, 0)
 
     if kind == "TRI3":
         U, fallback_m4 = obj
     else:
         U, fallback_m4 = obj, None
 
-    V_mu = [v for v in range(11) if v not in U]
+    V_mu = [v for v in range(n) if v not in U]
     pms = pm_on_subset(V_mu, Fset)
     extra = []
     me = {}
@@ -517,8 +555,8 @@ def _solve_cube_task(task):
                 nv += 1
                 mv = nv
                 me[(u, v)] = mv
-                extra.append([-mv] + [x[u, v, r] for r in range(1, min(4, degs[u]) + 1)])
-                extra.append([-mv] + [x[v, u, r] for r in range(1, min(4, degs[v]) + 1)])
+                extra.append([-mv] + [x[u, v, r] for r in range(1, min(k, degs[u]) + 1)])
+                extra.append([-mv] + [x[v, u, r] for r in range(1, min(k, degs[v]) + 1)])
     pvs = []
     for pm in pms:
         nv += 1
@@ -528,51 +566,53 @@ def _solve_cube_task(task):
             extra.append([-pv, me[(u, v)]])
     extra.append(pvs)
     if kind == "TRI3":
-        nv, s_clauses = _tri3_struct_clauses(U, V_mu, nv, x, degs, Fset)
+        nv, s_clauses = _tri3_struct_clauses(U, V_mu, nv, x, degs, Fset, k=k)
         extra.extend(s_clauses)
-        st, vals, adds, dt = _run_cnf_lrat(nv, extra, timeout_s=30)
+        st, vals, adds, dt = _run_cnf_lrat(nv, extra, max_conflicts=_G_TRI3_CONFLICTS)
     else:
         for i in range(len(U)):
             for j in range(i + 1, len(U)):
                 a, b = U[i], U[j]
                 if (min(a, b), max(a, b)) not in Fset:
-                    for r1 in range(1, min(4, degs[a]) + 1):
-                        for r2 in range(1, min(4, degs[b]) + 1):
+                    for r1 in range(1, min(k, degs[a]) + 1):
+                        for r2 in range(1, min(k, degs[b]) + 1):
                             extra.append([-x[a, b, r1], -x[b, a, r2]])
-        st, vals, adds, dt = _run_cnf_lrat(nv, extra, timeout_s=90)
+        st, vals, adds, dt = _run_cnf_lrat(nv, extra, max_conflicts=_G_U_CONFLICTS)
     if st == "UNKNOWN":
         tot_adds = 0
         tot_dt = dt
+        n_proofs = 0
         fb_list = fallback_m4 if kind == "TRI3" else pms
         for pm in fb_list:
             used_pm = {v for e in pm for v in e}
-            U_pm = tuple(v for v in range(11) if v not in used_pm)
+            U_pm = tuple(v for v in range(n) if v not in used_pm)
             V_pm = sorted(used_pm)
             ex2 = []
             for u, v in pm:
-                ex2.append([x[u, v, r] for r in range(1, min(4, degs[u]) + 1)])
-                ex2.append([x[v, u, r] for r in range(1, min(4, degs[v]) + 1)])
+                ex2.append([x[u, v, r] for r in range(1, min(k, degs[u]) + 1)])
+                ex2.append([x[v, u, r] for r in range(1, min(k, degs[v]) + 1)])
             nv2 = _G_NV
             if kind == "TRI3":
-                nv2, s2 = _tri3_struct_clauses(U_pm, V_pm, nv2, x, degs, Fset)
+                nv2, s2 = _tri3_struct_clauses(U_pm, V_pm, nv2, x, degs, Fset, k=k)
                 ex2.extend(s2)
             else:
                 for i in range(len(U_pm)):
                     for j in range(i + 1, len(U_pm)):
                         a, b = U_pm[i], U_pm[j]
                         if (min(a, b), max(a, b)) not in Fset:
-                            for r1 in range(1, min(4, degs[a]) + 1):
-                                for r2 in range(1, min(4, degs[b]) + 1):
+                            for r1 in range(1, min(k, degs[a]) + 1):
+                                for r2 in range(1, min(k, degs[b]) + 1):
                                     ex2.append([-x[a, b, r1], -x[b, a, r2]])
-            st2, vals2, adds2, dt2 = _run_cnf_lrat(nv2, ex2, timeout_s=90)
+            st2, vals2, adds2, dt2 = _run_cnf_lrat(nv2, ex2, max_conflicts=None)
             tot_dt += dt2
             if st2 == "SAT":
-                return (kind, obj, "SAT", vals2, tot_adds, tot_dt)
+                return (kind, obj, "SAT", vals2, tot_adds, tot_dt, n_proofs, 1)
             if st2 != "UNSAT":
-                return (kind, obj, st2, None, tot_adds, tot_dt)
+                return (kind, obj, st2, None, tot_adds, tot_dt, n_proofs, 1)
             tot_adds += adds2
-        return (kind, obj, "UNSAT", None, tot_adds, tot_dt)
-    return (kind, obj, st, vals, adds, dt)
+            n_proofs += 1
+        return (kind, obj, "UNSAT", None, tot_adds, tot_dt, n_proofs, 1)
+    return (kind, obj, st, vals, adds, dt, 1 if st == "UNSAT" else 0, 0)
 
 
 def verify_and_save_witness(gid, nb, x, vals, out_dir, k=4):
@@ -599,49 +639,76 @@ def verify_and_save_witness(gid, nb, x, vals, out_dir, k=4):
     return wit_path, chk.returncode, chk.stdout.strip()
 
 
-def solve_graph(gid, g, jobs, cadical_bin, out_dir):
+def solve_graph(
+    gid,
+    g,
+    jobs,
+    cadical_bin,
+    out_dir,
+    n=11,
+    k=4,
+    force_tri3=False,
+    cake_lpr=None,
+    tri3_conflicts=100000,
+    u_conflicts=500000,
+):
     t0 = time.time()
+    if cake_lpr is None:
+        cake_lpr = os.environ.get("CAKE_LPR") or None
     h_edges = g["h_edges"]
     Fset = {(min(a, b), max(a, b)) for a, b in h_edges}
-    edges = [(a, b) for a in range(11) for b in range(a + 1, 11) if (a, b) not in Fset]
-    nb = kg.adjacency(11, edges)
-    degs = [len(nb[i]) for i in range(11)]
-    auts = find_auts(11, h_edges)
-    u_cubes, tri3_cubes, m4_cubes, _ = build_cubes(h_edges, auts)
+    edges = [(a, b) for a in range(n) for b in range(a + 1, n) if (a, b) not in Fset]
+    nb = kg.adjacency(n, edges)
+    degs = [len(nb[i]) for i in range(n)]
+    assert max(degs) <= 2 * k, f"{gid}: Delta(G)={max(degs)} > 2k={2 * k}"
+    auts = find_auts(n, h_edges)
+    u_cubes, tri3_cubes, m4_cubes, _ = build_cubes(h_edges, auts, n=n, k=k, force_tri3=force_tri3)
 
-    nv, base_clauses, x, _ = kg.encode(11, nb, 4)
+    nv, base_clauses, x, _ = kg.encode(n, nb, k)
     base_text = "".join(" ".join(map(str, c)) + " 0\n" for c in base_clauses)
     tasks = [("U", U) for U in u_cubes] + [("TRI3", t) for t in tri3_cubes] + [("M4", m) for m in m4_cubes]
 
     total_adds = 0
+    total_proofs = 0
+    split_cubes = 0
     u_done = 0
     tri3_done = 0
     m4_done = 0
     with ProcessPoolExecutor(
         max_workers=jobs,
         initializer=_init_graph_worker,
-        initargs=(nv, len(base_clauses), base_text, x, degs, Fset, nb, cadical_bin),
+        initargs=(
+            n, k, nv, len(base_clauses), base_text, x, degs, Fset, nb,
+            cadical_bin, LRAT_CHECK, cake_lpr, tri3_conflicts, u_conflicts,
+        ),
     ) as ex:
         futs = [ex.submit(_solve_cube_task, t) for t in tasks]
         for fut in as_completed(futs):
-            kind, obj, st, vals, adds, dt = fut.result()
+            kind, obj, st, vals, adds, dt, n_proofs, was_split = fut.result()
             if st == "SAT":
-                wit_path, rc, out = verify_and_save_witness(gid, nb, x, vals, out_dir)
+                for f2 in futs:
+                    f2.cancel()
+                wit_path, rc, out = verify_and_save_witness(gid, nb, x, vals, out_dir, k=k)
                 return {
                     "gid": gid,
+                    "n": n,
+                    "k": k,
                     "status": "SAT",
                     "witness_path": wit_path,
                     "check_witness_rc": rc,
                     "check_witness_out": out,
                     "cube": [kind, str(obj)],
-                    "mH": g["mH"],
-                    "degs": g["degs"],
+                    "force_tri3": force_tri3,
+                    "mH": len(h_edges),
+                    "degs": degs,
                     "h_edges": h_edges,
                     "elapsed_s": round(time.time() - t0, 2),
                 }
             if st != "UNSAT":
                 raise RuntimeError(f"Graph {gid} cube {kind} {obj} returned {st}!")
             total_adds += adds
+            total_proofs += n_proofs
+            split_cubes += was_split
             if kind == "U":
                 u_done += 1
             elif kind == "TRI3":
@@ -651,18 +718,86 @@ def solve_graph(gid, g, jobs, cadical_bin, out_dir):
 
     return {
         "gid": gid,
+        "n": n,
+        "k": k,
         "status": "LRAT_UNSAT",
-        "mH": g["mH"],
-        "degs": g["degs"],
-        "part": g["part"],
+        "mH": len(h_edges),
+        "degs": degs,
+        "part": g.get("part"),
         "aut_size": len(auts),
         "u_cubes": u_done,
         "tri3_cubes": tri3_done,
         "m4_cubes": m4_done,
+        "split_cubes": split_cubes,
+        "lrat_proofs": total_proofs,
         "total_lrat_adds": total_adds,
+        "cake_lpr_checked": bool(cake_lpr),
+        "tri3_conflicts": tri3_conflicts,
+        "u_conflicts": u_conflicts,
         "h_edges": h_edges,
         "elapsed_s": round(time.time() - t0, 2),
     }
+
+
+def comp_cycles_h_edges(lens):
+    """Complement edge list for a disjoint union of cycles of lengths `lens`."""
+    h_edges = []
+    off = 0
+    for L in lens:
+        for i in range(L):
+            a, b = off + i, off + (i + 1) % L
+            h_edges.append((min(a, b), max(a, b)))
+        off += L
+    h_edges.sort()
+    return off, h_edges
+
+
+def certify_single_graph(
+    gid,
+    n,
+    k,
+    h_edges,
+    jobs=4,
+    out_dir=None,
+    force_tri3=False,
+    cake_lpr=None,
+    tri3_conflicts=100000,
+    u_conflicts=500000,
+    lrat_check_bin=None,
+    check_witness_bin=None,
+):
+    """Certify a single graph on `n` vertices at threshold `k` (given complement `h_edges`)."""
+    global LRAT_CHECK, CHECK_WITNESS
+    if lrat_check_bin is not None:
+        LRAT_CHECK = lrat_check_bin
+    if check_witness_bin is not None:
+        CHECK_WITNESS = check_witness_bin
+    if not (os.path.exists(LRAT_CHECK) and os.path.exists(CHECK_WITNESS)):
+        ensure_binaries()
+    cadical_bin = kg.find_cadical()
+    tmp_ctx = None
+    if out_dir is None:
+        tmp_ctx = tempfile.TemporaryDirectory(prefix=f"cert_{gid}_")
+        out_dir = tmp_ctx.name
+    try:
+        degs = [n - 1 - sum(1 for a, b in h_edges if a == v or b == v) for v in range(n)]
+        g = {"mH": len(h_edges), "degs": degs, "h_edges": sorted((min(a, b), max(a, b)) for a, b in h_edges)}
+        return solve_graph(
+            gid,
+            g,
+            min(jobs, 4),
+            cadical_bin,
+            out_dir,
+            n=n,
+            k=k,
+            force_tri3=force_tri3,
+            cake_lpr=cake_lpr,
+            tri3_conflicts=tri3_conflicts,
+            u_conflicts=u_conflicts,
+        )
+    finally:
+        if tmp_ctx is not None:
+            tmp_ctx.cleanup()
 
 
 def main():
@@ -673,10 +808,51 @@ def main():
     ap.add_argument("--only-regular", action="store_true", help="Certify only the 6 8-regular 11-vertex graphs")
     ap.add_argument("--limit", type=int, default=0, help="Stop after certifying N graphs")
     ap.add_argument("--out", default=os.path.join(TOOLS_DIR, "results_n11.jsonl"))
+    ap.add_argument("--n", type=int, default=11, help="Number of vertices (default: 11)")
+    ap.add_argument("--k", type=int, default=4, help="Target stability threshold k (default: 4)")
+    ap.add_argument("--comp-cycles", type=str, default="", help="Single graph: complement cycle lengths, e.g. 3,3,3")
+    ap.add_argument("--h-edges", type=str, default="", help="Single graph: complement edges '0-1,1-2,...'")
+    ap.add_argument("--force-tri3", action="store_true", help="Force every |U|=3 case through TRI3 clauses")
+    ap.add_argument("--tri3-conflicts", type=int, default=100000, help="Deterministic CaDiCaL -c limit for TRI3 cubes")
+    ap.add_argument("--u-conflicts", type=int, default=500000, help="Deterministic CaDiCaL -c limit for U cubes")
     args = ap.parse_args()
     if args.jobs > 4:
         args.jobs = 4
 
+    cake_lpr = os.environ.get("CAKE_LPR") or None
+
+    if args.comp_cycles or args.h_edges:
+        ensure_binaries()
+        if args.comp_cycles:
+            lens = [int(x.strip()) for x in args.comp_cycles.split(",") if x.strip()]
+            n_c, h_edges = comp_cycles_h_edges(lens)
+            assert n_c == args.n, f"--comp-cycles sum {n_c} != --n {args.n}"
+            gid = f"n{args.n}_k{args.k}_C{'_'.join(map(str, lens))}"
+        else:
+            h_edges = []
+            for tok in args.h_edges.split(","):
+                if tok.strip():
+                    a, b = map(int, tok.strip().split("-"))
+                    h_edges.append((min(a, b), max(a, b)))
+            gid = f"n{args.n}_k{args.k}_custom"
+        out_dir = os.path.dirname(os.path.abspath(args.out))
+        os.makedirs(out_dir, exist_ok=True)
+        rec = certify_single_graph(
+            gid,
+            args.n,
+            args.k,
+            h_edges,
+            jobs=args.jobs,
+            out_dir=out_dir,
+            force_tri3=args.force_tri3,
+            cake_lpr=cake_lpr,
+            tri3_conflicts=args.tri3_conflicts,
+            u_conflicts=args.u_conflicts,
+        )
+        print(json.dumps(rec), flush=True)
+        return
+
+    assert args.n == 11 and args.k == 4, "Batch mode is n=11, k=4; pass --comp-cycles or --h-edges for arbitrary (n, k)."
     graphs = enumerate_251()
     if args.verify_enum:
         indep_verify_enumeration(graphs)
@@ -689,7 +865,7 @@ def main():
     scored = []
     for raw_idx, g in enumerate(graphs):
         auts = find_auts(11, g["h_edges"])
-        u_c, tri3_c, m4_c, legacy_m4 = build_cubes(g["h_edges"], auts)
+        u_c, tri3_c, m4_c, legacy_m4 = build_cubes(g["h_edges"], auts, n=11, k=4, force_tri3=args.force_tri3)
         is_reg = 0 if g["mH"] == 11 else 1
         scored.append(((is_reg, len(u_c) + legacy_m4, g["mH"], raw_idx), g, len(auts), len(u_c), len(tri3_c), len(m4_c)))
     scored.sort(key=lambda t: t[0])
@@ -702,7 +878,11 @@ def main():
                     done.add(json.loads(line)["gid"])
 
     out_dir = os.path.dirname(os.path.abspath(args.out))
-    print(f"Loaded 251 connected edge-maximal (n=11, Delta<=8) graphs. Already done: {len(done)}.", flush=True)
+    print(
+        f"Loaded 251 connected edge-maximal (n=11, Delta<=8) graphs. Already done: {len(done)}. "
+        f"cake_lpr={'ON' if cake_lpr else 'OFF'} (tri3_c={args.tri3_conflicts}, u_c={args.u_conflicts}).",
+        flush=True,
+    )
     t_all = time.time()
     ran = 0
     for idx, (_, g, aut_sz, nu, ntri, nm4) in enumerate(scored):
@@ -713,14 +893,28 @@ def main():
             continue
         if args.limit and ran >= args.limit:
             break
-        rec = solve_graph(gid, g, args.jobs, cadical_bin, out_dir)
+        rec = solve_graph(
+            gid,
+            g,
+            args.jobs,
+            cadical_bin,
+            out_dir,
+            n=11,
+            k=4,
+            force_tri3=args.force_tri3,
+            cake_lpr=cake_lpr,
+            tri3_conflicts=args.tri3_conflicts,
+            u_conflicts=args.u_conflicts,
+        )
         with open(args.out, "a") as f:
             f.write(json.dumps(rec) + "\n")
         ran += 1
         print(
             f"[{len(done)+ran:3d}/251] {gid} mH={g['mH']:2d} |Aut|={aut_sz:5d} "
-            f"(U={nu:3d}, TRI3={ntri:3d}, M4={nm4:3d}) -> {rec['status']} "
-            f"in {rec['elapsed_s']:6.2f}s (adds={rec.get('total_lrat_adds', 0):,})",
+            f"(U={nu:3d}, TRI3={ntri:3d}, M4={nm4:3d}, split={rec.get('split_cubes', 0)}, "
+            f"proofs={rec.get('lrat_proofs', 0)}) -> {rec['status']} "
+            f"in {rec['elapsed_s']:6.2f}s (adds={rec.get('total_lrat_adds', 0):,}, "
+            f"cake={rec.get('cake_lpr_checked', False)})",
             flush=True,
         )
         if rec["status"] == "SAT":
