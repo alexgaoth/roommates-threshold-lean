@@ -306,7 +306,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (17 modules, 6,469 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (19 modules, 8,240 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -325,6 +325,8 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorems 6–7 | `Multipartite` | `two_le_graphThreshold_of_triangle`, `graphThreshold_completeMultipartite_eq_two`, `completeTripartite_degree`, `graphThreshold_completeTripartite_le`, `graphThreshold_completeTripartite_ge` |
 | Theorem 8 | `TwoHighDeg` | `graphBound_of_two_high_degree`, `graphThreshold_le_of_two_high_degree` |
 | Theorems 9–11 | `MaxDegBound` | `exists_max_good_matching`, `unionDisjoint_apply_of_moved`, `unionDisjoint_apply_of_fixed`, `isAcceptable_unionDisjoint`, `isKStable_union_of_covers_highDeg`, `no_isKStable_imp_exists_uncovered_max_good`, `no_isKStable_card_unmatched_eq_three`, `graphBound_of_even_minDegree_sub_two`, `graphThreshold_le_of_even_minDegree_sub_two`, `cocktailParty_degree`, `graphBound_cocktailParty`, `graphThreshold_cocktailParty_le`, `graphBound_of_highDeg_indep`, `graphThreshold_le_of_highDeg_indep` |
+| Theorems 12–14 | `Tri3Bound` | `no_isKStable_card_unmatched_eq_three_pad_to_party`, `no_isKStable_card_unmatched_eq_three_pad_unique_party`, `no_isKStable_card_unmatched_eq_three_pad_party_card_le_matched`, `no_isKStable_card_unmatched_eq_three_pad_party_card_le_three_mul`, `no_isKStable_card_unmatched_eq_three_master_bound`, `card_ge_six_mul_sub_three_of_card_unmatched_eq_three`, `pad_top_party_and_nonMate_ge_of_card_eq_two_mul_add_three`, `exists_both_mates_rank_party_top_of_card_eq_two_mul_add_three`, `no_isKStable_even_card_unmatched_ge_four` |
+| Theorems 15–16 | `DenseBound` | `exists_pm_of_minDeg_sub_three`, `graphBound_of_even_minDeg_sub_three`, `graphThreshold_le_of_even_minDeg_sub_three`, `graphThreshold_le_of_order_twoK_add_two`, `not_graphBound_twoTrianglesGraph_one`, `two_le_graphThreshold_twoTrianglesGraph`, `isKStable_union_nearPerfect`, `no_stable_nearPerfect_blocker` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -841,7 +843,7 @@ at `k = 2` via the `9`-vertex sharpness witness of Section 12 [**COMPUTED**]). A
 connected graphs on `n ≤ 8`, Theorem 11 covers `219` `K = 2` graphs on `n = 7` and `1,084` on
 `n = 8` (including `3` graphs on `n = 8` with `|H| ≥ 3` not covered by Theorem 8).
 
-## 13. Structure of `|U| = 3` obstructions and even-order `|U| ≥ 4` (Theorems 12–14)
+## 14. Structure of `|U| = 3` obstructions and even-order `|U| ≥ 4` (Theorems 12–14)
 
 In the regime `Δ(G) ≤ 2k`, Theorem 9(3) establishes that whenever a maximal mutual-top-`k` matching
 `μ_0` leaves `|U| = 3`, the unmatched set `U` is a triangle of degree-`2k` vertices forming a cyclic
@@ -954,5 +956,111 @@ otherwise; then `ν` covers every non-isolated vertex of `G[U]`, so `μ_0 ∪ ν
 Theorem 9(1), contradiction. Thus `|U| ≥ 4` and `2 ∣ |U|`. ∎
 
 Lean: `RoommatesGraph/Tri3Bound.lean` (`Roommates.no_isKStable_even_card_unmatched_ge_four`).
+
+## 15. Even-order dense bound `|V| − 3 ≤ d_G(v) ≤ 2k` and near-perfect shielding (Theorems 15–16)
+
+Theorem 10 established `K(G) ≤ k` for even-order graphs with `|V(G)| − 2 ≤ d_G(v) ≤ 2k` (covering
+`K_{2k+2} − M`, where each vertex misses at most `1` other vertex). Allowing each vertex to miss
+up to `2` other vertices (that is, `|V(G)| − 3 ≤ d_G(v) ≤ 2k`, covering `K_{2k+2}` minus any
+subgraph of maximum degree at most `2`, such as `K_{2k+2} − C_{2k+2}` or any `2`-factor
+complement) breaks the naive perfect-matching induction at `|U| = 4` (since `U` can induce
+`K_{1,3}`, which has no perfect matching), yet the bound `K(G) ≤ k` still holds for every `k ≥ 1`
+and is sharp in both hypotheses.
+
+**Theorem 15 (even-order `|V| − 3` dense bound and sharpness) [LEAN + HAND].**
+1. *(Perfect matching for `|S| ≥ 6`)* Let `G = (V, E)` be a finite simple graph with
+   `|V| − 3 ≤ d_G(v)` for every `v ∈ V`, and let `S ⊆ V` have even cardinality `|S| ≥ 6`. Then
+   `G[S]` admits a perfect matching.
+2. *(Even-order threshold bound)* For every `k ≥ 1` and every even-order finite simple graph `G`
+   satisfying `|V(G)| − 3 ≤ d_G(v) ≤ 2k` for all `v ∈ V(G)`, we have `K(G) ≤ k`. In particular,
+   every graph on `2k + 2` vertices with `2k − 1 ≤ d_G(v) ≤ 2k` (such as `K_{2k+2} − C_{2k+2}` or
+   any `2`-factor complement on `2k + 2` vertices) satisfies `K(G) ≤ k`.
+3. *(Sharpness in both hypotheses)*
+   - The minimum-degree bound `|V| − 3` cannot be relaxed to `|V| − 4`: the even-order `6`-vertex
+     graph `K_3 ⊔ K_3` (`twoTrianglesGraph`) has `d_G(v) = 2 = 6 − 4 = 2 · 1` for every vertex
+     yet satisfies `K(K_3 ⊔ K_3) ≥ 2 > 1` (**LEAN**).
+   - The even-order hypothesis cannot be dropped: `K_3` (`k = 1`, `|V| = 3`, `d = 2`), `K_5`
+     (`k = 2`, `|V| = 5`, `d = 4`), and `K_7 − C_7` (`k = 2`, `|V| = 7`, `d = 4 = 7 − 3`) all
+     satisfy `|V| − 3 ≤ d_G(v) ≤ 2k` with `K(G) = k + 1` (`K_3, K_5` **LEAN**, `K_7 − C_7`
+     **COMPUTED**).
+
+*Proof.*
+(1) Every vertex `u ∈ S` misses at most `2` vertices in `V \ {u}`, hence at most `2` vertices in
+`S \ {u}`. We first show that on any `4`-vertex set `T` with at most `2` non-neighbours per vertex,
+either `G[T]` has a perfect matching or `T` contains an independent triple (`3` pairwise
+non-adjacent vertices): label `T = {a, b, c, d}`; if `{a, b}` and `{c, d}` are edges, or `{a, c}`
+and `{b, d}`, or `{a, d}` and `{b, c}`, we have a perfect matching; otherwise at least one edge
+from each of the three pairings is missing, and checking all `8` combinations yields either a
+vertex with `3` non-neighbours in `T` (contradiction) or an independent triple in `T`. Now prove
+(1) by induction on `m ≥ 3` where `|S| = 2m`.
+- *Base `m = 3` (`|S| = 6`):* If `S` contains an independent triple `{x, y, z}`, then each of
+  `x, y, z` has already used both of its allowed non-neighbours inside `{x, y, z}`, so every
+  vertex of `{x, y, z}` is adjacent to all `3` vertices of `S \ {x, y, z}`, yielding a perfect
+  matching pairing `{x, y, z}` bijectively with `S \ {x, y, z}`. If `S` contains no independent
+  triple, pick any edge `{a, b}` in `S` (any `a ∈ S` misses at most `2` of the `5` vertices in
+  `S \ {a}`): on the `4`-vertex set `S \ {a, b}`, the dichotomy gives a perfect matching (no
+  independent triple exists), which together with `{a, b}` is a perfect matching of `G[S]`.
+- *Step `m ≥ 4` (`|S| = 2m ≥ 8`):* Pick any `a ∈ S` and any neighbour `v ∈ S` of `a` (possible as
+  `|S \ {a}| ≥ 7 > 2`). Then `S' = S \ {a, v}` has size `2(m − 1) ≥ 6`, so by induction `G[S']`
+  has a perfect matching, which extends by `{a, v}` to a perfect matching of `G[S]`.
+
+(2) Let `p` be a strict profile on `G` and suppose for contradiction `p` has no `k`-stable
+matching. Take a maximal good matching `μ_0` with unmatched set `U`. By Theorem 14, `|U|` is even
+and `|U| ≥ 4`.
+- If `|U| ≥ 6`, part (1) gives a perfect matching `ν` of `G[U]`, so `μ_0 ∪ ν` is `k`-stable by
+  Theorem 9(1), contradiction.
+- If `|U| = 4`, the `4`-vertex dichotomy either gives a perfect matching `ν` of `G[U]` (again
+  making `μ_0 ∪ ν` `k`-stable by Theorem 9(1)) or partitions `U = {x, y, z, w}` with `{x, y, z}`
+  an independent set in `G`. If `w` has no neighbour in `{x, y, z}`, then `U` is independent in
+  `G` and `μ_0` itself is `k`-stable by Theorem 9(1). Otherwise, let `t ∈ {x, y, z}` be `w`'s
+  most-preferred neighbour in `{x, y, z}`, and set `μ = μ_0 ∪ {{w, t}}`. No `μ_0`-matched vertex
+  can lie in a `k`-blocking pair, so any `k`-blocking edge must lie in `G[U]`; since `{x, y, z}`
+  is independent, the edge must be `{w, q}` for some `q ∈ {x, y, z} \ {t}`, which cannot `k`-block
+  because `rank_w(t) < rank_w(q)`. Thus `μ` is `k`-stable, contradiction.
+
+(3) On `K_3 ⊔ K_3` (`Fin 6`, `d_G(v) = 2 = 6 − 4`), placing the cyclic `3`-agent profile on each
+triangle forces every acceptable matching to leave at least one vertex of `{0, 1, 2}` unmatched,
+producing a `1`-blocking edge inside `{0, 1, 2}` in all cases. ∎
+
+Lean: `RoommatesGraph/DenseBound.lean` (`Roommates.exists_pm_of_minDeg_sub_three`,
+`Roommates.graphBound_of_even_minDeg_sub_three`,
+`Roommates.graphThreshold_le_of_even_minDeg_sub_three`,
+`Roommates.graphThreshold_le_of_order_twoK_add_two`,
+`Roommates.not_graphBound_twoTrianglesGraph_one`,
+`Roommates.two_le_graphThreshold_twoTrianglesGraph`).
+
+**Theorem 16 (near-perfect shielding and forced blocker) [LEAN + HAND].** Let `k ≥ 1`, let `G`
+have `Δ(G) ≤ 2k`, let `p` be a strict profile on `G`, and let `μ_0` be a maximal good matching
+with unmatched set `U`.
+1. *(Near-perfect shielding)* Suppose `u ∈ U` and `ν` is an acceptable matching supported on
+   `U \ {u}` covering every vertex of `U \ {u}` such that for every `v ∈ U \ {u}` adjacent to `u`
+   with `rank_u(v) = k + 1` and `rank_v(u) ≤ k`, we have `rank_v(ν(v)) < rank_v(u) + k`. Then
+   `μ_0 ∪ ν` is `k`-stable.
+2. *(Forced blocker)* Consequently, if `p` admits no `k`-stable matching and `G[U \ {u}]` admits
+   a perfect matching, then `d_G(u) = 2k`, there is a unique `v ∈ U \ {u}` with `{u, v} ∈ E(G)`,
+   `rank_u(v) = k + 1`, and `rank_v(u) ≤ k`, and for every `w ∈ U \ {u, v}` adjacent to `v` with
+   `rank_v(w) < rank_v(u) + k`, the subgraph `G[U \ {u, v, w}]` admits no perfect matching.
+
+*Proof.*
+(1) Any `k`-blocking edge `{i, j}` of `μ = μ_0 ∪ ν` must have `i, j ∈ U` (since `μ_0`-matched
+vertices have rank `≤ k`). If neither `i` nor `j` equals `u`, both are `ν`-matched at rank `≤ 2k`,
+forcing `rank_i(j) ≤ k` and `rank_j(i) ≤ k`, contradicting maximality of `μ_0`. Otherwise one
+endpoint is `u` (unmatched, `rank_u(u) = d_G(u) + 1 ≤ 2k + 1`) and the other is `v ∈ U \ {u}`
+(`ν`-matched, `rank_v(ν(v)) ≤ 2k`). Blocking forces `rank_v(u) ≤ k`, hence `rank_u(v) ≥ k + 1`
+(by maximality of `μ_0`) and `rank_u(v) ≤ k + 1` (from `rank_u(v) + k ≤ 2k + 1`), so
+`rank_u(v) = k + 1`; the shielding inequality then contradicts `rank_v(u) + k ≤ rank_v(ν(v))`.
+
+(2) Since `μ_0 ∪ ν` is not `k`-stable for the given perfect matching `ν` of `G[U \ {u}]`, part (1)
+forces at least one `v ∈ U \ {u}` with `{u, v} ∈ E(G)`, `rank_u(v) = k + 1`, and `rank_v(u) ≤ k`
+(unique by strictness of `u`'s ranking), and the blocking edge `{u, v'}` of `μ_0 ∪ ν` forces
+`2k + 1 = (k + 1) + k ≤ rank_u(u) = d_G(u) + 1 ≤ 2k + 1`, so `d_G(u) = 2k`. Finally, if some
+`w ∈ U \ {u, v}` adjacent to `v` with `rank_v(w) < rank_v(u) + k` allowed a perfect matching `ν'`
+of `G[U \ {u, v, w}]`, then `ν_1 = ν' ∪ {{v, w}}` would be a perfect matching of `G[U \ {u}]`
+satisfying the shielding condition of (1) at the unique `v`, making `μ_0 ∪ ν_1` `k`-stable,
+contradiction. ∎
+
+Lean: `RoommatesGraph/DenseBound.lean` (`Roommates.isKStable_union_nearPerfect`,
+`Roommates.no_stable_nearPerfect_blocker`).
+
 
 
