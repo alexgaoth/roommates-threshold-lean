@@ -239,13 +239,10 @@ edge-maximal `K ≤ 2` graphs on `n = 8`, and all `14` Section 9/11 proofs via
 disconnected edge-maximal `(n = 11, Δ ≤ 8)` graphs are **LEAN**, and all `251/251` connected
 edge-maximal graphs (verified by two independent enumerators in `tools/enum_n11_max.py` and
 `tools/certify_n11.py --verify-enum`) are certified `LRAT_UNSAT` using Lean's factor-critical
-cube-and-conquer soundness (`MaxDegBound.lean`) and `lrat_check` across `43,138` cubes
-(`1,514,819,279` verified LRAT clause additions, `6,355.1 s` summed wall time on `4` cores;
-full normalized 12-key per-graph log of this two-stage run in `tools/data/results_n11.jsonl.gz`).
-Re-running `python3 tools/certify_n11.py --verify-enum --jobs 4` independently certifies the exact
-same `251` graphs via a strictly smaller adaptive `18,359`-cube partition
-(`9,052 U + 2,049 TRI3 + 7,258 M4`, using Theorem 9(3) on every graph), so its cube and LRAT
-add counts differ from the archived `43,138`-cube log.
+cube-and-conquer soundness (`MaxDegBound.lean`) and `lrat_check` across `18,359` cubes
+(`9,052 U + 2,049 TRI3 + 7,258 M4`; `1,185,296,837` verified LRAT clause additions, `5,971.7 s`
+wall time in one command `python3 tools/certify_n11.py --verify-enum --jobs 4`; exact per-graph
+12-key log shipped in `tools/data/results_n11.jsonl.gz`).
 Thus `n = 2k + 3 = 11` is **not** sharp for `Δ ≤ 2k` at `k = 4`. All claims in
 [GRAPHS.md](GRAPHS.md) carry explicit verification labels (**LEAN**, **HAND**, **COMPUTED**,
 **EXTERNAL (not built here)**, or **SEARCH (no conclusion)**).
@@ -255,15 +252,17 @@ Palomar, aiXiv, the five competing GitHub repositories, `google-deepmind/formal-
 `#7853`, `#8470`, `#8547`, `#8616`, `#8635`, and targeted searches for degree bounds with
 exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail party"`,
 `"factor-critical"`, `"independent set"`, `"2k+3"`, `"2-factor"`, `"near-perfect"`, `"unmatched"`,
-`"6k - 3"`, and `"almost stable"` on graph classes); last run on 2026-11-30 at 12:07 UTC (after
-both `Tri3Bound.lean` and `DenseBound.lean`). Found: forests and even cycles (`K = 1`), odd cycles
+`"complete tripartite"`, `"complete multipartite"`, `"6k - 3"`, and `"almost stable"` on graph
+classes); last run on 2026-11-30 at 14:47 UTC (after `OddDenseBound.lean` and
+`EvenMultipartite.lean`). Found: forests and even cycles (`K = 1`), odd cycles
 (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and monotonicity for
 complete graphs; unrelated `"almost stable"`, coalition-size `"k-stable"` (ACM TEAC 2025), and
 vertex-cover roommates papers study different stability notions rather than Fanelli–Moscardelli's
 rank-gap threshold `K(G)`. All five competing repositories and all `formal-conjectures` PRs address
 only complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on monotonicity for general graphs, on
-Theorems 4–16 (`ObstructionMin.lean`, `VertexCover.lean`, `Multipartite.lean`, `TwoHighDeg.lean`,
-`MaxDegBound.lean`, `Tri3Bound.lean`, `DenseBound.lean`), or on the `(n = 11, Δ ≤ 8)` settlement.
+Theorems 4–19 (`ObstructionMin.lean`, `VertexCover.lean`, `Multipartite.lean`, `TwoHighDeg.lean`,
+`MaxDegBound.lean`, `Tri3Bound.lean`, `DenseBound.lean`, `OddDenseBound.lean`,
+`EvenMultipartite.lean`), or on the `(n = 11, Δ ≤ 8)` settlement.
 If you know earlier work, please open an issue.
 
 ## Check it
@@ -419,6 +418,34 @@ theorem not_graphBound_twoTrianglesGraph_one ...
 theorem two_le_graphThreshold_twoTrianglesGraph : 2 ≤ graphThreshold twoTrianglesGraph
 theorem isKStable_union_nearPerfect ...
 theorem no_stable_nearPerfect_blocker ...
+
+-- RoommatesGraph/OddDenseBound.lean (|U| = 3 Q-propagation; odd dense |U| ≥ 9 & α ≤ 2 |U| ≥ 7 bounds):
+theorem tri3_qEdge_pad_to_party ...
+theorem tri3_qEdge_same_party ...
+theorem tri3_qEdge_unique_party ...
+theorem exists_pm_of_minDeg_sub_three_alpha_le_two ...
+theorem dense_odd_unmatched_bijection ...
+theorem dense_alpha2_unmatched_bijection ...
+theorem dense_odd_unmatched_card_le ...
+  -- |U| * (2 * k - 1) ≤ k * |V| (arbitrary Q)
+theorem dense_odd_unmatched_quad_bound ...
+  -- |U| * (|U| - 4) ≤ |V| + |Q|
+theorem dense_odd_unmatched_le_seven ...
+  -- k ≤ 6 ∧ |V| ≤ 2 * k + 3 → |U| ≤ 7 (arbitrary Q)
+theorem dense_alpha2_unmatched_card_le ...
+theorem dense_alpha2_unmatched_quad_bound ...
+theorem dense_alpha2_unmatched_le_five ...
+  -- k ≤ 4 ∧ |V| ≤ 2 * k + 3 ∧ α(G) ≤ 2 → |U| ≤ 5 (arbitrary Q)
+
+-- RoommatesGraph/EvenMultipartite.lean (even-order complete multipartite & exact K(K_{2m,2m,2m}) = 2m):
+theorem graphBound_of_even_multipartite ...
+theorem graphBound_completeMultipartite_of_even ...
+theorem graphThreshold_completeMultipartite_le_even ...
+theorem graphBound_completeTripartite_of_even ...
+theorem graphThreshold_completeTripartite_eq_even {t : ℕ} (ht : 2 ≤ t) (heven : 2 ∣ t) :
+    graphThreshold (completeTripartite t) = t
+theorem graphThreshold_completeTripartite_four :
+    graphThreshold (completeTripartite 4) = 4
 ```
 
 ## The proof of Part 1 in one page
@@ -462,7 +489,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 19 files and 8,240 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 21 files and 10,217 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
