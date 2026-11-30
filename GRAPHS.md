@@ -306,7 +306,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (17 modules, 6,469 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (19 modules, 8,240 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
