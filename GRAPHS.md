@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-11-30): hand proofs audited; Lean library `RoommatesGraph/` complete (17 modules,
-6,469 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-11-30): hand proofs audited; Lean library `RoommatesGraph/` complete (19 modules,
+8,240 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers and independent enumeration
 implementations (one-command census verifier: `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)`
 verifier: `python3 tools/certify_n11.py --verify-enum --jobs 4`). Every claim below carries a label:
@@ -31,7 +31,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-11-30 07:39 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-11-30 12:07 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -65,7 +65,14 @@ New in this text (prior-work novelty checked 2026-11-30 07:39 UTC; see `README.m
    `|V(G)| = 2k + 3` for all `k ≥ 4` when `Q = ∅` (Theorem 13); and for every even-order graph
    with `Δ(G) ≤ 2k`, every maximal `M_k`-matching leaves an even unmatched set `|U| ≥ 4`
    (Theorem 14).
-10. **Certified data and `(n = 11, Δ ≤ 8)` settlement [COMPUTED + LEAN].** Exact `K(G)` for all
+10. **Theorems 15–16 (even-order `|V| − 3` dense bound, sharpness, and near-perfect shielding)
+    [LEAN + HAND].** Every even-order graph with `|V(G)| − 3 ≤ d_G(v) ≤ 2k` satisfies `K(G) ≤ k`
+    (covering every `K_{2k+2} − H` with `1 ≤ d_H(v) ≤ 2`, including `K_{2k+2} − C_{2k+2}` and all
+    `2`-factor complements; sharp in minimum degree at `K_3 ⊔ K_3` [**LEAN**] and in parity at
+    `K_3, K_5` [**LEAN**] and `K_7 − C_7` [**COMPUTED**], Theorem 15); plus a general near-perfect
+    shielding criterion and forced-blocker obstruction when `G[U \ {u}]` admits a perfect matching
+    (Theorem 16).
+11. **Certified data and `(n = 11, Δ ≤ 8)` settlement [COMPUTED + LEAN].** Exact `K(G)` for all
     `12,111` connected graphs on `3 ≤ n ≤ 8` vertices, independently verified with `check_witness`,
     `lrat_check`, `Bipartite.lean`, and `mono_indep.py`; and a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (settling all `253`
@@ -962,8 +969,8 @@ Lean: `RoommatesGraph/Tri3Bound.lean` (`Roommates.no_isKStable_even_card_unmatch
 Theorem 10 established `K(G) ≤ k` for even-order graphs with `|V(G)| − 2 ≤ d_G(v) ≤ 2k` (covering
 `K_{2k+2} − M`, where each vertex misses at most `1` other vertex). Allowing each vertex to miss
 up to `2` other vertices (that is, `|V(G)| − 3 ≤ d_G(v) ≤ 2k`, covering `K_{2k+2}` minus any
-subgraph of maximum degree at most `2`, such as `K_{2k+2} − C_{2k+2}` or any `2`-factor
-complement) breaks the naive perfect-matching induction at `|U| = 4` (since `U` can induce
+spanning subgraph `H` with `1 ≤ d_H(v) ≤ 2` for every vertex, such as `K_{2k+2} − C_{2k+2}` or any
+`2`-factor complement) breaks the naive perfect-matching induction at `|U| = 4` (since `U` can induce
 `K_{1,3}`, which has no perfect matching), yet the bound `K(G) ≤ k` still holds for every `k ≥ 1`
 and is sharp in both hypotheses.
 
