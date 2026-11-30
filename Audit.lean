@@ -89,6 +89,20 @@ import RoommatesGraph
 #check @Roommates.stabilityThreshold_eq_of_le_six
 #check @Roommates.stabilityThreshold_eq
 #check @Roommates.graphThreshold_top_eq
+#check @Roommates.exists_max_good_matching
+#check @Roommates.unionDisjoint_apply_of_moved
+#check @Roommates.unionDisjoint_apply_of_fixed
+#check @Roommates.isAcceptable_unionDisjoint
+#check @Roommates.isKStable_union_of_covers_highDeg
+#check @Roommates.no_isKStable_imp_exists_uncovered_max_good
+#check @Roommates.no_isKStable_card_unmatched_eq_three
+#check @Roommates.graphBound_of_even_minDegree_sub_two
+#check @Roommates.graphThreshold_le_of_even_minDegree_sub_two
+#check @Roommates.cocktailParty_degree
+#check @Roommates.graphBound_cocktailParty
+#check @Roommates.graphThreshold_cocktailParty_le
+#check @Roommates.graphBound_of_highDeg_indep
+#check @Roommates.graphThreshold_le_of_highDeg_indep
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -143,3 +157,17 @@ import RoommatesGraph
 #print axioms Roommates.stabilityThreshold_eq_of_le_six
 #print axioms Roommates.stabilityThreshold_eq
 #print axioms Roommates.graphThreshold_top_eq
+#print axioms Roommates.exists_max_good_matching
+#print axioms Roommates.unionDisjoint_apply_of_moved
+#print axioms Roommates.unionDisjoint_apply_of_fixed
+#print axioms Roommates.isAcceptable_unionDisjoint
+#print axioms Roommates.isKStable_union_of_covers_highDeg
+#print axioms Roommates.no_isKStable_imp_exists_uncovered_max_good
+#print axioms Roommates.no_isKStable_card_unmatched_eq_three
+#print axioms Roommates.graphBound_of_even_minDegree_sub_two
+#print axioms Roommates.graphThreshold_le_of_even_minDegree_sub_two
+#print axioms Roommates.cocktailParty_degree
+#print axioms Roommates.graphBound_cocktailParty
+#print axioms Roommates.graphThreshold_cocktailParty_le
+#print axioms Roommates.graphBound_of_highDeg_indep
+#print axioms Roommates.graphThreshold_le_of_highDeg_indep
