@@ -323,16 +323,17 @@ Observations:
 3. `K` for the complete multipartite graphs. Proved in Sections 11 and 17: `K(K_{a_1,…,a_r}) = 2`
    whenever `r ≥ 3`, `a_i ≥ 1`, and cover `≤ 3` (Theorem 6); `t ≤ K(K_{t,t,t}) ≤ t + 1` for
    `t ≥ 3` (Theorem 7); **`K(K_{t,t,t}) = t` for all even `t ≥ 2` (in particular
-   `K(K_{4,4,4}) = 4`)** and `K(G) ≤ Δ/2` for all even-order complete multipartite graphs
-   (Theorem 19); plus exact certified values `K(K_{2,2,2}) = 2`, `K(K_{3,3,3}) = 4`,
-   `K(K_{2,2,2,3}) = 4`, and `K = 3` on eight 3- to 5-partite graphs. Open: determine
-   `K(K_{t,t,t})` for odd `t ≥ 5` and `K(K_{t,…,t})` for `r ≥ 4`.
+   `K(K_{4,4,4}) = 4`)** and `K(G) ≤ ⌈Δ/2⌉` (equivalently `Δ(G) ≤ 2k ⇒ K(G) ≤ k`, so `K(G) ≤ Δ/2`
+   whenever `Δ` is even) for all even-order complete multipartite graphs (Theorem 19); plus exact
+   certified values `K(K_{2,2,2}) = 2`, `K(K_{3,3,3}) = 4`, `K(K_{2,2,2,3}) = 4`, and `K = 3` on
+   eight 3- to 5-partite graphs. Open: determine `K(K_{t,t,t})` for odd `t ≥ 5` and
+   `K(K_{t,…,t})` for `r ≥ 4`.
 4. Convergence (Fanelli–Moscardelli, Section 5): for which `k` does each sequence of
    `k`-blocking moves stop, as a function of the graph?
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (21 modules, 10,217 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (23 modules, 12,076 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -355,6 +356,8 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorems 15–16 | `DenseBound` | `exists_pm_of_minDeg_sub_three`, `graphBound_of_even_minDeg_sub_three`, `graphThreshold_le_of_even_minDeg_sub_three`, `graphThreshold_le_of_order_twoK_add_two`, `not_graphBound_twoTrianglesGraph_one`, `two_le_graphThreshold_twoTrianglesGraph`, `isKStable_union_nearPerfect`, `no_stable_nearPerfect_blocker` |
 | Theorems 17–18 | `OddDenseBound` | `tri3_qEdge_pad_to_party`, `tri3_qEdge_same_party`, `tri3_qEdge_unique_party`, `exists_pm_of_minDeg_sub_three_alpha_le_two`, `dense_odd_unmatched_bijection`, `dense_alpha2_unmatched_bijection`, `dense_odd_unmatched_card_le`, `dense_odd_unmatched_quad_bound`, `dense_odd_unmatched_le_seven`, `dense_alpha2_unmatched_card_le`, `dense_alpha2_unmatched_quad_bound`, `dense_alpha2_unmatched_le_five` |
 | Theorem 19 | `EvenMultipartite` | `graphBound_of_even_multipartite`, `graphBound_completeMultipartite_of_even`, `graphThreshold_completeMultipartite_le_even`, `graphBound_completeTripartite_of_even`, `graphThreshold_completeTripartite_eq_even`, `graphThreshold_completeTripartite_four` |
+| Theorem 20 | `EvenDense4` | `exists_pm_of_minDeg_half`, `exists_pm_of_minDeg_sub_four`, `even_four_trichotomy`, `even_six_minDeg_two_trichotomy`, `even_minDeg_sub_four_unmatched_dichotomy`, `graphBound_of_even_minDeg_sub_four_clawFree`, `graphThreshold_le_of_even_minDeg_sub_four_clawFree`, `graphThreshold_le_of_order_twoK_add_four_clawFree` |
+| Theorem 21 | `Tri3QBound` | `tri3_qReach_disjoint_party`, `tri3_qReach_disjoint_mates`, `tri3_mates_R_qIndep`, `tri3_card_qReach_le`, `tri3_sum_card_qReach_le`, `tri3_qDeg_le_of_mate_in_R` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -1093,13 +1096,14 @@ Lean: `RoommatesGraph/DenseBound.lean` (`Roommates.isKStable_union_nearPerfect`,
 **Theorem 17 (`|U| = 3` `Q`-edge propagation for arbitrary `Q`) [LEAN + HAND].** Let `k ≥ 1`,
 `Δ(G) ≤ 2k`, `p` a counterexample profile with no `k`-stable matching, and `μ_0` a maximal good
 matching whose unmatched set `U = {a, b, c}` has size `3`. Let `v, x ∈ P = V \ U` belong to
-disjoint mate pairs (`x ≠ v` and `x ≠ μ_0(v)`), and suppose `{μ_0(v), x} ∈ Q` (i.e.
-`G.Adj (μ_0(v)) x` with `rank_{μ_0(v)}(x) ≤ k` and `rank_x(μ_0(v)) ≤ k`) and `(μ_0(x), u) ∈ R`
-(i.e. `u ∈ U`, `G.Adj (μ_0(x)) u`, `rank_{μ_0(x)}(u) ≤ k`). Then:
+disjoint mate pairs (`x ≠ v` and `x ≠ μ_0(v)`), and suppose `(μ_0(v), x) ∈ Q` (an ordered
+non-mate mutual-top-`k` pair in `P × P`, i.e., `G.Adj (μ_0(v)) x` with `rank_{μ_0(v)}(x) ≤ k` and
+`rank_x(μ_0(v)) ≤ k`) and `(μ_0(x), u) ∈ R` (i.e. `u ∈ U`, `G.Adj (μ_0(x)) u`,
+`rank_{μ_0(x)}(u) ≤ k`). Then:
 1. *(Pad-to-party constraint along `Q`)* `G.Adj u v`, `d_G(v) = 2k`, `rank_v(u) = k + 1`,
    `rank_u(v) + k ≤ rank_u(μ_0(x))`, `rank_u(v) ≤ k`, and `k + 2 ≤ rank_u(μ_0(x))`.
 2. *(Same-party forcing)* If in addition `(μ_0(v), u_1) ∈ R` (`u_1 ∈ U`), then `u_1 = u`.
-3. *(Unique `Q`-propagated target)* If `{μ_0(v), x_1}, {μ_0(v), x_2} ∈ Q` (for `x_1, x_2` outside
+3. *(Unique `Q`-propagated target)* If `(μ_0(v), x_1), (μ_0(v), x_2) ∈ Q` (for `x_1, x_2` outside
    `{v, μ_0(v)}`) and `(μ_0(x_1), u_1), (μ_0(x_2), u_2) ∈ R`, then `u_1 = u_2`.
 
 *Proof.* By Theorem 9(3), `U = {a, b, c}` forms a cyclic `3`-party (WLOG `u = a`, `a → b → c → a`
@@ -1135,8 +1139,8 @@ profile with no `k`-stable matching, and `μ_0` a **maximum-cardinality** good m
    - `|U| ≤ 7` for all `k ≤ 6` (arbitrary `Q`);
    - `|U| ≤ 5` for all `k ≤ 4` when `α(G) ≤ 2` (arbitrary `Q`, covering `K_7 − C_7`, `K_9 − C_9`,
      and `K_{11} − C_{11}`).
-4. *(Quadratic bound)* `|U| · (|U| − 4) ≤ |V(G)| + |Q|`, where `Q` is the set of non-mate
-   `M_k`-edges inside `P`.
+4. *(Quadratic bound)* `|U| · (|U| − 4) ≤ |V(G)| + |Q|`, where `Q` is the set of ordered non-mate
+   mutual-top-`k` pairs in `P × P`.
 
 *Proof.*
 (1) Combine Theorem 15(1) for `|S| ≥ 6` with the `4`-vertex dichotomy of Theorem 15 for `|S| = 4`
@@ -1166,11 +1170,11 @@ there are no cross-`M_k` edges between `U` and `P`, every such `w ∈ P` satisfi
 Double-counting arcs `(v → w)` from `U` to `P` with `rank_v(w) ≤ k` and `rank_w(v) ≥ k + 1`:
 each `v ∈ U` contributes `k − 1` arcs, while each `w ∈ P` has at most `d_G(w) − k ≤ k` neighbours
 at rank `≥ k + 1`. Hence `(k − 1)|U| ≤ k|P| = k(|V| − |U|)`, giving `|U|(2k − 1) ≤ k|V|`.
-For the quadratic bound, each `v ∈ U` misses at most `2` vertices in `U \ {v}`, so at least
-`|U| − 3` vertices of `U \ {f⁻¹(v), v}` are adjacent to `v` and occupy ranks `k + 1, …, 2k`; thus
-at most `k − (|U| − 3)` of `v`'s high-rank (`≥ k + 1`) slots remain available for `P`. Combining
-this with the `k` low-rank slots of each `w ∈ P` (at most `1` mate + `|Q_w|` non-mate `M_k`-edges)
-yields `|U|(|U| − 4) ≤ |V| + |Q|`. ∎
+For the quadratic bound, each `v ∈ U` misses at most `2` vertices in `U \ {v}` (since
+`d_G(v) ≥ |V| − 3`), so at least `|U| − 4` vertices of `U \ {f⁻¹(v), v}` are adjacent to `v` and
+occupy ranks `k + 1, …, 2k`; thus at most `k − (|U| − 4)` of `v`'s high-rank (`≥ k + 1`) slots
+remain available for `P`. Combining this with the `k` low-rank slots of each `w ∈ P` (at most `1`
+mate + `|Q_w|` ordered non-mate `M_k`-pairs `(w, y) ∈ Q`) yields `|U|(|U| − 4) ≤ |V| + |Q|`. ∎
 
 Lean: `RoommatesGraph/OddDenseBound.lean` (`Roommates.exists_pm_of_minDeg_sub_three_alpha_le_two`,
 `Roommates.dense_odd_unmatched_bijection`, `Roommates.dense_alpha2_unmatched_bijection`,
@@ -1181,9 +1185,10 @@ Lean: `RoommatesGraph/OddDenseBound.lean` (`Roommates.exists_pm_of_minDeg_sub_th
 ## 17. Even-order complete multipartite graphs and exact `K(K_{2m,2m,2m}) = 2m` (Theorem 19)
 
 Theorem 7 (`Multipartite.lean`) established `t ≤ K(K_{t,t,t}) ≤ t + 1` for all `t ≥ 3`, while
-`K(K_{3,3,3}) = 4 = t + 1` for odd `t = 3`. For **even** total order, complete multipartite graphs
-never exceed `Δ/2`, completely resolving the even half of Theorem 7 and ruling out `K_{4,4,4}` as
-a 12-vertex `Δ ≤ 8` counterexample.
+`K(K_{3,3,3}) = 4 = t + 1` for odd `t = 3`. For **even** total order, every complete multipartite
+graph with `Δ(G) ≤ 2k` satisfies `K(G) ≤ k` (equivalently `K(G) ≤ ⌈Δ/2⌉`, and `K(G) ≤ Δ/2`
+whenever `Δ` is even), completely resolving the even half of Theorem 7 and ruling out `K_{4,4,4}`
+as a 12-vertex `Δ ≤ 8` counterexample.
 
 **Theorem 19 (even-order complete multipartite graphs) [LEAN + HAND].**
 1. *(General even-order complete multipartite bound)* Let `G` be an even-order finite simple graph
@@ -1224,6 +1229,143 @@ Lean: `RoommatesGraph/EvenMultipartite.lean` (`Roommates.graphBound_of_even_mult
 `Roommates.graphBound_completeTripartite_of_even`,
 `Roommates.graphThreshold_completeTripartite_eq_even`,
 `Roommates.graphThreshold_completeTripartite_four`).
+
+## 18. Even-order `|V| − 4` dense graphs and claw-free cubic complements (Theorem 20)
+
+Theorem 15 (`DenseBound.lean`) proved `K(G) ≤ k` for every even-order graph with
+`|V(G)| − 3 ≤ d_G(v) ≤ 2k` and showed that weakening `|V(G)| − 3` to `|V(G)| − 4` fails in general
+at `K_3 ⊔ K_3` (`|V| = 6`, `d = 2 = |V| − 4`, `K = 2 > 1`). Pushing one step further into the
+`|V(G)| − 4` regime (including all `2k`-regular graphs on `2k + 4` vertices, whose complements are
+cubic graphs — e.g. the `94` cubic complements on `12` vertices for `k = 4`) reveals an exact
+structural dichotomy for the unmatched set `U` of every maximal `M_k`-matching, and yields a new
+infinite family of `2k`-regular `K(G) ≤ k` graphs.
+
+**Theorem 20 (even-order `|V| − 4` dense dichotomy and claw-free complement bound) [LEAN + HAND].**
+Let `G` be a finite simple graph on `V`.
+1. *(Dirac perfect matching for induced subgraphs)* If `S ⊆ V` has even cardinality and every
+   `u ∈ S` has at least `|S| / 2` neighbours in `S`, then `G[S]` admits a perfect matching.
+2. *(Dense `|V| − 4` perfect matching)* If `|V| − 4 ≤ d_G(v)` for all `v`, then every even subset
+   `S ⊆ V` with `|S| ≥ 8` admits a perfect matching in `G[S]`.
+3. *(`4`-vertex and `6`-vertex trichotomies)*
+   - Every `4`-vertex subset `S ⊆ V` either admits a perfect matching in `G[S]`, contains an
+     independent triple `I ⊆ S` (`|I| = 3`), or induces `K_3 ⊔ K_1` (a triangle plus an isolated
+     vertex in `G[S]`, i.e., an induced claw `K_{1,3}` in the complement `G^c`).
+   - Every `6`-vertex subset `S ⊆ V` with `d_{G[S]}(u) ≥ 2` for all `u ∈ S` either admits a perfect
+     matching in `G[S]`, contains an independent `4`-set `I ⊆ S` complete to `S \ I`, or induces
+     `K_3 ⊔ K_3` (two vertex-disjoint triangles with no edges between them, which also contains an
+     induced `K_3 ⊔ K_1`).
+4. *(Unmatched-set dichotomy)* Suppose `k ≥ 1`, `2 ∣ |V|`, `|V| − 4 ≤ d_G(v) ≤ 2k` for all `v`,
+   `p` has no `k`-stable matching, and `μ_0` is any maximal `M_k`-matching with unmatched set `U`.
+   Then either:
+   - `|U| = 4` and `G[U] ≅ K_3 ⊔ K_1`, or
+   - `|U| = 6` and `G[U] ≅ K_3 ⊔ K_3`.
+5. *(Claw-free complement theorem)* If `k ≥ 1`, `2 ∣ |V|`, `|V| − 4 ≤ d_G(v) ≤ 2k` for all `v`, and
+   the complement `G^c` is claw-free (equivalently, `G` contains no induced `K_3 ⊔ K_1`), then
+   `K(G) ≤ k`.
+6. *(Corollary: `2k`-regular graphs on `2k + 4` vertices with claw-free cubic complement)* For
+   every `k ≥ 1`, every `2k`-regular graph `G` on `2k + 4` vertices whose cubic complement `G^c` is
+   claw-free satisfies `K(G) ≤ k`.
+
+*Proof.*
+(1) Take a maximum-cardinality matching `ν` of `G[S]`. If `ν` leaves two distinct vertices
+`u, v ∈ S` unmatched, they cannot be adjacent (else add `{u, v}`), so every neighbour of `u` or `v`
+in `S` is `ν`-matched. Counting `ν`-pairs by how many endpoints are adjacent to `u` or `v`: since
+`d_{G[S]}(u) + d_{G[S]}(v) ≥ |S| > 2 · (|S|/2 − 1) ≥ 2 · |ν|`, some `ν`-pair `{a, b}` has
+`3` or `4` edges to `{u, v}`, giving an augmenting path `u – a – b – v` (or `u – b – a – v`) that
+increases `|ν|`, contradiction.
+
+(2) Each `u ∈ S` misses at most `3` vertices in `V \ {u}`, hence at most `3` in `S \ {u}`, so
+`d_{G[S]}(u) ≥ |S| − 4 ≥ |S| / 2` whenever `|S| ≥ 8`; apply (1).
+
+(3) On `4` vertices, if `G[S]` has no matching of size `2`, every pair of disjoint vertex pairs
+lacks an edge; elementary case analysis on the maximum degree of `G[S]` yields either an
+independent triple (no triangle) or `K_3 ⊔ K_1` (triangle + isolated vertex). On `6` vertices with
+`δ(G[S]) ≥ 2`, take a maximum matching `ν` of `G[S]`. If `|ν| ≤ 2` (in fact `|ν| = 2`, leaving two
+non-adjacent unmatched vertices `u, v`), no augmenting path of length `3` can exist across either
+`ν`-pair `{a, b}` or `{c, d}`. Since `u, v` each have `≥ 2` neighbours inside `{a, b, c, d}`,
+either `u` and `v` share the exact same two neighbours (one from each pair, forcing the other two
+endpoints to form an independent `4`-set with `u, v` that is complete to the shared pair), or `u`
+is adjacent to both ends of `{a, b}` and `v` to both ends of `{c, d}` (giving `K_3 ⊔ K_3`, because
+any cross edge between `{a, b}` and `{c, d}` creates a `5`-edge augmenting path `u – a – b – c – d – v`).
+
+(4) Since `2 ∣ |V|`, `|U|` is even; `|U| ≥ 4` by Theorem 14 (`Tri3Bound.lean`), and `|U| ≤ 6` by
+(2) + Theorem 9(1). If `|U| = 4`, an independent triple `I ⊆ U` leaves a single vertex `x ∈ U \ I`;
+matching `x` to its highest-ranked neighbour in `I` (if any) yields a `k`-stable extension of `μ_0`
+(same greedy argument as Theorem 15). If `|U| = 6`, every `u ∈ U` has `d_{G[U]}(u) ≥ 6 − 4 = 2`,
+so (3) applies; if `U` has an independent `4`-set `I` complete to `{x, y} = U \ I`, greedily
+matching `x` then `y` to their best available vertices in `I` yields a `k`-stable extension of
+`μ_0` (exactly as in Theorem 19 Case 2). Hence `G[U]` must be `K_3 ⊔ K_1` (`|U| = 4`) or
+`K_3 ⊔ K_3` (`|U| = 6`).
+
+(5)–(6) Since `K_3 ⊔ K_3` contains an induced `K_3 ⊔ K_1`, forbidding induced `K_3 ⊔ K_1`
+eliminates both alternatives of (4). Part (6) is the special case `|V| = 2k + 4`, `d_G(v) = 2k`.
+Sharpness: at `k = 1` (`n = 6`), there are two cubic complements: `Prism_6` (claw-free, giving
+`K(K_6 − Prism_6) ≤ 1`) and `K_{3,3}` (contains claws, complement `K_3 ⊔ K_3`, which has `K = 2 > 1`
+by Theorem 15). At `k = 4` (`n = 12`), Theorem 20(6) immediately proves `K(G) ≤ 4` for all `6` of
+the `94` `8`-regular `12`-vertex graphs whose cubic complement is claw-free (and for an infinite
+family of `2k`-regular graphs for every `k ≥ 1`). ∎
+
+Lean: `RoommatesGraph/EvenDense4.lean` (`Roommates.exists_pm_of_minDeg_half`,
+`Roommates.exists_pm_of_minDeg_sub_four`, `Roommates.even_four_trichotomy`,
+`Roommates.even_six_minDeg_two_trichotomy`,
+`Roommates.even_minDeg_sub_four_unmatched_dichotomy`,
+`Roommates.graphBound_of_even_minDeg_sub_four_clawFree`,
+`Roommates.graphThreshold_le_of_even_minDeg_sub_four_clawFree`,
+`Roommates.graphThreshold_le_of_order_twoK_add_four_clawFree`).
+
+## 19. `|U| = 3` `Q`-reachability zones and `Q`-degree bounds (Theorem 21)
+
+Continuing Theorem 12 (`Tri3Bound.lean`) and Theorem 17 (`OddDenseBound.lean`), for a
+counterexample profile `p` under `Δ(G) ≤ 2k` and a maximal `M_k`-matching `μ_0` leaving
+`U = {a, b, c}` (`P = V \ U`), define for each party vertex `u ∈ U`:
+- `R_u := {w ∈ P : G.Adj w u ∧ rank_w(u) ≤ k}` (pad vertices ranking `u` in their top `k`),
+- `S_u := {y ∈ P : ∃ x ∈ P, x ≠ y ∧ x ≠ μ_0(y) ∧ (y, x) ∈ Q ∧ μ_0(x) ∈ R_u}` (the `Q`-neighbours
+  of the mate image `μ_0(R_u)`),
+- `D_u := R_u ∪ S_u` (the `Q`-reachable zone of `u`).
+
+Theorem 12 proved `|R_u| ≤ k − 1` and `|R| ≤ 3(k − 1)`. Theorem 21 strictly strengthens this by
+charging *both* `R_u` and all `Q`-neighbours of `μ_0(R_u)` against `u`'s `k − 1` non-party top-`k`
+slots, proving that the three zones `D_a, D_b, D_c` are pairwise disjoint, disjoint from their own
+mate sets `μ_0(R_u)`, and force `μ_0(R_u)` to be an independent set in the `Q`-graph.
+
+**Theorem 21 (`|U| = 3` `Q`-reachability partition and degree bounds) [LEAN + HAND].** Let `k ≥ 1`,
+`Δ(G) ≤ 2k`, `p` a counterexample profile with no `k`-stable matching, and `μ_0` a maximal good
+matching leaving `U = {a, b, c}` (`P = V \ U`). Then:
+1. *(Pairwise disjointness)* For distinct `u_1 ≠ u_2 ∈ U`, `D_{u_1} ∩ D_{u_2} = ∅`.
+2. *(Mate disjointness and `Q`-independence of `μ_0(R_u)`)* For every `u ∈ U`,
+   `D_u ∩ μ_0(R_u) = ∅`. In particular, no `Q`-edge joins two vertices of `μ_0(R_u)`.
+3. *(Per-party zone bound)* For every `u ∈ U`, `|R_u ∪ S_u| ≤ k − 1` (strictly sharpening
+   `|R_u| ≤ k − 1` by `|S_u \ R_u|`).
+4. *(Global zone sum bound)* `∑_{u ∈ U} |R_u ∪ S_u| ≤ min(3(k − 1), |V(G)| − 3)`.
+5. *(`Q`-degree bound on mates of `R`)* Every `x ∈ μ_0(R_u)` has at most `k − 2` `Q`-neighbours in
+   `P`.
+
+*Proof.*
+(1) Combining `no_isKStable_card_unmatched_eq_three_pad_unique_party` (Theorem 12) for
+`R_{u_1} ∩ R_{u_2}`, `tri3_qEdge_same_party` (Theorem 17(2)) for `R_{u_1} ∩ S_{u_2}` and
+`S_{u_1} ∩ R_{u_2}`, and `tri3_qEdge_unique_party` (Theorem 17(3)) for `S_{u_1} ∩ S_{u_2}` shows
+every `y ∈ D_u` uniquely determines `u` as the rank-`k + 1` neighbour of `μ_0(y)`.
+
+(2) If `μ_0(w) ∈ D_u` with `w ∈ R_u`, then applying Theorem 12(1) (if `μ_0(w) ∈ R_u`) or
+Theorem 17(1) (if `μ_0(w) ∈ S_u`) to `v = w` yields `rank_w(u) = k + 1`, contradicting
+`rank_w(u) ≤ k`. If a `Q`-edge joined `x, y ∈ μ_0(R_u)`, then `y ∈ S_u ∩ μ_0(R_u) ⊆ D_u ∩ μ_0(R_u)`,
+contradiction.
+
+(3) Every `y ∈ D_u` has `G.Adj u (μ_0(y))` and `rank_u(μ_0(y)) ≤ k` (by Theorem 12(1) on `R_u` and
+Theorem 17(1) on `S_u`). Because `u`'s rank-`1` neighbour lies in `U` (Theorem 9(3)) whereas
+`μ_0(y) ∈ P`, the map `y ↦ rank_u(μ_0(y))` injects `D_u` into `{2, …, k}`, giving `|D_u| ≤ k − 1`.
+
+(4) Sum (3) over `U` for `3(k − 1)`, and apply (1) with `⋃_{u ∈ U} D_u ⊆ P` for `|V(G)| − 3`.
+
+(5) For `x ∈ μ_0(R_u)`, we have `μ_0(x) ∈ R_u ⊆ D_u`, whereas every `Q`-neighbour `y` of `x` lies
+in `S_u ⊆ D_u` with `y ≠ μ_0(x)`, so `N_Q(x) ⊆ D_u \ {μ_0(x)}` and
+`|N_Q(x)| ≤ |D_u| − 1 ≤ k − 2`. ∎
+
+Lean: `RoommatesGraph/Tri3QBound.lean` (`Roommates.tri3_qReach_disjoint_party`,
+`Roommates.tri3_qReach_disjoint_mates`, `Roommates.tri3_mates_R_qIndep`,
+`Roommates.tri3_card_qReach_le`, `Roommates.tri3_sum_card_qReach_le`,
+`Roommates.tri3_qDeg_le_of_mate_in_R`).
+
 
 
 

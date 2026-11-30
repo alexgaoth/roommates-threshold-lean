@@ -12,6 +12,8 @@ import RoommatesGraph.Tri3Bound
 import RoommatesGraph.DenseBound
 import RoommatesGraph.OddDenseBound
 import RoommatesGraph.EvenMultipartite
+import RoommatesGraph.EvenDense4
+import RoommatesGraph.Tri3QBound
 
 /-!
 # End statements: the degree bound is attained for every maximum degree
