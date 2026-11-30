@@ -31,7 +31,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-11-29 04:06 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-11-30 07:39 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -56,12 +56,21 @@ New in this text (prior-work novelty checked 2026-11-29 04:06 UTC; see `README.m
    with `|V| − 2 ≤ d_G(v) ≤ 2k`, in particular `K(K_{2k+2} − M) ≤ k` for all `k ≥ 1` (Theorem 10);
    and `K(G) ≤ k` whenever `{v : d_G(v) ≥ 2k}` is an independent set, with no degree cap on those
    vertices (Theorem 11).
-9. **Certified data and `(n = 11, Δ ≤ 8)` settlement [COMPUTED + LEAN].** Exact `K(G)` for all
-   `12,111` connected graphs on `3 ≤ n ≤ 8` vertices, independently verified with `check_witness`,
-   `lrat_check`, `Bipartite.lean`, and `mono_indep.py`; and a complete proof that **every graph `G`
-   on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (settling all `253`
-   edge-maximal graphs via `2` disconnected **LEAN** + `251/251` connected `LRAT_UNSAT` cubes
-   backed by Theorem 9, proving `n = 2k + 3 = 11` is not sharp for `Δ ≤ 2k` at `k = 4`).
+9. **Theorems 12–14 (`|U| = 3` pad-to-party mate constraint, master order-edge-count bound, and
+   even-order `|U| ≥ 4`) [LEAN + HAND].** Whenever `|U| = 3`, every pad-to-party top-`k` arc
+   `(v → u)` forces `u` adjacent to `w = μ_0(v)`, `d_G(w) = 2k`, `rank_w(u) = k + 1`, and
+   `rank_u(w) + k ≤ rank_u(v)` (so each pad targets at most one party vertex in its top `k`,
+   Theorem 12); double-counting pad degrees yields `6k − 3 ≤ |V(G)| + 2|R| + |Q|`, recovering
+   `|V(G)| ≥ 6k − 3` whenever `R = Q = ∅` and forcing a mate-pair collision at the critical order
+   `|V(G)| = 2k + 3` for all `k ≥ 4` when `Q = ∅` (Theorem 13); and for every even-order graph
+   with `Δ(G) ≤ 2k`, every maximal `M_k`-matching leaves an even unmatched set `|U| ≥ 4`
+   (Theorem 14).
+10. **Certified data and `(n = 11, Δ ≤ 8)` settlement [COMPUTED + LEAN].** Exact `K(G)` for all
+    `12,111` connected graphs on `3 ≤ n ≤ 8` vertices, independently verified with `check_witness`,
+    `lrat_check`, `Bipartite.lean`, and `mono_indep.py`; and a complete proof that **every graph `G`
+    on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (settling all `253`
+    edge-maximal graphs via `2` disconnected **LEAN** + `251/251` connected `LRAT_UNSAT` cubes
+    backed by Theorem 9, proving `n = 2k + 3 = 11` is not sharp for `Δ ≤ 2k` at `k = 4`).
 
 Credits for the method: the obstruction (an odd cyclic party, with pads between its agents) is
 from Fanelli and Moscardelli (Theorem 3). The party of three agents, the pads in pairs of mates
@@ -435,8 +444,11 @@ Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruct
      (`--lrat --no-binary`) and passed the independent C verifier `lrat_check` (`1,514,819,279`
      LRAT clause additions total, `6,355.1 s` = `105.9 min` summed wall time on `4` cores;
      slowest graph `g244` in `242.17 s`; `K_{11} − C_{11}` in `106.24 s` and `30,297,650` adds).
-     Full per-graph log in `tools/data/results_n11.jsonl.gz`; reproducible via
-     `tools/certify_n11.py`.
+     Full normalized 12-key per-graph log of this archived two-stage run (`tri3_cubes = 0` on
+     `g000..g188`, `m4_cubes = 0` on `g189..g250`) is in `tools/data/results_n11.jsonl.gz`;
+     re-running the refactored `tools/certify_n11.py --verify-enum --jobs 4` certifies the same
+     `251` graphs via the strictly smaller adaptive `18,359`-cube partition
+     (`9,052 U + 2,049 TRI3 + 7,258 M4`).
 - **[SEARCH (no conclusion)]** Earlier unconstrained CaDiCaL on `K_{11} − C_{11}` at `k = 4` timed
   out (`UNKNOWN` after 6000 s; superseded by the certified `106.24 s` LRAT proof above).
   Simulated-annealing local search (local harness `gls.c`, not in this repository) on 8-regular
@@ -775,11 +787,26 @@ and let `G` be a finite simple graph on an even number of vertices `|V(G)|` such
 `k ≥ 1`, the unique `2k`-regular graph on `2k + 2` vertices — the cocktail party graph
 `K_{2k+2} − M` (`cocktailParty (k + 1)`) — satisfies `K(K_{2k+2} − M) ≤ k`.
 
-*Proof.* Take a maximal good matching `μ_0` with unmatched set `U`. Since `|V(G)|` is even, `|U|`
-is even. Every vertex `u ∈ U` misses at most one vertex of `V(G) \ {u}`, so `G[U]` is obtained from
-the complete graph `K_{|U|}` by deleting a (possibly empty) matching. Every such graph on an even
-number of vertices admits a matching `ν` covering every non-isolated vertex of `G[U]`, so
-`μ_0 ∪ ν` is `k`-stable by Theorem 9(1). ∎
+*Proof.* Take a maximal good matching `μ_0` with unmatched set `U`. Since `|V(G)|` is even and
+`V(G) \ U` is partitioned into `μ_0`-pairs, `|U| = 2m` is even. Every vertex `u ∈ U` misses at
+most one vertex of `V(G) \ {u}`, hence at most one vertex of `U \ {u}`. We construct an acceptable
+matching `ν` of `G[U]` covering every non-isolated vertex of `G[U]` by cases on `m`:
+- If `m = 0` (`U = ∅`), take `ν = id`.
+- If `m = 1` (`|U| = 2`, `U = {a, b}`): if `{a, b} ∈ E(G)`, match `{a, b}`; otherwise take
+  `ν = id` (both vertices are isolated in `G[U]`).
+- For all `m ≥ 2` (`|U| = 2m ≥ 4`), we prove by induction on `m` that `G[U]` admits a perfect
+  matching:
+  - *Base `m = 2` (`|U| = 4`):* pick any `a ∈ U`. Since `a` has at most one non-neighbour in
+    `U \ {a}`, it has at least two neighbours `b, c ∈ U`; let `d` be the fourth vertex of `U`. If
+    `{c, d} ∈ E(G)`, take `{{a, b}, {c, d}}`. Otherwise `{c, d} ∉ E(G)`; then `c` and `d` are each
+    other's unique non-neighbour in `U`, so `{a, d} ∈ E(G)` and `{b, c} ∈ E(G)`, giving the
+    perfect matching `{{a, d}, {b, c}}`.
+  - *Step `m ≥ 3`:* pick any `a ∈ U`. Since `|U \ {a}| = 2m − 1 ≥ 5 > 1`, `a` has a neighbour
+    `v ∈ U`. In `U' = U \ {a, v}` (`|U'| = 2(m − 1) ≥ 4`), every vertex still has at most one
+    non-neighbour, so by the induction hypothesis `G[U']` admits a perfect matching `ν'`; adding
+    `{a, v}` gives a perfect matching of `G[U]`.
+In every case `ν` covers every non-isolated vertex of `G[U]`, so `μ_0 ∪ ν` is `k`-stable by
+Theorem 9(1). ∎
 
 Lean: `RoommatesGraph/MaxDegBound.lean` (`Roommates.graphBound_of_even_minDegree_sub_two`,
 `Roommates.graphThreshold_le_of_even_minDegree_sub_two`, `Roommates.cocktailParty_degree`,
@@ -813,5 +840,119 @@ contains a triangle (failing with `|H| = 3` forming a `K_3` at `k = 1` via `K_3`
 at `k = 2` via the `9`-vertex sharpness witness of Section 12 [**COMPUTED**]). Across all `12,111`
 connected graphs on `n ≤ 8`, Theorem 11 covers `219` `K = 2` graphs on `n = 7` and `1,084` on
 `n = 8` (including `3` graphs on `n = 8` with `|H| ≥ 3` not covered by Theorem 8).
+
+## 13. Structure of `|U| = 3` obstructions and even-order `|U| ≥ 4` (Theorems 12–14)
+
+In the regime `Δ(G) ≤ 2k`, Theorem 9(3) establishes that whenever a maximal mutual-top-`k` matching
+`μ_0` leaves `|U| = 3`, the unmatched set `U` is a triangle of degree-`2k` vertices forming a cyclic
+`3`-party with no cross-`M_k` edge to the matched pad `P = V(G) \ U`. The next three theorems
+quantify how `U` interacts with `P` and derive an exact counting bound linking `|V(G)|`, the
+pad-to-party top-`k` arcs, and non-mate mutual-top-`k` edges inside `P`.
+
+Let `P = { v ∈ V(G) : μ_0(v) ≠ v }` be the matched pad, let
+`R = { (v, u) ∈ P × U : {v, u} ∈ E(G) ∧ rank_v(u) ≤ k }` be the set of pad-to-party top-`k` arcs,
+and let
+`Q = { (v, x) ∈ P × P : {v, x} ∈ E(G) ∧ x ≠ μ_0(v) ∧ rank_v(x) ≤ k ∧ rank_x(v) ≤ k }` be the set
+of ordered non-mate mutual-top-`k` pairs inside `P`.
+
+**Theorem 12 (pad-to-party mate constraint and uniqueness for `|U| = 3`) [LEAN + HAND].** Let
+`k ≥ 1`, let `G = (V, E)` have `Δ(G) ≤ 2k`, and let `p` be a strict profile on `G` with no
+`k`-stable matching. Let `μ_0` be a maximal good matching whose unmatched set `U` has `|U| = 3`.
+For every `v ∈ P` (with mate `w = μ_0(v)`) and every `u ∈ U`:
+1. If `{v, u} ∈ E(G)` and `rank_v(u) ≤ k`, then `{u, w} ∈ E(G)`, `d_G(w) = 2k`, `rank_w(u) = k + 1`,
+   and `rank_u(w) + k ≤ rank_u(v)` (in particular `rank_u(w) ≤ k` and `k + 2 ≤ rank_u(v)`).
+2. Every `v ∈ P` ranks at most one `u ∈ U` in its top `k` (hence `|R| ≤ |P|`).
+3. Furthermore `|R| ≤ 3(k − 1)`.
+
+*Proof.*
+(1) By Theorem 9(3), orient `U = {a, b, c}` with `a = u` so that `rank_a(b) = rank_b(c) = rank_c(a) = 1`,
+`rank_a(c) = rank_b(a) = rank_c(b) = k + 1`, `d_G(a) = d_G(b) = d_G(c) = 2k`, and no cross-edge
+between `U` and `P` lies in `M_k(p)`. Form the acceptable matching
+`μ' = (μ_0 \ {{v, w}}) ∪ {{a, v}, {b, c}}` (leaving only `w` unmatched). Since `p` has no
+`k`-stable matching, `μ'` has a `k`-blocking edge `{s, t}`.
+- Every vertex outside `{a, c, w}` is matched in `μ'` to a neighbour of rank `≤ k` (`rank_v(a) ≤ k`,
+  `rank_b(c) = 1 ≤ k`, and every other `z ∈ P` keeps its `μ_0`-mate of rank `≤ k`), so it cannot
+  improve by `k`. Hence `s, t ∈ {a, c, w}`.
+- `{a, c}` cannot `k`-block `μ'`: since `rank_a(c) = k + 1` and `rank_a(v) ≤ d_G(a) = 2k`, we have
+  `rank_a(c) + k = 2k + 1 > rank_a(v)`.
+- `{c, w}` cannot `k`-block `μ'`: since `rank_c(b) = k + 1` and `rank_c(a) = 1`, strictness forces
+  `rank_c(w) ≥ 2` (as `w ≠ a`), so `rank_c(w) + k ≥ k + 2 > rank_c(b)`.
+Therefore `{s, t} = {a, w}`. Thus `{a, w} ∈ E(G)`, `rank_a(w) + k ≤ rank_a(v) ≤ 2k` (giving
+`rank_a(w) ≤ k`), and `rank_w(a) + k ≤ rank_w(w) = d_G(w) + 1 ≤ 2k + 1` (giving `rank_w(a) ≤ k + 1`).
+Because `{a, w}` is a cross-edge between `U` and `P`, it cannot lie in `M_k(p)`, so `rank_w(a) ≥ k + 1`.
+Hence `rank_w(a) = k + 1` and `d_G(w) = 2k`. Finally, `rank_a(w) ≠ 1 = rank_a(b)` (as `w ≠ b`)
+implies `rank_a(w) ≥ 2`, so `rank_a(v) ≥ k + 2`.
+
+(2) Suppose `v ∈ P` ranks two distinct `u_1, u_2 ∈ U` in its top `k`. By (1), `w = μ_0(v)` satisfies
+`rank_w(u_1) = k + 1` and `rank_w(u_2) = k + 1`, contradicting strictness of `w`'s ranking. Thus
+each `v ∈ P` appears as the first coordinate of at most one `(v, u) ∈ R`, so `|R| ≤ |P|`.
+
+(3) Fix `u ∈ U`. For each `(v, u) ∈ R`, part (1) gives `rank_u(μ_0(v)) ∈ {2, …, k}` (excluding
+rank `1`, which is held by `u`'s cyclic successor in `U`). Since `μ_0` is injective on `P` and `u`'s
+ranking is strict, at most `k − 1` vertices `v ∈ P` satisfy `(v, u) ∈ R`. Summing over the `3`
+vertices `u ∈ U` gives `|R| ≤ 3(k − 1)`. ∎
+
+Lean: `RoommatesGraph/Tri3Bound.lean` (`Roommates.no_isKStable_card_unmatched_eq_three_pad_to_party`,
+`Roommates.no_isKStable_card_unmatched_eq_three_pad_unique_party`,
+`Roommates.no_isKStable_card_unmatched_eq_three_pad_party_card_le_matched`,
+`Roommates.no_isKStable_card_unmatched_eq_three_pad_party_card_le_three_mul`).
+
+**Theorem 13 (master order-edge-count bound for `|U| = 3` and critical-order collision) [LEAN + HAND].**
+Under the hypotheses of Theorem 12 (`Δ(G) ≤ 2k`, no `k`-stable matching, `|U| = 3`), with `R` and
+`Q` defined as above:
+1. `6k − 3 ≤ |V(G)| + 2|R| + |Q|`.
+2. In particular, if `R = ∅` and `Q = ∅`, then `|V(G)| ≥ 6k − 3` (matching `Tight.G k` sharply
+   without assuming the party-pad axioms of `Obstruction.lean`).
+3. At the critical order `|V(G)| = 2k + 3`, every `|U| = 3` counterexample satisfies
+   `4k − 6 ≤ 2|R| + |Q|`. Moreover, if `k ≥ 4` and `Q = ∅` (i.e. `M_k(p) = μ_0`), there exists a
+   mate pair `{v, μ_0(v)} ⊆ P` whose endpoints rank two distinct party vertices `u_1 ≠ u_2 ∈ U` in
+   their top `k`.
+
+*Proof.*
+(1) Each `u ∈ U` has degree `2k` (Theorem 9(3)), `2` neighbours in `U`, and hence `2k − 2`
+neighbours in `P`. Thus the number of edges between `P` and `U` is `3(2k − 2) = 6k − 6`. Partition
+these edges into `R = { (v, u) ∈ P × U : {v, u} ∈ E(G) ∧ rank_v(u) ≤ k }` and
+`A = { (v, u) ∈ P × U : {v, u} ∈ E(G) ∧ rank_v(u) ≥ k + 1 }`, so `|A| + |R| = 6k − 6`. For each
+`v ∈ P`, partition `N_G(v)` into its top-`k` set `T_v = { y ∈ N_G(v) : rank_v(y) ≤ k }` and its
+bottom set `B_v = { y ∈ N_G(v) : rank_v(y) ≥ k + 1 }`. Because `d_G(v) ≤ 2k`, we have
+`|B_v| ≤ |T_v|` for every `v ∈ P` (`|B_v| = 0 ≤ |T_v|` if `d_G(v) ≤ k`, and
+`|B_v| = d_G(v) − k ≤ k = |T_v|` if `k < d_G(v) ≤ 2k`). Now let
+`N = { (v, x) ∈ P × P : {v, x} ∈ E(G) ∧ x ≠ μ_0(v) ∧ rank_v(x) ≤ k ∧ rank_x(v) ≥ k + 1 }`.
+- Every `(v, u) ∈ A` contributes `u ∈ B_v ∩ U`, and every `(x, v) ∈ N` contributes `x ∈ B_v ∩ P`
+  (disjoint from `B_v ∩ U`). Summing over `v ∈ P` gives `|A| + |N| ≤ ∑_{v ∈ P} |B_v|`.
+- On the other hand, for each `v ∈ P`, `T_v` is the disjoint union of `{μ_0(v)}`,
+  `{ u ∈ U : (v, u) ∈ R }`, `{ x ∈ P : (v, x) ∈ Q }`, and `{ x ∈ P : (v, x) ∈ N }`. Summing over
+  `v ∈ P` gives `∑_{v ∈ P} |T_v| = |P| + |R| + |Q| + |N|`.
+Combining `|A| + |N| ≤ ∑_{v ∈ P} |B_v| ≤ ∑_{v ∈ P} |T_v| = |P| + |R| + |Q| + |N|` and cancelling
+`|N|` yields `|A| ≤ |P| + |R| + |Q|`. Substituting `|A| = 6k − 6 − |R|` and `|P| = |V(G)| − 3`
+gives `6k − 3 ≤ |V(G)| + 2|R| + |Q|`.
+
+(2) Immediate from (1) with `|R| = |Q| = 0`.
+
+(3) Substituting `|V(G)| = 2k + 3` into (1) gives `4k − 6 ≤ 2|R| + |Q|`. If `Q = ∅` and `k ≥ 4`,
+then `|R| ≥ 2k − 3 > k = |P| / 2`, where `P` is partitioned into `k` mate pairs `{v, μ_0(v)}`.
+Since each `v ∈ P` lies in at most one pair of `R` (Theorem 12(2)), the set of vertices
+`S = { v ∈ P : ∃ u ∈ U, (v, u) ∈ R }` has `|S| = |R| > k`, so by pigeonhole some mate pair
+`{v, w}` satisfies both `v ∈ S` and `w ∈ S`. Let `(v, u_1), (w, u_2) ∈ R`. If `u_1 = u_2`, then
+Theorem 12(1) applied to `(v, u_1)` forces `rank_w(u_1) = k + 1`, contradicting `(w, u_1) ∈ R`
+(`rank_w(u_1) ≤ k`). Hence `u_1 ≠ u_2`. ∎
+
+Lean: `RoommatesGraph/Tri3Bound.lean` (`Roommates.no_isKStable_card_unmatched_eq_three_master_bound`,
+`Roommates.card_ge_six_mul_sub_three_of_card_unmatched_eq_three`,
+`Roommates.pad_top_party_and_nonMate_ge_of_card_eq_two_mul_add_three`,
+`Roommates.exists_both_mates_rank_party_top_of_card_eq_two_mul_add_three`).
+
+**Theorem 14 (even-order `|U| ≥ 4`) [LEAN + HAND].** Let `k ≥ 1`, let `G = (V, E)` be an
+even-order graph (`2 ∣ |V(G)|`) with `Δ(G) ≤ 2k`, and let `p` be a strict profile on `G` with no
+`k`-stable matching. Then every maximal good matching `μ_0` leaves an unmatched set `U` of even
+size `|U| ≥ 4`.
+
+*Proof.* The matched set `P = V \ U` is partitioned into `μ_0`-pairs, so `|P|` is even and hence
+`|U| = |V| − |P|` is even. If `|U| = 0`, then `μ_0` is a perfect good matching, hence `k`-stable.
+If `|U| = 2`, say `U = {a, b}`, take `ν` to match `{a, b}` if `{a, b} ∈ E(G)` and `ν = id`
+otherwise; then `ν` covers every non-isolated vertex of `G[U]`, so `μ_0 ∪ ν` is `k`-stable by
+Theorem 9(1), contradiction. Thus `|U| ≥ 4` and `2 ∣ |U|`. ∎
+
+Lean: `RoommatesGraph/Tri3Bound.lean` (`Roommates.no_isKStable_even_card_unmatched_ge_four`).
 
 
