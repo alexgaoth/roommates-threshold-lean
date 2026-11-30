@@ -15,4 +15,22 @@ jobs:
         run: |
           lake env lean Audit.lean | tee audit.out
           if grep -q "sorryAx" audit.out; then echo "sorryAx found"; exit 1; fi
-          if grep "depends on axioms" audit.out | grep -v -E "^'[^']+' depends on axioms: \\[(propext|Classical\\.choice|Quot\\.sound)(, (propext|Classical\\.choice|Quot\\.sound))*\\]$"; then echo "unexpected axiom"; exit 1; fi
+          python3 -c '
+          import re, sys
+          text = open("audit.out").read()
+          pat = re.compile(r"^\x27([^\x27]+)\x27 depends on axioms: \[([^\]]*)\]$", re.M | re.S)
+          matches = pat.findall(text)
+          if not matches:
+              print("no axiom lines found"); sys.exit(1)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          bad = []
+          for name, body in matches:
+              axs = [a.strip() for a in body.split(",") if a.strip()]
+              if any(a not in allowed for a in axs):
+                  bad.append((name, axs))
+          if bad:
+              print("unexpected axioms:", bad); sys.exit(1)
+          if len(matches) != text.count("depends on axioms:"):
+              print("unparsed axiom line"); sys.exit(1)
+          print(f"Axiom audit PASS: {len(matches)} declarations, standard axioms only.")
+          '
