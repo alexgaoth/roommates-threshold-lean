@@ -189,6 +189,39 @@ Also proved in Lean:
   sharp in both hypotheses (`K_3 ⊔ K_3` formalized as `not_graphBound_twoTrianglesGraph_one` /
   `two_le_graphThreshold_twoTrianglesGraph`), together with the general near-perfect shielding
   and forced-blocker theorems (`isKStable_union_nearPerfect`, `no_stable_nearPerfect_blocker`).
+- **`|U| = 3` `Q`-propagation and odd-order dense unmatched-set bounds.** In
+  `RoommatesGraph/OddDenseBound.lean`: `|U| = 3` `Q`-edge pad-to-party propagation, same-party
+  forcing, and unique `Q`-propagated target (`tri3_qEdge_pad_to_party`, `tri3_qEdge_same_party`,
+  `tri3_qEdge_unique_party`); the `α(G) ≤ 2` perfect-matching lemma
+  (`exists_pm_of_minDeg_sub_three_alpha_le_two`); and for dense graphs (`|V| − 3 ≤ d_G(v) ≤ 2k`)
+  with a maximum-cardinality good matching leaving odd `|U| ≥ 9` (or `|U| ≥ 7` with `α(G) ≤ 2`),
+  an exact cyclic bijection on `U` with zero cross-`M_k` edges, the unconditional linear bound
+  `|U|(2k − 1) ≤ k|V|` (eliminating `|U| ≥ 9` for `k ≤ 6, |V| ≤ 2k + 3` and `|U| ≥ 7` for
+  `k ≤ 4, |V| ≤ 2k + 3, α(G) ≤ 2`), and the quadratic bound `|U|(|U| − 4) ≤ |V| + |Q|`.
+- **Even-order complete multipartite graphs and exact `K(K_{2m,2m,2m}) = 2m`.** In
+  `RoommatesGraph/EvenMultipartite.lean`: every even-order complete multipartite graph with
+  `Δ(G) ≤ 2k` satisfies `K(G) ≤ k` (`K(G) ≤ ⌈Δ/2⌉`, and `K(G) ≤ Δ/2` for even `Δ`;
+  `graphBound_completeMultipartite_of_even`, `graphThreshold_completeMultipartite_le_even`),
+  resolving the even half of Theorem 7 with exact `K(K_{t,t,t}) = t` for every even `t ≥ 2` and
+  `K(K_{4,4,4}) = 4` (`graphThreshold_completeTripartite_eq_even`,
+  `graphThreshold_completeTripartite_four`).
+- **Even-order `|V| − 4` dense dichotomy and claw-free cubic complements.** In
+  `RoommatesGraph/EvenDense4.lean`: Dirac's perfect matching theorem for induced subgraphs
+  (`exists_pm_of_minDeg_half`), the `|V| − 4` perfect matching lemma for even `|S| ≥ 8`
+  (`exists_pm_of_minDeg_sub_four`), the exact `4`- and `6`-vertex trichotomies, the unmatched-set
+  dichotomy (`G[U] ≅ K_3 ⊔ K_1` or `K_3 ⊔ K_3`; `even_minDeg_sub_four_unmatched_dichotomy`), and
+  `K(G) ≤ k` for every even-order graph with `|V| − 4 ≤ d_G(v) ≤ 2k` and claw-free complement
+  `G^c`, including every `2k`-regular graph on `2k + 4` vertices with claw-free cubic complement
+  (`graphThreshold_le_of_even_minDeg_sub_four_clawFree`,
+  `graphThreshold_le_of_order_twoK_add_four_clawFree`; sharp at `K_3 ⊔ K_3`).
+- **`|U| = 3` `Q`-reachability zones and `Q`-degree bounds.** In
+  `RoommatesGraph/Tri3QBound.lean`: for `D_u := R_u ∪ S_u` (pad vertices ranking `u ∈ U` in top
+  `k` together with all `Q`-neighbours of `μ_0(R_u)`), the three zones `D_a, D_b, D_c` are pairwise
+  disjoint (`tri3_qReach_disjoint_party`), disjoint from `μ_0(R_u)` (`tri3_qReach_disjoint_mates`,
+  so `μ_0(R_u)` is an independent set in the `Q`-graph, `tri3_mates_R_qIndep`), satisfy
+  `|R_u ∪ S_u| ≤ k − 1` (`tri3_card_qReach_le`) and
+  `∑_{u ∈ U} |R_u ∪ S_u| ≤ min(3(k − 1), |V| − 3)` (`tri3_sum_card_qReach_le`), and every
+  `x ∈ μ_0(R_u)` has at most `k − 2` `Q`-neighbours in `P` (`tri3_qDeg_le_of_mate_in_R`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -205,7 +238,7 @@ their mates gives a contradiction ([GRAPHS.md](GRAPHS.md), Lemma O and Section 4
 | The bound is attained for `Δ ≤ 5` | complete graphs (Fanelli and Moscardelli, Section 5; in Lean: yingchen066); odd cycles for `Δ = 2` (Chen) | follows from `Tight.no_stable` |
 | The bound is attained for every `Δ ≥ 6`; `6k − 3` minimality for Lemma O | no earlier public result found | **new** |
 | Monotonicity for subgraphs | for complete graphs only: yingchen066, samuelburbulla, pull request 8616 | **new** for general graphs |
-| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds; `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; even-order `|V| − 3 ≤ d(v) ≤ 2k ⇒ K(G) ≤ k` (incl. `2`-factor complements, sharp at `K_3 ⊔ K_3`); independent high-degree set `{v : d(v) ≥ 2k}` ⇒ `K(G) ≤ k`; factor-critical cube-and-conquer soundness; near-perfect shielding & forced blocker; `|U| = 3` pad-to-party mate constraint & master order bound `6k − 3 ≤ |V| + 2|R| + |Q|`; even-order `|U| ≥ 4` | no earlier public result found | **new** |
+| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds & even-order complete multipartite (`Δ ≤ 2k ⇒ K(G) ≤ k`, exact `K(K_{2m,2m,2m}) = 2m`); `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; even-order `|V| − 3 ≤ d(v) ≤ 2k ⇒ K(G) ≤ k` (incl. `2`-factor complements, sharp at `K_3 ⊔ K_3`); even-order `|V| − 4 ≤ d(v) ≤ 2k` `K_3 ⊔ K_1 / K_3 ⊔ K_3` dichotomy & claw-free complement bound (incl. `2k`-regular `2k + 4`-vertex claw-free cubic complements); independent high-degree set `{v : d(v) ≥ 2k}` ⇒ `K(G) ≤ k`; factor-critical cube-and-conquer soundness; near-perfect shielding & forced blocker; `|U| = 3` pad-to-party constraint, `Q`-propagation, `Q`-reachability zones (`|R_u ∪ S_u| ≤ k − 1`, `Q`-degree `≤ k − 2`), & master order bound `6k − 3 ≤ |V| + 2|R| + |Q|`; even-order `|U| ≥ 4`; odd dense unmatched-set bijection & bounds | no earlier public result found | **new** |
 
 What Part 2 does not add:
 
@@ -252,17 +285,18 @@ Palomar, aiXiv, the five competing GitHub repositories, `google-deepmind/formal-
 `#7853`, `#8470`, `#8547`, `#8616`, `#8635`, and targeted searches for degree bounds with
 exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail party"`,
 `"factor-critical"`, `"independent set"`, `"2k+3"`, `"2-factor"`, `"near-perfect"`, `"unmatched"`,
-`"complete tripartite"`, `"complete multipartite"`, `"6k - 3"`, and `"almost stable"` on graph
-classes); last run on 2026-11-30 at 14:47 UTC (after `OddDenseBound.lean` and
-`EvenMultipartite.lean`). Found: forests and even cycles (`K = 1`), odd cycles
+`"complete tripartite"`, `"complete multipartite"`, `"claw-free"`, `"6k - 3"`, and
+`"almost stable"` on graph classes); last run on 2026-11-30 at 17:15 UTC (after `EvenDense4.lean`
+and `Tri3QBound.lean`). Found: forests and even cycles (`K = 1`), odd cycles
 (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and monotonicity for
 complete graphs; unrelated `"almost stable"`, coalition-size `"k-stable"` (ACM TEAC 2025), and
 vertex-cover roommates papers study different stability notions rather than Fanelli–Moscardelli's
 rank-gap threshold `K(G)`. All five competing repositories and all `formal-conjectures` PRs address
 only complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on monotonicity for general graphs, on
-Theorems 4–19 (`ObstructionMin.lean`, `VertexCover.lean`, `Multipartite.lean`, `TwoHighDeg.lean`,
+Theorems 4–21 (`ObstructionMin.lean`, `VertexCover.lean`, `Multipartite.lean`, `TwoHighDeg.lean`,
 `MaxDegBound.lean`, `Tri3Bound.lean`, `DenseBound.lean`, `OddDenseBound.lean`,
-`EvenMultipartite.lean`), or on the `(n = 11, Δ ≤ 8)` settlement.
+`EvenMultipartite.lean`, `EvenDense4.lean`, `Tri3QBound.lean`), or on the `(n = 11, Δ ≤ 8)`
+settlement.
 If you know earlier work, please open an issue.
 
 ## Check it
@@ -446,6 +480,24 @@ theorem graphThreshold_completeTripartite_eq_even {t : ℕ} (ht : 2 ≤ t) (heve
     graphThreshold (completeTripartite t) = t
 theorem graphThreshold_completeTripartite_four :
     graphThreshold (completeTripartite 4) = 4
+
+-- RoommatesGraph/EvenDense4.lean (even-order |V| − 4 dichotomy & claw-free cubic complements):
+theorem exists_pm_of_minDeg_half ...
+theorem exists_pm_of_minDeg_sub_four ...
+theorem even_four_trichotomy ...
+theorem even_six_minDeg_two_trichotomy ...
+theorem even_minDeg_sub_four_unmatched_dichotomy ...
+theorem graphBound_of_even_minDeg_sub_four_clawFree ...
+theorem graphThreshold_le_of_even_minDeg_sub_four_clawFree ...
+theorem graphThreshold_le_of_order_twoK_add_four_clawFree ...
+
+-- RoommatesGraph/Tri3QBound.lean (|U| = 3 Q-reachability zone partition & Q-degree bounds):
+theorem tri3_qReach_disjoint_party ...
+theorem tri3_qReach_disjoint_mates ...
+theorem tri3_mates_R_qIndep ...
+theorem tri3_card_qReach_le ...
+theorem tri3_sum_card_qReach_le ...
+theorem tri3_qDeg_le_of_mate_in_R ...
 ```
 
 ## The proof of Part 1 in one page
@@ -489,7 +541,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 21 files and 10,217 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 23 files and 12,076 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits

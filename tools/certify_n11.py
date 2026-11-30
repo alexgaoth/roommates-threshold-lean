@@ -575,21 +575,27 @@ def _solve_cube_task(task):
     return (kind, obj, st, vals, adds, dt)
 
 
-def verify_and_save_witness(gid, nb, x, vals, out_dir):
-    lines = ["11 4"]
-    for i in range(11):
+def verify_and_save_witness(gid, nb, x, vals, out_dir, k=4):
+    n = len(nb)
+    edges = [(i, j) for i in range(n) for j in nb[i] if i < j]
+    lists = []
+    for i in range(n):
         d = len(nb[i])
         rk = {}
         for j in nb[i]:
             for r in range(1, d + 1):
                 if x[i, j, r] in vals:
                     rk[j] = r
-        order = sorted(nb[i], key=lambda j: rk[j])
-        lines.append(" ".join(map(str, order)))
+        lists.append(sorted(nb[i], key=lambda j: rk[j]))
     wit_path = os.path.join(out_dir, f"WITNESS_{gid}.txt")
     with open(wit_path, "w") as f:
-        f.write("\n".join(lines) + "\n")
+        f.write(kg.format_witness_record(n, edges, k, lists))
     chk = subprocess.run([CHECK_WITNESS, wit_path], capture_output=True, text=True)
+    if chk.returncode != 0:
+        raise RuntimeError(
+            f"check_witness rejected {wit_path} (rc={chk.returncode}): "
+            f"{chk.stdout.strip()} {chk.stderr.strip()}"
+        )
     return wit_path, chk.returncode, chk.stdout.strip()
 
 

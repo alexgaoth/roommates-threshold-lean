@@ -140,6 +140,20 @@ import RoommatesGraph
 #check @Roommates.graphBound_completeTripartite_of_even
 #check @Roommates.graphThreshold_completeTripartite_eq_even
 #check @Roommates.graphThreshold_completeTripartite_four
+#check @Roommates.exists_pm_of_minDeg_half
+#check @Roommates.exists_pm_of_minDeg_sub_four
+#check @Roommates.even_four_trichotomy
+#check @Roommates.even_six_minDeg_two_trichotomy
+#check @Roommates.even_minDeg_sub_four_unmatched_dichotomy
+#check @Roommates.graphBound_of_even_minDeg_sub_four_clawFree
+#check @Roommates.graphThreshold_le_of_even_minDeg_sub_four_clawFree
+#check @Roommates.graphThreshold_le_of_order_twoK_add_four_clawFree
+#check @Roommates.tri3_qReach_disjoint_party
+#check @Roommates.tri3_qReach_disjoint_mates
+#check @Roommates.tri3_mates_R_qIndep
+#check @Roommates.tri3_card_qReach_le
+#check @Roommates.tri3_sum_card_qReach_le
+#check @Roommates.tri3_qDeg_le_of_mate_in_R
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -245,3 +259,17 @@ import RoommatesGraph
 #print axioms Roommates.graphBound_completeTripartite_of_even
 #print axioms Roommates.graphThreshold_completeTripartite_eq_even
 #print axioms Roommates.graphThreshold_completeTripartite_four
+#print axioms Roommates.exists_pm_of_minDeg_half
+#print axioms Roommates.exists_pm_of_minDeg_sub_four
+#print axioms Roommates.even_four_trichotomy
+#print axioms Roommates.even_six_minDeg_two_trichotomy
+#print axioms Roommates.even_minDeg_sub_four_unmatched_dichotomy
+#print axioms Roommates.graphBound_of_even_minDeg_sub_four_clawFree
+#print axioms Roommates.graphThreshold_le_of_even_minDeg_sub_four_clawFree
+#print axioms Roommates.graphThreshold_le_of_order_twoK_add_four_clawFree
+#print axioms Roommates.tri3_qReach_disjoint_party
+#print axioms Roommates.tri3_qReach_disjoint_mates
+#print axioms Roommates.tri3_mates_R_qIndep
+#print axioms Roommates.tri3_card_qReach_le
+#print axioms Roommates.tri3_sum_card_qReach_le
+#print axioms Roommates.tri3_qDeg_le_of_mate_in_R
