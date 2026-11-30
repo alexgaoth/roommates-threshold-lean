@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-11-30): hand proofs audited; Lean library `RoommatesGraph/` complete (21 modules,
-10,217 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-11-30): hand proofs audited; Lean library `RoommatesGraph/` complete (23 modules,
+12,076 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers and independent enumeration
 implementations (one-command census verifier: `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)`
 verifier: `python3 tools/certify_n11.py --verify-enum --jobs 4`). Every claim below carries a label:
@@ -31,7 +31,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-11-30 14:47 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-11-30 16:35 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -73,8 +73,8 @@ New in this text (prior-work novelty checked 2026-11-30 14:47 UTC; see `README.m
     shielding criterion and forced-blocker obstruction when `G[U \ {u}]` admits a perfect matching
     (Theorem 16).
 11. **Theorems 17–18 (`|U| = 3` `Q`-edge propagation and odd-order dense unmatched-set bounds)
-    [LEAN + HAND].** For arbitrary `Q` at `|U| = 3`, every non-mate mutual-top-`k` edge
-    `{μ_0(v), x} ∈ Q` linked to a pad-to-party arc `(μ_0(x), u) ∈ R` forces `G.Adj u v`,
+    [LEAN + HAND].** For arbitrary `Q` at `|U| = 3`, every non-mate mutual-top-`k` pair
+    `(μ_0(v), x) ∈ Q` linked to a pad-to-party arc `(μ_0(x), u) ∈ R` forces `G.Adj u v`,
     `d_G(v) = 2k`, `rank_v(u) = k + 1`, `rank_u(v) + k ≤ rank_u(μ_0(x))`, and party-vertex
     uniqueness (`u_1 = u_2`, Theorem 17). For odd-order dense graphs with `|V| − 3 ≤ d_G(v) ≤ 2k`,
     any maximum-cardinality good matching `μ_0` with `|U| ≥ 9` (or `|U| ≥ 7` when `α(G) ≤ 2`)
@@ -88,7 +88,20 @@ New in this text (prior-work novelty checked 2026-11-30 14:47 UTC; see `README.m
     `K(G) ≤ k`. In particular, for every even `t ≥ 2`, `K(K_{t,t,t}) = t` (resolving the even half
     of Theorem 7 and proving `K(K_{4,4,4}) = 4`, ruling out `K_{4,4,4}` as a 12-vertex `Δ ≤ 8`
     counterexample, in contrast with odd `t = 3` where `K(K_{3,3,3}) = 4`).
-13. **Certified data and `(n = 11, Δ ≤ 8)` settlement [COMPUTED + LEAN].** Exact `K(G)` for all
+13. **Theorem 20 (even-order `|V| − 4` dense dichotomy and claw-free complement bound)
+    [LEAN + HAND].** Every even-order graph with `|V(G)| − 4 ≤ d_G(v) ≤ 2k` and a counterexample
+    profile forces every maximal `M_k`-matching `μ_0` to leave either `|U| = 4` with
+    `G[U] ≅ K_3 ⊔ K_1`, or `|U| = 6` with `G[U] ≅ K_3 ⊔ K_3` (`EvenDense4.lean`). Consequently,
+    if the complement `G^c` is claw-free (no induced `K_3 ⊔ K_1` in `G`), then `K(G) ≤ k`; in
+    particular, every `2k`-regular graph on `2k + 4` vertices with claw-free cubic complement
+    satisfies `K(G) ≤ k` (sharp at `k = 1`, `K_3 ⊔ K_3`; settling `6` of the `94` cubic
+    complements at `n = 12, k = 4`).
+14. **Theorem 21 (`|U| = 3` `Q`-reachability zones and `Q`-degree bounds) [LEAN + HAND].**
+    For arbitrary `Q` at `|U| = 3`, the zones `D_u := R_u ∪ S_u` (`u ∈ U`) are pairwise disjoint
+    across `U` and disjoint from `μ_0(R_u)`; `μ_0(R_u)` is an independent set in the `Q`-graph;
+    `|R_u ∪ S_u| ≤ k − 1` for each `u ∈ U`, with `∑_{u ∈ U} |R_u ∪ S_u| ≤ min(3(k − 1), |V| − 3)`;
+    and every `x ∈ μ_0(R_u)` has at most `k − 2` `Q`-neighbours in `P` (`Tri3QBound.lean`).
+15. **Certified data and `(n = 11, Δ ≤ 8)` settlement [COMPUTED + LEAN].** Exact `K(G)` for all
     `12,111` connected graphs on `3 ≤ n ≤ 8` vertices, independently verified with `check_witness`,
     `lrat_check`, `Bipartite.lean`, and `mono_indep.py`; and a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (settling all `253`
