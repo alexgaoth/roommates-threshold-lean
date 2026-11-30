@@ -286,7 +286,7 @@ Palomar, aiXiv, the five competing GitHub repositories, `google-deepmind/formal-
 exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail party"`,
 `"factor-critical"`, `"independent set"`, `"2k+3"`, `"2-factor"`, `"near-perfect"`, `"unmatched"`,
 `"complete tripartite"`, `"complete multipartite"`, `"claw-free"`, `"6k - 3"`, and
-`"almost stable"` on graph classes); last run on 2026-11-30 at 17:15 UTC (after `EvenDense4.lean`
+`"almost stable"` on graph classes); last run on 2026-11-30 at 16:35 UTC (after `EvenDense4.lean`
 and `Tri3QBound.lean`). Found: forests and even cycles (`K = 1`), odd cycles
 (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and monotonicity for
 complete graphs; unrelated `"almost stable"`, coalition-size `"k-stable"` (ACM TEAC 2025), and
