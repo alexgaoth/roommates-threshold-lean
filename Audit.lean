@@ -166,6 +166,10 @@ import RoommatesGraph
 #check @Roommates.card_ge_of_trap_obstruction
 #check @Roommates.no_isKStable_card_unmatched_k3_k1
 #check @Roommates.even_minDeg_sub_four_no_isKStable_reduction
+#check @Roommates.even_minDeg_sub_four_exists_isKStable_of_no_maxDeg_obstruction
+#check @Roommates.graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction
+#check @Roommates.even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw
+#check @Roommates.graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -297,3 +301,7 @@ import RoommatesGraph
 #print axioms Roommates.card_ge_of_trap_obstruction
 #print axioms Roommates.no_isKStable_card_unmatched_k3_k1
 #print axioms Roommates.even_minDeg_sub_four_no_isKStable_reduction
+#print axioms Roommates.even_minDeg_sub_four_exists_isKStable_of_no_maxDeg_obstruction
+#print axioms Roommates.graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction
+#print axioms Roommates.even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw
+#print axioms Roommates.graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw

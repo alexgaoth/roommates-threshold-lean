@@ -1575,6 +1575,45 @@ with Theorem 20(1) (`even_minDeg_sub_four_unmatched_dichotomy`). ∎
 Lean: `RoommatesGraph/EvenDense4Struct.lean` (`Roommates.no_isKStable_card_unmatched_k3_k1`,
 `Roommates.even_minDeg_sub_four_no_isKStable_reduction`).
 
+## 24. Even-order `|V| − 4` stability without maximum-degree obstructions (Theorem 26)
+
+**Theorem 26 (even-order `|V| − 4` stability without maximum-degree obstructions) [LEAN + HAND].**
+Let `k ≥ 1` and let `G = (V, E)` be a finite simple graph of even order `|V|` with
+`|V| − 4 ≤ d_G(v) ≤ 2k` for every vertex `v`.
+1. (`even_minDeg_sub_four_exists_isKStable_of_no_maxDeg_obstruction`,
+   `graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction`): If `G` contains no
+   `4`-vertex induced `K_3 ⊔ K_1` whose three triangle vertices all have degree `2k`, AND either
+   `|V| < 2k + 4` or `G` contains no `6`-vertex induced `K_3 ⊔ K_3`, then `K(G) ≤ k`.
+2. (`even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw`,
+   `graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw`): In particular, if
+   `|V| = 2k + 2`, `2k − 2 ≤ d_G(v) ≤ 2k` for all `v`, and the complement `G^c` contains no
+   isolated `K_{1,3}` connected component, then `K(G) ≤ k`.
+
+*Proof.* Suppose `p` has no `k`-stable matching, and apply Theorem 25(2)
+(`even_minDeg_sub_four_no_isKStable_reduction`) to obtain a maximal `M_k`-matching `μ_0`.
+- If `U ≅ K_3 ⊔ K_1`, Theorem 25(1) forces `d_G(a) = d_G(b) = d_G(c) = 2k` on the triangle
+  `{a, b, c}`, contradicting the hypothesis.
+- If `U ≅ K_3 ⊔ K_3` and `|V| < 2k + 4`, then since `μ_0` is not `k`-stable, some edge `{x, y}`
+  inside `U` `k`-blocks `μ_0` (every `μ_0`-matched vertex is shielded at rank `≤ k`). Since
+  `{x, y} ∉ M_k`, at least one of `x, y` must have degree `2k`. Yet every vertex of `U` is
+  non-adjacent to the `3` vertices of the other triangle, so `d_G(u) ≤ |V| − 4 < 2k`,
+  contradiction.
+For Part (2), when `|V| = 2k + 2`, `|V| < 2k + 4` holds automatically, and any triangle vertex
+`a` of degree `2k` non-adjacent to `d` is adjacent to every vertex other than `a` and `d`
+(degree `1` in `G^c`), so `{a, b, c, d}` is an isolated `K_{1,3}` component in `G^c`. ∎
+
+This strictly generalizes Theorem 20 (`EvenDense4.lean`): for example, every graph
+`K_{2k+2} − K_{3,3} − (k − 2) K_2` and every `K_{2k+2} − T` where `T` is a tree on `2k + 2 ≥ 6`
+vertices with `Δ(T) ≤ 3` and at least `3` leaves satisfies Theorem 26(2) while lying outside
+Theorems 20 (`G^c` has `K_{3,3}` or `K_{1,3}`), `TwoHighDeg` (`≥ 3` vertices of degree `2k`),
+`DenseBound` (`δ = |V| − 4`), and `MaxDegBound` (`Δ = 2k`).
+
+Lean: `RoommatesGraph/EvenDense4MaxDeg.lean`
+(`Roommates.even_minDeg_sub_four_exists_isKStable_of_no_maxDeg_obstruction`,
+`Roommates.graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction`,
+`Roommates.even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw`,
+`Roommates.graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw`).
+
 
 
 
