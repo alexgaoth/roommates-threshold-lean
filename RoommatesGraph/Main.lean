@@ -23,6 +23,7 @@ import RoommatesGraph.HighDegBipartite
 import RoommatesGraph.EvenDense5
 import RoommatesGraph.HighDegSharp
 import RoommatesGraph.OddTripartiteThree
+import RoommatesGraph.EvenBipartiteJoin
 
 /-!
 # End statements: the degree bound is attained for every maximum degree

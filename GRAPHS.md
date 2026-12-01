@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (32 modules,
-20,814 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (33 modules,
+21,668 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -183,6 +183,14 @@ New in this text (prior-work novelty checked 2026-12-01 12:35 UTC; see `README.m
     every `K_{a,b,c}` with `a, b, c ≥ 3` satisfies `K(K_{a,b,c}) ≥ 4`, and whenever `a + c ≤ 8`
     and `a + b < 8` (covering `K_{3,3,4}`, `K_{3,3,5}`, `K_{3,4,4}`, `K_{3,4,5}`),
     `K(K_{a,b,c}) = 4`.
+24. **Theorem 31 (Even-order joins of arbitrary bipartite graphs) [LEAN + HAND].**
+    Every even-order finite simple graph `G` with `Δ(G) ≤ 2k` (`k ≥ 1`) that is a complete join of
+    arbitrary bipartite graphs (`c : α → β` with `c u ≠ c v → G.Adj u v`, each `G[c⁻¹(b)]`
+    bipartite) satisfies `K(G) ≤ k` (`EvenBipartiteJoin.lean`), strictly generalizing Theorem 19
+    (`EvenMultipartite.lean`) and covering infinite `2k`-regular non-multipartite families of
+    order up to `4k` (e.g., `C_{2m} ∨ C_{2m}`, `|V| = 4k − 4`, and even-order `4`-colorable graphs
+    with complete `{0,1}`–`{2,3}` cross edges). Even parity is sharp via Theorem 30
+    (`K(K_{3,3,3}) = 4`).
 24. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
@@ -435,7 +443,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (32 modules, 20,814 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (33 modules, 21,668 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -469,6 +477,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 28 | `EvenDense5` | `isKStable_union_of_bipartite_unmatched`, `isKStable_union_of_bipartite_cover_edges`, `graphBound_of_vertexCover_large_indep`, `graphThreshold_le_of_vertexCover_large_indep`, `graphBound_of_even_minDeg_sub_five_no_maxDeg_claw`, `graphThreshold_le_of_even_minDeg_sub_five_no_maxDeg_claw`, `graphBound_of_even_minDeg_sub_five_clawFree`, `graphThreshold_le_of_even_minDeg_sub_five_clawFree`, `graphThreshold_le_of_order_twoK_add_four_minDeg_sub_five_no_maxDeg_claw` |
 | Theorem 29 | `HighDegSharp` | `HighDegSharp.graphThreshold_sharpGraph`, `exists_connected_oddCycle_maxDeg_graphThreshold_eq`, `exists_connected_even_oddCycle_maxDeg_graphThreshold_eq`, `exists_connected_three_maxDeg_graphThreshold_eq`, `exists_connected_even_three_maxDeg_graphThreshold_eq`, `exists_connected_triangleFree_maxDegSubgraph_graphThreshold_eq` |
 | Theorem 30 | `OddTripartiteThree` | `graphThreshold_completeTripartite_three`, `graphThreshold_completeMultipartite_three`, `four_le_graphThreshold_completeTripartite_of_ge_three`, `graphThreshold_completeTripartite_eq_four` |
+| Theorem 31 | `EvenBipartiteJoin` | `graphBound_of_even_bipartite_join`, `graphThreshold_le_of_even_bipartite_join`, `graphThreshold_le_of_even_two_bipartite_join`, `graphThreshold_joinGraph_le_of_even_bipartite`, `graphThreshold_le_of_even_four_coloring_cross_complete` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -2011,6 +2020,50 @@ Lean: `RoommatesGraph/OddTripartiteThree.lean`
 `Roommates.graphThreshold_completeMultipartite_three`,
 `Roommates.four_le_graphThreshold_completeTripartite_of_ge_three`,
 `Roommates.graphThreshold_completeTripartite_eq_four`).
+
+---
+
+## 29. Theorem 31: even-order joins of arbitrary bipartite graphs [LEAN + HAND]
+
+Theorem 19 (`EvenMultipartite.lean`) proved `K(G) ≤ k` for every even-order complete multipartite
+graph `G = \overline{K_{a_1}} ∨ ⋯ ∨ \overline{K_{a_r}}` with `Δ(G) ≤ 2k`. Theorem 31 replaces
+every edgeless part by an **arbitrary bipartite graph**.
+
+**Theorem 31 (`EvenBipartiteJoin.lean`).** Let `G` be an even-order finite simple graph with
+`Δ(G) ≤ 2k` (`k ≥ 1`) admitting a partition `c : V → β` with `c(u) ≠ c(v) ⇒ uv ∈ E(G)` such that
+each induced part `G[c⁻¹(b)]` is bipartite. Then `K(G) ≤ k`. In particular:
+1. For any two bipartite graphs `G₁, G₂` with `|V(G₁)| + |V(G₂)|` even and
+   `Δ(G₁ ∨ G₂) ≤ 2k`, `K(G₁ ∨ G₂) ≤ k` (`graphThreshold_joinGraph_le_of_even_bipartite`,
+   `graphThreshold_le_of_even_two_bipartite_join`).
+2. Every even-order `4`-colorable graph whose color pairs `{0,1}` and `{2,3}` are complete to each
+   other with `Δ(G) ≤ 2k` satisfies `K(G) ≤ k`
+   (`graphThreshold_le_of_even_four_coloring_cross_complete`).
+
+*Proof.* Take a maximal mutual-top-`k` matching `μ₀`; its unmatched set `U` has even order `2m`.
+If every part `U ∩ c⁻¹(b)` has size `≤ m`, induction on `m` (peeling one vertex from each of two
+largest parts) gives a perfect matching `ν` of `G[U]`, and `μ₀ ∪ ν` is `k`-stable. Otherwise some
+part `U₁ = U ∩ c⁻¹(b₀)` has `|U₁| > |U₂|` where `U₂ = U \ U₁`. Since `G[U₁]` is bipartite,
+Gale–Shapley on the induced preference order yields a `1`-stable matching `ν₁` of `G[U₁]` leaving
+an independent set `I ⊆ U₁` such that every `ν₁`-matched `x ∈ U₁ \ I` strictly prefers `ν₁(x)` to
+every `G`-neighbor in `I`. If `|I| ≤ |U₂|`, then `|U₂| − |I|` is even and `< |U₁ \ I|`; deleting
+`(|U₂| − |I|)/2` edges of `ν₁` and matching the resulting `|U₂|` uncovered vertices of `U₁`
+bijectively to `U₂` gives a perfect matching of `G[U]`. If `|I| > |U₂|`, greedily covering `U₂`
+into `I` gives `ν₂` such that every `b ∈ U₂` strictly prefers `ν₂(b)` to every `ν₂`-unmatched
+vertex of `I`; then `μ₀ ∪ ν₁ ∪ ν₂` is `k`-stable (no pair in `I` is adjacent; no `U₁ \ I` or `U₂`
+vertex prefers an unmatched vertex of `I`; and any two `ν`-matched vertices have rank `≤ Δ ≤ 2k`,
+contradicting maximality of `μ₀`). ∎
+
+Even parity is sharp via Theorem 30 (`K(K_{3,3,3}) = 4`). On the `n ≤ 8` census, Theorem 31 covers
+`6 / 172 / 308` even graphs at `k = 1, 2, 3` (`5 / 164 / 288` non-multipartite), and covers
+infinite `2k`-regular non-multipartite families up to order `4k` such as `C_{2m} ∨ C_{2m}`
+(`|V| = 4k − 4`, `k = m + 1`).
+
+Lean: `RoommatesGraph/EvenBipartiteJoin.lean`
+(`Roommates.graphBound_of_even_bipartite_join`,
+`Roommates.graphThreshold_le_of_even_bipartite_join`,
+`Roommates.graphThreshold_le_of_even_two_bipartite_join`,
+`Roommates.graphThreshold_joinGraph_le_of_even_bipartite`,
+`Roommates.graphThreshold_le_of_even_four_coloring_cross_complete`).
 
 
 

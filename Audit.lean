@@ -359,3 +359,8 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_completeMultipartite_three
 #print axioms Roommates.four_le_graphThreshold_completeTripartite_of_ge_three
 #print axioms Roommates.graphThreshold_completeTripartite_eq_four
+#print axioms Roommates.graphBound_of_even_bipartite_join
+#print axioms Roommates.graphThreshold_le_of_even_bipartite_join
+#print axioms Roommates.graphThreshold_le_of_even_two_bipartite_join
+#print axioms Roommates.graphThreshold_joinGraph_le_of_even_bipartite
+#print axioms Roommates.graphThreshold_le_of_even_four_coloring_cross_complete
