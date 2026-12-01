@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (35 modules,
-23,799 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (36 modules,
+24,275 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-01 19:49 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-01 20:12 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -214,7 +214,22 @@ New in this text (prior-work novelty checked 2026-12-01 19:49 UTC; see `README.m
     `|C| ≤ 2k`, and `d_G(y) < k` on `I`, `K(G) ≤ k`; and (d) for split graphs `V = C ⊔ I` with
     `k ≥ 2` and `|C| ≤ k + 1` (no degree bound on `I`, arbitrary order), `K(G) ≤ k` (sharp on
     `k ≥ 2` via `K_3` and on `|C| ≤ k + 1` via `K_5`).
-27. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+27. **Theorem 34 (General vertex-cover threshold bound `K(G) ≤ max(1, ⌈(|S| + Δ(G[S])) / 2⌉)` and
+    `K(G) ≤ τ(G)` with no degree cap) [LEAN + HAND].**
+    Combining a maximal mutual-top-`k` matching `ν_S` inside a vertex cover `S` (`V \ S`
+    independent) with a Gale–Shapley `1`-stable matching `μ_B` on `G[S', V \ S]` (`S' = {s ∈ S :
+    ν_S(s) = s}`), every `s ∈ S'` satisfies `rank_s(μ(s)) ≤ d_{G[S]}(s) + |S'| ≤ d_{G[S]}(s) + |S|`,
+    proving six pure end statements with **no maximum-degree cap `Δ(G)`** (`VertexCoverGeneral.lean`):
+    (a) `d_{G[S]}(u) + |S| ≤ 2k` for all `u ∈ S` (`k ≥ 1`) ⇒ `K(G) ≤ k` (sharp at `2k + 1` via `K_3`);
+    (b) `τ(G) ≤ k` ⇒ `K(G) ≤ k` (so `K(G) ≤ τ(G)` for every graph with at least one edge);
+    (c) `|S| ≤ k + 1` and `Δ(G[S]) ≤ k - 1` ⇒ `K(G) ≤ k`;
+    (d) near-bipartite vertex covers (`|S| ≤ 2k - 1`, `Δ(G[S]) ≤ 1`) ⇒ `K(G) ≤ k`;
+    (e) complete multipartite graphs `K_{a_0, …, a_{r-1}}` with one completely unrestricted part
+    `a_{i_0}` and `2 ∑_{l ≠ i_0} a_l - a_j ≤ 2k` for all `j ≠ i_0` ⇒ `K ≤ k`; and
+    (f) complete tripartite graphs `K_{a, b, c}` with `c` completely unrestricted and
+    `a + 2b ≤ 2k, 2a + b ≤ 2k` ⇒ `K(K_{a, b, c}) ≤ k` (e.g., `K(K_{2, 2, c}) ≤ 3` and
+    `K(K_{2m, 2m, c}) ≤ 3m` for every `c ≥ 1`, beating Theorem 1 by an unbounded gap).
+28. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -466,7 +481,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (35 modules, 23,799 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (36 modules, 24,275 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -503,6 +518,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 31 | `EvenBipartiteJoin` | `graphBound_of_even_bipartite_join`, `graphThreshold_le_of_even_bipartite_join`, `graphThreshold_le_of_even_two_bipartite_join`, `graphThreshold_joinGraph_le_of_even_bipartite`, `graphThreshold_le_of_even_four_coloring_cross_complete` |
 | Theorem 32 | `EvenAlphaTwo` | `even_alpha_le_two_dichotomy`, `exists_pm_of_connected_even_alpha_le_two`, `graphBound_of_even_alpha_le_two_no_maxDeg_claw`, `graphThreshold_le_of_even_alpha_le_two_no_maxDeg_claw`, `graphThreshold_le_of_even_coBipartite_no_maxDeg_claw`, `graphThreshold_le_of_disconnected_alpha_le_two` |
 | Theorem 33 | `CoreClique` | `graphBound_of_core_nonAdj_le_one`, `graphThreshold_le_of_core_nonAdj_le_one`, `graphThreshold_le_of_core_clique`, `graphThreshold_le_of_core_clique_of_three_le`, `graphThreshold_le_of_split_small_indep_deg`, `graphThreshold_le_of_split_clique_le_add_one` |
+| Theorem 34 | `VertexCoverGeneral` | `graphBound_of_vertexCover_internal_deg`, `graphThreshold_le_of_vertexCover_internal_deg`, `graphThreshold_le_of_vertexCover_le`, `graphThreshold_le_of_vertexCover_add_one_maxDeg`, `graphThreshold_le_of_vertexCover_matching`, `graphThreshold_completeMultipartite_le_of_cover_parts`, `graphThreshold_completeTripartite_le_of_two_parts` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -2216,6 +2232,63 @@ Lean: `RoommatesGraph/CoreClique.lean`
 `Roommates.graphThreshold_le_of_core_clique_of_three_le`,
 `Roommates.graphThreshold_le_of_split_small_indep_deg`,
 `Roommates.graphThreshold_le_of_split_clique_le_add_one`).
+
+## 32. Theorem 34: general vertex-cover threshold bound `K(G) ≤ max(1, ⌈(|S| + Δ(G[S])) / 2⌉)` [LEAN + HAND]
+
+Fanelli–Moscardelli's Theorem 1 bounds `K(G) ≤ ⌈(Δ(G) + 1) / 2⌉` in terms of maximum degree.
+The following result gives a complementary general bound in terms of any vertex cover `S` and its
+internal degree `Δ(G[S])`, with **no maximum-degree cap on `G`** (vertices of `S` may have
+arbitrarily many neighbors in `I = V(G) \ S`).
+
+**Theorem 34 (`VertexCoverGeneral.lean`).** Let `G` be any finite simple graph, `k ≥ 1`, and
+`S ⊆ V(G)` a vertex cover (`I = V(G) \ S` an independent set).
+
+1. *(Master vertex-cover bound.)* If `d_{G[S]}(u) + |S| ≤ 2k` for every `u ∈ S`, then `K(G) ≤ k`
+   (`graphBound_of_vertexCover_internal_deg`, `graphThreshold_le_of_vertexCover_internal_deg`).
+   Sharp at `2k + 1` (`K_3` at `k = 1`, `|S| = 2, d_{G[S]} = 1`).
+2. *(`K(G) ≤ τ(G)`.)* If `|S| ≤ k`, then `K(G) ≤ k` (`graphThreshold_le_of_vertexCover_le`).
+3. *(`|S| ≤ k + 1` with `Δ(G[S]) ≤ k − 1`.)* If `|S| ≤ k + 1` and `d_{G[S]}(u) ≤ k − 1` for all
+   `u ∈ S`, then `K(G) ≤ k` (`graphThreshold_le_of_vertexCover_add_one_maxDeg`).
+4. *(Near-bipartite vertex covers.)* If `|S| ≤ 2k − 1` and `d_{G[S]}(u) ≤ 1` for all `u ∈ S`
+   (`G[S]` is a matching plus isolated vertices), then `K(G) ≤ k`
+   (`graphThreshold_le_of_vertexCover_matching`).
+5. *(Complete multipartite with one unrestricted part.)* In `K_{a_0, …, a_{r-1}}`, for any part
+   `i_0` of completely unrestricted size `a_{i_0}`, letting `S_sz = ∑_{l ≠ i_0} a_l`, if
+   `2 S_sz − a_j ≤ 2k` for every `j ≠ i_0`, then `K(K_{a_0, …, a_{r-1}}) ≤ k`
+   (`graphThreshold_completeMultipartite_le_of_cover_parts`).
+6. *(Complete tripartite independent of `c`.)* For all `a, b, c ≥ 0` (with `c` unrestricted) and
+   `k ≥ 1`, if `a + 2b ≤ 2k` and `2a + b ≤ 2k`, then `K(K_{a, b, c}) ≤ k`
+   (`graphThreshold_completeTripartite_le_of_two_parts`). In particular `K(K_{2, 2, c}) ≤ 3` and
+   `K(K_{2m, 2m, c}) ≤ 3m` for every `c ≥ 1`, beating Theorem 1 by an unbounded gap as `c → ∞`.
+
+*Proof.*
+Let `p` be any strict profile on `G`. Choose a maximal mutual-top-`k` matching `ν_S` supported
+inside `S`, and set `S' = {s ∈ S : ν_S(s) = s}`. Let `B` be the bipartite subgraph of `G` with
+all edges between `S'` and `I = V \ S`, and let `μ_B` be a `1`-stable matching of `B` under the
+restriction of `p` (`Bipartite.lean`, Gale–Shapley). Set `μ = ν_S ∪ μ_B`.
+
+For any `s ∈ S'`, let `Better(s) = {x ∈ N_G(s) : rank_s(x) < rank_s(μ(s))}`, so
+`rank_s(μ(s)) ≤ |Better(s)| + 1`. Partition `Better(s)` into `Better(s) ∩ S` (at most `d_{G[S]}(s)`
+vertices) and `Better(s) \ S`. Every `w ∈ Better(s) \ S` is an `I`-neighbor strictly preferred by
+`s` to `μ_B(s)`; by `1`-stability of `μ_B`, `w` must be matched by `μ_B` to a vertex
+`μ_B(w) ∈ S' \ {s}`. Since `μ_B` is injective, `|Better(s) \ S| ≤ |S'| − 1`. Hence
+`rank_s(μ(s)) ≤ d_{G[S]}(s) + |S'| ≤ d_{G[S]}(s) + |S| ≤ 2k`.
+
+Now suppose `(i, j)` `k`-blocks `μ`. Neither endpoint can be `ν_S`-matched (rank `≤ k`), and `I`
+is independent. If one endpoint lies in `S'` and the other in `I`, then `(i, j)` is a `B`-edge,
+so `1`-stability of `μ_B` prevents either vertex from gaining even `1` rank simultaneously with
+the other. Thus both `i, j ∈ S'`; since `rank_i(μ(i)), rank_j(μ(j)) ≤ 2k`, both `rank_i(j) ≤ k`
+and `rank_j(i) ≤ k`, contradicting maximality of `ν_S`. Corollaries (2)–(6) follow immediately
+by bounding `d_{G[S]}(u) + |S|` (taking `S = V \ P_{i_0}` for (5) and `i_0 = 2` for (6)). ∎
+
+Lean: `RoommatesGraph/VertexCoverGeneral.lean`
+(`Roommates.graphBound_of_vertexCover_internal_deg`,
+`Roommates.graphThreshold_le_of_vertexCover_internal_deg`,
+`Roommates.graphThreshold_le_of_vertexCover_le`,
+`Roommates.graphThreshold_le_of_vertexCover_add_one_maxDeg`,
+`Roommates.graphThreshold_le_of_vertexCover_matching`,
+`Roommates.graphThreshold_completeMultipartite_le_of_cover_parts`,
+`Roommates.graphThreshold_completeTripartite_le_of_two_parts`).
 
 
 

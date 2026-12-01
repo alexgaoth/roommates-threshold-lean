@@ -203,6 +203,13 @@ import RoommatesGraph
 #check @Roommates.graphThreshold_le_of_core_clique_of_three_le
 #check @Roommates.graphThreshold_le_of_split_small_indep_deg
 #check @Roommates.graphThreshold_le_of_split_clique_le_add_one
+#check @Roommates.graphBound_of_vertexCover_internal_deg
+#check @Roommates.graphThreshold_le_of_vertexCover_internal_deg
+#check @Roommates.graphThreshold_le_of_vertexCover_le
+#check @Roommates.graphThreshold_le_of_vertexCover_add_one_maxDeg
+#check @Roommates.graphThreshold_le_of_vertexCover_matching
+#check @Roommates.graphThreshold_completeMultipartite_le_of_cover_parts
+#check @Roommates.graphThreshold_completeTripartite_le_of_two_parts
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -382,3 +389,10 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_le_of_core_clique_of_three_le
 #print axioms Roommates.graphThreshold_le_of_split_small_indep_deg
 #print axioms Roommates.graphThreshold_le_of_split_clique_le_add_one
+#print axioms Roommates.graphBound_of_vertexCover_internal_deg
+#print axioms Roommates.graphThreshold_le_of_vertexCover_internal_deg
+#print axioms Roommates.graphThreshold_le_of_vertexCover_le
+#print axioms Roommates.graphThreshold_le_of_vertexCover_add_one_maxDeg
+#print axioms Roommates.graphThreshold_le_of_vertexCover_matching
+#print axioms Roommates.graphThreshold_completeMultipartite_le_of_cover_parts
+#print axioms Roommates.graphThreshold_completeTripartite_le_of_two_parts
