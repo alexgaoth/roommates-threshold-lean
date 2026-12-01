@@ -400,7 +400,7 @@ Abeledo–Isaak), and monotonicity for complete graphs; unrelated `"almost stabl
 `"k-stable"` (ACM TEAC 2025), and vertex-cover roommates papers study different stability notions
 rather than Fanelli–Moscardelli's rank-gap threshold `K(G)`. All five competing repositories and
 all `formal-conjectures` PRs address only complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on
-monotonicity for general graphs, on Theorems 4–30 (`ObstructionMin.lean`, `VertexCover.lean`,
+monotonicity for general graphs, on Theorems 4–32 (`ObstructionMin.lean`, `VertexCover.lean`,
 `Multipartite.lean`, `TwoHighDeg.lean`, `MaxDegBound.lean`, `Tri3Bound.lean`, `DenseBound.lean`,
 `OddDenseBound.lean`, `EvenMultipartite.lean`, `EvenDense4.lean`, `Tri3QBound.lean`,
 `TrapObstruction.lean`, `SmallTight.lean`, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`,

@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-01 12:35 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-01 16:24 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -202,7 +202,7 @@ New in this text (prior-work novelty checked 2026-12-01 12:35 UTC; see `README.m
     `K_3 ⊔ K_1`). Moreover, for every `k ≥ 3`, every disconnected graph (even or odd order) with
     `α(G) ≤ 2` and `Δ(G) ≤ 2k` satisfies `K(G) ≤ k`, sharp at `k = 1` (`K_3 ⊔ K_3`) and `k = 2`
     (`K_5 ⊔ K_5`).
-24. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+26. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
