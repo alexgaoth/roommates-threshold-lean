@@ -1735,8 +1735,8 @@ cap `N − a_{i_1} ≤ 2k` on `P_{i_1}`. Taking `r = 3`, `i_0 = 0`, `i_1 = 1` gi
 **Sharpness & reach:**
 - Setting `B = ∅` recovers Theorem 11 (`HighDegIndep`). Across all `12,111` connected graphs on
   `3 ≤ n ≤ 8` vertices at `k = 2`, Theorem 27(1) settles `3,464` graphs (`0` violations),
-  including `630` non-bipartite graphs not covered by `Bipartite`, `Upper`, `TwoHighDeg`,
-  `HighDegIndep`, or `VertexCover` (**COMPUTED**).
+  including `719` non-bipartite graphs (`27` on `n = 7` and `692` on `n = 8`, all `K = 2`) not
+  covered by `Bipartite`, `Upper`, `TwoHighDeg`, `HighDegIndep`, or `VertexCover` (**COMPUTED**).
 - Theorem 27(2) is sharp for `2`-colorability of `{v : d_G(v) = 2k}` at every `k ≥ 1`: every
   `2k`-regular graph with `K(G) = k + 1` (such as `K_3` at `k = 1`, `K_5` at `k = 2`, `K_{3,3,3}`
   at `k = 3`, and `Tight.G k` / `SmallTight.G k` for general `k`) has non-bipartite
