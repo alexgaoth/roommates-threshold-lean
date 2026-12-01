@@ -1,0 +1,157 @@
+# Ties: `k`-stable matchings when preference lists have ties
+
+Added on 2026-12-01. One Lean file, `Ties/Main.lean` (9,235 lines, 107 public theorems). It
+imports Part 2 (`RoommatesGraph`).
+
+## The question
+
+The last section of Fanelli and Moscardelli (*Approximately Stable Matching*, ECAI 2025,
+[doi:10.3233/FAIA251234](https://doi.org/10.3233/FAIA251234)) names preference lists with ties
+as a direction for further study. `k`-stability counts rank positions, and the paper does not
+say which rank a tied partner has.
+
+**The model here is ours.** A `TieProfile` gives each agent a weak order of its neighbours. We
+study four rank conventions. For an agent with one first choice, two tied second choices and
+one last choice, the ranks are:
+
+| Convention | Ranks | Rank of a single agent |
+|---|---|---|
+| `dense` | 1, 2, 2, 3 | number of tie classes + 1 |
+| `comp` (competition rank) | 1, 2, 2, 4 | degree + 1 |
+| `maxRank` | 1, 3, 3, 4 | degree + 1 |
+| `midRank` | 1, 2.5, 2.5, 4 | degree + 1 |
+
+Lean has `midRank` with doubled ranks and the gap `2k`. A pair `k`-blocks a matching when both
+agents gain at least `k` rank positions. In the strong version one agent gains at least `k`
+and the other is not worse off. For `k = 1` they agree with weak stability and strong
+stability, which the file restates as `IsWeaklyStable` and `IsStronglyStable`
+(`isKStable_one_iff_isWeaklyStable`, `isStrongKStable_one_iff_isStronglyStable`).
+
+The results below show that the answers depend on the convention. That is the main limit of
+this folder, and also its main message.
+
+## Statements (Lean, `namespace Roommates.Ties`)
+
+**Bounded degree: ties change nothing.** The threshold of Part 2 holds for each convention.
+
+```lean
+theorem tiesDegreeThreshold_eq (c : TieConvention) (Δ : ℕ) :
+    tiesDegreeThreshold c Δ = (Δ + 2) / 2
+```
+
+**The `dense` convention: ties change nothing on any graph.**
+
+```lean
+theorem tiesGraphThreshold_dense_eq (G : SimpleGraph α) [DecidableRel G.Adj] :
+    tiesGraphThreshold .dense G = graphThreshold G
+```
+
+**Complete graphs: the other three conventions add one.** The strict value is `(N - 1) / 2` for
+`N ≥ 7` (Part 1).
+
+```lean
+theorem tiesCompleteThreshold_comp {N : ℕ} (hN : 1 ≤ N) :
+    tiesCompleteThreshold .comp N = (N + 1) / 2
+-- the same statement: tiesCompleteThreshold_maxRank, tiesCompleteThreshold_midRank
+theorem tiesCompleteThreshold_dense_of_ge_seven {N : ℕ} (hN : 7 ≤ N) :
+    tiesCompleteThreshold .dense N = (N - 1) / 2
+```
+
+**Graphs that are not complete.**
+
+```lean
+-- A 2r-regular graph with a triangle whose removal leaves a perfect matching.
+theorem tiesGraphThreshold_triangle_factor {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) [DecidableRel G.Adj] {r : ℕ} (hr : 1 ≤ r)
+    (hreg : ∀ v : α, G.degree v = 2 * r)
+    {a b c : α} (hab : G.Adj a b) (hbc : G.Adj b c) (hca : G.Adj c a)
+    (M : Matching α)
+    (hM : ∀ x : α, x ∉ ({a, b, c} : Finset α) →
+      G.Adj x (M.val x) ∧ M.val x ∉ ({a, b, c} : Finset α))
+    {conv : TieConvention} (hconv : conv = .maxRank ∨ conv = .midRank) :
+    tiesGraphThreshold conv G = r + 1
+
+-- Complete tripartite graphs K_{r,r,r}: odd r reaches the degree bound, even r does not.
+theorem tiesGraphThreshold_tripartite_eq_degree {r : ℕ} (hodd : Odd r)
+    {c : TieConvention} (hc : c ≠ .dense) :
+    tiesGraphThreshold c (completeTripartite r) = tiesDegreeThreshold c (2 * r)
+theorem tiesGraphThreshold_tripartite_even (c : TieConvention) {t : ℕ} (ht : 2 ≤ t) (heven : 2 ∣ t) :
+    tiesGraphThreshold c (completeTripartite t) = t
+
+-- Bipartite graphs, and graphs whose vertices of high degree are pairwise not adjacent.
+theorem tiesGraphThreshold_eq_one_of_bipartite {α : Type*} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] (c : TieConvention)
+    (col : α → Bool) (hcol : ∀ u v, G.Adj u v → col u ≠ col v) :
+    tiesGraphThreshold c G = 1
+theorem tiesGraphThreshold_le_of_highDeg_indep {α : Type*} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] (c : TieConvention) {k : ℕ} (hk : 1 ≤ k)
+    (hind : ∀ u v, G.Adj u v → 2 * k ≤ G.degree u → 2 * k ≤ G.degree v → False) :
+    tiesGraphThreshold c G ≤ k
+```
+
+**`maxRank` can raise the threshold by any amount.** `sunClique r` is a clique with pendant
+vertices. The cause is the convention: a block of tied partners at the end of a list all get
+the last rank.
+
+```lean
+theorem tiesGraphThreshold_sunClique_maxRank_eq (r : ℕ) :
+    tiesGraphThreshold .maxRank (sunClique r) = 2 * r + 2
+theorem graphThreshold_sunClique_le (r : ℕ) :
+    graphThreshold (sunClique r) ≤ r + 2
+```
+
+**Strong `k`-stability: exact thresholds.**
+
+```lean
+theorem strongDegreeThreshold_comp (Δ : ℕ) :
+    strongDegreeThreshold .comp Δ = if Δ ≤ 1 then 1 else Δ + 1
+theorem strongDegreeThreshold_dense (Δ : ℕ) :
+    strongDegreeThreshold .dense Δ =
+      if Δ ≤ 1 then 1 else if Δ = 2 then 2 else Δ + 1
+-- also: strongDegreeThreshold_maxRank, strongDegreeThreshold_midRank
+theorem strongCompleteThreshold_dense {N : ℕ} (hN : 1 ≤ N) :
+    strongCompleteThreshold .dense N =
+      if N ≤ 2 then 1 else if N = 4 then 3 else if Odd N then N - 1 else N - 2
+-- also: strongCompleteThreshold_midRank; comp and maxRank by cases
+```
+
+**A reduction from weak stability to `k`-stability, for each `k ≥ 2` and each convention.**
+
+```lean
+theorem padReduceProfile_exists_isKStable_iff {α : Type*} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : TieProfile G) {k : ℕ} (hk : 2 ≤ k)
+    (c : TieConvention) :
+    (∃ μ : Matching α, p.IsWeaklyStable μ) ↔
+      (∃ μ' : Matching (α ⊕ PadVertex α k), (padReduceProfile p k).IsKStable c k μ')
+```
+
+The new instance has `|α| · (4k - 1)` vertices and is complete when `G` is complete. With the
+theorem of Ronn (1990) that a weakly stable matching is NP-complete to decide for roommates
+with ties, this gives NP-completeness with ties for each fixed `k ≥ 2`. The theorem of Ronn,
+the polynomial running time of the map and membership in NP are not formalized here.
+
+## Check it
+
+```bash
+lake exe cache get
+lake build Ties
+lake env lean Ties/Audit.lean
+```
+
+`Ties/Audit.lean` prints the axioms of each of the 107 public theorems. Each one shows only
+`propext`, `Classical.choice`, `Quot.sound`. The CI runs the same commands.
+
+## Limits
+
+- The four conventions are our model, not the model of a paper. A result for one convention
+  says nothing about another one: `dense` never changes a threshold, `maxRank` can change it
+  by any amount.
+- No person has refereed the proofs, and no person of the field has read this folder. The
+  Lean kernel checks the statements above; it does not check this README.
+- No earlier result found for thresholds of `k`-stability with ties. The search was automatic
+  and is not proof that no earlier result exists. If you know earlier work, please open an
+  issue.
+- The proofs were written by AI agents (Factory Droid) and audited three times by a separate
+  AI session with its own programs. `Main.lean` is the file of the third audit.
+- SHA-256 at publication: `Main.lean`
+  `5baa012b30cffb7904a5edb09d7968dff930c9ad7eb69b5ac34b043fcee516ef`.
