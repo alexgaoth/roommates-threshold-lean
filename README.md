@@ -304,29 +304,35 @@ public tools at `fac02bf`, 18,906 LRAT proofs covered the 18,359 cubes; `lrat_ch
 updated general certifier uses a deterministic conflict limit `cadical -c` so proof counts and
 split-cube counts are also fixed across runs). Furthermore, `tools/smalltight.py` independently
 verifies `SmallTight.G k` (`k = 4..30` structure, `k = 4` `check_witness`, and `k = 4, 5, 6`
-LRAT proofs under both `lrat_check` and `cake_lpr`). All claims in
-[GRAPHS.md](GRAPHS.md) carry explicit verification labels (**LEAN**, **HAND**, **COMPUTED**,
-**EXTERNAL (not built here)**, or **SEARCH (no conclusion)**).
+LRAT proofs under both `lrat_check` and `cake_lpr`), and `tools/certify_n12_reg8.py` (with
+`tools/data/results_n12_reg8.jsonl.gz`) independently enumerates and certifies all `94`
+`8`-regular `12`-vertex graphs at `k = 4` (`6` **LEAN** Theorem 20 + `88` `LRAT_UNSAT` across
+`305` orbits = `303` `K_3 ⊔ K_1` + `2` `K_3 ⊔ K_3`, `97,934,219` LRAT clause additions, all
+`305/305` accepted by both `lrat_check` and `cake_lpr`, plus an `n = 12, k = 4` positive
+control). All claims in [GRAPHS.md](GRAPHS.md) carry explicit verification labels (**LEAN**,
+**HAND**, **COMPUTED**, **EXTERNAL (not built here)**, or **SEARCH (no conclusion)**).
 
 **Search for earlier work on non-complete graphs.** Same sources as above (plus arXiv, Zenodo,
 Palomar, aiXiv, the five competing GitHub repositories, `google-deepmind/formal-conjectures` PRs
 `#7853`, `#8470`, `#8547`, `#8616`, `#8635`, and targeted searches for degree bounds with
 exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail party"`,
 `"factor-critical"`, `"independent set"`, `"2k+3"`, `"2-factor"`, `"near-perfect"`, `"unmatched"`,
-`"complete tripartite"`, `"complete multipartite"`, `"claw-free"`, `"6k - 3"`, `"6k - 9"`,
-`8`-regular `15`-vertex witnesses, multi-trap obstructions, and
-`"almost stable"` on graph classes); last run on 2026-11-30 at 21:13 UTC (after `TrapObstruction.lean`
-and `SmallTight.lean`). Found: forests and even cycles (`K = 1`), odd cycles
-(`K = 2`, Chen), the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and monotonicity for
-complete graphs; unrelated `"almost stable"`, coalition-size `"k-stable"` (ACM TEAC 2025), and
-vertex-cover roommates papers study different stability notions rather than Fanelli–Moscardelli's
-rank-gap threshold `K(G)`. All five competing repositories and all `formal-conjectures` PRs address
-only complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on monotonicity for general graphs, on
-Theorems 4–23 (`ObstructionMin.lean`, `VertexCover.lean`, `Multipartite.lean`, `TwoHighDeg.lean`,
-`MaxDegBound.lean`, `Tri3Bound.lean`, `DenseBound.lean`, `OddDenseBound.lean`,
-`EvenMultipartite.lean`, `EvenDense4.lean`, `Tri3QBound.lean`, `TrapObstruction.lean`,
-`SmallTight.lean`), or on the `(n = 11, Δ ≤ 8)` settlement.
-If you know earlier work, please open an issue.
+`"complete tripartite"`, `"complete multipartite"`, `"claw-free"`, `"isolated claw"`,
+`"6k - 3"`, `"6k - 9"`, `8`-regular `12`-vertex and `15`-vertex results, multi-trap obstructions,
+and `"almost stable"` on graph classes); last run on 2026-12-01 at 04:22 UTC (covering
+Theorems 4–26, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`, `EvenDense4MaxDeg.lean`, and
+the `94/94` `8`-regular `12`-vertex settlement). Found: forests and even cycles (`K = 1`), odd
+cycles (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and
+monotonicity for complete graphs; unrelated `"almost stable"`, coalition-size `"k-stable"`
+(ACM TEAC 2025), and vertex-cover roommates papers study different stability notions rather than
+Fanelli–Moscardelli's rank-gap threshold `K(G)`. All five competing repositories and all
+`formal-conjectures` PRs address only complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on
+monotonicity for general graphs, on Theorems 4–26 (`ObstructionMin.lean`, `VertexCover.lean`,
+`Multipartite.lean`, `TwoHighDeg.lean`, `MaxDegBound.lean`, `Tri3Bound.lean`, `DenseBound.lean`,
+`OddDenseBound.lean`, `EvenMultipartite.lean`, `EvenDense4.lean`, `Tri3QBound.lean`,
+`TrapObstruction.lean`, `SmallTight.lean`, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`,
+`EvenDense4MaxDeg.lean`), on the `(n = 11, Δ ≤ 8)` settlement, or on the `8`-regular `12`-vertex
+settlement. If you know earlier work, please open an issue.
 
 ## Check it
 
@@ -551,6 +557,12 @@ theorem card_ge_of_trap_obstruction ...
 -- RoommatesGraph/EvenDense4Struct.lean (K_3 ⊔ K_1 cyclic-3-party & no-cross-M_k structure):
 theorem no_isKStable_card_unmatched_k3_k1 ...
 theorem even_minDeg_sub_four_no_isKStable_reduction ...
+
+-- RoommatesGraph/EvenDense4MaxDeg.lean (even |V| - 4 without max-degree obstructions; |V| = 2k + 2 without isolated K_{1,3}):
+theorem even_minDeg_sub_four_exists_isKStable_of_no_maxDeg_obstruction ...
+theorem graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction ...
+theorem even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw ...
+theorem graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw ...
 ```
 
 ## The proof of Part 1 in one page
@@ -594,7 +606,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 25 files and 15,116 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 28 files and 16,900 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
