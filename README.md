@@ -216,7 +216,7 @@ Also proved in Lean:
   resolving the even half of Theorem 7 with exact `K(K_{t,t,t}) = t` for every even `t ≥ 2` and
   `K(K_{4,4,4}) = 4` (`graphThreshold_completeTripartite_eq_even`,
   `graphThreshold_completeTripartite_four`).
-- **Even-order `|V| − 4` dense dichotomy and claw-free cubic complements.** In
+- **Even-order `|V| − 4` dense dichotomy, `K_3 ⊔ K_1` structure, and maximum-degree obstruction bound.** In
   `RoommatesGraph/EvenDense4.lean`: Dirac's perfect matching theorem for induced subgraphs
   (`exists_pm_of_minDeg_half`), the `|V| − 4` perfect matching lemma for even `|S| ≥ 8`
   (`exists_pm_of_minDeg_sub_four`), the exact `4`- and `6`-vertex trichotomies, the unmatched-set
@@ -224,7 +224,15 @@ Also proved in Lean:
   `K(G) ≤ k` for every even-order graph with `|V| − 4 ≤ d_G(v) ≤ 2k` and claw-free complement
   `G^c`, including every `2k`-regular graph on `2k + 4` vertices with claw-free cubic complement
   (`graphThreshold_le_of_even_minDeg_sub_four_clawFree`,
-  `graphThreshold_le_of_order_twoK_add_four_clawFree`; sharp at `K_3 ⊔ K_3`).
+  `graphThreshold_le_of_order_twoK_add_four_clawFree`; sharp at `K_3 ⊔ K_3`). In
+  `RoommatesGraph/EvenDense4Struct.lean`: cyclic-3-party and no-cross-`M_k` structure on
+  `K_3 ⊔ K_1` unmatched sets (`no_isKStable_card_unmatched_k3_k1`,
+  `even_minDeg_sub_four_no_isKStable_reduction`). In `RoommatesGraph/EvenDense4MaxDeg.lean`:
+  strict generalization of Theorem 20 proving `K(G) ≤ k` whenever no `K_3 ⊔ K_1` has all three
+  triangle vertices of degree `2k` and either `|V| < 2k + 4` or `G` has no `K_3 ⊔ K_3`
+  (`graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction`), and in particular `K(G) ≤ k`
+  for every graph on `|V| = 2k + 2` vertices with `2k − 2 ≤ d_G(v) ≤ 2k` whose complement has no
+  isolated `K_{1,3}` component (`graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw`).
 - **`|U| = 3` `Q`-reachability zones and `Q`-degree bounds.** In
   `RoommatesGraph/Tri3QBound.lean`: for `D_u := R_u ∪ S_u` (pad vertices ranking `u ∈ U` in top
   `k` together with all `Q`-neighbours of `μ_0(R_u)`), the three zones `D_a, D_b, D_c` are pairwise
