@@ -267,7 +267,7 @@ Also proved in Lean:
   `|V| = 2k + 4, 2k − 1 ≤ d_G(v) ≤ 2k` corollaries) — strictly generalizing Theorems 20 and 26 by
   lowering the minimum-degree threshold from `|V| − 4` to `|V| − 5` and dropping the `K_3 ⊔ K_3`
   hypothesis completely.
-- **Exact sharpness of Theorems 11 and 27 for every `k ≥ 1` (and even order for `k ≥ 2`).** In
+- **Exact sharpness of Theorems 8 and 27 for every `k ≥ 1` (and even order for `k ≥ 2`).** In
   `RoommatesGraph/HighDegSharp.lean` (Theorem 29): using a `2k`-vertex blocker gadget `H_k` of
   maximum degree `2k − 1`, for every `k ≥ 1` and `m ≥ 1` there exists a connected graph `G` with
   `Δ(G) ≤ 2k`, induced maximum-degree subgraph `G[{v : d_G(v) = 2k}] ≅ C_{2m+1}`, and
@@ -283,7 +283,7 @@ Also proved in Lean:
   symmetric profile on `K_{3,3,3}` and a short three-case domino refutation prove
   `K(K_{3,3,3}) = 4` in pure Lean (`graphThreshold_completeTripartite_three`,
   `graphThreshold_completeMultipartite_three`), resolving the odd-parity sharpness contrast to
-  Theorem 14 (`K(K_{2m,2m,2m}) = 2m`) and Theorem 27 (`K(K_{2,3,4}) ≤ 3`, `K(K_{1,3,5}) ≤ 3`).
+  Theorem 19 (`K(K_{2m,2m,2m}) = 2m`) and Theorem 27 (`K(K_{2,3,4}) ≤ 3`, `K(K_{1,3,5}) ≤ 3`).
   Combined with subgraph monotonicity and Theorem 27, every `K_{a,b,c}` with `a, b, c ≥ 3`
   satisfies `K(K_{a,b,c}) ≥ 4` (`four_le_graphThreshold_completeTripartite_of_ge_three`), and
   whenever `a + c ≤ 8` and `a + b < 8` (covering `K_{3,3,4}`, `K_{3,3,5}`, `K_{3,4,4}`,
@@ -366,19 +366,21 @@ exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail par
 `"factor-critical"`, `"independent set"`, `"2k+3"`, `"2-factor"`, `"near-perfect"`, `"unmatched"`,
 `"complete tripartite"`, `"complete multipartite"`, `"claw-free"`, `"isolated claw"`,
 `"6k - 3"`, `"6k - 9"`, `8`-regular `12`-vertex and `15`-vertex results, multi-trap obstructions,
-and `"almost stable"` on graph classes); last run on 2026-12-01 at 10:15 UTC (covering
-Theorems 4–28, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`, `EvenDense4MaxDeg.lean`,
-`HighDegBipartite.lean`, `EvenDense5.lean`, and the `94/94` `8`-regular `12`-vertex settlement). Found: forests and
+and `"almost stable"` on graph classes); last run on 2026-12-01 at 12:35 UTC (covering
+Theorems 4–30, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`, `EvenDense4MaxDeg.lean`,
+`HighDegBipartite.lean`, `EvenDense5.lean`, `HighDegSharp.lean`, `OddTripartiteThree.lean`, and
+the `94/94` `8`-regular `12`-vertex settlement). Found: forests and
 even cycles (`K = 1`), odd cycles (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley,
 Abeledo–Isaak), and monotonicity for complete graphs; unrelated `"almost stable"`, coalition-size
 `"k-stable"` (ACM TEAC 2025), and vertex-cover roommates papers study different stability notions
 rather than Fanelli–Moscardelli's rank-gap threshold `K(G)`. All five competing repositories and
 all `formal-conjectures` PRs address only complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on
-monotonicity for general graphs, on Theorems 4–27 (`ObstructionMin.lean`, `VertexCover.lean`,
+monotonicity for general graphs, on Theorems 4–30 (`ObstructionMin.lean`, `VertexCover.lean`,
 `Multipartite.lean`, `TwoHighDeg.lean`, `MaxDegBound.lean`, `Tri3Bound.lean`, `DenseBound.lean`,
 `OddDenseBound.lean`, `EvenMultipartite.lean`, `EvenDense4.lean`, `Tri3QBound.lean`,
 `TrapObstruction.lean`, `SmallTight.lean`, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`,
-`EvenDense4MaxDeg.lean`, `HighDegBipartite.lean`), on the `(n = 11, Δ ≤ 8)` settlement, or on
+`EvenDense4MaxDeg.lean`, `HighDegBipartite.lean`, `EvenDense5.lean`, `HighDegSharp.lean`,
+`OddTripartiteThree.lean`), on the `(n = 11, Δ ≤ 8)` settlement, or on
 the `8`-regular `12`-vertex settlement. If you know earlier work, please open an issue.
 
 ## Check it
@@ -632,7 +634,7 @@ theorem graphBound_of_even_minDeg_sub_five_clawFree ...
 theorem graphThreshold_le_of_even_minDeg_sub_five_clawFree ...
 theorem graphThreshold_le_of_order_twoK_add_four_minDeg_sub_five_no_maxDeg_claw ...
 
--- RoommatesGraph/HighDegSharp.lean (Theorem 29: sharpness of Theorems 11 and 27 for all k ≥ 1):
+-- RoommatesGraph/HighDegSharp.lean (Theorem 29: sharpness of Theorems 8 and 27 for all k ≥ 1):
 theorem HighDegSharp.graphThreshold_sharpGraph ...
 theorem exists_connected_oddCycle_maxDeg_graphThreshold_eq ...
 theorem exists_connected_even_oddCycle_maxDeg_graphThreshold_eq ...
@@ -688,7 +690,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 30 files and 19,149 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 32 files and 20,814 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits

@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (30 modules,
-19,149 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (32 modules,
+20,814 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-01 10:15 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-01 12:35 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -163,14 +163,14 @@ New in this text (prior-work novelty checked 2026-12-01 10:15 UTC; see `README.m
     by lowering the minimum-degree threshold from `|V| − 4` to `|V| − 5` and dropping the
     `K_3 ⊔ K_3` hypothesis completely, including the claw-free complement and
     `|V| = 2k + 4, 2k − 1 ≤ d_G(v) ≤ 2k` specializations (`EvenDense5.lean`).
-22. **Theorem 29 (sharpness of Theorems 11 and 27: odd-cycle maximum-degree subgraphs for all
+22. **Theorem 29 (sharpness of Theorems 8 and 27: odd-cycle maximum-degree subgraphs for all
     `k ≥ 1` and even-order sharpness for all `k ≥ 2`) [LEAN + HAND].** Using a `2k`-vertex
     blocker gadget `H_k` (`k ≥ 2`) of maximum degree `2k − 1` whose root can never match its
     cycle neighbor in any `k`-stable matching, attaching `2k − 2` copies of `H_k` to each vertex
     of `C_{2m+1}` (with an optional parity leaf for `k ≥ 2`) produces, for every `k ≥ 1` and
     `m ≥ 1`, a connected graph `G` with `Δ(G) = 2k`, `G[{v : d_G(v) = 2k}] ≅ C_{2m+1}` (and
     even order `|V(G)|` for every `k ≥ 2`), and `K(G) = k + 1` (`HighDegSharp.lean`). Setting
-    `m = 1` proves Theorem 11 (`|{d = 2k}| ≤ 2 ⇒ K(G) ≤ k`) is sharp at `|{d = 2k}| = 3` for
+    `m = 1` proves Theorem 8 (`|{d = 2k}| ≤ 2 ⇒ K(G) ≤ k`) is sharp at `|{d = 2k}| = 3` for
     every `k ≥ 1` (and for connected even-order graphs for every `k ≥ 2`); setting `m = 2`
     proves bipartiteness of `G[{d = 2k}]` in Theorem 27 cannot be relaxed to triangle-freeness
     for any `k ≥ 1`.
@@ -178,7 +178,7 @@ New in this text (prior-work novelty checked 2026-12-01 10:15 UTC; see `README.m
     An explicit `3`-fold cyclically symmetric preference profile on `completeTripartite 3`
     (`Fin 3 × Fin 3`) admits no `3`-stable matching via a short three-case domino refutation
     (`OddTripartiteThree.lean`), proving `K(K_{3,3,3}) = 4` in pure Lean (resolving the exact
-    odd-parity contrast to Theorem 14's `K(K_{2m,2m,2m}) = 2m` and sharpness of Theorem 27's
+    odd-parity contrast to Theorem 19's `K(K_{2m,2m,2m}) = 2m` and sharpness of Theorem 27's
     `K(K_{2,3,4}) ≤ 3`, `K(K_{1,3,5}) ≤ 3`). Combined with subgraph monotonicity and Theorem 27,
     every `K_{a,b,c}` with `a, b, c ≥ 3` satisfies `K(K_{a,b,c}) ≥ 4`, and whenever `a + c ≤ 8`
     and `a + b < 8` (covering `K_{3,3,4}`, `K_{3,3,5}`, `K_{3,4,4}`, `K_{3,4,5}`),
@@ -435,7 +435,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (30 modules, 19,149 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (32 modules, 20,814 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -467,6 +467,8 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 26 | `EvenDense4MaxDeg` | `even_minDeg_sub_four_exists_isKStable_of_no_maxDeg_obstruction`, `graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction`, `even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw`, `graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw` |
 | Theorem 27 | `HighDegBipartite` | `graphBound_of_highDeg_bipartite_asym`, `graphThreshold_le_of_highDeg_bipartite_asym`, `graphBound_of_maxDeg_bipartite`, `graphThreshold_le_of_maxDeg_bipartite`, `completeMultipartite_degree`, `graphBound_completeMultipartite_of_two_large_parts`, `graphThreshold_completeMultipartite_le_of_two_large_parts`, `graphThreshold_completeTripartite_le_of_sum_le` |
 | Theorem 28 | `EvenDense5` | `isKStable_union_of_bipartite_unmatched`, `isKStable_union_of_bipartite_cover_edges`, `graphBound_of_vertexCover_large_indep`, `graphThreshold_le_of_vertexCover_large_indep`, `graphBound_of_even_minDeg_sub_five_no_maxDeg_claw`, `graphThreshold_le_of_even_minDeg_sub_five_no_maxDeg_claw`, `graphBound_of_even_minDeg_sub_five_clawFree`, `graphThreshold_le_of_even_minDeg_sub_five_clawFree`, `graphThreshold_le_of_order_twoK_add_four_minDeg_sub_five_no_maxDeg_claw` |
+| Theorem 29 | `HighDegSharp` | `HighDegSharp.graphThreshold_sharpGraph`, `exists_connected_oddCycle_maxDeg_graphThreshold_eq`, `exists_connected_even_oddCycle_maxDeg_graphThreshold_eq`, `exists_connected_three_maxDeg_graphThreshold_eq`, `exists_connected_even_three_maxDeg_graphThreshold_eq`, `exists_connected_triangleFree_maxDegSubgraph_graphThreshold_eq` |
+| Theorem 30 | `OddTripartiteThree` | `graphThreshold_completeTripartite_three`, `graphThreshold_completeMultipartite_three`, `four_le_graphThreshold_completeTripartite_of_ge_three`, `graphThreshold_completeTripartite_eq_four` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -1889,9 +1891,9 @@ Lean: `RoommatesGraph/EvenDense5.lean`
 
 ---
 
-## 27. Theorem 29: sharpness of Theorems 11 and 27 for all `k ≥ 1` [LEAN + HAND]
+## 27. Theorem 29: sharpness of Theorems 8 and 27 for all `k ≥ 1` [LEAN + HAND]
 
-Theorem 11 (`TwoHighDeg.lean`) shows that `Δ(G) ≤ 2k` and `|{v : d_G(v) = 2k}| ≤ 2` imply
+Theorem 8 (`TwoHighDeg.lean`) shows that `Δ(G) ≤ 2k` and `|{v : d_G(v) = 2k}| ≤ 2` imply
 `K(G) ≤ k`. Theorem 27 (`HighDegBipartite.lean`) generalizes this to: if `Δ(G) ≤ 2k` and
 `G[R]` is bipartite on `R = {v : d_G(v) = 2k}`, then `K(G) ≤ k`. Theorem 29 proves that both
 hypotheses are exact for every `k ≥ 1` (and even for connected **even-order** graphs for every
@@ -1905,7 +1907,7 @@ forbidden finite family of odd cycles.
    (`exists_connected_oddCycle_maxDeg_graphThreshold_eq`).
 2. *(Even-order odd-cycle sharpness for every `k ≥ 2, m ≥ 1`.)* For every `k ≥ 2` and `m ≥ 1`,
    the same holds with `2 ∣ |V(G)|` (`exists_connected_even_oddCycle_maxDeg_graphThreshold_eq`).
-3. *(Exact sharpness of Theorem 11 for every `k ≥ 1` and even order for every `k ≥ 2`.)* Setting
+3. *(Exact sharpness of Theorem 8 for every `k ≥ 1` and even order for every `k ≥ 2`.)* Setting
    `m = 1` gives connected graphs with `Δ(G) ≤ 2k`, `|{v : d_G(v) = 2k}| = 3`, and `K(G) = k + 1`
    for all `k ≥ 1` (`exists_connected_three_maxDeg_graphThreshold_eq`), and of even order for all
    `k ≥ 2` (`exists_connected_even_three_maxDeg_graphThreshold_eq`). Note that at `k = 1`, no
@@ -1962,7 +1964,7 @@ Lean: `RoommatesGraph/HighDegSharp.lean`
 
 ## 28. Theorem 30: exact threshold `K(K_{3,3,3}) = 4` and complete tripartite sharpness [LEAN + HAND]
 
-Theorem 14 (`EvenMultipartite.lean`) proved `K(K_{2m,2m,2m}) = 2m` for all even `2m ≥ 2`, while
+Theorem 19 (`EvenMultipartite.lean`) proved `K(K_{2m,2m,2m}) = 2m` for all even `2m ≥ 2`, while
 Theorem 27 (`HighDegBipartite.lean`) proved `K(K_{a,b,c}) ≤ k` whenever `a + c ≤ 2k` and
 `a + b < 2k` (covering `K_{2,3,4}` and `K_{1,3,5}` at `k = 3`). Previously `K(K_{3,3,3}) = 4`
 rested on a computed SAT witness (`tools/data/r9_witnesses.txt`). Theorem 30 establishes

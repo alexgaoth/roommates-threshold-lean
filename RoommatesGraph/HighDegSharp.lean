@@ -5,7 +5,7 @@ import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 /-!
 # Sharpness of the maximum-degree subgraph bounds (Theorem 29)
 
-Theorem 11 (`TwoHighDeg.lean`) proves that if `Δ(G) ≤ 2k` and `|{v : d(v) = 2k}| ≤ 2`, then
+Theorem 8 (`TwoHighDeg.lean`) proves that if `Δ(G) ≤ 2k` and `|{v : d(v) = 2k}| ≤ 2`, then
 `K(G) ≤ k`. Theorem 27 (`HighDegBipartite.lean`) strengthens this to: if `Δ(G) ≤ 2k` and the
 induced subgraph `G[R]` on `R = {v : d(v) = 2k}` is bipartite, then `K(G) ≤ k`.
 
@@ -1116,8 +1116,8 @@ theorem exists_connected_even_oddCycle_maxDeg_graphThreshold_eq {k m : ℕ}
   rw [HighDegSharp.degree_eq_two_mul_iff hk1 hm true hleaf]
   exact ⟨fun ⟨s, hs⟩ ↦ ⟨s, hs.symm⟩, fun ⟨s, hs⟩ ↦ ⟨s, hs.symm⟩⟩
 
-/-- **Theorem 29(3) (Exact sharpness of Theorem 11 `TwoHighDeg` for every `k ≥ 1`):**
-Theorem 11 shows `Δ(G) ≤ 2k` and `|{v : d(v) = 2k}| ≤ 2` imply `K(G) ≤ k`. For every `k ≥ 1`,
+/-- **Theorem 29(3) (Exact sharpness of Theorem 8 `TwoHighDeg` for every `k ≥ 1`):**
+Theorem 8 shows `Δ(G) ≤ 2k` and `|{v : d(v) = 2k}| ≤ 2` imply `K(G) ≤ k`. For every `k ≥ 1`,
 three vertices of degree `2k` suffice for a connected graph with `Δ(G) ≤ 2k` and `K(G) = k + 1`. -/
 theorem exists_connected_three_maxDeg_graphThreshold_eq {k : ℕ} (hk : 1 ≤ k) :
     ∃ (α : Type) (_ : Fintype α) (G : SimpleGraph α) (_ : DecidableRel G.Adj),
@@ -1129,7 +1129,7 @@ theorem exists_connected_three_maxDeg_graphThreshold_eq {k : ℕ} (hk : 1 ≤ k)
     exists_connected_oddCycle_maxDeg_graphThreshold_eq hk (m := 1) (by omega)
   exact ⟨α, hfin, G, hdec, hconn, hdeg, hcard, hthr⟩
 
-/-- **Theorem 29(4) (Even-order sharpness of Theorem 11 for every `k ≥ 2`):**
+/-- **Theorem 29(4) (Even-order sharpness of Theorem 8 for every `k ≥ 2`):**
 For every `k ≥ 2`, there exists a connected **even-order** graph with `Δ(G) ≤ 2k`, exactly three
 vertices of degree `2k`, and `graphThreshold G = k + 1`. -/
 theorem exists_connected_even_three_maxDeg_graphThreshold_eq {k : ℕ} (hk : 2 ≤ k) :
