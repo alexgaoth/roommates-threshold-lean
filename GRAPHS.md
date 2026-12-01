@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (33 modules,
-21,668 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (34 modules,
+22,575 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -191,6 +191,17 @@ New in this text (prior-work novelty checked 2026-12-01 12:35 UTC; see `README.m
     order up to `4k` (e.g., `C_{2m} ∨ C_{2m}`, `|V| = 4k − 4`, and even-order `4`-colorable graphs
     with complete `{0,1}`–`{2,3}` cross edges). Even parity is sharp via Theorem 30
     (`K(K_{3,3,3}) = 4`).
+25. **Theorem 32 (`α(G) ≤ 2` elementary Sumner dichotomy, co-bipartite & disconnected bounds) [LEAN + HAND].**
+    A self-contained augmenting-path proof (without Tutte's theorem) establishes that every
+    even-order induced subgraph with `α(G[S]) ≤ 2` either has a perfect matching or decomposes
+    into two disjoint odd cliques `K_{2a+1} ⊔ K_{2b+1}` (`EvenAlphaTwo.lean`), yielding Sumner's
+    theorem for `α ≤ 2` (`exists_pm_of_connected_even_alpha_le_two`). Consequently, with **no
+    minimum-degree hypothesis**, every even-order graph `G` with `Δ(G) ≤ 2k` (`k ≥ 1`),
+    `α(G) ≤ 2`, and no `4`-vertex induced `K_3 ⊔ K_1` whose triangle vertices all have degree
+    `2k` satisfies `K(G) ≤ k` (including all even-order co-bipartite graphs without max-degree
+    `K_3 ⊔ K_1`). Moreover, for every `k ≥ 3`, every disconnected graph (even or odd order) with
+    `α(G) ≤ 2` and `Δ(G) ≤ 2k` satisfies `K(G) ≤ k`, sharp at `k = 1` (`K_3 ⊔ K_3`) and `k = 2`
+    (`K_5 ⊔ K_5`).
 24. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
@@ -443,7 +454,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (33 modules, 21,668 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (34 modules, 22,575 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -478,6 +489,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 29 | `HighDegSharp` | `HighDegSharp.graphThreshold_sharpGraph`, `exists_connected_oddCycle_maxDeg_graphThreshold_eq`, `exists_connected_even_oddCycle_maxDeg_graphThreshold_eq`, `exists_connected_three_maxDeg_graphThreshold_eq`, `exists_connected_even_three_maxDeg_graphThreshold_eq`, `exists_connected_triangleFree_maxDegSubgraph_graphThreshold_eq` |
 | Theorem 30 | `OddTripartiteThree` | `graphThreshold_completeTripartite_three`, `graphThreshold_completeMultipartite_three`, `four_le_graphThreshold_completeTripartite_of_ge_three`, `graphThreshold_completeTripartite_eq_four` |
 | Theorem 31 | `EvenBipartiteJoin` | `graphBound_of_even_bipartite_join`, `graphThreshold_le_of_even_bipartite_join`, `graphThreshold_le_of_even_two_bipartite_join`, `graphThreshold_joinGraph_le_of_even_bipartite`, `graphThreshold_le_of_even_four_coloring_cross_complete` |
+| Theorem 32 | `EvenAlphaTwo` | `even_alpha_le_two_dichotomy`, `exists_pm_of_connected_even_alpha_le_two`, `graphBound_of_even_alpha_le_two_no_maxDeg_claw`, `graphThreshold_le_of_even_alpha_le_two_no_maxDeg_claw`, `graphThreshold_le_of_even_coBipartite_no_maxDeg_claw`, `graphThreshold_le_of_disconnected_alpha_le_two` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -2064,6 +2076,63 @@ Lean: `RoommatesGraph/EvenBipartiteJoin.lean`
 `Roommates.graphThreshold_le_of_even_two_bipartite_join`,
 `Roommates.graphThreshold_joinGraph_le_of_even_bipartite`,
 `Roommates.graphThreshold_le_of_even_four_coloring_cross_complete`).
+
+---
+
+## 30. Theorem 32: `α(G) ≤ 2` elementary Sumner dichotomy and co-bipartite / disconnected bounds [LEAN + HAND]
+
+Whereas Theorems 18, 20, 26, and 28 required strong minimum-degree lower bounds
+(`|V| − 3`, `|V| − 4`, `|V| − 5`), Theorem 32 replaces minimum degree entirely by bounded
+independence number `α(G) ≤ 2` (equivalently, triangle-free complement `G^c`), using a
+self-contained augmenting-path proof without Tutte's theorem.
+
+**Theorem 32 (`EvenAlphaTwo.lean`).**
+1. *(Elementary Sumner dichotomy for `α ≤ 2`.)* Every even-order subset `S ⊆ V(G)` with
+   `α(G[S]) ≤ 2` either admits a perfect matching in `G[S]` or partitions into two disjoint odd
+   cliques `A ⊔ B` with no edges between `A` and `B` (`even_alpha_le_two_dichotomy`). In
+   particular, every connected even-order graph with `α(G) ≤ 2` has a perfect matching
+   (`exists_pm_of_connected_even_alpha_le_two`).
+2. *(Even-order `α(G) ≤ 2` without max-degree `K_3 ⊔ K_1`.)* Let `G` be an even-order graph with
+   `Δ(G) ≤ 2k` (`k ≥ 1`), `α(G) ≤ 2`, and no `4`-vertex induced `K_3 ⊔ K_1` whose three triangle
+   vertices all have degree `2k`. Then `K(G) ≤ k`
+   (`graphBound_of_even_alpha_le_two_no_maxDeg_claw`,
+   `graphThreshold_le_of_even_alpha_le_two_no_maxDeg_claw`). In particular, this holds for all
+   even-order co-bipartite graphs without max-degree `K_3 ⊔ K_1`
+   (`graphThreshold_le_of_even_coBipartite_no_maxDeg_claw`).
+3. *(Disconnected `α(G) ≤ 2` for `k ≥ 3`.)* For every `k ≥ 3`, every disconnected graph `G` (even
+   or odd order) with `α(G) ≤ 2` and `Δ(G) ≤ 2k` satisfies `K(G) ≤ k`
+   (`graphThreshold_le_of_disconnected_alpha_le_two`). This is sharp at `k = 1` (`K_3 ⊔ K_3`,
+   `K = 2`) and `k = 2` (`K_5 ⊔ K_5`, `K = 3`).
+
+*Proof.*
+For (1), take a maximum acceptable matching `ν` of `G[S]` leaving an even independent set `W`. If
+`W ≠ ∅`, then `α(G[S]) ≤ 2` forces `W = {u, v}` with `uv ∉ E(G)`. Every matched vertex is adjacent
+to `u` or `v`, and no matched pair `(x, ν(x))` can have `u ~ x` and `v ~ ν(x)` (which would give a
+length-3 augmenting path `u − x − ν(x) − v`). Setting `A = {u} ∪ (N(u) ∩ M)` and
+`B = {v} ∪ (N(v) ∩ M)` partitions `S` into two odd sets. Any edge `ab` between `A \ {u}` and
+`B \ {v}` would produce a length-5 augmenting path `u − ν(a) − a − b − ν(b) − v`, contradicting
+maximality of `ν`; thus `E(A, B) = ∅`. Applying `α(G[S]) ≤ 2` with `v ∈ B` (resp. `u ∈ A`) forces
+both `A` and `B` to be cliques.
+
+For (2), take a maximal mutual-top-`k` matching `μ₀` leaving even `U` and apply (1) to `G[U]`. If
+`G[U]` has a perfect matching `ν`, then `μ₀ ∪ ν` is `k`-stable. Otherwise `G[U] = A ⊔ B` is two
+disjoint odd cliques. If `|A| = 1`, its sole vertex is isolated in `G[U]`; if `|A| ≥ 3`, pick any
+`b₀ ∈ B`: since `G` has no degree-`2k` `K_3 ⊔ K_1`, at most two vertices of `A` have degree `2k`,
+so some `a* ∈ A` has degree `< 2k` and the even clique `A \ {a*}` has a perfect matching `ν_A`.
+Matching `B` symmetrically and combining `ν = ν_A ∪ ν_B` covers every non-isolated degree-`2k`
+vertex of `G[U]`, so `μ₀ ∪ ν` is `k`-stable.
+
+For (3), a disconnected `α(G) ≤ 2` graph with `Δ(G) ≤ 2k` partitions into two cliques of orders
+`≤ 2k + 1` with no cross edges, embedding into `K_{2k+1} ⊔ K_{2k+1}`; for `k ≥ 3`,
+`K(K_{2k+1}) = k`, so `GraphBound.disjointUnion` and `GraphBound.of_injective` give `K(G) ≤ k`. ∎
+
+Lean: `RoommatesGraph/EvenAlphaTwo.lean`
+(`Roommates.even_alpha_le_two_dichotomy`,
+`Roommates.exists_pm_of_connected_even_alpha_le_two`,
+`Roommates.graphBound_of_even_alpha_le_two_no_maxDeg_claw`,
+`Roommates.graphThreshold_le_of_even_alpha_le_two_no_maxDeg_claw`,
+`Roommates.graphThreshold_le_of_even_coBipartite_no_maxDeg_claw`,
+`Roommates.graphThreshold_le_of_disconnected_alpha_le_two`).
 
 
 

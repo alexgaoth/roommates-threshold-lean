@@ -299,6 +299,19 @@ Also proved in Lean:
   other: `graphThreshold_le_of_even_two_bipartite_join`,
   `graphThreshold_joinGraph_le_of_even_bipartite`,
   `graphThreshold_le_of_even_four_coloring_cross_complete`).
+- **Independence number `α(G) ≤ 2` and co-bipartite bounds (no minimum-degree hypothesis).** In
+  `RoommatesGraph/EvenAlphaTwo.lean` (Theorem 32): a self-contained augmenting-path proof (without
+  Tutte's theorem) proves that every even-order induced subgraph with `α(G[S]) ≤ 2` either has a
+  perfect matching or decomposes into two disjoint odd cliques `K_{2a+1} ⊔ K_{2b+1}`
+  (`even_alpha_le_two_dichotomy`), yielding Sumner's theorem for `α ≤ 2`
+  (`exists_pm_of_connected_even_alpha_le_two`). Consequently, every even-order graph `G` with
+  `Δ(G) ≤ 2k` (`k ≥ 1`), `α(G) ≤ 2`, and no `4`-vertex induced `K_3 ⊔ K_1` whose triangle vertices
+  all have degree `2k` satisfies `K(G) ≤ k` (`graphBound_of_even_alpha_le_two_no_maxDeg_claw`,
+  `graphThreshold_le_of_even_alpha_le_two_no_maxDeg_claw`), including all even-order co-bipartite
+  graphs without max-degree `K_3 ⊔ K_1` (`graphThreshold_le_of_even_coBipartite_no_maxDeg_claw`).
+  Moreover, for every `k ≥ 3`, every disconnected graph (even or odd order) with `α(G) ≤ 2` and
+  `Δ(G) ≤ 2k` satisfies `K(G) ≤ k` (`graphThreshold_le_of_disconnected_alpha_le_two`), sharp at
+  `k = 1` (`K_3 ⊔ K_3`) and `k = 2` (`K_5 ⊔ K_5`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -315,7 +328,7 @@ their mates gives a contradiction ([GRAPHS.md](GRAPHS.md), Lemma O and Section 4
 | The bound is attained for `Δ ≤ 5` | complete graphs (Fanelli and Moscardelli, Section 5; in Lean: yingchen066); odd cycles for `Δ = 2` (Chen) | follows from `Tight.no_stable` |
 | The bound is attained for every `Δ ≥ 6`; `6k − 3` minimality for Lemma O (`R = ∅`); multi-trap obstruction, explicit `2k`-regular `6k − 9` family (`k ≥ 4`, `f(4) ≤ 15`), & exact `6k − 9` minimality for Theorem 22 (`TrapObstructionMin.lean`) | no earlier public result found | **new** |
 | Monotonicity for subgraphs | for complete graphs only: yingchen066, samuelburbulla, pull request 8616 | **new** for general graphs |
-| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds, even-order complete multipartite (`Δ ≤ 2k ⇒ K(G) ≤ k`, exact `K(K_{2m,2m,2m}) = 2m`), even-order joins of arbitrary bipartite graphs (`EvenBipartiteJoin.lean`, incl. `joinGraph` & `4`-colorable cross-complete graphs), & exact odd tripartite `K(K_{3,3,3}) = 4` + `K(K_{a,b,c}) = 4` family (`OddTripartiteThree.lean`); `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; even-order `|V| − 3 ≤ d(v) ≤ 2k ⇒ K(G) ≤ k` (incl. `2`-factor complements, sharp at `K_3 ⊔ K_3`); even-order `|V| − 4 ≤ d(v) ≤ 2k` `K_3 ⊔ K_1 / K_3 ⊔ K_3` dichotomy, claw-free complement bound (incl. `2k`-regular `2k + 4`-vertex claw-free cubic complements), `K_3 ⊔ K_1` cyclic-3-party & no-cross-`M_k` structure (`EvenDense4Struct.lean`), & max-degree obstruction / isolated-claw bounds (`EvenDense4MaxDeg.lean`); bipartite-extension lemmas, large-independent-set vertex cover bound, & even-order `|V| − 5 ≤ d(v) ≤ 2k` bound without max-degree `K_3 ⊔ K_1` (`EvenDense5.lean`); independent high-degree set `{v : d(v) ≥ 2k}` & asymmetric bipartite high-degree / bipartite max-degree / asymmetric complete multipartite bounds (`HighDegBipartite.lean`) ⇒ `K(G) ≤ k`, with exact sharpness via `2k`-vertex blocker gadgets (`HighDegSharp.lean`: `G[{d = 2k}] ≅ C_{2m+1}`, `|{d = 2k}| = 3`, triangle-free `G[{d = 2k}]`, even-order for `k ≥ 2`, all `K = k + 1`); factor-critical cube-and-conquer soundness; near-perfect shielding & forced blocker; `|U| = 3` pad-to-party constraint, `Q`-propagation, `Q`-reachability zones (`|R_u ∪ S_u| ≤ k − 1`, `Q`-degree `≤ k − 2`), & master order bound `6k − 3 ≤ |V| + 2|R| + |Q|`; even-order `|U| ≥ 4`; odd dense unmatched-set bijection & bounds; `(n = 11, Δ ≤ 8)` and `94/94` `8`-regular `12`-vertex settlements (`certify_n11.py`, `certify_n12_reg8.py`) | no earlier public result found | **new** |
+| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds, even-order complete multipartite (`Δ ≤ 2k ⇒ K(G) ≤ k`, exact `K(K_{2m,2m,2m}) = 2m`), even-order joins of arbitrary bipartite graphs (`EvenBipartiteJoin.lean`, incl. `joinGraph` & `4`-colorable cross-complete graphs), & exact odd tripartite `K(K_{3,3,3}) = 4` + `K(K_{a,b,c}) = 4` family (`OddTripartiteThree.lean`); `α(G) ≤ 2` elementary Sumner dichotomy, even-order `α(G) ≤ 2` & co-bipartite bounds without max-degree `K_3 ⊔ K_1` (no minimum-degree hypothesis), & disconnected `α(G) ≤ 2` bound for `k ≥ 3` (`EvenAlphaTwo.lean`); `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; even-order `|V| − 3 ≤ d(v) ≤ 2k ⇒ K(G) ≤ k` (incl. `2`-factor complements, sharp at `K_3 ⊔ K_3`); even-order `|V| − 4 ≤ d(v) ≤ 2k` `K_3 ⊔ K_1 / K_3 ⊔ K_3` dichotomy, claw-free complement bound (incl. `2k`-regular `2k + 4`-vertex claw-free cubic complements), `K_3 ⊔ K_1` cyclic-3-party & no-cross-`M_k` structure (`EvenDense4Struct.lean`), & max-degree obstruction / isolated-claw bounds (`EvenDense4MaxDeg.lean`); bipartite-extension lemmas, large-independent-set vertex cover bound, & even-order `|V| − 5 ≤ d(v) ≤ 2k` bound without max-degree `K_3 ⊔ K_1` (`EvenDense5.lean`); independent high-degree set `{v : d(v) ≥ 2k}` & asymmetric bipartite high-degree / bipartite max-degree / asymmetric complete multipartite bounds (`HighDegBipartite.lean`) ⇒ `K(G) ≤ k`, with exact sharpness via `2k`-vertex blocker gadgets (`HighDegSharp.lean`: `G[{d = 2k}] ≅ C_{2m+1}`, `|{d = 2k}| = 3`, triangle-free `G[{d = 2k}]`, even-order for `k ≥ 2`, all `K = k + 1`); factor-critical cube-and-conquer soundness; near-perfect shielding & forced blocker; `|U| = 3` pad-to-party constraint, `Q`-propagation, `Q`-reachability zones (`|R_u ∪ S_u| ≤ k − 1`, `Q`-degree `≤ k − 2`), & master order bound `6k − 3 ≤ |V| + 2|R| + |Q|`; even-order `|U| ≥ 4`; odd dense unmatched-set bijection & bounds; `(n = 11, Δ ≤ 8)` and `94/94` `8`-regular `12`-vertex settlements (`certify_n11.py`, `certify_n12_reg8.py`) | no earlier public result found | **new** |
 
 What Part 2 does not add:
 
@@ -377,10 +390,11 @@ exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail par
 `"factor-critical"`, `"independent set"`, `"2k+3"`, `"2-factor"`, `"near-perfect"`, `"unmatched"`,
 `"complete tripartite"`, `"complete multipartite"`, `"claw-free"`, `"isolated claw"`,
 `"6k - 3"`, `"6k - 9"`, `8`-regular `12`-vertex and `15`-vertex results, multi-trap obstructions,
-and `"almost stable"` on graph classes); last run on 2026-12-01 at 16:06 UTC (covering
-Theorems 4–31, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`, `EvenDense4MaxDeg.lean`,
+and `"almost stable"` on graph classes); last run on 2026-12-01 at 16:24 UTC (covering
+Theorems 4–32, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`, `EvenDense4MaxDeg.lean`,
 `HighDegBipartite.lean`, `EvenDense5.lean`, `HighDegSharp.lean`, `OddTripartiteThree.lean`,
-`EvenBipartiteJoin.lean`, and the `94/94` `8`-regular `12`-vertex settlement). Found: forests and
+`EvenBipartiteJoin.lean`, `EvenAlphaTwo.lean`, and the `94/94` `8`-regular `12`-vertex
+settlement). Found: forests and
 even cycles (`K = 1`), odd cycles (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley,
 Abeledo–Isaak), and monotonicity for complete graphs; unrelated `"almost stable"`, coalition-size
 `"k-stable"` (ACM TEAC 2025), and vertex-cover roommates papers study different stability notions
@@ -391,7 +405,7 @@ monotonicity for general graphs, on Theorems 4–30 (`ObstructionMin.lean`, `Ver
 `OddDenseBound.lean`, `EvenMultipartite.lean`, `EvenDense4.lean`, `Tri3QBound.lean`,
 `TrapObstruction.lean`, `SmallTight.lean`, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`,
 `EvenDense4MaxDeg.lean`, `HighDegBipartite.lean`, `EvenDense5.lean`, `HighDegSharp.lean`,
-`OddTripartiteThree.lean`, `EvenBipartiteJoin.lean`), on the `(n = 11, Δ ≤ 8)` settlement, or on
+`OddTripartiteThree.lean`, `EvenBipartiteJoin.lean`, `EvenAlphaTwo.lean`), on the `(n = 11, Δ ≤ 8)` settlement, or on
 the `8`-regular `12`-vertex settlement. If you know earlier work, please open an issue.
 
 ## Check it
@@ -665,6 +679,14 @@ theorem graphThreshold_le_of_even_bipartite_join ...
 theorem graphThreshold_le_of_even_two_bipartite_join ...
 theorem graphThreshold_joinGraph_le_of_even_bipartite ...
 theorem graphThreshold_le_of_even_four_coloring_cross_complete ...
+
+-- RoommatesGraph/EvenAlphaTwo.lean (Theorem 32: α(G) ≤ 2 Sumner dichotomy & co-bipartite / disconnected bounds):
+theorem even_alpha_le_two_dichotomy ...
+theorem exists_pm_of_connected_even_alpha_le_two ...
+theorem graphBound_of_even_alpha_le_two_no_maxDeg_claw ...
+theorem graphThreshold_le_of_even_alpha_le_two_no_maxDeg_claw ...
+theorem graphThreshold_le_of_even_coBipartite_no_maxDeg_claw ...
+theorem graphThreshold_le_of_disconnected_alpha_le_two ...
 ```
 
 ## The proof of Part 1 in one page
@@ -708,7 +730,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 33 files and 21,668 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 34 files and 22,575 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
