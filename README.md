@@ -428,12 +428,14 @@ theorem Roommates.Complexity.exists_isKStable_completeProfile_iff (φ : Formula)
 ## Part 4: preference lists with ties (added on 2026-12-01)
 
 The source paper names ties as a direction for further study and fixes no rank for a tied
-partner. Library `Ties/` studies four rank conventions; this model is ours. In Lean (107
+partner. Library `Ties/` studies four rank conventions; this model is ours. In Lean (124
 audited statements): the degree threshold `(Δ + 2) / 2` holds for each convention; the `dense`
 convention never changes a threshold; on complete graphs the other three conventions give
 `(N + 1) / 2`, one more than strict lists for `N ≥ 7`; the `maxRank` convention can raise the
-threshold of a graph by any amount; exact thresholds for the strong version; a reduction from
-weak stability to `k`-stability for each `k ≥ 2`. The answers depend on the convention. No
+threshold of a graph by any amount; the `comp` convention can be above `midRank` and `maxRank`,
+and 2 above strict lists, so the conventions have no fixed order; exact thresholds for the
+strong version; a reduction from weak stability to `k`-stability for each `k ≥ 2`. The answers
+depend on the convention. No
 earlier result found; no person of the field has read it. The statements and the limits are in
 [Ties/README.md](Ties/README.md).
 
