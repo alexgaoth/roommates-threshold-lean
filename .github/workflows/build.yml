@@ -34,3 +34,7 @@ jobs:
               print("unparsed axiom line"); sys.exit(1)
           print(f"Axiom audit PASS: {len(matches)} declarations, standard axioms only.")
           '
+      - name: Axiom audit (complexity)
+        run: |
+          lake env lean Complexity/Audit.lean | tee audit_complexity.out
+          python3 .github/scripts/check_axiom_output.py audit_complexity.out

@@ -1,6 +1,6 @@
 name = "roommates_threshold"
 version = "0.1.0"
-defaultTargets = ["RoommatesEven", "RoommatesGraph"]
+defaultTargets = ["RoommatesEven", "RoommatesGraph", "Complexity"]
 
 [leanOptions]
 autoImplicit = false
@@ -16,3 +16,6 @@ name = "RoommatesEven"
 
 [[lean_lib]]
 name = "RoommatesGraph"
+
+[[lean_lib]]
+name = "Complexity"
