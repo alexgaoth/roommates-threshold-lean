@@ -1545,6 +1545,36 @@ by `∅`, writing `t_r = |T'_r|`, `r_r = |R_r|`, and `db_r = ∑_{a ∈ T'_r} de
 
 Lean: `RoommatesGraph/TrapObstructionMin.lean` (`Roommates.card_ge_of_trap_obstruction`).
 
+## 23. Cyclic-3-party and no-cross-`M_k` structure for `K_3 ⊔ K_1` unmatched sets (Theorem 25)
+
+**Theorem 25 (`K_3 ⊔ K_1` structure and complete even-order `|V| − 4` reduction) [LEAN + HAND].**
+Let `k ≥ 1`, let `G = (V, E)` be a finite simple graph with `Δ(G) ≤ 2k`, and let `p` be a strict
+profile with no `k`-stable matching.
+1. (`no_isKStable_card_unmatched_k3_k1`): If `μ_0` is a maximal `M_k`-matching whose unmatched set
+   is `U = {a, b, c, d}` where `a, b, c` form a triangle and `d` is isolated in `G[U]`, then:
+   - `d_G(a) = d_G(b) = d_G(c) = 2k`;
+   - `{a, b, c}` is a cyclic `3`-party (`rank = 1` forward, `rank = k + 1` backward); and
+   - no edge between `{a, b, c}` and any `μ_0`-matched vertex `y` lies in `M_k(p)`.
+2. (`even_minDeg_sub_four_no_isKStable_reduction`): If `|V|` is even and
+   `|V| − 4 ≤ d_G(v) ≤ 2k` for all `v`, then there exists a maximal `M_k`-matching `μ_0` whose
+   unmatched set `U` is either `K_3 ⊔ K_1` with `{a, b, c}` a cyclic `3`-party of degree-`2k`
+   vertices and no cross-`M_k` edge to `V \ U`, or `K_3 ⊔ K_3`.
+
+*Proof idea.* Since `d` is isolated in `G[U]` and every vertex in `V \ U` is shielded by
+`μ_0 ∈ M_k`, `d` cannot participate in any `k`-blocking pair of `μ_0 ∪ {e}` (`e ⊂ {a, b, c}`).
+Thus matching any one edge of `{a, b, c}` forces the remaining vertex to block inside `{a, b, c}`,
+yielding `d_G(a) = d_G(b) = d_G(c) = 2k` and the cyclic-3-party ranks exactly as in Theorem 9.
+For the no-cross-`M_k` property, suppose `{a, y} ∈ M_k` with `x = μ_0(y)` (`a → b → c → a`).
+Form `μ_1 = (μ_0 \ {x, y}) ∪ {{a, y}, {b, c}}`: every vertex outside `{c, x, d}` is shielded
+(`rank ≤ k`), `c` cannot block with `d` (non-adjacent) or with `x` (`rank_c(x) = 1` contradicts
+`rank_c(a) = 1`), so `{x, d}` must block `μ_1` (in particular `{x, d} ∈ E`). Then
+`μ_2 = μ_1 ∪ {{x, d}}` leaves `{x, d}` matched while preserving all shielding and blocking
+exclusions on `{c, x, d}`, so `μ_2` is `k`-stable, contradiction. Part (2) combines Part (1)
+with Theorem 20(1) (`even_minDeg_sub_four_unmatched_dichotomy`). ∎
+
+Lean: `RoommatesGraph/EvenDense4Struct.lean` (`Roommates.no_isKStable_card_unmatched_k3_k1`,
+`Roommates.even_minDeg_sub_four_no_isKStable_reduction`).
+
 
 
 

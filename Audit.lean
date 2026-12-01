@@ -164,6 +164,8 @@ import RoommatesGraph
 #check @Roommates.exists_regular_card_six_mul_sub_nine
 #check @Roommates.exists_eight_regular_fifteen_threshold_five
 #check @Roommates.card_ge_of_trap_obstruction
+#check @Roommates.no_isKStable_card_unmatched_k3_k1
+#check @Roommates.even_minDeg_sub_four_no_isKStable_reduction
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -293,3 +295,5 @@ import RoommatesGraph
 #print axioms Roommates.exists_regular_card_six_mul_sub_nine
 #print axioms Roommates.exists_eight_regular_fifteen_threshold_five
 #print axioms Roommates.card_ge_of_trap_obstruction
+#print axioms Roommates.no_isKStable_card_unmatched_k3_k1
+#print axioms Roommates.even_minDeg_sub_four_no_isKStable_reduction

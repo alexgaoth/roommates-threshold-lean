@@ -539,6 +539,10 @@ theorem exists_eight_regular_fifteen_threshold_five :
 
 -- RoommatesGraph/TrapObstructionMin.lean (exact 6k − 9 minimality for Theorem 22, k ≥ 4):
 theorem card_ge_of_trap_obstruction ...
+
+-- RoommatesGraph/EvenDense4Struct.lean (K_3 ⊔ K_1 cyclic-3-party & no-cross-M_k structure):
+theorem no_isKStable_card_unmatched_k3_k1 ...
+theorem even_minDeg_sub_four_no_isKStable_reduction ...
 ```
 
 ## The proof of Part 1 in one page

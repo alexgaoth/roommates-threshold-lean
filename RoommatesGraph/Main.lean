@@ -17,6 +17,7 @@ import RoommatesGraph.Tri3QBound
 import RoommatesGraph.TrapObstruction
 import RoommatesGraph.SmallTight
 import RoommatesGraph.TrapObstructionMin
+import RoommatesGraph.EvenDense4Struct
 
 /-!
 # End statements: the degree bound is attained for every maximum degree
