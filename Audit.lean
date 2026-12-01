@@ -197,6 +197,12 @@ import RoommatesGraph
 #check @Roommates.graphThreshold_completeMultipartite_three
 #check @Roommates.four_le_graphThreshold_completeTripartite_of_ge_three
 #check @Roommates.graphThreshold_completeTripartite_eq_four
+#check @Roommates.graphBound_of_core_nonAdj_le_one
+#check @Roommates.graphThreshold_le_of_core_nonAdj_le_one
+#check @Roommates.graphThreshold_le_of_core_clique
+#check @Roommates.graphThreshold_le_of_core_clique_of_three_le
+#check @Roommates.graphThreshold_le_of_split_small_indep_deg
+#check @Roommates.graphThreshold_le_of_split_clique_le_add_one
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -370,3 +376,9 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_le_of_even_alpha_le_two_no_maxDeg_claw
 #print axioms Roommates.graphThreshold_le_of_even_coBipartite_no_maxDeg_claw
 #print axioms Roommates.graphThreshold_le_of_disconnected_alpha_le_two
+#print axioms Roommates.graphBound_of_core_nonAdj_le_one
+#print axioms Roommates.graphThreshold_le_of_core_nonAdj_le_one
+#print axioms Roommates.graphThreshold_le_of_core_clique
+#print axioms Roommates.graphThreshold_le_of_core_clique_of_three_le
+#print axioms Roommates.graphThreshold_le_of_split_small_indep_deg
+#print axioms Roommates.graphThreshold_le_of_split_clique_le_add_one

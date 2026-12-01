@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (34 modules,
-22,575 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (35 modules,
+23,799 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-01 16:24 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-01 19:49 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -202,7 +202,19 @@ New in this text (prior-work novelty checked 2026-12-01 16:24 UTC; see `README.m
     `K_3 ⊔ K_1`). Moreover, for every `k ≥ 3`, every disconnected graph (even or odd order) with
     `α(G) ≤ 2` and `Δ(G) ≤ 2k` satisfies `K(G) ≤ k`, sharp at `k = 1` (`K_3 ⊔ K_3`) and `k = 2`
     (`K_5 ⊔ K_5`).
-26. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+26. **Theorem 33 (Degree-`≥ k` core bounds and split-graph thresholds) [LEAN + HAND].**
+    Using `< k`-immunity (every vertex `w` with `d_G(w) < k` satisfies `rank_w(μ(w)) ≤ k` in every
+    acceptable matching `μ`) together with a lexicographic maximal mutual-top-`k` matching
+    maximizing `(|matched|, |matched ∩ H|)` for the core `H = {v : d_G(v) ≥ k}`, we prove five
+    threshold bounds on graphs of arbitrary order (even or odd) with `Δ(G) ≤ 2k`
+    (`CoreClique.lean`): (a) if `k ≥ 1`, `|H| ≤ 2k`, and every `u ∈ H` has at most one
+    non-neighbor in `H`, then `K(G) ≤ k` (including `H` a clique of size `≤ 2k`); (b) for `k ≥ 3`,
+    if `H` is a clique of any size, then `K(G) ≤ k` (sharp at `k = 1` via `K_3` and `k = 2` via
+    `K_5`); (c) for split graphs `V = C ⊔ I` (`C` clique, `I` independent) with `k ≥ 1`,
+    `|C| ≤ 2k`, and `d_G(y) < k` on `I`, `K(G) ≤ k`; and (d) for split graphs `V = C ⊔ I` with
+    `k ≥ 2` and `|C| ≤ k + 1` (no degree bound on `I`, arbitrary order), `K(G) ≤ k` (sharp on
+    `k ≥ 2` via `K_3` and on `|C| ≤ k + 1` via `K_5`).
+27. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -454,7 +466,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (34 modules, 22,575 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (35 modules, 23,799 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -490,6 +502,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 30 | `OddTripartiteThree` | `graphThreshold_completeTripartite_three`, `graphThreshold_completeMultipartite_three`, `four_le_graphThreshold_completeTripartite_of_ge_three`, `graphThreshold_completeTripartite_eq_four` |
 | Theorem 31 | `EvenBipartiteJoin` | `graphBound_of_even_bipartite_join`, `graphThreshold_le_of_even_bipartite_join`, `graphThreshold_le_of_even_two_bipartite_join`, `graphThreshold_joinGraph_le_of_even_bipartite`, `graphThreshold_le_of_even_four_coloring_cross_complete` |
 | Theorem 32 | `EvenAlphaTwo` | `even_alpha_le_two_dichotomy`, `exists_pm_of_connected_even_alpha_le_two`, `graphBound_of_even_alpha_le_two_no_maxDeg_claw`, `graphThreshold_le_of_even_alpha_le_two_no_maxDeg_claw`, `graphThreshold_le_of_even_coBipartite_no_maxDeg_claw`, `graphThreshold_le_of_disconnected_alpha_le_two` |
+| Theorem 33 | `CoreClique` | `graphBound_of_core_nonAdj_le_one`, `graphThreshold_le_of_core_nonAdj_le_one`, `graphThreshold_le_of_core_clique`, `graphThreshold_le_of_core_clique_of_three_le`, `graphThreshold_le_of_split_small_indep_deg`, `graphThreshold_le_of_split_clique_le_add_one` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -2133,6 +2146,76 @@ Lean: `RoommatesGraph/EvenAlphaTwo.lean`
 `Roommates.graphThreshold_le_of_even_alpha_le_two_no_maxDeg_claw`,
 `Roommates.graphThreshold_le_of_even_coBipartite_no_maxDeg_claw`,
 `Roommates.graphThreshold_le_of_disconnected_alpha_le_two`).
+
+## 31. Theorem 33: degree-`≥ k` core bounds and split-graph thresholds [LEAN + HAND]
+
+Let `H = {v ∈ V(G) : d_G(v) ≥ k}` be the degree-`≥ k` core of `G`. Every vertex `w ∉ H` has
+`d_G(w) < k`, so `rank_w(μ(w)) ≤ d_G(w) + 1 ≤ k` in every acceptable matching `μ`: vertices
+outside `H` can never participate in a `k`-blocking pair, whether matched or single.
+
+**Theorem 33 (`CoreClique.lean`).** Let `G` be a finite simple graph of arbitrary order (even or
+odd) with `Δ(G) ≤ 2k`, and let `H = {v : d_G(v) ≥ k}`.
+
+1. *(Near-clique core.)* If `k ≥ 1`, `|H| ≤ 2k`, and every `u ∈ H` has at most one non-neighbor
+   in `H`, then `K(G) ≤ k` (`graphBound_of_core_nonAdj_le_one`,
+   `graphThreshold_le_of_core_nonAdj_le_one`). In particular, if `H` is a clique of size `≤ 2k`,
+   then `K(G) ≤ k` (`graphThreshold_le_of_core_clique`).
+2. *(Unconditional `k ≥ 3` core-clique bound.)* If `k ≥ 3` and `H` is a clique (of any size),
+   then `K(G) ≤ k` (`graphThreshold_le_of_core_clique_of_three_le`). Sharp at `k = 1` (`K_3`)
+   and `k = 2` (`K_5`).
+3. *(Split graphs with low-degree independent set.)* If `k ≥ 1` and `G` is a split graph
+   `V = C ⊔ I` (`C` a clique of size `≤ 2k`, `I = Cᶜ` an independent set) with `d_G(y) < k` for
+   all `y ∈ I`, then `K(G) ≤ k` (`graphThreshold_le_of_split_small_indep_deg`).
+4. *(Split graphs with clique size `≤ k + 1`.)* If `k ≥ 2` and `G` is a split graph `V = C ⊔ I`
+   with `|C| ≤ k + 1` (no degree bound on `I`, arbitrary order), then `K(G) ≤ k`
+   (`graphThreshold_le_of_split_clique_le_add_one`). Sharp on `k ≥ 2` at `k = 1` (`K_3`,
+   `|C| = 2`) and on `|C| ≤ k + 1` at `k = 2` (`K_5`, `|C| = 4`).
+
+*Proof.*
+For (1), choose a mutual-top-`k` matching `μ_0` maximizing `(|matched(μ_0)|, |matched(μ_0) ∩ H|)`
+lexicographically, and set `S = {x ∈ H : μ_0(x) = x}`. Every vertex outside `S` is either
+`μ_0`-matched (`rank ≤ k`) or outside `H` (`< k`-immune), so any `k`-blocking pair of an
+extension of `μ_0` lies inside `S`.
+- If `|S| ≤ 1`, or `|S| = 2` with no edge, `μ_0` itself is `k`-stable.
+- If `|S| ≥ 2` is even (with an edge when `|S| = 2`), induction on `|S|` yields a perfect
+  matching `ν` of `G[S]`, so `μ_0 ∪ ν` is `k`-stable.
+- If `|S| = 3` and `S` has a non-edge `{a, b}`, the third vertex `c` is adjacent to both `a, b`;
+  matching `c` to whichever of `a, b` it ranks better gives a `k`-stable matching.
+- Otherwise `|S| ≥ 3` is odd and deleting any `u_0 ∈ S` leaves an even set admitting a perfect
+  matching `ν'`. If some `u_0 ∈ S` has `d_G(u_0) < 2k`, leaving `u_0` single gives
+  `rank_{u_0}(u_0) ≤ 2k`, so `μ_0 ∪ ν'` is `k`-stable. If every `u ∈ S` has `d_G(u) = 2k`,
+  `|H \ {u_0}| ≤ 2k − 1 < d_G(u_0)` forces a neighbor `w ∉ H` of `u_0`:
+  - if `w` is `μ_0`-unmatched, matching `(u_0, w)` and `ν'` covers `S`;
+  - if `w` is `μ_0`-matched to `y ∉ H`, deleting `(w, y)` leaves `y` (`< k`-immune) single while
+    matching `(u_0, w)` and `ν'` covers `S`;
+  - if `w` is `μ_0`-matched to `y ∈ H`, then `T = S ∪ {y} ⊆ H` has even size `|S| + 1 ≥ 4` and
+    admits a perfect matching `ν`; deleting `(w, y)` and adding `ν` is `k`-stable because any
+    `k`-blocking pair `(y, j)` with `j ∈ S` would have both ranks `≤ k`, allowing `μ_0` to swap
+    `(w, y)` for `(j, y)` and strictly increase `|matched ∩ H|` at the same matching size.
+
+For (2), if `|H| > 2k`, every `u ∈ H` has `|H| − 1 ≥ 2k = Δ(G)` neighbors inside `H`, so
+`|H| = 2k + 1` and `H` is an isolated `K_{2k+1}` component; since `k ≥ 3`, `K(K_{2k+1}) = k`
+(`graphBound_top`), while every vertex of `Hᶜ` has degree `< k` (so the empty matching is
+`k`-stable on `G[Hᶜ]`), and `GraphBound.disjointUnion` finishes.
+
+For (3), `d_G(y) < k` on `I` implies `H ⊆ C`, so (1) applies directly.
+
+For (4), every `w ∈ I` has `N_G(w) ⊆ C`, hence `d_G(w) ≤ |C| ≤ k + 1 < 2k` (as `k ≥ 2`), so
+every degree-`2k` vertex lies in `C`. Take a maximal mutual-top-`k` matching `μ_0` and set
+`S = {x ∈ C : μ_0(x) = x}`. If `|S|` is even, a perfect matching of the clique `S` covers all
+unmatched degree-`2k` vertices. If `|S|` is odd and some `u_0 ∈ S` has `d_G(u_0) = 2k`: if `u_0`
+has a `μ_0`-unmatched neighbor `w ∈ I`, matching `(u_0, w)` together with a perfect matching of
+`S \ {u_0}` covers `S`; otherwise every neighbor of `u_0` in `I` is `μ_0`-matched into `C \ S`,
+so `2k = d_G(u_0) ≤ (|C| − 1) + (|C| − |S|) ≤ 2k + 1 − |S|`, forcing `S = {u_0}` with no
+`μ_0`-unmatched neighbors of `u_0`, so `μ_0` itself is `k`-stable. ∎
+
+Lean: `RoommatesGraph/CoreClique.lean`
+(`Roommates.graphBound_of_core_nonAdj_le_one`,
+`Roommates.graphThreshold_le_of_core_nonAdj_le_one`,
+`Roommates.graphThreshold_le_of_core_clique`,
+`Roommates.graphThreshold_le_of_core_clique_of_three_le`,
+`Roommates.graphThreshold_le_of_split_small_indep_deg`,
+`Roommates.graphThreshold_le_of_split_clique_le_add_one`).
 
 
 
