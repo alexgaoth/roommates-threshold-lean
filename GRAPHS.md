@@ -163,7 +163,18 @@ New in this text (prior-work novelty checked 2026-12-01 10:15 UTC; see `README.m
     by lowering the minimum-degree threshold from `|V| − 4` to `|V| − 5` and dropping the
     `K_3 ⊔ K_3` hypothesis completely, including the claw-free complement and
     `|V| = 2k + 4, 2k − 1 ≤ d_G(v) ≤ 2k` specializations (`EvenDense5.lean`).
-22. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+22. **Theorem 29 (sharpness of Theorems 11 and 27: odd-cycle maximum-degree subgraphs for all
+    `k ≥ 1` and even-order sharpness for all `k ≥ 2`) [LEAN + HAND].** Using a `2k`-vertex
+    blocker gadget `H_k` (`k ≥ 2`) of maximum degree `2k − 1` whose root can never match its
+    cycle neighbor in any `k`-stable matching, attaching `2k − 2` copies of `H_k` to each vertex
+    of `C_{2m+1}` (with an optional parity leaf for `k ≥ 2`) produces, for every `k ≥ 1` and
+    `m ≥ 1`, a connected graph `G` with `Δ(G) = 2k`, `G[{v : d_G(v) = 2k}] ≅ C_{2m+1}` (and
+    even order `|V(G)|` for every `k ≥ 2`), and `K(G) = k + 1` (`HighDegSharp.lean`). Setting
+    `m = 1` proves Theorem 11 (`|{d = 2k}| ≤ 2 ⇒ K(G) ≤ k`) is sharp at `|{d = 2k}| = 3` for
+    every `k ≥ 1` (and for connected even-order graphs for every `k ≥ 2`); setting `m = 2`
+    proves bipartiteness of `G[{d = 2k}]` in Theorem 27 cannot be relaxed to triangle-freeness
+    for any `k ≥ 1`.
+23. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -1866,6 +1877,78 @@ Lean: `RoommatesGraph/EvenDense5.lean`
 `Roommates.graphBound_of_even_minDeg_sub_five_clawFree`,
 `Roommates.graphThreshold_le_of_even_minDeg_sub_five_clawFree`,
 `Roommates.graphThreshold_le_of_order_twoK_add_four_minDeg_sub_five_no_maxDeg_claw`).
+
+---
+
+## 27. Theorem 29: sharpness of Theorems 11 and 27 for all `k ≥ 1` [LEAN + HAND]
+
+Theorem 11 (`TwoHighDeg.lean`) shows that `Δ(G) ≤ 2k` and `|{v : d_G(v) = 2k}| ≤ 2` imply
+`K(G) ≤ k`. Theorem 27 (`HighDegBipartite.lean`) generalizes this to: if `Δ(G) ≤ 2k` and
+`G[R]` is bipartite on `R = {v : d_G(v) = 2k}`, then `K(G) ≤ k`. Theorem 29 proves that both
+hypotheses are exact for every `k ≥ 1` (and even for connected **even-order** graphs for every
+`k ≥ 2`), and that bipartiteness of `G[R]` cannot be relaxed to triangle-freeness or to any
+forbidden finite family of odd cycles.
+
+**Theorem 29 (`HighDegSharp.lean`).**
+1. *(Odd-cycle sharpness for every `k ≥ 1, m ≥ 1`.)* For every `k ≥ 1` and `m ≥ 1`, there exists
+   a connected graph `G` with `Δ(G) ≤ 2k`, `|{v : d_G(v) = 2k}| = 2m + 1`, induced maximum-degree
+   subgraph `G[{v : d_G(v) = 2k}] ≅ C_{2m+1}`, and `K(G) = k + 1`
+   (`exists_connected_oddCycle_maxDeg_graphThreshold_eq`).
+2. *(Even-order odd-cycle sharpness for every `k ≥ 2, m ≥ 1`.)* For every `k ≥ 2` and `m ≥ 1`,
+   the same holds with `2 ∣ |V(G)|` (`exists_connected_even_oddCycle_maxDeg_graphThreshold_eq`).
+3. *(Exact sharpness of Theorem 11 for every `k ≥ 1` and even order for every `k ≥ 2`.)* Setting
+   `m = 1` gives connected graphs with `Δ(G) ≤ 2k`, `|{v : d_G(v) = 2k}| = 3`, and `K(G) = k + 1`
+   for all `k ≥ 1` (`exists_connected_three_maxDeg_graphThreshold_eq`), and of even order for all
+   `k ≥ 2` (`exists_connected_even_three_maxDeg_graphThreshold_eq`). Note that at `k = 1`, no
+   connected even-order graph with `Δ ≤ 2` has `K > 1` (every connected even graph with `Δ ≤ 2`
+   is a path or even cycle, hence bipartite), so `k ≥ 2` is exact for the even-order statement.
+4. *(Triangle-free `G[R]` does not suffice for any `k ≥ 1`.)* Setting `m = 2` (`G[R] ≅ C_5`) gives
+   connected graphs with `Δ(G) ≤ 2k`, no triangle of degree-`2k` vertices, and `K(G) = k + 1` for
+   every `k ≥ 1` (`exists_connected_triangleFree_maxDegSubgraph_graphThreshold_eq`).
+
+**Proof.** For `k = 1` (`withLeaf = false`), `2k − 2 = 0` so `sharpGraph 1 m false` is simply
+the odd cycle `C_{2m+1}` (`2`-regular, connected, `K(C_{2m+1}) = 2`). For `k ≥ 2`, construct a
+`2k`-vertex blocker gadget `H_k` on `{root} ⊔ {x_0, …, x_{k-2}} ⊔ {y_0, …, y_{k-2}} ⊔ {yLast}`:
+* `root` is adjacent to `core s`, all `x_i`, and all `y_j` (degree `2k − 1`);
+* each `x_i` is adjacent to `root`, all `y_j`, and `yLast` (degree `k + 1 ≤ 2k − 1`);
+* `{y_0, …, y_{k-2}, yLast}` forms a clique `K_k`, with each `y_j` also adjacent to `root` and
+  all `x_i` (degree `2k − 1`), and `yLast` adjacent to all `x_i` and `y_j` (degree `2k − 2`, or
+  `2k − 1` when an optional degree-`1` parity leaf is attached to `yLast` in copy `(0, 0)`).
+
+Attach `2k − 2` disjoint copies of `H_k` to each vertex `core s` (`s ∈ Fin (2m + 1)`) of an odd
+cycle `C_{2m+1}`. Every `core s` has degree `2 + (2k − 2) = 2k`, while every non-core vertex has
+degree `≤ 2k − 1`. Total order is `(2m + 1)(1 + (2k − 2)(2k))` (odd, `27` at `k = 2, m = 1`),
+or `+ 1` (even, `28` at `k = 2, m = 1`) when the parity leaf is attached.
+
+In the profile `sharpProfile`:
+* `root` ranks `x_0, …, x_{k-2}` at `1, …, k − 1`, `y_0, …, y_{k-2}` at `k, …, 2k − 2`, and
+  `core s` last at `2k − 1`.
+* Each `x_i` ranks `root` at `1`, `y_0, …, y_{k-2}` at `2, …, k`, and `yLast` at `k + 1`.
+* Each `y_j` ranks `yLast` at `1`, the other `y_{j'}` at `2, …, k − 1`, `root` at `k`, and
+  `x_0, …, x_{k-2}` at `k + 1, …, 2k − 1`.
+* `yLast` ranks `y_0, …, y_{k-2}` at `1, …, k − 1`, `x_0, …, x_{k-2}` at `k, …, 2k − 2`, and
+  (if present) the parity leaf at `2k − 1`.
+* `core s` ranks `core (s + 1)` at `1`, `k − 1` gadget roots at `2, …, k`, `core (s − 1)` at
+  `k + 1`, and the remaining `k − 1` gadget roots at `k + 2, …, 2k`.
+
+If a `k`-stable matching `μ` matched `root` to `core s`, then `root` would `k`-prefer every `x_i`
+to `core s` (`(i + 1) + k ≤ 2k − 1`), forcing every `x_i` to match at rank `≤ k` (neither single
+nor `yLast` nor `root`), hence into `{y_0, …, y_{k-2}}`. By pigeonhole on `Fin (k − 1)`, every
+`y_j` matches some `x_i` (rank `≥ k + 1`), so `y_0` `k`-prefers `yLast` (rank `1`) to `μ(y_0)`.
+Meanwhile `yLast` cannot match any `x_i` or `y_j`, so `yLast` is single or matched to the parity
+leaf (rank `≥ 2k − 1 ≥ 1 + k`), whence `{y_0, yLast}` `k`-blocks `μ`. Thus `μ` restricts to an
+involution on the odd cycle `C_{2m+1}`, which has a fixed point `core s_0`; then
+`{core s_0, core (s_0 − 1)}` `k`-blocks `μ`. Therefore `¬ GraphBound G k`, and `Δ(G) ≤ 2k` gives
+`K(G) = k + 1`. ∎
+
+Lean: `RoommatesGraph/HighDegSharp.lean`
+(`Roommates.HighDegSharp.graphThreshold_sharpGraph`,
+`Roommates.exists_connected_oddCycle_maxDeg_graphThreshold_eq`,
+`Roommates.exists_connected_even_oddCycle_maxDeg_graphThreshold_eq`,
+`Roommates.exists_connected_three_maxDeg_graphThreshold_eq`,
+`Roommates.exists_connected_even_three_maxDeg_graphThreshold_eq`,
+`Roommates.exists_connected_triangleFree_maxDegSubgraph_graphThreshold_eq`).
+
 
 
 

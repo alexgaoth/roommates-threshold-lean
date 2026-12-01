@@ -267,6 +267,17 @@ Also proved in Lean:
   `|V| = 2k + 4, 2k − 1 ≤ d_G(v) ≤ 2k` corollaries) — strictly generalizing Theorems 20 and 26 by
   lowering the minimum-degree threshold from `|V| − 4` to `|V| − 5` and dropping the `K_3 ⊔ K_3`
   hypothesis completely.
+- **Exact sharpness of Theorems 11 and 27 for every `k ≥ 1` (and even order for `k ≥ 2`).** In
+  `RoommatesGraph/HighDegSharp.lean` (Theorem 29): using a `2k`-vertex blocker gadget `H_k` of
+  maximum degree `2k − 1`, for every `k ≥ 1` and `m ≥ 1` there exists a connected graph `G` with
+  `Δ(G) ≤ 2k`, induced maximum-degree subgraph `G[{v : d_G(v) = 2k}] ≅ C_{2m+1}`, and
+  `K(G) = k + 1` (`exists_connected_oddCycle_maxDeg_graphThreshold_eq`, and of even order for
+  all `k ≥ 2`, `exists_connected_even_oddCycle_maxDeg_graphThreshold_eq`). In particular, three
+  degree-`2k` vertices already suffice for `K(G) = k + 1` for every `k ≥ 1` (and even-order for
+  `k ≥ 2`, `exists_connected_three_maxDeg_graphThreshold_eq`,
+  `exists_connected_even_three_maxDeg_graphThreshold_eq`), and bipartiteness of `G[{d = 2k}]`
+  cannot be weakened to triangle-freeness
+  (`exists_connected_triangleFree_maxDegSubgraph_graphThreshold_eq`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -283,7 +294,7 @@ their mates gives a contradiction ([GRAPHS.md](GRAPHS.md), Lemma O and Section 4
 | The bound is attained for `Δ ≤ 5` | complete graphs (Fanelli and Moscardelli, Section 5; in Lean: yingchen066); odd cycles for `Δ = 2` (Chen) | follows from `Tight.no_stable` |
 | The bound is attained for every `Δ ≥ 6`; `6k − 3` minimality for Lemma O (`R = ∅`); multi-trap obstruction, explicit `2k`-regular `6k − 9` family (`k ≥ 4`, `f(4) ≤ 15`), & exact `6k − 9` minimality for Theorem 22 (`TrapObstructionMin.lean`) | no earlier public result found | **new** |
 | Monotonicity for subgraphs | for complete graphs only: yingchen066, samuelburbulla, pull request 8616 | **new** for general graphs |
-| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds & even-order complete multipartite (`Δ ≤ 2k ⇒ K(G) ≤ k`, exact `K(K_{2m,2m,2m}) = 2m`); `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; even-order `|V| − 3 ≤ d(v) ≤ 2k ⇒ K(G) ≤ k` (incl. `2`-factor complements, sharp at `K_3 ⊔ K_3`); even-order `|V| − 4 ≤ d(v) ≤ 2k` `K_3 ⊔ K_1 / K_3 ⊔ K_3` dichotomy, claw-free complement bound (incl. `2k`-regular `2k + 4`-vertex claw-free cubic complements), `K_3 ⊔ K_1` cyclic-3-party & no-cross-`M_k` structure (`EvenDense4Struct.lean`), & max-degree obstruction / isolated-claw bounds (`EvenDense4MaxDeg.lean`); bipartite-extension lemmas, large-independent-set vertex cover bound, & even-order `|V| − 5 ≤ d(v) ≤ 2k` bound without max-degree `K_3 ⊔ K_1` (`EvenDense5.lean`); independent high-degree set `{v : d(v) ≥ 2k}` & asymmetric bipartite high-degree / bipartite max-degree / asymmetric complete multipartite bounds (`HighDegBipartite.lean`) ⇒ `K(G) ≤ k`; factor-critical cube-and-conquer soundness; near-perfect shielding & forced blocker; `|U| = 3` pad-to-party constraint, `Q`-propagation, `Q`-reachability zones (`|R_u ∪ S_u| ≤ k − 1`, `Q`-degree `≤ k − 2`), & master order bound `6k − 3 ≤ |V| + 2|R| + |Q|`; even-order `|U| ≥ 4`; odd dense unmatched-set bijection & bounds; `(n = 11, Δ ≤ 8)` and `94/94` `8`-regular `12`-vertex settlements (`certify_n11.py`, `certify_n12_reg8.py`) | no earlier public result found | **new** |
+| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`; multipartite bounds & even-order complete multipartite (`Δ ≤ 2k ⇒ K(G) ≤ k`, exact `K(K_{2m,2m,2m}) = 2m`); `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; even-order `|V| − 3 ≤ d(v) ≤ 2k ⇒ K(G) ≤ k` (incl. `2`-factor complements, sharp at `K_3 ⊔ K_3`); even-order `|V| − 4 ≤ d(v) ≤ 2k` `K_3 ⊔ K_1 / K_3 ⊔ K_3` dichotomy, claw-free complement bound (incl. `2k`-regular `2k + 4`-vertex claw-free cubic complements), `K_3 ⊔ K_1` cyclic-3-party & no-cross-`M_k` structure (`EvenDense4Struct.lean`), & max-degree obstruction / isolated-claw bounds (`EvenDense4MaxDeg.lean`); bipartite-extension lemmas, large-independent-set vertex cover bound, & even-order `|V| − 5 ≤ d(v) ≤ 2k` bound without max-degree `K_3 ⊔ K_1` (`EvenDense5.lean`); independent high-degree set `{v : d(v) ≥ 2k}` & asymmetric bipartite high-degree / bipartite max-degree / asymmetric complete multipartite bounds (`HighDegBipartite.lean`) ⇒ `K(G) ≤ k`, with exact sharpness via `2k`-vertex blocker gadgets (`HighDegSharp.lean`: `G[{d = 2k}] ≅ C_{2m+1}`, `|{d = 2k}| = 3`, triangle-free `G[{d = 2k}]`, even-order for `k ≥ 2`, all `K = k + 1`); factor-critical cube-and-conquer soundness; near-perfect shielding & forced blocker; `|U| = 3` pad-to-party constraint, `Q`-propagation, `Q`-reachability zones (`|R_u ∪ S_u| ≤ k − 1`, `Q`-degree `≤ k − 2`), & master order bound `6k − 3 ≤ |V| + 2|R| + |Q|`; even-order `|U| ≥ 4`; odd dense unmatched-set bijection & bounds; `(n = 11, Δ ≤ 8)` and `94/94` `8`-regular `12`-vertex settlements (`certify_n11.py`, `certify_n12_reg8.py`) | no earlier public result found | **new** |
 
 What Part 2 does not add:
 
@@ -610,6 +621,14 @@ theorem graphThreshold_le_of_even_minDeg_sub_five_no_maxDeg_claw ...
 theorem graphBound_of_even_minDeg_sub_five_clawFree ...
 theorem graphThreshold_le_of_even_minDeg_sub_five_clawFree ...
 theorem graphThreshold_le_of_order_twoK_add_four_minDeg_sub_five_no_maxDeg_claw ...
+
+-- RoommatesGraph/HighDegSharp.lean (Theorem 29: sharpness of Theorems 11 and 27 for all k ≥ 1):
+theorem HighDegSharp.graphThreshold_sharpGraph ...
+theorem exists_connected_oddCycle_maxDeg_graphThreshold_eq ...
+theorem exists_connected_even_oddCycle_maxDeg_graphThreshold_eq ...
+theorem exists_connected_three_maxDeg_graphThreshold_eq ...
+theorem exists_connected_even_three_maxDeg_graphThreshold_eq ...
+theorem exists_connected_triangleFree_maxDegSubgraph_graphThreshold_eq ...
 ```
 
 ## The proof of Part 1 in one page
