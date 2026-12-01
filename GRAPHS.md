@@ -174,7 +174,16 @@ New in this text (prior-work novelty checked 2026-12-01 10:15 UTC; see `README.m
     every `k ≥ 1` (and for connected even-order graphs for every `k ≥ 2`); setting `m = 2`
     proves bipartiteness of `G[{d = 2k}]` in Theorem 27 cannot be relaxed to triangle-freeness
     for any `k ≥ 1`.
-23. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+23. **Theorem 30 (`K(K_{3,3,3}) = 4` and exact complete tripartite threshold family) [LEAN + HAND].**
+    An explicit `3`-fold cyclically symmetric preference profile on `completeTripartite 3`
+    (`Fin 3 × Fin 3`) admits no `3`-stable matching via a short three-case domino refutation
+    (`OddTripartiteThree.lean`), proving `K(K_{3,3,3}) = 4` in pure Lean (resolving the exact
+    odd-parity contrast to Theorem 14's `K(K_{2m,2m,2m}) = 2m` and sharpness of Theorem 27's
+    `K(K_{2,3,4}) ≤ 3`, `K(K_{1,3,5}) ≤ 3`). Combined with subgraph monotonicity and Theorem 27,
+    every `K_{a,b,c}` with `a, b, c ≥ 3` satisfies `K(K_{a,b,c}) ≥ 4`, and whenever `a + c ≤ 8`
+    and `a + b < 8` (covering `K_{3,3,4}`, `K_{3,3,5}`, `K_{3,4,4}`, `K_{3,4,5}`),
+    `K(K_{a,b,c}) = 4`.
+24. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -1948,6 +1957,59 @@ Lean: `RoommatesGraph/HighDegSharp.lean`
 `Roommates.exists_connected_three_maxDeg_graphThreshold_eq`,
 `Roommates.exists_connected_even_three_maxDeg_graphThreshold_eq`,
 `Roommates.exists_connected_triangleFree_maxDegSubgraph_graphThreshold_eq`).
+
+---
+
+## 28. Theorem 30: exact threshold `K(K_{3,3,3}) = 4` and complete tripartite sharpness [LEAN + HAND]
+
+Theorem 14 (`EvenMultipartite.lean`) proved `K(K_{2m,2m,2m}) = 2m` for all even `2m ≥ 2`, while
+Theorem 27 (`HighDegBipartite.lean`) proved `K(K_{a,b,c}) ≤ k` whenever `a + c ≤ 2k` and
+`a + b < 2k` (covering `K_{2,3,4}` and `K_{1,3,5}` at `k = 3`). Previously `K(K_{3,3,3}) = 4`
+rested on a computed SAT witness (`tools/data/r9_witnesses.txt`). Theorem 30 establishes
+`K(K_{3,3,3}) = 4` in pure Lean via an explicit `3`-fold cyclically symmetric profile and a short
+domino refutation, upgrading `K(K_{3,3,3}) = 4` from COMPUTED to LEAN + HAND and determining exact
+thresholds for an additional family of complete tripartite graphs.
+
+**Theorem 30 (`OddTripartiteThree.lean`).**
+1. `K(K_{3,3,3}) = 4` (`graphThreshold_completeTripartite_three` and
+   `graphThreshold_completeMultipartite_three`).
+2. For all `a, b, c ≥ 3`, `K(K_{a,b,c}) ≥ 4`
+   (`four_le_graphThreshold_completeTripartite_of_ge_three`).
+3. For all `a, b, c ≥ 3` with `a + c ≤ 8` and `a + b < 8` (covering `K_{3,3,4}`, `K_{3,3,5}`,
+   `K_{3,4,4}`, `K_{3,4,5}`), `K(K_{a,b,c}) = 4` (`graphThreshold_completeTripartite_eq_four`).
+
+**Proof.** On `completeTripartite 3` (`Fin 3 × Fin 3`), label part `s ∈ Fin 3` by
+`p s = (s, 0)`, `x (s + 2) = (s, 1)`, `y (s + 1) = (s, 2)` (so `x s ∈ A_{s+1}`, `y s ∈ A_{s+2}`
+are mates) and define the `3`-fold shift-invariant preference lists:
+* `p s`: `[p (s+1), x s, x (s+1), p (s+2), y (s+2), y s]`,
+* `x s`: `[y s, y (s+1), x (s+2), p s, x (s+1), p (s+2)]`,
+* `y s`: `[x s, y (s+1), p s, x (s+2), y (s+2), p (s+1)]`.
+
+Suppose `μ` is `3`-stable. Because `|V| = 9` is odd, `μ` has a fixed point; conjugating by the
+cyclic shift `(r, j) ↦ (r + 1, j)` (which preserves `G` and `rank`), we may assume the fixed
+point is `p 0`, `x 0`, or `y 0`:
+* **If `μ(p 0) = p 0`:** `{p 0, p 2}` forces `μ(p 2) ∈ {x 2, x 0}`.
+  - If `μ(p 2) = x 2`, then `{x 2, y 2}` forces `μ(y 2) = y 0`, `{x 0, y 0}` forces
+    `μ(x 0) = y 1`, and `{x 1, y 1}` forces `μ(x 1) ∈ {y 1, y 2, x 0}`, all unavailable.
+  - If `μ(p 2) = x 0`, then `{x 0, y 0}` forces `μ(y 0) = y 1`, `{x 1, y 1}` forces
+    `μ(x 1) = y 2`, and `{x 2, y 2}` forces `μ(x 2) ∈ {y 2, y 0, x 1}`, all unavailable.
+* **If `μ(x 0) = x 0`:** `{x 0, y 0}` forces `μ(y 0) ∈ {y 1, p 0}`. If `μ(y 0) = p 0`, then
+  `{x 0, p 0}` `3`-blocks `μ`; if `μ(y 0) = y 1`, the same chain forces `μ(x 1) = y 2`,
+  contradicting `x 2`.
+* **If `μ(y 0) = y 0`:** `{x 0, y 0}` forces `μ(x 0) ∈ {y 1, x 2}`. If `μ(x 0) = x 2`, then
+  `{y 0, x 2}` `3`-blocks `μ`; if `μ(x 0) = y 1`, `{x 1, y 1}` forces `μ(x 1) = y 2`,
+  contradicting `x 2`.
+
+Thus `¬ GraphBound (completeTripartite 3) 3`; since `Δ = 6`, `K(K_{3,3,3}) = 4`. Parts (2) and
+(3) follow from `GraphBound.of_injective` (`K_{3,3,3} ↪ K_{a,b,c}`) and Theorem 27
+(`graphThreshold_completeTripartite_le_of_sum_le`). ∎
+
+Lean: `RoommatesGraph/OddTripartiteThree.lean`
+(`Roommates.graphThreshold_completeTripartite_three`,
+`Roommates.graphThreshold_completeMultipartite_three`,
+`Roommates.four_le_graphThreshold_completeTripartite_of_ge_three`,
+`Roommates.graphThreshold_completeTripartite_eq_four`).
+
 
 
 

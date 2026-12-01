@@ -193,6 +193,10 @@ import RoommatesGraph
 #check @Roommates.exists_connected_three_maxDeg_graphThreshold_eq
 #check @Roommates.exists_connected_even_three_maxDeg_graphThreshold_eq
 #check @Roommates.exists_connected_triangleFree_maxDegSubgraph_graphThreshold_eq
+#check @Roommates.graphThreshold_completeTripartite_three
+#check @Roommates.graphThreshold_completeMultipartite_three
+#check @Roommates.four_le_graphThreshold_completeTripartite_of_ge_three
+#check @Roommates.graphThreshold_completeTripartite_eq_four
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -351,3 +355,7 @@ import RoommatesGraph
 #print axioms Roommates.exists_connected_three_maxDeg_graphThreshold_eq
 #print axioms Roommates.exists_connected_even_three_maxDeg_graphThreshold_eq
 #print axioms Roommates.exists_connected_triangleFree_maxDegSubgraph_graphThreshold_eq
+#print axioms Roommates.graphThreshold_completeTripartite_three
+#print axioms Roommates.graphThreshold_completeMultipartite_three
+#print axioms Roommates.four_le_graphThreshold_completeTripartite_of_ge_three
+#print axioms Roommates.graphThreshold_completeTripartite_eq_four
