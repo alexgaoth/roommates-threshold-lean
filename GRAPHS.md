@@ -1455,11 +1455,14 @@ Condition (3) forces every `E1`-edge to have exactly one endpoint in `Good`, yie
 balance identity `|SD| + |D0| + |E0| + |Both| = |Active|`, where
 `Active = {r ∈ Fin 3 : μ(b_r) ∈ R_r}` and `Both = {x ∈ D : x ∈ Good ∧ mate(x) ∈ Good}`.
 On the other hand, for each active `r ∈ Active`, trap closure (5) and trap blocking (4) force at
-least one displaced vertex in `A_r = T_r ∪ mate(T_r)` to fall into `Both ∪ E0 ∪ D0` (via
-`1 ≤ |A_r ∩ Both| + |A_r ∩ E0| + |A_r ∩ D0|`). Since the sets `A_r` are pairwise disjoint by (1),
-summing over `Active` cancels `|Active|` against `|Both| + |E0| + |D0|`, forcing `SD = ∅`,
-`Both = ∅` (on the inactive part and in fact globally after parity), and `|Active| + |NonR|` even,
-reducing every remaining case via (6) to a `k`-blocking edge inside `{b_0, b_1, b_2}`. ∎
+least one displaced vertex in `A_r = D ∩ T_r` to fall into `Both ∪ E0 ∪ D0` (via
+`1 ≤ |A_r ∩ Both| + |A_r ∩ E0| + |A_r ∩ D0|`). Since `T_0, T_1, T_2` are pairwise disjoint and
+disjoint from `mate(T_0 ∪ T_1 ∪ T_2)` by (1), the sets `A_r = D ∩ T_r` are pairwise disjoint and
+disjoint from `mate(A_r)`, so each element of `A_r ∩ Both` contributes two distinct elements to
+`Both` (`2 ∑_{r ∈ Active} |A_r ∩ Both| ≤ |Both|`). Summing over `Active` cancels `|Active|` against
+`|Both| + |E0| + |D0|`, forcing `SD = ∅`, `Both = ∅`, `D0 = ⋃_{r ∈ Active} (A_r ∩ D0) ⊆ ⋃_r T_r`,
+and `|Active| + |NonR|` even, reducing every remaining case via (6) to a `k`-blocking edge inside
+`{b_0, b_1, b_2}`. ∎
 
 Lean: `RoommatesGraph/TrapObstruction.lean` (`Roommates.not_isKStable_of_traps`,
 `Roommates.not_graphBound_of_traps`, `Roommates.graphThreshold_eq_of_traps`).
@@ -1510,6 +1513,37 @@ Lean: `RoommatesGraph/SmallTight.lean` (`Roommates.SmallTight.card_V`,
 `Roommates.SmallTight.degree_eq`, `Roommates.SmallTight.not_graphBound`,
 `Roommates.SmallTight.graphThreshold_eq`, `Roommates.exists_regular_card_six_mul_sub_nine`,
 `Roommates.exists_eight_regular_fifteen_threshold_five`).
+
+## 22. Exact `6k − 9` minimality of `SmallTight.G k` under Theorem 22 (Theorem 24)
+
+**Theorem 24 (`SmallTight.G k` is minimum order for Theorem 22) [LEAN + HAND].**
+Let `k ≥ 4`, and let `G = (V, E)` be a finite simple graph with `Δ(G) ≤ 2k` admitting a strict
+profile `p` that satisfies all hypotheses of Theorem 22 (`not_isKStable_of_traps`). Then
+`|V| ≥ 6k − 9`. In particular, for every `k ≥ 4`, `SmallTight.G k` (`6k − 9` vertices,
+Theorem 23) achieves the exact minimum possible vertex count among all graphs of maximum degree
+`≤ 2k` admitting a Theorem 22 multi-trap obstruction, and no Theorem 22 obstruction exists at
+`k = 4` on `12, 13`, or `14` vertices.
+
+*Proof idea.* Let `M` be the mated pad set (`|M| = 2m`) and replace inactive traps (`R_r = ∅`)
+by `∅`, writing `t_r = |T'_r|`, `r_r = |R_r|`, and `db_r = ∑_{a ∈ T'_r} deg_B(a)`.
+1. Disjointness of `T'_r` and `mate(T'_r)` inside `M` gives `t_0 + t_1 + t_2 ≤ m`.
+2. Rank separation at each party vertex `b_r` (`rank_{b_r}(b_{r+1}) = 1`, `rank_{b_r}(b_{r+2}) = k + 1`,
+   `deg(b_r) = 2k`) gives `r_r ≤ t_r` and `t_r + r_r ≤ k` whenever `r_r > 0`, as well as
+   `∑_{x ∈ M} deg_B(x) = 6k − 6` and the total party-degree bound `db_0 + db_1 + db_2 + r_0 + r_1 + r_2 ≤ 6k − 6`.
+3. Non-hijacking `(6)` together with `(2)` forces `(N(b_{r+1}) ∩ T'_r) ⊔ R_{r+1}` into the `k − 1`
+   bottom ranks `[k + 2, 2k]` of `b_{r+1}`, yielding `db_r + r_{r+1} ≤ 2 t_r + (k − 1)`.
+4. Counting oriented non-mate top-`k` arcs inside `M` gives per-vertex slack
+   `s(x) = 2k − (1 + deg_B(x) + |out_M(x)| + |in_M(x)|) ≥ 0` summing over `M` to
+   `2m + 2(r_0 + r_1 + r_2) − (6k − 6)`, so `u_r = ∑_{a ∈ T'_r} s(a)` satisfies
+   `6k − 6 + (u_0 + u_1 + u_2) ≤ 2m + 2(r_0 + r_1 + r_2)`.
+5. By trap closure `(5)`, every `a ∈ T'_r` has `|in_M(a)| ≤ t_r − 1`, giving the quadratic trap
+   inequality `t_r (k + 1) ≤ db_r + t_r^2 + u_r`.
+6. Assuming `m ≤ 3k − 7`, the slack bound forces `u_0 + u_1 + u_2 + 8 ≤ 2(r_0 + r_1 + r_2)`, and
+   cyclic case analysis over `(r_0, r_1, r_2)` (ruling out any `r_i ≥ 4`, then `r_i = 3`, then all
+   remaining patterns in `{0, 1, 2}^3`) yields a contradiction (`trap_arith_min`). Hence
+   `m ≥ 3k − 6` and `|V| ≥ 3 + 2m ≥ 6k − 9`. ∎
+
+Lean: `RoommatesGraph/TrapObstructionMin.lean` (`Roommates.card_ge_of_trap_obstruction`).
 
 
 
