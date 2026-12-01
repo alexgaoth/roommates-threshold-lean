@@ -408,6 +408,23 @@ monotonicity for general graphs, on Theorems 4–30 (`ObstructionMin.lean`, `Ver
 `OddTripartiteThree.lean`, `EvenBipartiteJoin.lean`, `EvenAlphaTwo.lean`), on the `(n = 11, Δ ≤ 8)` settlement, or on
 the `8`-regular `12`-vertex settlement. If you know earlier work, please open an issue.
 
+## Part 3: complexity (added on 2026-12-01)
+
+For each fixed `k ≥ 2`, to decide if a strict profile has a `k`-stable matching is NP-complete:
+with complete lists, with incomplete lists, and with incomplete lists of maximum degree at most
+`3k + 2`. Lean has the reductions from 3-SAT (library `Complexity/`, 12 audited statements).
+Three standard facts are not formalized: 3-SAT is NP-complete, the reduction runs in polynomial
+time, and the problem is in NP. For `k = 1` the problem is the stable roommates problem, which
+is polynomial (Irving 1985). No earlier result found; no person of the field has read it. The
+statements, the limits and the commands are in [Complexity/README.md](Complexity/README.md).
+
+```lean
+theorem Roommates.Complexity.exists_isKStable_completeProfile_iff (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    (∃ μ : Matching (Fin (Fintype.card (V φ k))),
+        IsKStable ⊤ (completeProfileOfFormula φ (by omega)).partnerRank k μ) ↔
+      φ.Satisfiable
+```
+
 ## Check it
 
 You need [elan](https://github.com/leanprover/elan). The toolchain (Lean 4.24.0) and Mathlib
