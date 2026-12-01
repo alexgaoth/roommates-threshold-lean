@@ -241,6 +241,20 @@ Also proved in Lean:
   `|R_u ∪ S_u| ≤ k − 1` (`tri3_card_qReach_le`) and
   `∑_{u ∈ U} |R_u ∪ S_u| ≤ min(3(k − 1), |V| − 3)` (`tri3_sum_card_qReach_le`), and every
   `x ∈ μ_0(R_u)` has at most `k − 2` `Q`-neighbours in `P` (`tri3_qDeg_le_of_mate_in_R`).
+- **Bipartite high-degree subgraphs, bipartite maximum-degree subgraphs, and asymmetric complete
+  multipartite bounds.** In `RoommatesGraph/HighDegBipartite.lean` (Theorem 27): if the
+  high-degree subgraph `G[{v : d_G(v) ≥ 2k}]` is bipartite (`H = A ⊔ B`) with `d_G(b) ≤ 2k` on
+  `B` and unrestricted degrees on `A`, then `K(G) ≤ k`
+  (`graphBound_of_highDeg_bipartite_asym`, `graphThreshold_le_of_highDeg_bipartite_asym`, strictly
+  generalizing Theorem 11). In particular, if `Δ(G) ≤ 2k` and `{v : d_G(v) = 2k}` induces a
+  bipartite subgraph, then `K(G) ≤ k` (`graphThreshold_le_of_maxDeg_bipartite`; equivalently,
+  every graph with `Δ(G) ≤ 2k` and `K(G) = k + 1` contains an odd cycle of degree-`2k` vertices).
+  For complete multipartite graphs `K_{a_0,…,a_{r-1}}`, if at most two parts `i_0, i_1` have
+  degree `≥ 2k` and part `i_1` has degree `≤ 2k`, then `K ≤ k`
+  (`graphThreshold_completeMultipartite_le_of_two_large_parts`); in particular, every complete
+  tripartite graph `K_{a,b,c}` with `a + c ≤ 2k` and `a + b < 2k` satisfies `K(K_{a,b,c}) ≤ k`
+  (`graphThreshold_completeTripartite_le_of_sum_le`, proving `K(K_{2,3,4}) ≤ 3` and
+  `K(K_{1,3,5}) ≤ 3` in pure Lean, sharp against `K(K_{3,3,3}) = 4`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -319,20 +333,20 @@ exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail par
 `"factor-critical"`, `"independent set"`, `"2k+3"`, `"2-factor"`, `"near-perfect"`, `"unmatched"`,
 `"complete tripartite"`, `"complete multipartite"`, `"claw-free"`, `"isolated claw"`,
 `"6k - 3"`, `"6k - 9"`, `8`-regular `12`-vertex and `15`-vertex results, multi-trap obstructions,
-and `"almost stable"` on graph classes); last run on 2026-12-01 at 04:22 UTC (covering
-Theorems 4–26, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`, `EvenDense4MaxDeg.lean`, and
-the `94/94` `8`-regular `12`-vertex settlement). Found: forests and even cycles (`K = 1`), odd
-cycles (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley, Abeledo–Isaak), and
-monotonicity for complete graphs; unrelated `"almost stable"`, coalition-size `"k-stable"`
-(ACM TEAC 2025), and vertex-cover roommates papers study different stability notions rather than
-Fanelli–Moscardelli's rank-gap threshold `K(G)`. All five competing repositories and all
-`formal-conjectures` PRs address only complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on
-monotonicity for general graphs, on Theorems 4–26 (`ObstructionMin.lean`, `VertexCover.lean`,
+and `"almost stable"` on graph classes); last run on 2026-12-01 at 07:58 UTC (covering
+Theorems 4–27, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`, `EvenDense4MaxDeg.lean`,
+`HighDegBipartite.lean`, and the `94/94` `8`-regular `12`-vertex settlement). Found: forests and
+even cycles (`K = 1`), odd cycles (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley,
+Abeledo–Isaak), and monotonicity for complete graphs; unrelated `"almost stable"`, coalition-size
+`"k-stable"` (ACM TEAC 2025), and vertex-cover roommates papers study different stability notions
+rather than Fanelli–Moscardelli's rank-gap threshold `K(G)`. All five competing repositories and
+all `formal-conjectures` PRs address only complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on
+monotonicity for general graphs, on Theorems 4–27 (`ObstructionMin.lean`, `VertexCover.lean`,
 `Multipartite.lean`, `TwoHighDeg.lean`, `MaxDegBound.lean`, `Tri3Bound.lean`, `DenseBound.lean`,
 `OddDenseBound.lean`, `EvenMultipartite.lean`, `EvenDense4.lean`, `Tri3QBound.lean`,
 `TrapObstruction.lean`, `SmallTight.lean`, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`,
-`EvenDense4MaxDeg.lean`), on the `(n = 11, Δ ≤ 8)` settlement, or on the `8`-regular `12`-vertex
-settlement. If you know earlier work, please open an issue.
+`EvenDense4MaxDeg.lean`, `HighDegBipartite.lean`), on the `(n = 11, Δ ≤ 8)` settlement, or on
+the `8`-regular `12`-vertex settlement. If you know earlier work, please open an issue.
 
 ## Check it
 
@@ -563,6 +577,16 @@ theorem even_minDeg_sub_four_exists_isKStable_of_no_maxDeg_obstruction ...
 theorem graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction ...
 theorem even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw ...
 theorem graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw ...
+
+-- RoommatesGraph/HighDegBipartite.lean (bipartite high-deg / max-deg / asymmetric complete multipartite):
+theorem graphBound_of_highDeg_bipartite_asym ...
+theorem graphThreshold_le_of_highDeg_bipartite_asym ...
+theorem graphBound_of_maxDeg_bipartite ...
+theorem graphThreshold_le_of_maxDeg_bipartite ...
+theorem completeMultipartite_degree ...
+theorem graphBound_completeMultipartite_of_two_large_parts ...
+theorem graphThreshold_completeMultipartite_le_of_two_large_parts ...
+theorem graphThreshold_completeTripartite_le_of_sum_le ...
 ```
 
 ## The proof of Part 1 in one page
@@ -606,7 +630,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 28 files and 16,900 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 29 files and 17,406 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits

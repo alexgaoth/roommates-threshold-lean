@@ -170,6 +170,14 @@ import RoommatesGraph
 #check @Roommates.graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction
 #check @Roommates.even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw
 #check @Roommates.graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw
+#check @Roommates.graphBound_of_highDeg_bipartite_asym
+#check @Roommates.graphThreshold_le_of_highDeg_bipartite_asym
+#check @Roommates.graphBound_of_maxDeg_bipartite
+#check @Roommates.graphThreshold_le_of_maxDeg_bipartite
+#check @Roommates.completeMultipartite_degree
+#check @Roommates.graphBound_completeMultipartite_of_two_large_parts
+#check @Roommates.graphThreshold_completeMultipartite_le_of_two_large_parts
+#check @Roommates.graphThreshold_completeTripartite_le_of_sum_le
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -305,3 +313,11 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction
 #print axioms Roommates.even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw
 #print axioms Roommates.graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw
+#print axioms Roommates.graphBound_of_highDeg_bipartite_asym
+#print axioms Roommates.graphThreshold_le_of_highDeg_bipartite_asym
+#print axioms Roommates.graphBound_of_maxDeg_bipartite
+#print axioms Roommates.graphThreshold_le_of_maxDeg_bipartite
+#print axioms Roommates.completeMultipartite_degree
+#print axioms Roommates.graphBound_completeMultipartite_of_two_large_parts
+#print axioms Roommates.graphThreshold_completeMultipartite_le_of_two_large_parts
+#print axioms Roommates.graphThreshold_completeTripartite_le_of_sum_le

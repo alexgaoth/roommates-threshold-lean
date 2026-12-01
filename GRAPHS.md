@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (28 modules,
-16,900 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (29 modules,
+17,406 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-01 04:22 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-01 07:58 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -140,7 +140,19 @@ New in this text (prior-work novelty checked 2026-12-01 04:22 UTC; see `README.m
     has no induced `K_3 ⊔ K_3`; in particular, every graph on `|V| = 2k + 2` vertices with
     `2k − 2 ≤ d_G(v) ≤ 2k` whose complement `G^c` contains no isolated `K_{1,3}` component
     satisfies `K(G) ≤ k` (`EvenDense4MaxDeg.lean`).
-20. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+20. **Theorem 27 (asymmetric bipartite high-degree subgraphs, bipartite maximum-degree
+    subgraphs, and asymmetric complete multipartite bounds) [LEAN + HAND].** For every `k ≥ 1`,
+    if the high-degree induced subgraph `G[{v : d_G(v) ≥ 2k}]` is bipartite (`H = A ⊔ B`) and
+    every vertex of `B` has `d_G(v) ≤ 2k` (with no degree cap on `A`), then `K(G) ≤ k`
+    (strictly generalizing Theorem 11). In particular, if `Δ(G) ≤ 2k` and the maximum-degree
+    subgraph `G[{v : d_G(v) = 2k}]` is bipartite, then `K(G) ≤ k` (equivalently, every graph
+    with `Δ(G) ≤ 2k` and `K(G) = k + 1` contains an odd cycle of degree-`2k` vertices). For
+    complete multipartite graphs `K_{a_0,…,a_{r-1}}` (`N = ∑ a_j`), if at most two parts `i_0, i_1`
+    have degree `N − a_i ≥ 2k` and `N − a_{i_1} ≤ 2k` (unrestricted `i_0`), then `K ≤ k`; in
+    particular, every complete tripartite graph `K_{a,b,c}` with `a + c ≤ 2k` and `a + b < 2k`
+    satisfies `K(K_{a,b,c}) ≤ k` (giving pure Lean proofs of `K(K_{2,3,4}) ≤ 3` and
+    `K(K_{1,3,5}) ≤ 3`, sharp against `K(K_{3,3,3}) = 4`, `HighDegBipartite.lean`).
+21. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -392,7 +404,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (28 modules, 16,900 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (29 modules, 17,406 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -422,6 +434,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 24 | `TrapObstructionMin` | `card_ge_of_trap_obstruction` |
 | Theorem 25 | `EvenDense4Struct` | `no_isKStable_card_unmatched_k3_k1`, `even_minDeg_sub_four_no_isKStable_reduction` |
 | Theorem 26 | `EvenDense4MaxDeg` | `even_minDeg_sub_four_exists_isKStable_of_no_maxDeg_obstruction`, `graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction`, `even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw`, `graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw` |
+| Theorem 27 | `HighDegBipartite` | `graphBound_of_highDeg_bipartite_asym`, `graphThreshold_le_of_highDeg_bipartite_asym`, `graphBound_of_maxDeg_bipartite`, `graphThreshold_le_of_maxDeg_bipartite`, `completeMultipartite_degree`, `graphBound_completeMultipartite_of_two_large_parts`, `graphThreshold_completeMultipartite_le_of_two_large_parts`, `graphThreshold_completeTripartite_le_of_sum_le` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -1639,6 +1652,110 @@ Lean: `RoommatesGraph/EvenDense4MaxDeg.lean`
 `Roommates.graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction`,
 `Roommates.even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw`,
 `Roommates.graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw`).
+
+## 25. Bipartite high-degree subgraphs and asymmetric complete multipartite bounds (Theorem 27)
+
+Theorem 11 (`MaxDegBound.lean`) proved `K(G) ≤ k` whenever the high-degree set
+`H = {v ∈ V : d_G(v) ≥ 2k}` is an independent set, using a single Gale–Shapley pass on the
+bipartite edges between `H` and `L = V \ H`. A two-stage Gale–Shapley extension strictly
+generalizes this to any graph whose high-degree subgraph `G[H]` is bipartite (`H = A ⊔ B`) with
+degree cap `d_G(v) ≤ 2k` on one color class `B` and **no** degree cap on `A`.
+
+**Theorem 27 (asymmetric bipartite high-degree bound, bipartite maximum-degree bound, and
+asymmetric complete multipartite bounds) [LEAN + HAND].** Let `k ≥ 1` and let `G = (V, E)` be a
+finite simple graph.
+
+1. *(Asymmetric bipartite high-degree bound)* Suppose `col : V → Bool` properly `2`-colors the
+   induced subgraph on `H = {v : d_G(v) ≥ 2k}` (so `A = {v ∈ H : col(v) = true}` and
+   `B = {v ∈ H : col(v) = false}` are independent sets in `G`) and every `b ∈ B` satisfies
+   `d_G(b) ≤ 2k` (while vertices in `A` have arbitrary degree). Then `K(G) ≤ k`
+   (`graphBound_of_highDeg_bipartite_asym`, `graphThreshold_le_of_highDeg_bipartite_asym`).
+2. *(Bipartite maximum-degree subgraph bound)* In particular, if `Δ(G) ≤ 2k` and the subgraph
+   induced by the maximum-degree vertices `{v : d_G(v) = 2k}` is bipartite, then `K(G) ≤ k`
+   (`graphBound_of_maxDeg_bipartite`, `graphThreshold_le_of_maxDeg_bipartite`). Equivalently,
+   every graph with `Δ(G) ≤ 2k` and `K(G) = k + 1` must contain an odd cycle consisting entirely
+   of degree-`2k` vertices.
+3. *(Asymmetric complete multipartite and complete tripartite bounds)* For any complete
+   `r`-partite graph `G = K_{a_0,…,a_{r-1}}` (`N = ∑_{l} a_l`), if at most two parts `i_0, i_1`
+   satisfy `N − a_i ≥ 2k` and part `i_1` satisfies `N − a_{i_1} ≤ 2k` (with no cap on part
+   `i_0`), then `K(G) ≤ k` (`graphBound_completeMultipartite_of_two_large_parts`,
+   `graphThreshold_completeMultipartite_le_of_two_large_parts`). In particular, for any
+   `a, b, c : ℕ` with `a + c ≤ 2k` and `a + b < 2k` (no cap on `b + c`), the complete tripartite
+   graph satisfies `K(K_{a,b,c}) ≤ k` (`graphThreshold_completeTripartite_le_of_sum_le`).
+
+*Proof.* Let `p` be any strict profile on `G`. Pick a maximal mutual-top-`k` matching `μ_0`
+(`exists_max_good_matching`), and let `U = {x ∈ V : μ_0(x) = x}`. Partition `V = A ⊔ B ⊔ L`
+where `A = {v : d_G(v) ≥ 2k ∧ col(v) = true}`, `B = {v : d_G(v) ≥ 2k ∧ col(v) = false}`, and
+`L = {v : d_G(v) < 2k}`.
+
+- **Stage 1 (Gale–Shapley for `A`).** Define the bipartite subgraph `B_1 ≤ G` supported on `U`
+  whose edges are:
+  - all `G`-edges between `A ∩ U` and `B ∩ U`, and
+  - all `G`-edges `{a, c}` between `A ∩ U` and `L ∩ U` satisfying `rank_c(a) ≤ k`.
+  Because `A` is independent, `c_1(v) = [v ∈ A]` properly `2`-colors `B_1`. Let `ν_1` be a
+  `1`-stable matching of `(B_1, p|_{B_1})` (`graphBound_one_of_bipartite`).
+- **Stage 2 (Gale–Shapley for remaining `B`).** Let `U' = {x ∈ U : ν_1(x) = x}`. Define the
+  bipartite subgraph `B_2 ≤ G` supported on `U'` whose edges are all `G`-edges `{b, c}` between
+  `B ∩ U'` and `L ∩ U'` satisfying `rank_c(b) ≤ k`. Because `B` is independent, `c_2(v) = [v ∈ B]`
+  properly `2`-colors `B_2`. Let `ν_2` be a `1`-stable matching of `(B_2, p|_{B_2})`.
+- **Combined matching `μ = μ_0 ∪ ν_1 ∪ ν_2`.** All three matchings have pairwise disjoint supports,
+  so `μ` is an acceptable matching of `G`. Suppose for contradiction that an edge `{i, j} ∈ E(G)`
+  `k`-blocks `μ`.
+  1. Neither `i` nor `j` can be `μ_0`-matched (else `rank_x(μ(x)) ≤ k`), so `i, j ∈ U`.
+  2. Every `c ∈ L ∩ U` matched in `ν_1` or `ν_2` satisfies `rank_c(μ(c)) ≤ k` by construction of
+     `B_1` and `B_2`. Hence any `c ∈ L ∩ U` participating in a `k`-blocking pair `{c, y}` must be
+     unmatched in `μ` (`ν_1(c) = ν_2(c) = c`), and since `d_G(c) ≤ 2k − 1`,
+     `rank_c(y) + k ≤ rank_c(c) = d_G(c) + 1 ≤ 2k` forces `rank_c(y) ≤ k`.
+  3. Because `A` and `B` are independent sets in `G`, `{i, j}` cannot lie in `A × A` or `B × B`.
+     Four edge types remain:
+     - **`L × L`:** by (2), both `rank_i(j) ≤ k` and `rank_j(i) ≤ k`, contradicting maximality
+       of `μ_0` on `U`.
+     - **`A × B`** (say `i ∈ A`, `j ∈ B`): `i` is not moved by `ν_2`, so `μ(i) = ν_1(i)`. Also
+       `{i, j} ∈ E(B_1)`. If `ν_1(j) = j`, then `j` is unmatched in `ν_1` and `i` strictly prefers
+       `j` to `ν_1(i)`, so `{i, j}` `1`-blocks `ν_1` in `B_1`. If `ν_1(j) ≠ j`, then
+       `μ(j) = ν_1(j)`, so both `i` and `j` strictly prefer each other to their `ν_1`-partners,
+       again `1`-blocking `ν_1` in `B_1`.
+     - **`A × L`** (say `i ∈ A`, `j ∈ L`): by (2), `ν_1(j) = j` and `rank_j(i) ≤ k`, so
+       `{i, j} ∈ E(B_1)`. Since `μ(i) = ν_1(i)`, `{i, j}` `1`-blocks `ν_1` in `B_1`.
+     - **`B × L`** (say `i ∈ B`, `j ∈ L`): by (2), `ν_1(j) = ν_2(j) = j` and `rank_j(i) ≤ k`.
+       - If `ν_1(i) = i`, then `{i, j} ∈ E(B_2)` and `μ(i) = ν_2(i)`, so `{i, j}` `1`-blocks
+         `ν_2` in `B_2`.
+       - If `ν_1(i) ≠ i`, then `μ(i) = ν_1(i)` is a neighbour of `i` in `G` (crucially, NOT
+         single!). Using the degree cap `d_G(i) ≤ 2k`, we obtain
+         `rank_i(μ(i)) ≤ d_G(i) ≤ 2k`, so `rank_i(j) + k ≤ rank_i(μ(i)) ≤ 2k` forces
+         `rank_i(j) ≤ k`. Together with `rank_j(i) ≤ k`, `{i, j}` is a mutual-top-`k` edge inside
+         `U`, contradicting maximality of `μ_0`.
+
+Part (2) is the specialization of Part (1) when `Δ(G) ≤ 2k`. For Part (3), each vertex `(i, j)` of
+`K_{a_0,…,a_{r-1}}` has degree `N − a_i` (`completeMultipartite_degree`); coloring part `i_0`
+`true` and all other parts `false` puts `H ⊆ P_{i_0} ⊔ P_{i_1}`, which is bipartite with degree
+cap `N − a_{i_1} ≤ 2k` on `P_{i_1}`. Taking `r = 3`, `i_0 = 0`, `i_1 = 1` gives
+`K(K_{a,b,c}) ≤ k` whenever `a + c ≤ 2k` and `a + b < 2k`. ∎
+
+**Sharpness & reach:**
+- Setting `B = ∅` recovers Theorem 11 (`HighDegIndep`). Across all `12,111` connected graphs on
+  `3 ≤ n ≤ 8` vertices at `k = 2`, Theorem 27(1) settles `3,464` graphs (`0` violations),
+  including `630` non-bipartite graphs not covered by `Bipartite`, `Upper`, `TwoHighDeg`,
+  `HighDegIndep`, or `VertexCover` (**COMPUTED**).
+- Theorem 27(2) is sharp for `2`-colorability of `{v : d_G(v) = 2k}` at every `k ≥ 1`: every
+  `2k`-regular graph with `K(G) = k + 1` (such as `K_3` at `k = 1`, `K_5` at `k = 2`, `K_{3,3,3}`
+  at `k = 3`, and `Tight.G k` / `SmallTight.G k` for general `k`) has non-bipartite
+  degree-`2k` subgraph. Whether the one-sided degree cap `d_G(b) ≤ 2k` on `B` in Part (1) can be
+  dropped altogether remains open (`0` counterexamples on `n ≤ 8` at `k = 2`, **COMPUTED**).
+- For complete tripartite graphs at `k = 3`, Theorem 27(3) gives pure Lean proofs of
+  `K(K_{2,3,4}) ≤ 3` and `K(K_{1,3,5}) ≤ 3` (matching the earlier SAT/LRAT upper bounds in
+  Section 11 with no computer search), and is sharp against `K(K_{3,3,3}) = 4` (`a + c = a + b = 6`,
+  failing `a + b < 6`).
+
+Lean: `RoommatesGraph/HighDegBipartite.lean`
+(`Roommates.graphBound_of_highDeg_bipartite_asym`,
+`Roommates.graphThreshold_le_of_highDeg_bipartite_asym`,
+`Roommates.graphBound_of_maxDeg_bipartite`,
+`Roommates.graphThreshold_le_of_maxDeg_bipartite`,
+`Roommates.completeMultipartite_degree`,
+`Roommates.graphBound_completeMultipartite_of_two_large_parts`,
+`Roommates.graphThreshold_completeMultipartite_le_of_two_large_parts`,
+`Roommates.graphThreshold_completeTripartite_le_of_sum_le`).
 
 
 
