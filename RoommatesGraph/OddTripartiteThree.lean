@@ -9,9 +9,9 @@ import RoommatesGraph.Upper
 Proves `K(K_{3,3,3}) = 4` in pure Lean via an explicit `3`-fold cyclically symmetric preference
 profile on `completeTripartite 3` (`Fin 3 × Fin 3`) and a short structural domino refutation
 (three cases after modding out by the cyclic shift automorphism; zero brute-force matching
-enumeration, zero `native_decide`).
+enumeration, pure kernel proof).
 
-This formalizes the exact sharpness contrast referenced in `EvenMultipartite.lean` (Theorem 14:
+This formalizes the exact sharpness contrast referenced in `EvenMultipartite.lean` (Theorem 19:
 `K(K_{2m,2m,2m}) = 2m` for all even `2m ≥ 2`, versus odd `t = 3` where `K(K_{3,3,3}) = 4`) and in
 `HighDegBipartite.lean` (Theorem 27: `K(K_{2,3,4}) ≤ 3` and `K(K_{1,3,5}) ≤ 3`, sharp against
 `K(K_{3,3,3}) = 4`).
@@ -412,7 +412,7 @@ theorem not_graphBound_three : ¬GraphBound (completeTripartite 3) 3 := by
 end OddTripartiteThree
 
 /-- **Exact stability threshold of `K_{3,3,3}` (Theorem 30(1)).**
-`graphThreshold (completeTripartite 3) = 4`, proving that Theorem 14 (`K(K_{2m,2m,2m}) = 2m`)
+`graphThreshold (completeTripartite 3) = 4`, proving that Theorem 19 (`K(K_{2m,2m,2m}) = 2m`)
 depends on part parity and that Theorem 27 (`K(K_{2,3,4}) ≤ 3`, `K(K_{1,3,5}) ≤ 3`) is sharp. -/
 theorem graphThreshold_completeTripartite_three :
     graphThreshold (completeTripartite 3) = 4 := by
