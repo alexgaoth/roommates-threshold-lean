@@ -1,7 +1,8 @@
 # Ties: `k`-stable matchings when preference lists have ties
 
-Added on 2026-12-01. One Lean file, `Ties/Main.lean` (9,235 lines, 107 public theorems). It
-imports Part 2 (`RoommatesGraph`).
+Added on 2026-12-01. One Lean file, `Ties/Main.lean` (11,282 lines, 124 public theorems). It
+imports Part 2 (`RoommatesGraph`). The second version of the same day added 17 theorems at the
+end of the file; the first 9,234 lines did not change.
 
 ## The question
 
@@ -87,6 +88,17 @@ theorem tiesGraphThreshold_le_of_highDeg_indep {α : Type*} [Fintype α] [Decida
     {G : SimpleGraph α} [DecidableRel G.Adj] (c : TieConvention) {k : ℕ} (hk : 1 ≤ k)
     (hind : ∀ u v, G.Adj u v → 2 * k ≤ G.degree u → 2 * k ≤ G.degree v → False) :
     tiesGraphThreshold c G ≤ k
+
+-- Second version. The vertices of degree at least 2k span a bipartite graph, and the
+-- vertices of one side have degree at most 2k. This is Theorem 27 of Part 2 for each convention.
+theorem tiesGraphThreshold_le_of_highDeg_bipartite_asym {α : Type*} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] (c : TieConvention) {k : ℕ} (hk : 1 ≤ k)
+    (col : α → Bool)
+    (hbip : ∀ u v, G.Adj u v → 2 * k ≤ G.degree u → 2 * k ≤ G.degree v → col u ≠ col v)
+    (hcap : ∀ v, 2 * k ≤ G.degree v → col v = false → G.degree v ≤ 2 * k) :
+    tiesGraphThreshold c G ≤ k
+-- also: tiesGraphThreshold_le_of_maxDeg_bipartite,
+--       tiesGraphThreshold_completeMultipartite_le_of_two_large_parts
 ```
 
 **`maxRank` can raise the threshold by any amount.** `sunClique r` is a clique with pendant
@@ -99,6 +111,34 @@ theorem tiesGraphThreshold_sunClique_maxRank_eq (r : ℕ) :
 theorem graphThreshold_sunClique_le (r : ℕ) :
     graphThreshold (sunClique r) ≤ r + 2
 ```
+
+**`comp` can be above `midRank` and above `maxRank`, and 2 above strict lists (second
+version).** `compSepGraph k` is a triangle; each of its 3 vertices has `2k - 2` private copies
+of the complete bipartite graph `K_{k,k}`, each joined to it by one edge. It has
+`3 + 12k(k - 1)` vertices: 27 for `k = 2`, 507 for `k = 7`. The cause is again the convention:
+with `comp`, a block of `k` tied first choices all get rank 1, and the next partner gets rank
+`k + 1`.
+
+```lean
+theorem tiesGraphThreshold_compSepGraph_comp {k : ℕ} (hk : 2 ≤ k) :
+    tiesGraphThreshold .comp (compSepGraph k) = k + 1
+theorem tiesGraphThreshold_compSepGraph_le_of_ne_comp {k : ℕ} (hk : 2 ≤ k) (c : TieConvention)
+    (hc : c ≠ .comp) : tiesGraphThreshold c (compSepGraph k) ≤ k
+-- strict lists: one less again, for k ≥ 7
+theorem graphThreshold_compSepGraph_le_of_ge_seven {k : ℕ} (hk : 7 ≤ k) :
+    Roommates.graphThreshold (compSepGraph k) ≤ k - 1
+theorem tiesGraphThreshold_compSepGraph_gap_ge_two {k : ℕ} (hk : 7 ≤ k) :
+    Roommates.graphThreshold (compSepGraph k) + 2 ≤ tiesGraphThreshold .comp (compSepGraph k)
+```
+
+So the conventions have no fixed order: `maxRank` is above `comp` on `sunClique r`, and `comp`
+is above `maxRank` and `midRank` on `compSepGraph k`.
+
+Computed by the fourth audit, not Lean and with no certificate: the hypothesis `7 ≤ k` is
+probably not sharp (an exact formula for one gadget gives the bound `k - 1` for `k = 5` and
+`k = 6` also; for `k = 2, 3, 4` a profile on the full graph has no `(k - 1)`-stable matching).
+On each connected graph with at most 8
+vertices, `comp` is at most `midRank`, at most `maxRank`, and at most 1 above strict lists.
 
 **Strong `k`-stability: exact thresholds.**
 
@@ -138,20 +178,23 @@ lake build Ties
 lake env lean Ties/Audit.lean
 ```
 
-`Ties/Audit.lean` prints the axioms of each of the 107 public theorems. Each one shows only
+`Ties/Audit.lean` prints the axioms of each of the 124 public theorems. Each one shows only
 `propext`, `Classical.choice`, `Quot.sound`. The CI runs the same commands.
 
 ## Limits
 
 - The four conventions are our model, not the model of a paper. A result for one convention
   says nothing about another one: `dense` never changes a threshold, `maxRank` can change it
-  by any amount.
+  by any amount, and the conventions have no fixed order.
 - No person has refereed the proofs, and no person of the field has read this folder. The
   Lean kernel checks the statements above; it does not check this README.
 - No earlier result found for thresholds of `k`-stability with ties. The search was automatic
   and is not proof that no earlier result exists. If you know earlier work, please open an
   issue.
-- The proofs were written by AI agents (Factory Droid) and audited three times by a separate
-  AI session with its own programs. `Main.lean` is the file of the third audit.
-- SHA-256 at publication: `Main.lean`
-  `5baa012b30cffb7904a5edb09d7968dff930c9ad7eb69b5ac34b043fcee516ef`.
+- The proofs were written by AI agents (Factory Droid) and audited four times by a separate
+  AI session with its own programs. `Main.lean` is the file of the fourth audit. That audit
+  had 5 findings, all in the documents and test programs of the project, none in a Lean
+  statement.
+- SHA-256 of `Main.lean`: second version (fourth audit)
+  `feab8caf5bfd80ac02541a0e0b40c11f104e6930078158324af72938403468bf`; first version (third
+  audit) `5baa012b30cffb7904a5edb09d7968dff930c9ad7eb69b5ac34b043fcee516ef`.
