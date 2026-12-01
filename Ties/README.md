@@ -1,8 +1,9 @@
 # Ties: `k`-stable matchings when preference lists have ties
 
-Added on 2026-12-01. One Lean file, `Ties/Main.lean` (11,282 lines, 124 public theorems). It
-imports Part 2 (`RoommatesGraph`). The second version of the same day added 17 theorems at the
-end of the file; the first 9,234 lines did not change.
+Added on 2026-12-01. One Lean file, `Ties/Main.lean` (14,616 lines, 142 public theorems). It
+imports Part 2 (`RoommatesGraph`). Versions of the same day: the first had 107 theorems, the
+second 124, the third 142. No statement of an earlier version changed (the fifth audit compared
+the elaborated types of the 124 earlier theorems).
 
 ## The question
 
@@ -140,6 +141,77 @@ probably not sharp (an exact formula for one gadget gives the bound `k - 1` for 
 On each connected graph with at most 8
 vertices, `comp` is at most `midRank`, at most `maxRank`, and at most 1 above strict lists.
 
+**`midRank` can be above `maxRank` (third version).** `midMaxSepGraph k` is a triangle with
+`2k - 2` copies of a bipartite gadget on each of its 3 vertices (`3 + 3(2k - 2)(4k - 2)`
+vertices: 123 for `k = 3`).
+
+```lean
+theorem tiesGraphThreshold_midMaxSepGraph_midRank {k : ℕ} (hk : 3 ≤ k) :
+    tiesGraphThreshold .midRank (midMaxSepGraph k) = k + 1
+theorem tieGraphBound_midMaxSepGraph_maxRank {k : ℕ} (hk : 3 ≤ k) :
+    TieGraphBound .maxRank (midMaxSepGraph k) k
+theorem exists_tiesGraphThreshold_midRank_gt_maxRank :
+    ∃ (α : Type) (_ : Fintype α) (G : SimpleGraph α) (_ : DecidableRel G.Adj),
+      Fintype.card α = 123 ∧
+      tiesGraphThreshold .maxRank G < tiesGraphThreshold .midRank G
+```
+
+**No bound on the distance from strict lists, for `comp` and for `midRank` (third version).**
+For `maxRank` this is the `sunClique` result above.
+
+```lean
+theorem tiesGraphThreshold_compSepGraph_gap_unbounded {k g : ℕ}
+    (hg : 1 ≤ g) (hk : 6 * g * g + 10 * g + 3 ≤ k) :
+    Roommates.graphThreshold (compSepGraph k) + (g + 1) ≤
+    tiesGraphThreshold .comp (compSepGraph k)
+theorem forall_exists_tiesGraphThreshold_comp_gap (G_gap : ℕ) :
+    ∃ (α : Type) (_ : Fintype α) (G : SimpleGraph α) (_ : DecidableRel G.Adj),
+      Roommates.graphThreshold G + G_gap ≤ tiesGraphThreshold .comp G
+theorem forall_exists_tiesGraphThreshold_midRank_gap (d : ℕ) :
+    ∃ (α : Type) (_ : Fintype α) (G : SimpleGraph α) (_ : DecidableRel G.Adj),
+      Roommates.graphThreshold G + d ≤ tiesGraphThreshold .midRank G
+-- maxRank against midRank, on sunClique:
+theorem sunClique_maxRank_midRank_gap (M : ℕ) :
+    tiesGraphThreshold .midRank (sunClique (2 * M + 2)) + (M + 1) ≤
+    tiesGraphThreshold .maxRank (sunClique (2 * M + 2))
+```
+
+**The cap in the bipartite bound is needed for `comp` (third version).** In
+`tiesGraphThreshold_le_of_highDeg_bipartite_asym` the vertices of one side have degree at most
+`2k`. Without this cap the bound fails for `comp`:
+
+```lean
+theorem exists_high_bipartite_not_tieGraphBound_comp :
+    ∃ (α : Type) (_ : Fintype α) (G : SimpleGraph α) (_ : DecidableRel G.Adj),
+      Fintype.card α = 45 ∧
+      (∃ color : α → Bool, ∀ u v, 4 ≤ G.degree u → 4 ≤ G.degree v → G.Adj u v → color u ≠ color v) ∧
+      ¬ TieGraphBound .comp G 2
+```
+
+**The order of the conventions: what Lean has.** Each cell answers "is the threshold of the
+row at most the threshold of the column on each graph?". `strict` and `dense` are equal
+(`tiesGraphThreshold_dense_eq`) and at most each other convention
+(`graphThreshold_le_tiesGraphThreshold`).
+
+| row \ column | `strict` = `dense` | `comp` | `midRank` | `maxRank` |
+|---|---|---|---|---|
+| `comp` | no, and no bound on the difference | | no (27 vertices) | no (27 vertices) |
+| `midRank` | no, and no bound on the difference | open in Lean | | no (123 vertices) |
+| `maxRank` | no, and no bound on the difference | no, and no bound on the difference | no, and no bound on the difference | |
+
+Each "no" is a Lean counterexample. Open in Lean: `midRank ≤ comp` (a computation of the
+project finds five graphs with 7 vertices where `midRank` needs 3 and `comp` needs 2), and
+bounds on the differences `comp - midRank`, `comp - maxRank`, `midRank - maxRank` and
+`midRank - comp`.
+
+From the fifth audit, not Lean:
+- Computed (a formula over all matchings, no certificate): a graph with 49 vertices and a
+  strict profile with no 2-stable matching, where the vertices of degree at least 4 span a
+  bipartite graph. So the cap is needed for strict lists too, and then for each convention.
+- An argument of the audit that nobody checked: the hypothesis `6g² + 10g + 3 ≤ k` is far
+  from sharp (the audit's counting argument gives the bound with `g = 2` from `k = 14`; the
+  theorem gives it from `k = 47`).
+
 **Strong `k`-stability: exact thresholds.**
 
 ```lean
@@ -178,7 +250,7 @@ lake build Ties
 lake env lean Ties/Audit.lean
 ```
 
-`Ties/Audit.lean` prints the axioms of each of the 124 public theorems. Each one shows only
+`Ties/Audit.lean` prints the axioms of each of the 142 public theorems. Each one shows only
 `propext`, `Classical.choice`, `Quot.sound`. The CI runs the same commands.
 
 ## Limits
@@ -191,10 +263,12 @@ lake env lean Ties/Audit.lean
 - No earlier result found for thresholds of `k`-stability with ties. The search was automatic
   and is not proof that no earlier result exists. If you know earlier work, please open an
   issue.
-- The proofs were written by AI agents (Factory Droid) and audited four times by a separate
-  AI session with its own programs. `Main.lean` is the file of the fourth audit. That audit
-  had 5 findings, all in the documents and test programs of the project, none in a Lean
-  statement.
-- SHA-256 of `Main.lean`: second version (fourth audit)
-  `feab8caf5bfd80ac02541a0e0b40c11f104e6930078158324af72938403468bf`; first version (third
-  audit) `5baa012b30cffb7904a5edb09d7968dff930c9ad7eb69b5ac34b043fcee516ef`.
+- The proofs were written by AI agents (Factory Droid) and audited five times by a separate
+  AI session with its own programs. `Main.lean` is the file of the fifth audit. The fourth
+  and fifth audits had 5 and 4 findings, all in the documents and test programs of the
+  project, none in a Lean statement. For the theorems of the third version the project has
+  no proof in words yet: the Lean file is the only proof.
+- SHA-256 of `Main.lean`: third version (fifth audit)
+  `747579e858eeb557d9a0da77dabe9b60cd0451a8e94641daa637e592e47f8975`; second version (fourth
+  audit) `feab8caf5bfd80ac02541a0e0b40c11f104e6930078158324af72938403468bf`; first version
+  (third audit) `5baa012b30cffb7904a5edb09d7968dff930c9ad7eb69b5ac34b043fcee516ef`.
