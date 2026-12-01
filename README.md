@@ -255,6 +255,18 @@ Also proved in Lean:
   tripartite graph `K_{a,b,c}` with `a + c ≤ 2k` and `a + b < 2k` satisfies `K(K_{a,b,c}) ≤ k`
   (`graphThreshold_completeTripartite_le_of_sum_le`, proving `K(K_{2,3,4}) ≤ 3` and
   `K(K_{1,3,5}) ≤ 3` in pure Lean, sharp against `K(K_{3,3,3}) = 4`).
+- **Bipartite extension, large-independent-set vertex covers, and even-order `|V| − 5` stability.**
+  In `RoommatesGraph/EvenDense5.lean` (Theorem 28): general bipartite-unmatched and bipartite-cover
+  extension lemmas (`isKStable_union_of_bipartite_unmatched`,
+  `isKStable_union_of_bipartite_cover_edges`); `K(G) ≤ k` for any graph with vertex cover `A`
+  having `d_G(a) ≤ 2k` on `A` and `|N_G(a) \ A| ≥ |A|` whenever `d_G(a) = 2k` and `a` has a
+  neighbor in `A` (`graphThreshold_le_of_vertexCover_large_indep`, unrestricted outside `A`); and
+  `K(G) ≤ k` for every even-order graph with `|V| − 5 ≤ d_G(v) ≤ 2k` containing no `K_3 ⊔ K_1`
+  whose triangle consists of three degree-`2k` vertices
+  (`graphThreshold_le_of_even_minDeg_sub_five_no_maxDeg_claw`, plus claw-free complement and
+  `|V| = 2k + 4, 2k − 1 ≤ d_G(v) ≤ 2k` corollaries) — strictly generalizing Theorems 20 and 26 by
+  lowering the minimum-degree threshold from `|V| − 4` to `|V| − 5` and dropping the `K_3 ⊔ K_3`
+  hypothesis completely.
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -587,6 +599,17 @@ theorem completeMultipartite_degree ...
 theorem graphBound_completeMultipartite_of_two_large_parts ...
 theorem graphThreshold_completeMultipartite_le_of_two_large_parts ...
 theorem graphThreshold_completeTripartite_le_of_sum_le ...
+
+-- RoommatesGraph/EvenDense5.lean (bipartite extensions / large-indep vertex cover / even |V| - 5):
+theorem isKStable_union_of_bipartite_unmatched ...
+theorem isKStable_union_of_bipartite_cover_edges ...
+theorem graphBound_of_vertexCover_large_indep ...
+theorem graphThreshold_le_of_vertexCover_large_indep ...
+theorem graphBound_of_even_minDeg_sub_five_no_maxDeg_claw ...
+theorem graphThreshold_le_of_even_minDeg_sub_five_no_maxDeg_claw ...
+theorem graphBound_of_even_minDeg_sub_five_clawFree ...
+theorem graphThreshold_le_of_even_minDeg_sub_five_clawFree ...
+theorem graphThreshold_le_of_order_twoK_add_four_minDeg_sub_five_no_maxDeg_claw ...
 ```
 
 ## The proof of Part 1 in one page
@@ -630,7 +653,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 29 files and 17,406 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 30 files and 19,149 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits

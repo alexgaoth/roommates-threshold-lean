@@ -20,6 +20,7 @@ import RoommatesGraph.TrapObstructionMin
 import RoommatesGraph.EvenDense4Struct
 import RoommatesGraph.EvenDense4MaxDeg
 import RoommatesGraph.HighDegBipartite
+import RoommatesGraph.EvenDense5
 
 /-!
 # End statements: the degree bound is attained for every maximum degree

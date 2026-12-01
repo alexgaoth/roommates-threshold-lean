@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (29 modules,
-17,406 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (30 modules,
+19,149 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -152,7 +152,18 @@ New in this text (prior-work novelty checked 2026-12-01 07:58 UTC; see `README.m
     particular, every complete tripartite graph `K_{a,b,c}` with `a + c ≤ 2k` and `a + b < 2k`
     satisfies `K(K_{a,b,c}) ≤ k` (giving pure Lean proofs of `K(K_{2,3,4}) ≤ 3` and
     `K(K_{1,3,5}) ≤ 3`, sharp against `K(K_{3,3,3}) = 4`, `HighDegBipartite.lean`).
-21. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+21. **Theorem 28 (bipartite-extension lemmas, large-independent-set vertex cover bound, and
+    even-order `|V| − 5` bound without max-degree `K_3 ⊔ K_1`) [LEAN + HAND].** Two general
+    bipartite extension lemmas (`isKStable_union_of_bipartite_unmatched`,
+    `isKStable_union_of_bipartite_cover_edges`) yield: (a) if `A` is a vertex cover with
+    `d_G(a) ≤ 2k` on `A` and `|N_G(a) \ A| ≥ |A|` whenever `d_G(a) = 2k` and `a` has a neighbor
+    in `A`, then `K(G) ≤ k` (with no degree cap outside `A`); and (b) for every even-order graph
+    with `|V(G)| − 5 ≤ d_G(v) ≤ 2k` (`k ≥ 1`) containing no induced `K_3 ⊔ K_1` whose triangle
+    consists of three degree-`2k` vertices, `K(G) ≤ k` — strictly generalizing Theorems 20 and 26
+    by lowering the minimum-degree threshold from `|V| − 4` to `|V| − 5` and dropping the
+    `K_3 ⊔ K_3` hypothesis completely, including the claw-free complement and
+    `|V| = 2k + 4, 2k − 1 ≤ d_G(v) ≤ 2k` specializations (`EvenDense5.lean`).
+22. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -404,7 +415,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (29 modules, 17,406 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (30 modules, 19,149 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -435,6 +446,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 25 | `EvenDense4Struct` | `no_isKStable_card_unmatched_k3_k1`, `even_minDeg_sub_four_no_isKStable_reduction` |
 | Theorem 26 | `EvenDense4MaxDeg` | `even_minDeg_sub_four_exists_isKStable_of_no_maxDeg_obstruction`, `graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction`, `even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw`, `graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw` |
 | Theorem 27 | `HighDegBipartite` | `graphBound_of_highDeg_bipartite_asym`, `graphThreshold_le_of_highDeg_bipartite_asym`, `graphBound_of_maxDeg_bipartite`, `graphThreshold_le_of_maxDeg_bipartite`, `completeMultipartite_degree`, `graphBound_completeMultipartite_of_two_large_parts`, `graphThreshold_completeMultipartite_le_of_two_large_parts`, `graphThreshold_completeTripartite_le_of_sum_le` |
+| Theorem 28 | `EvenDense5` | `isKStable_union_of_bipartite_unmatched`, `isKStable_union_of_bipartite_cover_edges`, `graphBound_of_vertexCover_large_indep`, `graphThreshold_le_of_vertexCover_large_indep`, `graphBound_of_even_minDeg_sub_five_no_maxDeg_claw`, `graphThreshold_le_of_even_minDeg_sub_five_no_maxDeg_claw`, `graphBound_of_even_minDeg_sub_five_clawFree`, `graphThreshold_le_of_even_minDeg_sub_five_clawFree`, `graphThreshold_le_of_order_twoK_add_four_minDeg_sub_five_no_maxDeg_claw` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -1756,6 +1768,105 @@ Lean: `RoommatesGraph/HighDegBipartite.lean`
 `Roommates.graphBound_completeMultipartite_of_two_large_parts`,
 `Roommates.graphThreshold_completeMultipartite_le_of_two_large_parts`,
 `Roommates.graphThreshold_completeTripartite_le_of_sum_le`).
+
+---
+
+## 26. Theorem 28: bipartite extension, large-independent-set vertex covers, and even-order `|V| − 5` stability [LEAN + HAND]
+
+**Theorem 28.** Let `G = (V, E)` be a finite simple graph and `k ≥ 1`.
+
+1. *(Large-independent-set vertex cover bound.)* Suppose `A ⊆ V` is a vertex cover of `G` such
+   that `d_G(a) ≤ 2k` for all `a ∈ A`, and whenever `a ∈ A` has `d_G(a) = 2k` and at least one
+   neighbor in `A`, we have `|N_G(a) \ A| ≥ |A|`. (Vertices outside `A` may have arbitrary degree.)
+   Then `K(G) ≤ k`.
+2. *(Even-order `|V| − 5` bound without max-degree `K_3 ⊔ K_1`.)* Suppose `|V|` is even,
+   `|V| − 5 ≤ d_G(v) ≤ 2k` for all `v ∈ V`, and `G` contains no four vertices `a, b, c, d` with
+   `d_G(a) = d_G(b) = d_G(c) = 2k`, `{a, b, c}` a triangle, and `d` non-adjacent to `a, b, c`.
+   Then `K(G) ≤ k`.
+3. *(Claw-free complement corollary.)* Every even-order graph with `|V| − 5 ≤ d_G(v) ≤ 2k` whose
+   complement `G^c` is claw-free (no induced `K_3 ⊔ K_1` in `G`) satisfies `K(G) ≤ k`.
+4. *(Order `2k + 4` near-regular specialization.)* Every graph on `|V| = 2k + 4` vertices with
+   `2k − 1 ≤ d_G(v) ≤ 2k` and no degree-`2k` `K_3 ⊔ K_1` satisfies `K(G) ≤ k`.
+
+*Proof.* We first establish two general bipartite-extension lemmas for a maximal mutual-top-`k`
+matching `μ_0` (`U := {x : μ_0(x) = x}`):
+
+- **Bipartite-unmatched extension (`isKStable_union_of_bipartite_unmatched`):** If `G[U]` is
+  bipartite, let `ν` be a `1`-stable matching of `G[U]` under the induced profile (`Bipartite.lean`).
+  Since every `μ_0`-matched vertex has rank `≤ k` and `k ≥ 1`, no edge touching `V \ U` can
+  `k`-block `μ_0 ∪ ν`, and any `k`-blocking edge inside `U` would `1`-block `ν` in `G[U]`.
+- **Bipartite-cover extension (`isKStable_union_of_bipartite_cover_edges`):** If `A ⊆ U` has
+  `B := U \ A` independent, `d_G(a) ≤ 2k` for all `a ∈ A` with a neighbor in `A`, and
+  `|N_G(a) ∩ B| ≥ |A|` whenever `a ∈ A` has `d_G(a) = 2k` and a neighbor in `A`, take a `1`-stable
+  matching `ν` of the bipartite cross-graph `G[A, B]`. Any `a ∈ A` with `|N_G(a) ∩ B| ≥ |A|` must
+  be matched by `ν`: if `ν(a) = a`, every `b ∈ N_G(a) ∩ B` would have to be matched by `ν` into
+  `A \ {a}` (else `{a, b}` `1`-blocks `ν`), contradicting `|N_G(a) ∩ B| ≥ |A| > |A \ {a}|`. Then
+  `μ_0 ∪ ν` is `k`-stable: cross-edges `{a, b}` cannot `k`-block by `1`-stability of `ν`, `B` is
+  independent, and any internal edge `{a, a'}` inside `A` is not mutual-top-`k` (maximality of
+  `μ_0`), so one endpoint (say `a`) ranks `a'` strictly above `k`, and because `a` either has
+  `d_G(a) < 2k` or is matched in `ν` (so `rank_a(μ(a)) ≤ d_G(a) ≤ 2k`), `a` cannot gain `k`.
+
+Part (1) follows by taking a maximal mutual-top-`k` matching `μ_0` inside `G[A]` and extending via
+`ν` on the bipartite graph `G[A', V \ A]` (`A' := {a ∈ A : μ_0(a) = a}`), using the same
+pigeonhole argument `|N_G(a) \ A| ≥ |A| ≥ |A'| > |A' \ {a}|`.
+
+For Part (2), fix a profile `p` and a maximal mutual-top-`k` matching `μ_0` with unmatched set `U`
+(`|U|` even) and `R := {u ∈ U : d_G(u) = 2k}`. If `|U| ≤ 2`, `G[U]` is bipartite, so the
+bipartite-unmatched extension finishes. Otherwise `|U| ≥ 4`; since `|V|` is even and
+`|V| − 5 ≤ d_G(v) ≤ 2k`, we have `|V| ≤ 2k + 4`, whence every `v ∈ U` has `≥ |U| − 5` neighbors
+in `U` and every `u ∈ R` has `≥ |U| − 4` neighbors in `U`:
+
+- **`|U| ≥ 8` (`even_ge_eight_exists_R_cover`):** Choose a matching `ν` in `G[U]` maximizing
+  `|V(ν) ∩ R| ⋅ (|V| + 1) + |V(ν)|`. If some `u_0 ∈ R` is unmatched, the unmatched set
+  `F = U \ V(ν)` has even size `≥ 2` and is independent, so pick `v_0 ∈ F \ {u_0}`. Both
+  `N_U(u_0)` and `N_U(v_0)` lie in `M = V(ν)`, giving `|M| ≥ |U| − 4` and `|F| ∈ {2, 4}`. If
+  `|F| = 4`, then `N_U(u_0) = M` and `|N_U(v_0)| ≥ |U| − 5 ≥ 3 > 0`, yielding a length-3
+  augmenting path `v_0 − x − ν(x) − u_0`. If `|F| = 2`, `A_1 = N_U(u_0) ⊆ M` (`|A_1| ≥ |U| − 4`)
+  and `A_2 = ν(N_U(v_0)) ⊆ M` (`|A_2| ≥ |U| − 5`) satisfy
+  `|A_1| + |A_2| ≥ 2|U| − 9 > |U| − 2 = |M|` (as `|U| ≥ 8`), so `A_1 ∩ A_2 ≠ ∅`, again yielding an
+  augmenting path. Thus `ν` covers `R` and Theorem 9 (`isKStable_union_of_covers_highDeg`) applies.
+- **`|U| = 6` (`even_six_case`):** Take the same lexicographically optimal matching `ν` in `G[U]`.
+  If `u_0 ∈ R` is unmatched, `|N_U(u_0)| ≥ 2` and `|N_U(v)| ≥ 1` force `|M| = 4` (if `|M| = 2`,
+  `N_U(u_0) = M` and any neighbor of `v_0 ∈ F \ {u_0}` augments). Write `F = {u_0, v_0}`
+  (non-adjacent). If `u_0` is adjacent to both ends of some matched edge `{x, ν(x)}`, then neither
+  `x` nor `ν(x)` can lie outside `R` (else swapping `{x, ν(x)}` for `{u_0, ν(x)}` strictly raises
+  `|V(ν) ∩ R|`), and `v_0` cannot be adjacent to `x` or `ν(x)` (augmenting path), producing a
+  degree-`2k` `K_3 ⊔ K_1`, contradiction. Otherwise `u_0` is adjacent to one endpoint `x_1, x_2` of
+  each matched edge `{x_1, y_1}, {x_2, y_2}`, `v_0` is non-adjacent to `y_1, y_2` and adjacent to
+  some `x_i`. If `y_1 ∼ y_2`, `{(v_0, x_i), (u_0, x_{3−i}), (y_1, y_2)}` is a perfect matching of
+  `U` covering `R`. If `y_1 ≁ y_2`, then `A = {x_1, x_2}` has `B = {u_0, v_0, y_1, y_2}`
+  independent and `|N_B(x_i)| ≥ 2 = |A|` (`u_0, y_i ∈ N_B(x_i)`), so the bipartite-cover extension
+  applies! (Notice that `K_3 ⊔ K_3` is handled directly inside this `|U| = 6` case: two triangles
+  have a `3`-edge perfect matching!)
+- **`|U| = 4` (`even_four_case`):** Either `G[U]` has a `2`-edge perfect matching (covering `R`),
+  or `G[U]` contains a triangle `{a, b, c}` with `d` isolated (then some vertex of `{a, b, c}` is
+  not in `R` by the no-max-degree-`K_3 ⊔ K_1` hypothesis, so a single edge covers all non-isolated
+  `R`-vertices), or `G[U]` is triangle-free with no `2`-edge matching, hence a star plus isolated
+  vertices (bipartite), so the bipartite-unmatched extension applies.
+
+Parts (3) and (4) are immediate specializations of Part (2). ∎
+
+**Sharpness & reach:**
+- Part (2) strictly generalizes both Theorem 20 (`EvenDense4.lean`) and Theorem 26
+  (`EvenDense4MaxDeg.lean`): it lowers the even-order minimum-degree threshold from `|V| − 4` to
+  `|V| − 5` and eliminates the `K_3 ⊔ K_3` hypothesis completely. Across all `12,111` connected
+  graphs on `3 ≤ n ≤ 8` vertices, Part (1) covers `89 / 1,682 / 10,571` graphs at `k = 1, 2, 3`
+  with `0` violations, and Part (2) covers `6 / 110 / 2,525` even-order graphs with `0` violations
+  (**COMPUTED**). On the `16,291` connected non-regular edge-maximal `(n = 12, Δ ≤ 8)` graphs
+  (`2,393` of which have `δ ≥ 7 = n − 5`), Theorem 28(2) settles `15` graphs purely in Lean
+  (`13` at `s = 2`, `2` at `s = 4`, vs `0` by all prior Lean theorems) as well as all `6`
+  claw-free `8`-regular `12`-vertex graphs (**COMPUTED**).
+
+Lean: `RoommatesGraph/EvenDense5.lean`
+(`Roommates.isKStable_union_of_bipartite_unmatched`,
+`Roommates.isKStable_union_of_bipartite_cover_edges`,
+`Roommates.graphBound_of_vertexCover_large_indep`,
+`Roommates.graphThreshold_le_of_vertexCover_large_indep`,
+`Roommates.graphBound_of_even_minDeg_sub_five_no_maxDeg_claw`,
+`Roommates.graphThreshold_le_of_even_minDeg_sub_five_no_maxDeg_claw`,
+`Roommates.graphBound_of_even_minDeg_sub_five_clawFree`,
+`Roommates.graphThreshold_le_of_even_minDeg_sub_five_clawFree`,
+`Roommates.graphThreshold_le_of_order_twoK_add_four_minDeg_sub_five_no_maxDeg_claw`).
 
 
 
