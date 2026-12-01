@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-01 07:58 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-01 10:15 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -1851,11 +1851,10 @@ Parts (3) and (4) are immediate specializations of Part (2). ∎
   (`EvenDense4MaxDeg.lean`): it lowers the even-order minimum-degree threshold from `|V| − 4` to
   `|V| − 5` and eliminates the `K_3 ⊔ K_3` hypothesis completely. Across all `12,111` connected
   graphs on `3 ≤ n ≤ 8` vertices, Part (1) covers `89 / 1,682 / 10,571` graphs at `k = 1, 2, 3`
-  with `0` violations, and Part (2) covers `6 / 110 / 2,525` even-order graphs with `0` violations
-  (**COMPUTED**). On the `16,291` connected non-regular edge-maximal `(n = 12, Δ ≤ 8)` graphs
-  (`2,393` of which have `δ ≥ 7 = n − 5`), Theorem 28(2) settles `15` graphs purely in Lean
-  (`13` at `s = 2`, `2` at `s = 4`, vs `0` by all prior Lean theorems) as well as all `6`
-  claw-free `8`-regular `12`-vertex graphs (**COMPUTED**).
+  with `0` violations, and Part (2) covers `4 / 156 / 2,176` even-order graphs at `k = 1, 2, 3`
+  (and `6 / 110 / 2,525` graphs by order `n = 4, 6, 8` when evaluated at `k = ⌈Δ(G)/2⌉`) with
+  `0` violations, as well as all `6` claw-free `8`-regular `12`-vertex graphs from
+  `tools/certify_n12_reg8.py` (**COMPUTED**).
 
 Lean: `RoommatesGraph/EvenDense5.lean`
 (`Roommates.isKStable_union_of_bipartite_unmatched`,
