@@ -38,3 +38,7 @@ jobs:
         run: |
           lake env lean Complexity/Audit.lean | tee audit_complexity.out
           python3 .github/scripts/check_axiom_output.py audit_complexity.out
+      - name: Axiom audit (ties)
+        run: |
+          lake env lean Ties/Audit.lean | tee audit_ties.out
+          python3 .github/scripts/check_axiom_output.py audit_ties.out
