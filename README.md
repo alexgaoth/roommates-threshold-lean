@@ -164,6 +164,10 @@ Also proved in Lean:
   `SmallTight.G k` on **`6k − 9` vertices** with `K(SmallTight.G k) = k + 1` for every `k ≥ 4`
   (`exists_regular_card_six_mul_sub_nine`), including an `8`-regular `15`-vertex graph with
   `K = 5` (`exists_eight_regular_fifteen_threshold_five`), narrowing `f(4)` to **`12 ≤ f(4) ≤ 15`**.
+  Conversely, `TrapObstructionMin.lean` proves that every graph of maximum degree at most `2k`
+  (`k ≥ 4`) admitting a `TrapObstruction.lean` multi-trap obstruction has at least **`6k − 9`
+  vertices** (`card_ge_of_trap_obstruction`), so `SmallTight.G k` attains the exact minimum order
+  among all such obstructions for every `k ≥ 4`.
 - **Vertex-cover bound.** Any finite graph with a vertex cover of size at most `3` satisfies
   `K(G) ≤ 2` (`graphThreshold_le_two_of_vertexCover_le_three`; sharp at `K_5`, **LEAN** via
   `stabilityThreshold_five` and **COMPUTED**).
@@ -261,16 +265,18 @@ What Part 2 does not add:
 `K(G)` for all `12,111` connected graphs on `3 ≤ n ≤ 8` vertices (`138` on `n = 7` and `3,586` on
 `n = 8` have `K = 3`), independently verified end-to-end by one command
 (`python3 tools/certify_all.py`, compiling and running standalone C checkers
-[`tools/check_witness.c`](tools/check_witness.c) on all `11,859` `K ≥ 2` census witnesses plus
-the `14` extra witnesses in `tools/data/`, and [`tools/lrat_check.c`](tools/lrat_check.c) on all
-`872` CaDiCaL LRAT proofs: all `550` `n ≤ 7` graphs not already covered by `Upper.lean`,
-`VertexCover.lean`, or `Card.lean` (the `444` omitted `n ≤ 7` graphs are `300` `K = 2`
-[`40` `Upper.lean` only, `227` `VertexCover.lean` only, `33` both] plus `144` `K = 3` [`6`
-`Upper.lean` on `n ≤ 6`, `138` `Card.lean` on `n = 7`]; the `550` LRAT-checked graphs split
-into `70` bipartite `K = 1` graphs also covered by `Bipartite.lean`, `216` `K = 2` graphs also
-covered by `TwoHighDeg.lean`, and `264` LRAT-only `K = 2` graphs), all `308` non-LEAN
-edge-maximal `K ≤ 2` graphs on `n = 8`, and all `14` Section 9/11 proofs via
-[`tools/certify_sec9_11.py`](tools/certify_sec9_11.py)), Lean's `Bipartite.lean` / `Upper.lean` /
+[`tools/check_witness.c`](tools/check_witness.c) on all `11,874` witnesses (`11,859` `K ≥ 2`
+census witnesses, `14` extra witnesses in `tools/data/`, and `1` `SmallTight` `k = 4` witness),
+and [`tools/lrat_check.c`](tools/lrat_check.c) on all `875` CaDiCaL LRAT proofs: all `550`
+`n ≤ 7` graphs not already covered by `Upper.lean`, `VertexCover.lean`, or `Card.lean` (the `444`
+omitted `n ≤ 7` graphs are `300` `K = 2` [`40` `Upper.lean` only, `227` `VertexCover.lean` only,
+`33` both] plus `144` `K = 3` [`6` `Upper.lean` on `n ≤ 6`, `138` `Card.lean` on `n = 7`]; the
+`550` LRAT-checked graphs split into `70` bipartite `K = 1` graphs also covered by
+`Bipartite.lean`, `216` `K = 2` graphs also covered by `TwoHighDeg.lean`, and `264` LRAT-only
+`K = 2` graphs), all `308` non-LEAN edge-maximal `K ≤ 2` graphs on `n = 8`, all `14` Section
+9/11 proofs via [`tools/certify_sec9_11.py`](tools/certify_sec9_11.py), and the `3`
+`SmallTight` `k = 4, 5, 6` proofs via [`tools/smalltight.py`](tools/smalltight.py), plus the
+`8/8` `n = 9, k = 3` positive control via `tools/certify_n11.py`), Lean's `Bipartite.lean` / `Upper.lean` /
 `Card.lean` / `VertexCover.lean` / `TwoHighDeg.lean`, and a second independent Python verifier
 [`tools/mono_indep.py`](tools/mono_indep.py). Each of the four 6-regular graphs with 9 vertices
 (for example `K_{3,3,3}`) has a verified profile with no 3-stable matching
@@ -530,6 +536,9 @@ theorem exists_regular_card_six_mul_sub_nine {k : ℕ} (hk : 4 ≤ k) :
 theorem exists_eight_regular_fifteen_threshold_five :
     ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V) (_ : DecidableRel G.Adj),
       Fintype.card V = 15 ∧ (∀ v, G.degree v = 8) ∧ graphThreshold G = 5
+
+-- RoommatesGraph/TrapObstructionMin.lean (exact 6k − 9 minimality for Theorem 22, k ≥ 4):
+theorem card_ge_of_trap_obstruction ...
 ```
 
 ## The proof of Part 1 in one page
