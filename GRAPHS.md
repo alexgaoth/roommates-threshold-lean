@@ -1,11 +1,12 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-11-30): hand proofs audited; Lean library `RoommatesGraph/` complete (25 modules,
-15,116 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (28 modules,
+16,900 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
-`python3 tools/certify_n11.py --verify-enum --jobs 4`; `6k − 9` family verifier:
+`python3 tools/certify_n11.py --verify-enum --jobs 4`; `8`-regular `12`-vertex verifier:
+`python3 tools/certify_n12_reg8.py --verify-data`; `6k − 9` family verifier:
 `python3 tools/smalltight.py`). Every claim below carries a label:
 **LEAN**, **HAND**, **COMPUTED**, **EXTERNAL (not built here)**, or **SEARCH (no conclusion)**.
 No external human referee has reviewed this text.
@@ -33,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-11-30 21:13 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-01 04:22 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -122,15 +123,36 @@ New in this text (prior-work novelty checked 2026-11-30 21:13 UTC; see `README.m
     trap-hypothesis check on `k = 4..30`; exhaustive `check_witness` verification on `k = 4`,
     `520,206` matchings; and CaDiCaL LRAT UNSAT proofs verified by both `lrat_check` and
     `cake_lpr` for `k = 4, 5, 6`).
-17. **Certified data and `(n = 11, Δ ≤ 8)` settlement [COMPUTED + LEAN].** Exact `K(G)` for all
-    `12,111` connected graphs on `3 ≤ n ≤ 8` vertices, independently verified with `check_witness`,
-    `lrat_check`, `Bipartite.lean`, and `mono_indep.py`; and a complete proof that **every graph `G`
-    on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (settling all `253`
-    edge-maximal graphs via `2` disconnected **LEAN** + `251/251` connected `LRAT_UNSAT`
-    backed by Theorem 9 across `18,359` cubes and `1,185,296,837` verified LRAT clause additions,
-    proving `n = 2k + 3 = 11` is not sharp for `Δ ≤ 2k` at `k = 4`). In a supervisor run of
-    2026-11-30 with the public tools at `fac02bf`, 18,906 LRAT proofs covered the 18,359 cubes;
-    `lrat_check` and `cake_lpr` (commit `033aad5`) accepted each proof.
+17. **Theorem 24 (exact `6k − 9` minimality of `SmallTight.G k` among Theorem 22 obstructions)
+    [LEAN + HAND].** Every finite simple graph `G` with `Δ(G) ≤ 2k` (`k ≥ 4`) admitting a
+    Theorem 22 multi-trap obstruction satisfies `|V(G)| ≥ 6k − 9` (`TrapObstructionMin.lean`:
+    `card_ge_of_trap_obstruction`).
+18. **Theorem 25 (`K_3 ⊔ K_1` cyclic-`3`-party & no-cross-`M_k` structure, and complete even
+    `|V| − 4` reduction) [LEAN + HAND].** In any unstable profile with `Δ(G) ≤ 2k`, if a maximal
+    `M_k`-matching `μ_0` leaves `U ≅ K_3 ⊔ K_1`, then all three triangle vertices have degree `2k`
+    with cyclic-`3`-party ranks `(1, k + 1)` and zero cross-`M_k` edges to `V \ U`
+    (`EvenDense4Struct.lean`: `no_isKStable_card_unmatched_k3_k1`,
+    `even_minDeg_sub_four_no_isKStable_reduction`).
+19. **Theorem 26 (even-order `|V| − 4 ≤ d_G(v) ≤ 2k` stability without maximum-degree
+    obstructions, and `|V| = 2k + 2` without isolated `K_{1,3}`) [LEAN + HAND].** Every
+    even-order graph with `|V| − 4 ≤ d_G(v) ≤ 2k` (`k ≥ 1`) satisfies `K(G) ≤ k` if no induced
+    `K_3 ⊔ K_1` has all three triangle vertices of degree `2k` and either `|V| < 2k + 4` or `G`
+    has no induced `K_3 ⊔ K_3`; in particular, every graph on `|V| = 2k + 2` vertices with
+    `2k − 2 ≤ d_G(v) ≤ 2k` whose complement `G^c` contains no isolated `K_{1,3}` component
+    satisfies `K(G) ≤ k` (`EvenDense4MaxDeg.lean`).
+20. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+    settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
+    `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
+    on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
+    `2` disconnected **LEAN** + `251/251` connected `LRAT_UNSAT` across `18,359` cubes and
+    `1,185,296,837` verified LRAT clause additions, `tools/certify_n11.py`; in a supervisor run
+    of 2026-11-30 with the public tools at `fac02bf`, 18,906 LRAT proofs covered the 18,359 cubes;
+    `lrat_check` and `cake_lpr` (commit `033aad5`) accepted each proof); and a complete proof that
+    **every `8`-regular `12`-vertex graph satisfies `K(G) ≤ 4`** (`94` cubic complements: `6/94`
+    **LEAN** Theorem 20 + `88/94` `LRAT_UNSAT` via Theorem 25 across `305` orbits = `303`
+    `K_3 ⊔ K_1` + `2` `K_3 ⊔ K_3`, `97,934,219` LRAT additions, all `305/305` accepted by both
+    `lrat_check` and `cake_lpr` commit `033aad5`, reproducible via `tools/certify_n12_reg8.py` and
+    `tools/data/results_n12_reg8.jsonl.gz`).
 
 Credits for the method: the obstruction (an odd cyclic party, with pads between its agents) is
 from Fanelli and Moscardelli (Theorem 3). The party of three agents, the pads in pairs of mates
@@ -370,7 +392,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (25 modules, 15,116 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (28 modules, 16,900 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -397,6 +419,9 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 21 | `Tri3QBound` | `tri3_qReach_disjoint_party`, `tri3_qReach_disjoint_mates`, `tri3_mates_R_qIndep`, `tri3_card_qReach_le`, `tri3_sum_card_qReach_le`, `tri3_qDeg_le_of_mate_in_R` |
 | Theorem 22 | `TrapObstruction` | `not_isKStable_of_traps`, `not_graphBound_of_traps`, `graphThreshold_eq_of_traps` |
 | Theorem 23 | `SmallTight` | `SmallTight.card_V`, `SmallTight.degree_eq`, `SmallTight.not_graphBound`, `SmallTight.graphThreshold_eq`, `exists_regular_card_six_mul_sub_nine`, `exists_eight_regular_fifteen_threshold_five` |
+| Theorem 24 | `TrapObstructionMin` | `card_ge_of_trap_obstruction` |
+| Theorem 25 | `EvenDense4Struct` | `no_isKStable_card_unmatched_k3_k1`, `even_minDeg_sub_four_no_isKStable_reduction` |
+| Theorem 26 | `EvenDense4MaxDeg` | `even_minDeg_sub_four_exists_isKStable_of_no_maxDeg_obstruction`, `graphThreshold_le_of_even_minDeg_sub_four_no_maxDeg_obstruction`, `even_card_two_mul_add_two_exists_isKStable_of_no_isolated_claw`, `graphThreshold_le_of_card_two_mul_add_two_no_isolated_claw` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -1602,11 +1627,12 @@ For Part (2), when `|V| = 2k + 2`, `|V| < 2k + 4` holds automatically, and any t
 `a` of degree `2k` non-adjacent to `d` is adjacent to every vertex other than `a` and `d`
 (degree `1` in `G^c`), so `{a, b, c, d}` is an isolated `K_{1,3}` component in `G^c`. ∎
 
-This strictly generalizes Theorem 20 (`EvenDense4.lean`): for example, every graph
-`K_{2k+2} − K_{3,3} − (k − 2) K_2` and every `K_{2k+2} − T` where `T` is a tree on `2k + 2 ≥ 6`
-vertices with `Δ(T) ≤ 3` and at least `3` leaves satisfies Theorem 26(2) while lying outside
-Theorems 20 (`G^c` has `K_{3,3}` or `K_{1,3}`), `TwoHighDeg` (`≥ 3` vertices of degree `2k`),
-`DenseBound` (`δ = |V| − 4`), and `MaxDegBound` (`Δ = 2k`).
+This strictly generalizes Theorem 20 (`EvenDense4.lean`): for example, for every `k ≥ 4` the
+graph `K_{2k+2} − K_{3,3} − (k − 2) K_2` (which has `2(k − 2) ≥ 4` vertices of degree `2k`) and
+every `K_{2k+2} − T` where `T` is a tree on `2k + 2 ≥ 6` vertices with `Δ(T) ≤ 3` and at least
+`3` leaves satisfies Theorem 26(2) while lying outside Theorems 20 (`G^c` has `K_{3,3}` or
+`K_{1,3}`), `TwoHighDeg` (`≥ 3` vertices of degree `2k`), `DenseBound` (`δ = |V| − 4`), and
+`MaxDegBound` (`Δ = 2k`).
 
 Lean: `RoommatesGraph/EvenDense4MaxDeg.lean`
 (`Roommates.even_minDeg_sub_four_exists_isKStable_of_no_maxDeg_obstruction`,
