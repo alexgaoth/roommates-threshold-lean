@@ -14614,3 +14614,3803 @@ theorem exists_high_bipartite_not_tieGraphBound_comp :
 
 end HcapSharp
 end Roommates.Ties
+
+/-!
+## Round 6 Extensions (appended without modifying any earlier declaration)
+
+- **Section R6.1 (`CompSepGeFive`):** Extends Theorem T1.12 from `7 ≤ k` down to `5 ≤ k`,
+  giving a `243`-vertex Lean witness (`compSepGraph 5`) for `K_strict + 2 ≤ K_comp`.
+-/
+
+namespace Roommates.Ties
+
+section CompSepGeFive
+
+private abbrev S4Tup := Fin 4 × Fin 4 × Fin 4 × Fin 4
+
+private def s4At (p : S4Tup) : Fin 4 → Fin 4
+  | ⟨0, _⟩ => p.1
+  | ⟨1, _⟩ => p.2.1
+  | ⟨2, _⟩ => p.2.2.1
+  | ⟨3, _⟩ => p.2.2.2
+
+private def s4Perms : List S4Tup :=
+  [ (0, 1, 2, 3), (0, 1, 3, 2), (0, 2, 1, 3), (0, 2, 3, 1), (0, 3, 1, 2), (0, 3, 2, 1),
+    (1, 0, 2, 3), (1, 0, 3, 2), (1, 2, 0, 3), (1, 2, 3, 0), (1, 3, 0, 2), (1, 3, 2, 0),
+    (2, 0, 1, 3), (2, 0, 3, 1), (2, 1, 0, 3), (2, 1, 3, 0), (2, 3, 0, 1), (2, 3, 1, 0),
+    (3, 0, 1, 2), (3, 0, 2, 1), (3, 1, 0, 2), (3, 1, 2, 0), (3, 2, 0, 1), (3, 2, 1, 0) ]
+
+private def s4Surv2 (fa2 fa3 fb2 fb3 : Fin 4) : List S4Tup :=
+  s4Perms.filter (fun p ↦
+    decide (s4At p 2 ≠ fa2) && decide (s4At p 3 ≠ fa3) &&
+    decide (s4At p fb2 ≠ 2) && decide (s4At p fb3 ≠ 3))
+
+private def s4Surv3 (fa3 fb3 : Fin 4) : List S4Tup :=
+  s4Perms.filter (fun p ↦ decide (s4At p 3 ≠ fa3) && decide (s4At p fb3 ≠ 3))
+
+private def s4KillCnt (L : List S4Tup) (i x y : Fin 4) : ℕ :=
+  L.countP (fun p ↦ decide (s4At p i = x) && decide (s4At p y = i))
+
+private def s4Pairs (nz : List (Fin 4)) : List (Fin 4 × Fin 4) :=
+  nz.flatMap (fun x ↦ nz.map (fun y ↦ (x, y)))
+
+private def s4MaxKill (L : List S4Tup) (i : Fin 4) (nz : List (Fin 4)) : ℕ :=
+  (s4Pairs nz).foldl (fun acc xy ↦ max acc (s4KillCnt L i xy.1 xy.2)) 0
+
+private def s4IsInj (p : S4Tup) : Bool :=
+  ([0, 1, 2, 3] : List (Fin 4)).all (fun i ↦
+    ([0, 1, 2, 3] : List (Fin 4)).all (fun j ↦
+      decide (s4At p i ≠ s4At p j) || decide (i = j)))
+
+private lemma s4Perms_all_inj : s4Perms.all s4IsInj = true := by decide
+
+private lemma s4Perms_inj :
+    ∀ p ∈ s4Perms, ∀ i j : Fin 4, s4At p i = s4At p j → i = j := by
+  intro p hp i j hij
+  have hall := List.all_eq_true.mp s4Perms_all_inj p hp
+  have hi : i ∈ ([0, 1, 2, 3] : List (Fin 4)) := by fin_cases i <;> simp
+  have hj : j ∈ ([0, 1, 2, 3] : List (Fin 4)) := by fin_cases j <;> simp
+  have h1 := List.all_eq_true.mp (List.all_eq_true.mp hall i hi) j hj
+  simp only [Bool.or_eq_true, decide_eq_true_eq] at h1
+  rcases h1 with hne | heq
+  · exact False.elim (hne hij)
+  · exact heq
+
+private lemma foldl_max_ge {α : Type} (f : α → ℕ) :
+    ∀ (l : List α) (a : ℕ), a ≤ l.foldl (fun acc x ↦ max acc (f x)) a ∧
+      ∀ x ∈ l, f x ≤ l.foldl (fun acc x ↦ max acc (f x)) a
+  | [], a => ⟨le_rfl, fun _ h ↦ by cases h⟩
+  | z :: zs, a => by
+    obtain ⟨h1, h2⟩ := foldl_max_ge f zs (max a (f z))
+    refine ⟨le_trans (le_max_left a (f z)) h1, fun x hx ↦ ?_⟩
+    rcases List.mem_cons.mp hx with rfl | hmem
+    · exact le_trans (le_max_right a (f x)) h1
+    · exact h2 x hmem
+
+private lemma s4KillCnt_le_maxKill (L : List S4Tup) (i : Fin 4) (nz : List (Fin 4))
+    {x y : Fin 4} (hx : x ∈ nz) (hy : y ∈ nz) :
+    s4KillCnt L i x y ≤ s4MaxKill L i nz :=
+  (foldl_max_ge (fun xy : Fin 4 × Fin 4 ↦ s4KillCnt L i xy.1 xy.2) (s4Pairs nz) 0).2
+    (x, y) (List.mem_flatMap.mpr ⟨x, hx, List.mem_map.mpr ⟨y, hy, rfl⟩⟩)
+
+private lemma list_countP_or_le {α : Type} (q1 q2 : α → Bool) :
+    ∀ L : List α, L.countP (fun a ↦ q1 a || q2 a) ≤ L.countP q1 + L.countP q2
+  | [] => by simp
+  | a :: as => by
+    have ih := list_countP_or_le q1 q2 as
+    cases h1 : q1 a <;> cases h2 : q2 a <;> simp [h1, h2] <;> omega
+
+private lemma list_exists_not_of_countP_lt {α : Type} (q : α → Bool) :
+    ∀ L : List α, L.countP q < L.length → ∃ a ∈ L, q a = false
+  | [], h => by simp at h
+  | a :: as, h => by
+    cases hq : q a
+    · exact ⟨a, List.mem_cons_self .., hq⟩
+    · simp only [List.countP_cons, hq, ite_true, List.length_cons] at h
+      obtain ⟨b, hb, hqb⟩ := list_exists_not_of_countP_lt q as (by omega)
+      exact ⟨b, List.mem_cons_of_mem a hb, hqb⟩
+
+private lemma s4_d2_maxKill_lt :
+    ∀ fa2 fa3 fb2 fb3 : Fin 4,
+      s4MaxKill (s4Surv2 fa2 fa3 fb2 fb3) 0 [1, 2, 3] +
+      s4MaxKill (s4Surv2 fa2 fa3 fb2 fb3) 1 [0, 2, 3] <
+      (s4Surv2 fa2 fa3 fb2 fb3).length := by
+  decide
+
+private lemma s4_d3_maxKill_lt :
+    ∀ fa3 fb3 : Fin 4,
+      s4MaxKill (s4Surv3 fa3 fb3) 0 [1, 2, 3] +
+      s4MaxKill (s4Surv3 fa3 fb3) 1 [0, 2, 3] +
+      s4MaxKill (s4Surv3 fa3 fb3) 2 [0, 1, 3] <
+      (s4Surv3 fa3 fb3).length := by
+  decide
+
+private lemma fin4_mem_nz0 {x : Fin 4} (hx : x ≠ 0) : x ∈ ([1, 2, 3] : List (Fin 4)) := by
+  fin_cases x <;> simp_all
+
+private lemma fin4_mem_nz1 {x : Fin 4} (hx : x ≠ 1) : x ∈ ([0, 2, 3] : List (Fin 4)) := by
+  fin_cases x <;> simp_all
+
+private lemma fin4_mem_nz2 {x : Fin 4} (hx : x ≠ 2) : x ∈ ([0, 1, 3] : List (Fin 4)) := by
+  fin_cases x <;> simp_all
+
+private lemma s4_exists_perm_d2 (fa2 fa3 fb2 fb3 x0 y0 x1 y1 : Fin 4)
+    (hx0 : x0 ≠ 0) (hy0 : y0 ≠ 0) (hx1 : x1 ≠ 1) (hy1 : y1 ≠ 1) :
+    ∃ σ : Equiv.Perm (Fin 4),
+      σ 2 ≠ fa2 ∧ σ 3 ≠ fa3 ∧ σ.symm 2 ≠ fb2 ∧ σ.symm 3 ≠ fb3 ∧
+      ¬ (σ 0 = x0 ∧ σ.symm 0 = y0) ∧ ¬ (σ 1 = x1 ∧ σ.symm 1 = y1) := by
+  let L := s4Surv2 fa2 fa3 fb2 fb3
+  let q0 : S4Tup → Bool := fun p ↦ decide (s4At p 0 = x0) && decide (s4At p y0 = 0)
+  let q1 : S4Tup → Bool := fun p ↦ decide (s4At p 1 = x1) && decide (s4At p y1 = 1)
+  have hlt : L.countP (fun p ↦ q0 p || q1 p) < L.length := by
+    have h1 := list_countP_or_le q0 q1 L
+    have h2 : L.countP q0 ≤ s4MaxKill L 0 [1, 2, 3] :=
+      s4KillCnt_le_maxKill L 0 [1, 2, 3] (fin4_mem_nz0 hx0) (fin4_mem_nz0 hy0)
+    have h3 : L.countP q1 ≤ s4MaxKill L 1 [0, 2, 3] :=
+      s4KillCnt_le_maxKill L 1 [0, 2, 3] (fin4_mem_nz1 hx1) (fin4_mem_nz1 hy1)
+    have h4 : s4MaxKill L 0 [1, 2, 3] + s4MaxKill L 1 [0, 2, 3] < L.length :=
+      s4_d2_maxKill_lt fa2 fa3 fb2 fb3
+    omega
+  obtain ⟨p, hpL, hpf⟩ := list_exists_not_of_countP_lt _ L hlt
+  have hp_mem : p ∈ s4Perms := (List.mem_filter.mp hpL).1
+  have hp_cond := (List.mem_filter.mp hpL).2
+  have hinj : Function.Injective (s4At p) := s4Perms_inj p hp_mem
+  let σ : Equiv.Perm (Fin 4) := Equiv.ofBijective (s4At p) ((Fintype.bijective_iff_injective_and_card _).mpr ⟨hinj, rfl⟩)
+  have hσ_eq : ∀ i, σ i = s4At p i := fun _ ↦ rfl
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at hp_cond
+  simp only [Bool.or_eq_false_iff, Bool.and_eq_false_iff, decide_eq_false_iff_not, q0, q1] at hpf
+  refine ⟨σ, hp_cond.1.1.1, hp_cond.1.1.2, ?_, ?_, ?_, ?_⟩
+  · intro h; apply hp_cond.1.2; rw [← hσ_eq, ← h, σ.apply_symm_apply]
+  · intro h; apply hp_cond.2; rw [← hσ_eq, ← h, σ.apply_symm_apply]
+  · rintro ⟨ha, hb⟩
+    rcases hpf.1 with h1 | h2
+    · exact h1 ha
+    · exact h2 (by rw [← hσ_eq, ← hb, σ.apply_symm_apply])
+  · rintro ⟨ha, hb⟩
+    rcases hpf.2 with h1 | h2
+    · exact h1 ha
+    · exact h2 (by rw [← hσ_eq, ← hb, σ.apply_symm_apply])
+
+private lemma s4_exists_perm_d3 (fa3 fb3 x0 y0 x1 y1 x2 y2 : Fin 4)
+    (hx0 : x0 ≠ 0) (hy0 : y0 ≠ 0) (hx1 : x1 ≠ 1) (hy1 : y1 ≠ 1) (hx2 : x2 ≠ 2) (hy2 : y2 ≠ 2) :
+    ∃ σ : Equiv.Perm (Fin 4),
+      σ 3 ≠ fa3 ∧ σ.symm 3 ≠ fb3 ∧
+      ¬ (σ 0 = x0 ∧ σ.symm 0 = y0) ∧ ¬ (σ 1 = x1 ∧ σ.symm 1 = y1) ∧ ¬ (σ 2 = x2 ∧ σ.symm 2 = y2) := by
+  let L := s4Surv3 fa3 fb3
+  let q0 : S4Tup → Bool := fun p ↦ decide (s4At p 0 = x0) && decide (s4At p y0 = 0)
+  let q1 : S4Tup → Bool := fun p ↦ decide (s4At p 1 = x1) && decide (s4At p y1 = 1)
+  let q2 : S4Tup → Bool := fun p ↦ decide (s4At p 2 = x2) && decide (s4At p y2 = 2)
+  have hlt : L.countP (fun p ↦ (q0 p || q1 p) || q2 p) < L.length := by
+    have h01 := list_countP_or_le q0 q1 L
+    have h012 := list_countP_or_le (fun p ↦ q0 p || q1 p) q2 L
+    have h0 : L.countP q0 ≤ s4MaxKill L 0 [1, 2, 3] :=
+      s4KillCnt_le_maxKill L 0 [1, 2, 3] (fin4_mem_nz0 hx0) (fin4_mem_nz0 hy0)
+    have h1 : L.countP q1 ≤ s4MaxKill L 1 [0, 2, 3] :=
+      s4KillCnt_le_maxKill L 1 [0, 2, 3] (fin4_mem_nz1 hx1) (fin4_mem_nz1 hy1)
+    have h2 : L.countP q2 ≤ s4MaxKill L 2 [0, 1, 3] :=
+      s4KillCnt_le_maxKill L 2 [0, 1, 3] (fin4_mem_nz2 hx2) (fin4_mem_nz2 hy2)
+    have h4 : s4MaxKill L 0 [1, 2, 3] + s4MaxKill L 1 [0, 2, 3] + s4MaxKill L 2 [0, 1, 3] < L.length :=
+      s4_d3_maxKill_lt fa3 fb3
+    omega
+  obtain ⟨p, hpL, hpf⟩ := list_exists_not_of_countP_lt _ L hlt
+  have hp_mem : p ∈ s4Perms := (List.mem_filter.mp hpL).1
+  have hp_cond := (List.mem_filter.mp hpL).2
+  have hinj : Function.Injective (s4At p) := s4Perms_inj p hp_mem
+  let σ : Equiv.Perm (Fin 4) := Equiv.ofBijective (s4At p) ((Fintype.bijective_iff_injective_and_card _).mpr ⟨hinj, rfl⟩)
+  have hσ_eq : ∀ i, σ i = s4At p i := fun _ ↦ rfl
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at hp_cond
+  simp only [Bool.or_eq_false_iff, Bool.and_eq_false_iff, decide_eq_false_iff_not, q0, q1, q2] at hpf
+  refine ⟨σ, hp_cond.1, ?_, ?_, ?_, ?_⟩
+  · intro h; apply hp_cond.2; rw [← hσ_eq, ← h, σ.apply_symm_apply]
+  · rintro ⟨ha, hb⟩
+    rcases hpf.1.1 with h1 | h2
+    · exact h1 ha
+    · exact h2 (by rw [← hσ_eq, ← hb, σ.apply_symm_apply])
+  · rintro ⟨ha, hb⟩
+    rcases hpf.1.2 with h1 | h2
+    · exact h1 ha
+    · exact h2 (by rw [← hσ_eq, ← hb, σ.apply_symm_apply])
+  · rintro ⟨ha, hb⟩
+    rcases hpf.2 with h1 | h2
+    · exact h1 ha
+    · exact h2 (by rw [← hσ_eq, ← hb, σ.apply_symm_apply])
+
+/-- Direct Hall bijection for `|A| = |B| ≥ 4` when `|Ah| ≤ 2`, `|Bh| ≤ 2`, and each hot element
+forbids at most one specific opposite partner (`wA`, `wB`). -/
+private lemma hall_bij_worst_pair {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (A : Finset α) (B : Finset β) (Ah : Finset α) (Bh : Finset β)
+    (wA : α → Option β) (wB : β → Option α)
+    (hcard : A.card = B.card) (hm4 : 4 ≤ A.card)
+    (hAh_le : Ah.card ≤ 2) (hBh_le : Bh.card ≤ 2) :
+    ∃ e : {a // a ∈ A} ≃ {b // b ∈ B},
+      ∀ a, (a.1 ∈ Ah → wA a.1 ≠ some (e a).1) ∧ ((e a).1 ∈ Bh → wB (e a).1 ≠ some a.1) := by
+  classical
+  let R : α → β → Prop := fun a b ↦ (a ∈ Ah → wA a ≠ some b) ∧ (b ∈ Bh → wB b ≠ some a)
+  let nbr : {a // a ∈ A} → Finset {b // b ∈ B} := fun a ↦
+    Finset.univ.filter (fun b : {b // b ∈ B} ↦ R a.1 b.1)
+  have hhall : ∀ S : Finset {a // a ∈ A}, S.card ≤ (S.biUnion nbr).card := by
+    intro S
+    by_cases hS0 : S = ∅
+    · simp [hS0]
+    let SA : Finset α := S.image Subtype.val
+    have hSA_sub : SA ⊆ A := fun x hx ↦ by rcases Finset.mem_image.mp hx with ⟨a, _, rfl⟩; exact a.2
+    have hSA_card : SA.card = S.card := Finset.card_image_of_injective S Subtype.val_injective
+    let Z : Finset β := B.filter (fun b ↦ ∀ a ∈ SA, ¬R a b)
+    have hN_card : (S.biUnion nbr).card + Z.card = B.card := by
+      let NB : Finset β := B.filter (fun b ↦ ∃ a ∈ SA, R a b)
+      have hNB_eq : (S.biUnion nbr).card = NB.card := by
+        refine Finset.card_bij (fun b _ ↦ b.1) (fun b hb ↦ ?_) (fun _ _ _ _ h ↦ Subtype.ext h) (fun b hb ↦ ?_)
+        · rcases Finset.mem_biUnion.mp hb with ⟨a, haS, hbn⟩
+          exact Finset.mem_filter.mpr ⟨b.2, ⟨a.1, Finset.mem_image.mpr ⟨a, haS, rfl⟩, (Finset.mem_filter.mp hbn).2⟩⟩
+        · rcases Finset.mem_filter.mp hb with ⟨hbB, ⟨a, haSA, hRab⟩⟩
+          rcases Finset.mem_image.mp haSA with ⟨a', ha'S, rfl⟩
+          exact ⟨⟨b, hbB⟩, Finset.mem_biUnion.mpr ⟨a', ha'S, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hRab⟩⟩, rfl⟩
+      rw [hNB_eq]
+      have hZ_eq : Z = B.filter (fun b ↦ ¬∃ a ∈ SA, R a b) := by ext b; simp [Z]
+      rw [hZ_eq]
+      exact Finset.filter_card_add_filter_neg_card_eq_card _
+    have hnotR : ∀ a b, ¬R a b → (a ∈ Ah ∧ wA a = some b) ∨ (b ∈ Bh ∧ wB b = some a) := by
+      intro a b hn
+      by_cases h1 : a ∈ Ah ∧ wA a = some b
+      · exact Or.inl h1
+      · right
+        by_contra h2
+        apply hn
+        refine ⟨fun ha hw ↦ h1 ⟨ha, hw⟩, fun hb hw ↦ h2 ⟨hb, hw⟩⟩
+    by_cases hS1 : S.card = 1
+    · obtain ⟨a0, ha0⟩ := Finset.card_eq_one.mp hS1
+      have hSA_eq : SA = {a0.1} := by simp [SA, ha0]
+      let optB : Finset β := match wA a0.1 with | none => ∅ | some b0 => {b0}
+      have hoptB : optB.card ≤ 1 := by cases h : wA a0.1 <;> simp [optB, h]
+      have hZ_sub : Z ⊆ Bh ∪ optB := by
+        intro b hb
+        have hn := (Finset.mem_filter.mp hb).2 a0.1 (by simp [hSA_eq])
+        rcases hnotR a0.1 b hn with ⟨_, hw⟩ | ⟨hbh, _⟩
+        · exact Finset.mem_union_right _ (by simp [optB, hw])
+        · exact Finset.mem_union_left _ hbh
+      have hZ_le := le_trans (Finset.card_le_card hZ_sub) (Finset.card_union_le _ _)
+      omega
+    · by_cases hS4 : 4 ≤ S.card
+      · have hZ_empty : Z = ∅ := by
+          ext b; simp only [Finset.notMem_empty, iff_false]
+          intro hbZ
+          let optA : Finset α := match wB b with | none => ∅ | some a0 => {a0}
+          have hoptA : optA.card ≤ 1 := by cases h : wB b <;> simp [optA, h]
+          have hSA_sub' : SA ⊆ Ah ∪ optA := by
+            intro a ha
+            rcases hnotR a b ((Finset.mem_filter.mp hbZ).2 a ha) with ⟨hah, _⟩ | ⟨_, hw⟩
+            · exact Finset.mem_union_left _ hah
+            · exact Finset.mem_union_right _ (by simp [optA, hw])
+          have hle := le_trans (Finset.card_le_card hSA_sub') (Finset.card_union_le _ _)
+          omega
+        rw [hZ_empty, Finset.card_empty] at hN_card
+        have hle := Finset.card_le_card hSA_sub
+        omega
+      · let badA : Finset (α × β) :=
+          Ah.biUnion (fun a ↦ match wA a with | none => ∅ | some b => {(a, b)})
+        let badB : Finset (α × β) :=
+          Bh.biUnion (fun b ↦ match wB b with | none => ∅ | some a => {(a, b)})
+        have hbadA_le : badA.card ≤ Ah.card := by
+          let fA : α → ℕ := fun a ↦ (match wA a with | none => (∅ : Finset (α × β)) | some b => {(a, b)}).card
+          calc badA.card ≤ ∑ a ∈ Ah, fA a := Finset.card_biUnion_le
+            _ ≤ ∑ _a ∈ Ah, 1 := Finset.sum_le_sum (fun a _ ↦ by dsimp only [fA]; cases wA a <;> simp)
+            _ = Ah.card := by simp
+        have hbadB_le : badB.card ≤ Bh.card := by
+          let fB : β → ℕ := fun b ↦ (match wB b with | none => (∅ : Finset (α × β)) | some a => {(a, b)}).card
+          calc badB.card ≤ ∑ b ∈ Bh, fB b := Finset.card_biUnion_le
+            _ ≤ ∑ _b ∈ Bh, 1 := Finset.sum_le_sum (fun b _ ↦ by dsimp only [fB]; cases wB b <;> simp)
+            _ = Bh.card := by simp
+        have hprod_sub : SA ×ˢ Z ⊆ badA ∪ badB := by
+          intro p hp
+          rcases Finset.mem_product.mp hp with ⟨haSA, hbZ⟩
+          rcases hnotR p.1 p.2 ((Finset.mem_filter.mp hbZ).2 p.1 haSA) with ⟨hah, hw⟩ | ⟨hbh, hw⟩
+          · exact Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨p.1, hah, by simp [hw]⟩)
+          · exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨p.2, hbh, by simp [hw]⟩)
+        have hprod_le : SA.card * Z.card ≤ 4 := by
+          have hc := le_trans (Finset.card_le_card hprod_sub) (Finset.card_union_le _ _)
+          rw [Finset.card_product] at hc
+          omega
+        have hS_pos : 0 < S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS0)
+        have hS_cases : S.card = 2 ∨ S.card = 3 := by omega
+        rcases hS_cases with h2 | h3
+        · rw [hSA_card, h2] at hprod_le; omega
+        · rw [hSA_card, h3] at hprod_le; omega
+  obtain ⟨f, hf_inj, hf_mem⟩ := (Finset.all_card_le_biUnion_card_iff_exists_injective nbr).mp hhall
+  have hbij : Function.Bijective f :=
+    (Fintype.bijective_iff_injective_and_card f).mpr ⟨hf_inj, by simp only [Fintype.card_coe, hcard]⟩
+  exact ⟨Equiv.ofBijective f hbij, fun a ↦ (Finset.mem_filter.mp (hf_mem a)).2⟩
+
+end CompSepGeFive
+
+section MidGtComp
+
+/-- Adjacency predicate of the 7-vertex, 12-edge census graph `idx = 672`
+(`W_4` on `{0, 3, 4, 5, 6}` with hub `0` and 4-cycle `3-5-4-6-3`, plus ear `1` on `{3, 5}`
+and ear `2` on `{4, 6}`). -/
+def midGtCompAdjB (u v : Fin 7) : Bool :=
+  match u.val, v.val with
+  | 0, 3 | 3, 0 | 0, 4 | 4, 0 | 0, 5 | 5, 0 | 0, 6 | 6, 0 => true
+  | 1, 3 | 3, 1 | 1, 5 | 5, 1 => true
+  | 2, 4 | 4, 2 | 2, 6 | 6, 2 => true
+  | 3, 5 | 5, 3 | 3, 6 | 6, 3 | 4, 5 | 5, 4 | 4, 6 | 6, 4 => true
+  | _, _ => false
+
+/-- The 7-vertex, 12-edge witness graph separating `midRank` (`3`) above `comp` (`2`). -/
+def midGtCompGraph : SimpleGraph (Fin 7) where
+  Adj u v := midGtCompAdjB u v = true
+  symm u v := by revert u v; decide
+  loopless u := by revert u; decide
+
+instance : DecidableRel midGtCompGraph.Adj := fun u v ↦
+  inferInstanceAs (Decidable (midGtCompAdjB u v = true))
+
+private lemma midGtCompGraph_deg (v : Fin 7) :
+    midGtCompGraph.degree v = if v.val = 1 ∨ v.val = 2 then 2 else 4 := by
+  revert v; decide
+
+private lemma midGtCompGraph_adj_cases :
+    (∀ x, (x = 0 ∨ midGtCompGraph.Adj 0 x) → x = 0 ∨ x = 3 ∨ x = 4 ∨ x = 5 ∨ x = 6) ∧
+    (∀ x, (x = 1 ∨ midGtCompGraph.Adj 1 x) → x = 1 ∨ x = 3 ∨ x = 5) ∧
+    (∀ x, (x = 2 ∨ midGtCompGraph.Adj 2 x) → x = 2 ∨ x = 4 ∨ x = 6) ∧
+    (∀ x, (x = 3 ∨ midGtCompGraph.Adj 3 x) → x = 3 ∨ x = 0 ∨ x = 1 ∨ x = 5 ∨ x = 6) ∧
+    (∀ x, (x = 4 ∨ midGtCompGraph.Adj 4 x) → x = 4 ∨ x = 0 ∨ x = 2 ∨ x = 5 ∨ x = 6) ∧
+    (∀ x, (x = 5 ∨ midGtCompGraph.Adj 5 x) → x = 5 ∨ x = 0 ∨ x = 1 ∨ x = 3 ∨ x = 4) ∧
+    (∀ x, (x = 6 ∨ midGtCompGraph.Adj 6 x) → x = 6 ∨ x = 0 ∨ x = 2 ∨ x = 3 ∨ x = 4) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    (intro x hx; rcases hx with rfl | h
+     · simp
+     · fin_cases x <;> first | exact absurd h (by decide) | simp)
+
+/-- Witness tie profile on `midGtCompGraph` (census `idx = 672`) with no `midRank` `2`-stable matching. -/
+private def midGtCompProfile : TieProfile midGtCompGraph where
+  tier u v :=
+    match u.val, v.val with
+    | 0, 5 => 0 | 0, _ => 1
+    | 1, 3 => 0 | 1, _ => 1
+    | 2, 6 => 0 | 2, _ => 1
+    | 3, 1 => 0 | 3, _ => 1
+    | 4, 0 => 0 | 4, 6 => 1 | 4, 5 => 2 | 4, _ => 3
+    | 5, 4 => 0 | 5, 3 => 1 | 5, 0 => 2 | 5, _ => 3
+    | 6, 2 => 0 | 6, _ => 1
+    | _, _ => 0
+
+private lemma midGtComp_rankMid2_table :
+    midGtCompProfile.rankMid2 0 5 = 2 ∧ midGtCompProfile.rankMid2 0 3 = 6 ∧
+    midGtCompProfile.rankMid2 0 4 = 6 ∧ midGtCompProfile.rankMid2 0 6 = 6 ∧
+    midGtCompProfile.rankMid2 0 0 = 10 ∧
+    midGtCompProfile.rankMid2 1 3 = 2 ∧ midGtCompProfile.rankMid2 1 5 = 4 ∧
+    midGtCompProfile.rankMid2 1 1 = 6 ∧
+    midGtCompProfile.rankMid2 2 6 = 2 ∧ midGtCompProfile.rankMid2 2 4 = 4 ∧
+    midGtCompProfile.rankMid2 2 2 = 6 ∧
+    midGtCompProfile.rankMid2 3 1 = 2 ∧ midGtCompProfile.rankMid2 3 0 = 6 ∧
+    midGtCompProfile.rankMid2 3 5 = 6 ∧ midGtCompProfile.rankMid2 3 6 = 6 ∧
+    midGtCompProfile.rankMid2 3 3 = 10 ∧
+    midGtCompProfile.rankMid2 4 0 = 2 ∧ midGtCompProfile.rankMid2 4 6 = 4 ∧
+    midGtCompProfile.rankMid2 4 5 = 6 ∧ midGtCompProfile.rankMid2 4 2 = 8 ∧
+    midGtCompProfile.rankMid2 4 4 = 10 ∧
+    midGtCompProfile.rankMid2 5 4 = 2 ∧ midGtCompProfile.rankMid2 5 3 = 4 ∧
+    midGtCompProfile.rankMid2 5 0 = 6 ∧ midGtCompProfile.rankMid2 5 1 = 8 ∧
+    midGtCompProfile.rankMid2 5 5 = 10 ∧
+    midGtCompProfile.rankMid2 6 2 = 2 ∧ midGtCompProfile.rankMid2 6 0 = 6 ∧
+    midGtCompProfile.rankMid2 6 3 = 6 ∧ midGtCompProfile.rankMid2 6 4 = 6 ∧
+    midGtCompProfile.rankMid2 6 6 = 10 := by
+  decide
+
+/-- `midGtCompGraph` has no `midRank` `2`-stable matching for `midGtCompProfile`. -/
+theorem not_tieGraphBound_midGtCompGraph_midRank :
+    ¬ TieGraphBound .midRank midGtCompGraph 2 := by
+  intro hb
+  obtain ⟨μ, hacc, hstab⟩ := hb midGtCompProfile
+  have h0 := midGtCompGraph_adj_cases.1 _ (hacc 0)
+  have h1 := midGtCompGraph_adj_cases.2.1 _ (hacc 1)
+  have h2 := midGtCompGraph_adj_cases.2.2.1 _ (hacc 2)
+  have h3 := midGtCompGraph_adj_cases.2.2.2.1 _ (hacc 3)
+  have h4 := midGtCompGraph_adj_cases.2.2.2.2.1 _ (hacc 4)
+  have h5 := midGtCompGraph_adj_cases.2.2.2.2.2.1 _ (hacc 5)
+  have h6 := midGtCompGraph_adj_cases.2.2.2.2.2.2 _ (hacc 6)
+  have hT := midGtComp_rankMid2_table
+  have hblk : ∀ u v : Fin 7, midGtCompGraph.Adj u v → μ.val u ≠ v →
+      midGtCompProfile.rankMid2 u v + 4 ≤ midGtCompProfile.rankMid2 u (μ.val u) →
+      midGtCompProfile.rankMid2 v u + 4 ≤ midGtCompProfile.rankMid2 v (μ.val v) → False :=
+    fun u v hadj hne hu hv ↦ hstab u v ⟨hadj, hne, hu, hv⟩
+  have hsym : ∀ u v : Fin 7, μ.val u = v ↔ μ.val v = u := fun u v ↦
+    ⟨fun h ↦ by rw [← h, μ.2], fun h ↦ by rw [← h, μ.2]⟩
+  have h1_ne1 : μ.val 1 ≠ 1 := by
+    intro heq
+    have h3_ne1 : μ.val 3 ≠ 1 := fun h ↦ by rw [(hsym 3 1).mp h] at heq; exact absurd heq (by decide)
+    apply hblk 1 3 (by decide) (by rw [heq]; decide) (by rw [heq]; omega)
+    rcases h3 with h | h | h | h | h <;> first | exact absurd h h3_ne1 | (rw [h]; omega)
+  have h2_ne2 : μ.val 2 ≠ 2 := by
+    intro heq
+    have h6_ne2 : μ.val 6 ≠ 2 := fun h ↦ by rw [(hsym 6 2).mp h] at heq; exact absurd heq (by decide)
+    apply hblk 2 6 (by decide) (by rw [heq]; decide) (by rw [heq]; omega)
+    rcases h6 with h | h | h | h | h <;> first | exact absurd h h6_ne2 | (rw [h]; omega)
+  have h1_ne5 : μ.val 1 ≠ 5 := by
+    intro h15
+    have h51 : μ.val 5 = 1 := (hsym 1 5).mp h15
+    rcases h2 with h22 | h24 | h26
+    · exact h2_ne2 h22
+    · have h42 : μ.val 4 = 2 := (hsym 2 4).mp h24
+      rcases h0 with h00 | h03 | h04 | h05 | h06
+      · exact hblk 4 0 (by decide) (by rw [h42]; decide) (by rw [h42]; omega) (by rw [h00]; omega)
+      · have h30 : μ.val 3 = 0 := (hsym 0 3).mp h03
+        have h66 : μ.val 6 = 6 := by
+          rcases h6 with h | h | h | h | h
+          · exact h
+          · rw [(hsym 6 0).mp h] at h03; exact absurd h03 (by decide)
+          · rw [(hsym 6 2).mp h] at h24; exact absurd h24 (by decide)
+          · rw [(hsym 6 3).mp h] at h30; exact absurd h30 (by decide)
+          · rw [(hsym 6 4).mp h] at h42; exact absurd h42 (by decide)
+        exact hblk 4 6 (by decide) (by rw [h42]; decide) (by rw [h42]; omega) (by rw [h66]; omega)
+      · rw [(hsym 0 4).mp h04] at h42; exact absurd h42 (by decide)
+      · rw [(hsym 0 5).mp h05] at h51; exact absurd h51 (by decide)
+      · have h60 : μ.val 6 = 0 := (hsym 0 6).mp h06
+        have h33 : μ.val 3 = 3 := by
+          rcases h3 with h | h | h | h | h
+          · exact h
+          · rw [(hsym 3 0).mp h] at h06; exact absurd h06 (by decide)
+          · rw [(hsym 3 1).mp h] at h15; exact absurd h15 (by decide)
+          · rw [(hsym 3 5).mp h] at h51; exact absurd h51 (by decide)
+          · rw [(hsym 3 6).mp h] at h60; exact absurd h60 (by decide)
+        exact hblk 3 5 (by decide) (by rw [h33]; decide) (by rw [h33]; omega) (by rw [h51]; omega)
+    · have h62 : μ.val 6 = 2 := (hsym 2 6).mp h26
+      have h40 : μ.val 4 = 0 := by
+        rcases h4 with h44 | h40 | h42 | h45 | h46
+        · exact False.elim (hblk 4 5 (by decide) (by rw [h44]; decide) (by rw [h44]; omega) (by rw [h51]; omega))
+        · exact h40
+        · rw [(hsym 4 2).mp h42] at h26; exact absurd h26 (by decide)
+        · rw [(hsym 4 5).mp h45] at h51; exact absurd h51 (by decide)
+        · rw [(hsym 4 6).mp h46] at h62; exact absurd h62 (by decide)
+      have h04 : μ.val 0 = 4 := (hsym 4 0).mp h40
+      have h33 : μ.val 3 = 3 := by
+        rcases h3 with h | h | h | h | h
+        · exact h
+        · rw [(hsym 3 0).mp h] at h04; exact absurd h04 (by decide)
+        · rw [(hsym 3 1).mp h] at h15; exact absurd h15 (by decide)
+        · rw [(hsym 3 5).mp h] at h51; exact absurd h51 (by decide)
+        · rw [(hsym 3 6).mp h] at h62; exact absurd h62 (by decide)
+      exact hblk 3 5 (by decide) (by rw [h33]; decide) (by rw [h33]; omega) (by rw [h51]; omega)
+  have h13 : μ.val 1 = 3 := by rcases h1 with h | h | h; exact absurd h h1_ne1; exact h; exact absurd h h1_ne5
+  have h31 : μ.val 3 = 1 := (hsym 1 3).mp h13
+  have h2_ne4 : μ.val 2 ≠ 4 := by
+    intro h24
+    have h42 : μ.val 4 = 2 := (hsym 2 4).mp h24
+    rcases h6 with h66 | h60 | h62 | h63 | h64
+    · exact hblk 4 6 (by decide) (by rw [h42]; decide) (by rw [h42]; omega) (by rw [h66]; omega)
+    · have h06 : μ.val 0 = 6 := (hsym 6 0).mp h60
+      have h55 : μ.val 5 = 5 := by
+        rcases h5 with h | h | h | h | h
+        · exact h
+        · rw [(hsym 5 0).mp h] at h06; exact absurd h06 (by decide)
+        · rw [(hsym 5 1).mp h] at h13; exact absurd h13 (by decide)
+        · rw [(hsym 5 3).mp h] at h31; exact absurd h31 (by decide)
+        · rw [(hsym 5 4).mp h] at h42; exact absurd h42 (by decide)
+      exact hblk 0 5 (by decide) (by rw [h06]; decide) (by rw [h06]; omega) (by rw [h55]; omega)
+    · rw [(hsym 6 2).mp h62] at h24; exact absurd h24 (by decide)
+    · rw [(hsym 6 3).mp h63] at h31; exact absurd h31 (by decide)
+    · rw [(hsym 6 4).mp h64] at h42; exact absurd h42 (by decide)
+  have h26 : μ.val 2 = 6 := by rcases h2 with h | h | h; exact absurd h h2_ne2; exact absurd h h2_ne4; exact h
+  have h62 : μ.val 6 = 2 := (hsym 2 6).mp h26
+  rcases h0 with h00 | h03 | h04 | h05 | h06
+  · rcases h4 with h44 | h40 | h42 | h45 | h46
+    · exact hblk 0 4 (by decide) (by rw [h00]; decide) (by rw [h00]; omega) (by rw [h44]; omega)
+    · rw [(hsym 4 0).mp h40] at h00; exact absurd h00 (by decide)
+    · rw [(hsym 4 2).mp h42] at h26; exact absurd h26 (by decide)
+    · exact hblk 0 4 (by decide) (by rw [h00]; decide) (by rw [h00]; omega) (by rw [h45]; omega)
+    · rw [(hsym 4 6).mp h46] at h62; exact absurd h62 (by decide)
+  · rw [(hsym 0 3).mp h03] at h31; exact absurd h31 (by decide)
+  · have h40 : μ.val 4 = 0 := (hsym 0 4).mp h04
+    have h55 : μ.val 5 = 5 := by
+      rcases h5 with h | h | h | h | h
+      · exact h
+      · rw [(hsym 5 0).mp h] at h04; exact absurd h04 (by decide)
+      · rw [(hsym 5 1).mp h] at h13; exact absurd h13 (by decide)
+      · rw [(hsym 5 3).mp h] at h31; exact absurd h31 (by decide)
+      · rw [(hsym 5 4).mp h] at h40; exact absurd h40 (by decide)
+    exact hblk 0 5 (by decide) (by rw [h04]; decide) (by rw [h04]; omega) (by rw [h55]; omega)
+  · have h50 : μ.val 5 = 0 := (hsym 0 5).mp h05
+    have h44 : μ.val 4 = 4 := by
+      rcases h4 with h | h | h | h | h
+      · exact h
+      · rw [(hsym 4 0).mp h] at h05; exact absurd h05 (by decide)
+      · rw [(hsym 4 2).mp h] at h26; exact absurd h26 (by decide)
+      · rw [(hsym 4 5).mp h] at h50; exact absurd h50 (by decide)
+      · rw [(hsym 4 6).mp h] at h62; exact absurd h62 (by decide)
+    exact hblk 4 5 (by decide) (by rw [h44]; decide) (by rw [h44]; omega) (by rw [h50]; omega)
+  · rw [(hsym 0 6).mp h06] at h62; exact absurd h62 (by decide)
+
+/-! ### Part 2: `TieGraphBound .comp midGtCompGraph 2` -/
+
+private lemma midGtComp_deg4_two_ge3 (p : TieProfile midGtCompGraph) (v a b c d : Fin 7)
+    (hn : midGtCompGraph.neighborFinset v = {a, b, c, d})
+    (hcd : c ≠ d)
+    (ha : 3 ≤ p.rankComp v a) (hb : 3 ≤ p.rankComp v b) :
+    p.rankComp v c ≤ 2 ∧ p.rankComp v d ≤ 2 := by
+  have hva : midGtCompGraph.Adj v a := (SimpleGraph.mem_neighborFinset _ _ _).mp (by rw [hn]; simp)
+  have hvb : midGtCompGraph.Adj v b := (SimpleGraph.mem_neighborFinset _ _ _).mp (by rw [hn]; simp)
+  have hvc : midGtCompGraph.Adj v c := (SimpleGraph.mem_neighborFinset _ _ _).mp (by rw [hn]; simp)
+  have hvd : midGtCompGraph.Adj v d := (SimpleGraph.mem_neighborFinset _ _ _).mp (by rw [hn]; simp)
+  have hcb_ca : (p.tier v c < p.tier v a ∧ p.tier v c < p.tier v b) ∧
+                (p.tier v d < p.tier v a ∧ p.tier v d < p.tier v b) := by
+    by_cases hle : p.tier v a ≤ p.tier v b
+    · unfold TieProfile.rankComp at ha; rw [if_pos hva, hn] at ha
+      have hsub : ({a, b, c, d} : Finset (Fin 7)).filter (fun w ↦ p.tier v w < p.tier v a) ⊆ {c, d} := by
+        intro w hw; rw [Finset.mem_filter] at hw
+        rcases Finset.mem_insert.mp hw.1 with rfl | h1
+        · omega
+        · rcases Finset.mem_insert.mp h1 with rfl | h2
+          · omega
+          · exact h2
+      have hcard_cd : ({c, d} : Finset (Fin 7)).card = 2 := Finset.card_pair hcd
+      have heq := Finset.eq_of_subset_of_card_le hsub (by omega)
+      have hc : c ∈ ({a, b, c, d} : Finset (Fin 7)).filter (fun w ↦ p.tier v w < p.tier v a) := by rw [heq]; simp
+      have hd : d ∈ ({a, b, c, d} : Finset (Fin 7)).filter (fun w ↦ p.tier v w < p.tier v a) := by rw [heq]; simp
+      have hca := (Finset.mem_filter.mp hc).2
+      have hda := (Finset.mem_filter.mp hd).2
+      exact ⟨⟨hca, by omega⟩, ⟨hda, by omega⟩⟩
+    · unfold TieProfile.rankComp at hb; rw [if_pos hvb, hn] at hb
+      have hsub : ({a, b, c, d} : Finset (Fin 7)).filter (fun w ↦ p.tier v w < p.tier v b) ⊆ {c, d} := by
+        intro w hw; rw [Finset.mem_filter] at hw
+        rcases Finset.mem_insert.mp hw.1 with rfl | h1
+        · omega
+        · rcases Finset.mem_insert.mp h1 with rfl | h2
+          · omega
+          · exact h2
+      have hcard_cd : ({c, d} : Finset (Fin 7)).card = 2 := Finset.card_pair hcd
+      have heq := Finset.eq_of_subset_of_card_le hsub (by omega)
+      have hc : c ∈ ({a, b, c, d} : Finset (Fin 7)).filter (fun w ↦ p.tier v w < p.tier v b) := by rw [heq]; simp
+      have hd : d ∈ ({a, b, c, d} : Finset (Fin 7)).filter (fun w ↦ p.tier v w < p.tier v b) := by rw [heq]; simp
+      have hcb := (Finset.mem_filter.mp hc).2
+      have hdb := (Finset.mem_filter.mp hd).2
+      exact ⟨⟨by omega, hcb⟩, ⟨by omega, hdb⟩⟩
+  constructor
+  · unfold TieProfile.rankComp; rw [if_pos hvc, hn]
+    have hsub : ({a, b, c, d} : Finset (Fin 7)).filter (fun w ↦ p.tier v w < p.tier v c) ⊆ {d} := by
+      intro w hw; rw [Finset.mem_filter] at hw
+      rcases Finset.mem_insert.mp hw.1 with rfl | h1
+      · omega
+      · rcases Finset.mem_insert.mp h1 with rfl | h2
+        · omega
+        · rcases Finset.mem_insert.mp h2 with rfl | h3
+          · omega
+          · exact h3
+    have hle := Finset.card_le_card hsub; simp at hle; omega
+  · unfold TieProfile.rankComp; rw [if_pos hvd, hn]
+    have hsub : ({a, b, c, d} : Finset (Fin 7)).filter (fun w ↦ p.tier v w < p.tier v d) ⊆ {c} := by
+      intro w hw; rw [Finset.mem_filter] at hw
+      rcases Finset.mem_insert.mp hw.1 with rfl | h1
+      · omega
+      · rcases Finset.mem_insert.mp h1 with rfl | h2
+        · omega
+        · rcases Finset.mem_insert.mp h2 with rfl | h3
+          · exact Finset.mem_singleton.mpr rfl
+          · rw [Finset.mem_singleton.mp h3] at hw; omega
+    have hle := Finset.card_le_card hsub; simp at hle; omega
+
+private lemma midGtComp_nf0 : midGtCompGraph.neighborFinset 0 = {3, 4, 5, 6} := by decide
+private lemma midGtComp_nf3 : midGtCompGraph.neighborFinset 3 = {0, 1, 5, 6} := by decide
+private lemma midGtComp_nf4 : midGtCompGraph.neighborFinset 4 = {0, 2, 5, 6} := by decide
+private lemma midGtComp_nf5 : midGtCompGraph.neighborFinset 5 = {0, 1, 3, 4} := by decide
+private lemma midGtComp_nf6 : midGtCompGraph.neighborFinset 6 = {0, 2, 3, 4} := by decide
+
+private lemma midGtComp_rankComp_le_of_tier_le (p : TieProfile midGtCompGraph) {u v w : Fin 7}
+    (huv : midGtCompGraph.Adj u v) (huw : midGtCompGraph.Adj u w) (ht : p.tier u v ≤ p.tier u w) :
+    p.rankComp u v ≤ p.rankComp u w := by
+  unfold TieProfile.rankComp; rw [if_pos huv, if_pos huw]
+  have hsub : (midGtCompGraph.neighborFinset u).filter (fun z ↦ p.tier u z < p.tier u v) ⊆
+      (midGtCompGraph.neighborFinset u).filter (fun z ↦ p.tier u z < p.tier u w) := by
+    intro z hz; rw [Finset.mem_filter] at hz ⊢; exact ⟨hz.1, by omega⟩
+  have := Finset.card_le_card hsub; omega
+
+private lemma midGtComp_aut_push (p : TieProfile midGtCompGraph) (φ : Fin 7 → Fin 7)
+    (hinv : Function.Involutive φ)
+    (hadj : ∀ u v, midGtCompGraph.Adj u v ↔ midGtCompGraph.Adj (φ u) (φ v))
+    (hex : ∃ μ : Matching (Fin 7),
+      (⟨fun u v ↦ p.tier (φ u) (φ v)⟩ : TieProfile midGtCompGraph).IsKStable .comp 2 μ) :
+    ∃ μ : Matching (Fin 7), p.IsKStable .comp 2 μ := by
+  let p' : TieProfile midGtCompGraph := ⟨fun u v ↦ p.tier (φ u) (φ v)⟩
+  obtain ⟨μ', hacc', hstab'⟩ := hex
+  have hrank : ∀ u v, p'.rankComp u v = p.rankComp (φ u) (φ v) := by
+    intro u v; unfold TieProfile.rankComp
+    by_cases huv : midGtCompGraph.Adj u v
+    · rw [if_pos huv, if_pos ((hadj u v).mp huv)]; congr 1
+      refine Finset.card_bij (fun w _ ↦ φ w) ?_ ?_ ?_
+      · intro w hw; rw [Finset.mem_filter, SimpleGraph.mem_neighborFinset] at hw ⊢
+        exact ⟨(hadj u w).mp hw.1, hw.2⟩
+      · intro w1 _ w2 _ heq; exact hinv.injective heq
+      · intro w hw; rw [Finset.mem_filter, SimpleGraph.mem_neighborFinset] at hw
+        refine ⟨φ w, Finset.mem_filter.mpr ⟨(SimpleGraph.mem_neighborFinset _ _ _).mpr ?_, ?_⟩, hinv w⟩
+        · rw [hadj, hinv]; exact hw.1
+        · dsimp [p']; rw [hinv]; exact hw.2
+    · rw [if_neg huv, if_neg (fun h ↦ huv ((hadj u v).mpr h))]; congr 1
+      rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree]
+      refine Finset.card_bij (fun w _ ↦ φ w) ?_ ?_ ?_
+      · intro w hw; rw [SimpleGraph.mem_neighborFinset] at hw ⊢; exact (hadj u w).mp hw
+      · intro w1 _ w2 _ heq; exact hinv.injective heq
+      · intro w hw; rw [SimpleGraph.mem_neighborFinset] at hw
+        exact ⟨φ w, (SimpleGraph.mem_neighborFinset _ _ _).mpr (by rw [hadj, hinv]; exact hw), hinv w⟩
+  let f : Fin 7 → Fin 7 := fun u ↦ φ (μ'.val (φ u))
+  have hf_inv : Function.Involutive f := fun u ↦ by dsimp [f]; rw [hinv, μ'.2, hinv]
+  let μ : Matching (Fin 7) := ⟨hf_inv.toPerm, hf_inv⟩
+  refine ⟨μ, fun u ↦ ?_, fun u v ⟨huv, hne, hu, hv⟩ ↦ ?_⟩
+  · rcases hacc' (φ u) with hfix | ha
+    · left; change φ (μ'.val (φ u)) = u; rw [hfix, hinv]
+    · right; change midGtCompGraph.Adj u (φ (μ'.val (φ u))); rw [hadj, hinv]; exact ha
+  · refine hstab' (φ u) (φ v) ⟨(hadj u v).mp huv, ?_, ?_, ?_⟩
+    · intro h; apply hne; change φ (μ'.val (φ u)) = v; rw [h, hinv]
+    · change p'.rankComp (φ u) (φ v) + 2 ≤ p'.rankComp (φ u) (μ'.val (φ u))
+      rw [hrank, hrank, hinv, hinv]; simpa [μ, f, hinv] using hu
+    · change p'.rankComp (φ v) (φ u) + 2 ≤ p'.rankComp (φ v) (μ'.val (φ v))
+      rw [hrank, hrank, hinv, hinv]; simpa [μ, f, hinv] using hv
+
+private def midGtCompPhi1 : Fin 7 → Fin 7
+  | ⟨0, _⟩ => 0 | ⟨1, _⟩ => 2 | ⟨2, _⟩ => 1 | ⟨3, _⟩ => 4 | ⟨4, _⟩ => 3 | ⟨5, _⟩ => 6 | ⟨6, _⟩ => 5
+
+private def midGtCompPhi2 : Fin 7 → Fin 7
+  | ⟨0, _⟩ => 0 | ⟨1, _⟩ => 1 | ⟨2, _⟩ => 2 | ⟨3, _⟩ => 5 | ⟨4, _⟩ => 6 | ⟨5, _⟩ => 3 | ⟨6, _⟩ => 4
+
+private def midGtCompPhi3 : Fin 7 → Fin 7 := fun u ↦ midGtCompPhi1 (midGtCompPhi2 u)
+
+private lemma midGtCompPhi1_inv : Function.Involutive midGtCompPhi1 := fun x ↦ by revert x; decide
+private lemma midGtCompPhi2_inv : Function.Involutive midGtCompPhi2 := fun x ↦ by revert x; decide
+private lemma midGtCompPhi3_inv : Function.Involutive midGtCompPhi3 := fun x ↦ by revert x; decide
+private lemma midGtCompPhi1_adj : ∀ u v, midGtCompGraph.Adj u v ↔ midGtCompGraph.Adj (midGtCompPhi1 u) (midGtCompPhi1 v) := by decide
+private lemma midGtCompPhi2_adj : ∀ u v, midGtCompGraph.Adj u v ↔ midGtCompGraph.Adj (midGtCompPhi2 u) (midGtCompPhi2 v) := by decide
+private lemma midGtCompPhi3_adj : ∀ u v, midGtCompGraph.Adj u v ↔ midGtCompGraph.Adj (midGtCompPhi3 u) (midGtCompPhi3 v) := by decide
+
+
+private lemma midGtComp_rankComp_adj_le_deg (p : TieProfile midGtCompGraph) {i j : Fin 7}
+    (hij : midGtCompGraph.Adj i j) : p.rankComp i j ≤ midGtCompGraph.degree i := by
+  classical
+  unfold TieProfile.rankComp; rw [if_pos hij]
+  have hsub : (midGtCompGraph.neighborFinset i).filter (fun w ↦ p.tier i w < p.tier i j) ⊆
+      (midGtCompGraph.neighborFinset i).erase j := by
+    intro w hw
+    rw [Finset.mem_filter] at hw
+    exact Finset.mem_erase.mpr ⟨fun h ↦ by rw [h] at hw; omega, hw.1⟩
+  have hcard := Finset.card_le_card hsub
+  rw [Finset.card_erase_of_mem ((SimpleGraph.mem_neighborFinset _ _ _).mpr hij),
+      SimpleGraph.card_neighborFinset_eq_degree] at hcard
+  have hpos : 0 < midGtCompGraph.degree i := by
+    rw [← SimpleGraph.card_neighborFinset_eq_degree]
+    exact Finset.card_pos.mpr ⟨j, (SimpleGraph.mem_neighborFinset _ _ _).mpr hij⟩
+  omega
+
+private lemma midGtComp_rk_le (p : TieProfile midGtCompGraph) (u v : Fin 7) (h : midGtCompGraph.Adj u v) :
+    p.rankComp u v ≤ if u.val = 1 ∨ u.val = 2 then 2 else 4 := by
+  have := midGtComp_rankComp_adj_le_deg p h; rwa [midGtCompGraph_deg] at this
+
+private lemma midGtComp_rk_self (p : TieProfile midGtCompGraph) (u : Fin 7) :
+    p.rankComp u u = (if u.val = 1 ∨ u.val = 2 then 2 else 4) + 1 := by
+  rw [p.rankComp_self, midGtCompGraph_deg]
+
+private def mkF3 (a b c d e g : Fin 7) : Fin 7 → Fin 7 := fun x ↦
+  if x = a then b else if x = b then a
+  else if x = c then d else if x = d then c
+  else if x = e then g else if x = g then e else x
+
+private def mkF2 (a b c d : Fin 7) : Fin 7 → Fin 7 := fun x ↦
+  if x = a then b else if x = b then a
+  else if x = c then d else if x = d then c else x
+
+/-- Clean 12-edge verifier: any matching `f` is `comp` `2`-stable once each of the 12 undirected
+edges cannot `2`-block, using automatic degree bounds on matched vertices. -/
+private lemma midGtComp_stable_12 (p : TieProfile midGtCompGraph) (f : Fin 7 → Fin 7)
+    (hinv : Function.Involutive f)
+    (hacc : ∀ x, f x = x ∨ midGtCompGraph.Adj x (f x))
+    (h12 : ∀ u v : Fin 7, midGtCompGraph.Adj u v → u < v → f u ≠ v →
+      p.rankComp u v + 2 ≤ p.rankComp u (f u) →
+      p.rankComp v u + 2 ≤ p.rankComp v (f v) → False) :
+    ∃ μ : Matching (Fin 7), p.IsKStable .comp 2 μ := by
+  let μ : Matching (Fin 7) := ⟨hinv.toPerm, hinv⟩
+  refine ⟨μ, hacc, fun u v ⟨huv, hne, hu, hv⟩ ↦ ?_⟩
+  rcases lt_trichotomy u v with hlt | rfl | hgt
+  · exact h12 u v huv hlt hne hu hv
+  · exact midGtCompGraph.loopless u huv
+  · exact h12 v u huv.symm hgt (fun h ↦ hne (by change f u = v; rw [← h, hinv])) hv hu
+
+/-- Automatic edge-nonblocking consequences from a `comp` `2`-blocking pair `(u, v)`. -/
+private lemma midGtComp_blk_info (p : TieProfile midGtCompGraph) (f : Fin 7 → Fin 7)
+    (hacc : ∀ x, f x = x ∨ midGtCompGraph.Adj x (f x))
+    {u v : Fin 7} (huv : midGtCompGraph.Adj u v)
+    (hu : p.rankComp u v + 2 ≤ p.rankComp u (f u))
+    (hv : p.rankComp v u + 2 ≤ p.rankComp v (f v)) :
+    3 ≤ p.rankComp u (f u) ∧ 3 ≤ p.rankComp v (f v) ∧
+    (f u ≠ u → p.rankComp u v ≤ 2) ∧ (f v ≠ v → p.rankComp v u ≤ 2) ∧
+    (u = 1 ∨ u = 2 → f u = u) ∧ (v = 1 ∨ v = 2 → f v = v) := by
+  have hpu := p.rankComp_pos u v huv
+  have hpv := p.rankComp_pos v u huv.symm
+  refine ⟨by omega, by omega, fun hne ↦ ?_, fun hne ↦ ?_, fun h12 ↦ ?_, fun h12 ↦ ?_⟩
+  · have := midGtComp_rk_le p u (f u) ((hacc u).resolve_left hne); split_ifs at this <;> omega
+  · have := midGtComp_rk_le p v (f v) ((hacc v).resolve_left hne); split_ifs at this <;> omega
+  · by_contra hne
+    have := midGtComp_rk_le p u (f u) ((hacc u).resolve_left hne)
+    rcases h12 with rfl | rfl <;> simp at this <;> omega
+  · by_contra hne
+    have := midGtComp_rk_le p v (f v) ((hacc v).resolve_left hne)
+    rcases h12 with rfl | rfl <;> simp at this <;> omega
+
+/-- Ear `u ∈ {1, 2}` has `rankComp u v ≤ 2` for every neighbor `v`. -/
+private lemma midGtComp_ear_rk_le2 (p : TieProfile midGtCompGraph) {u v : Fin 7}
+    (hu : u = 1 ∨ u = 2) (huv : midGtCompGraph.Adj u v) : p.rankComp u v ≤ 2 := by
+  have := midGtComp_rk_le p u v huv
+  rcases hu with rfl | rfl <;> simp at this <;> exact this
+
+/-- The 12 directed edges `u < v` of `midGtCompGraph`. -/
+private lemma midGtComp_edges_12 : ∀ u v : Fin 7, midGtCompGraph.Adj u v → u < v →
+    (u = 0 ∧ v = 3) ∨ (u = 0 ∧ v = 4) ∨ (u = 0 ∧ v = 5) ∨ (u = 0 ∧ v = 6) ∨
+    (u = 1 ∧ v = 3) ∨ (u = 1 ∧ v = 5) ∨ (u = 2 ∧ v = 4) ∨ (u = 2 ∧ v = 6) ∨
+    (u = 3 ∧ v = 5) ∨ (u = 3 ∧ v = 6) ∨ (u = 4 ∧ v = 5) ∨ (u = 4 ∧ v = 6) := by
+  decide
+
+/-- Uniform matcher helper: tries matching `f` and supplies `midGtComp_blk_info` on each of the 12 edges. -/
+private lemma midGtComp_try (p : TieProfile midGtCompGraph) (f : Fin 7 → Fin 7)
+    (hinv : ∀ x, f (f x) = x)
+    (hacc : ∀ x, f x = x ∨ midGtCompGraph.Adj x (f x))
+    (hcheck : ∀ u v : Fin 7,
+      ((u = 0 ∧ v = 3) ∨ (u = 0 ∧ v = 4) ∨ (u = 0 ∧ v = 5) ∨ (u = 0 ∧ v = 6) ∨
+       (u = 1 ∧ v = 3) ∨ (u = 1 ∧ v = 5) ∨ (u = 2 ∧ v = 4) ∨ (u = 2 ∧ v = 6) ∨
+       (u = 3 ∧ v = 5) ∨ (u = 3 ∧ v = 6) ∨ (u = 4 ∧ v = 5) ∨ (u = 4 ∧ v = 6)) →
+      f u ≠ v →
+      p.rankComp u v + 2 ≤ p.rankComp u (f u) →
+      p.rankComp v u + 2 ≤ p.rankComp v (f v) →
+      3 ≤ p.rankComp u (f u) → 3 ≤ p.rankComp v (f v) →
+      (f u ≠ u → p.rankComp u v ≤ 2) → (f v ≠ v → p.rankComp v u ≤ 2) →
+      (u = 1 ∨ u = 2 → f u = u) → (v = 1 ∨ v = 2 → f v = v) → False) :
+    ∃ μ : Matching (Fin 7), p.IsKStable .comp 2 μ :=
+  midGtComp_stable_12 p f hinv hacc fun u v huv hlt hne hu hv ↦ by
+    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := midGtComp_blk_info p f hacc huv hu hv
+    exact hcheck u v (midGtComp_edges_12 u v huv hlt) hne hu hv h1 h2 h3 h4 h5 h6
+
+private lemma midGtComp_case_spoke (p : TieProfile midGtCompGraph)
+    (h03 : p.rankComp 0 3 ≤ 2 ∧ p.rankComp 3 0 ≤ 2) :
+    ∃ μ : Matching (Fin 7), p.IsKStable .comp 2 μ := by
+  obtain ⟨h03a, h03b⟩ := h03
+  by_cases h45 : p.rankComp 4 5 ≤ 2 ∧ p.rankComp 5 4 ≤ 2
+  · obtain ⟨h45a, h45b⟩ := h45
+    refine midGtComp_try p (mkF3 0 3 4 5 2 6) (by decide) (by decide) ?_
+    rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      hne _ _ h3u h3v _ _ h12u _ <;>
+    (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v h12u
+     first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+  · by_cases h46 : p.rankComp 4 6 ≤ 2 ∧ p.rankComp 6 4 ≤ 2
+    · obtain ⟨h46a, h46b⟩ := h46
+      refine midGtComp_try p (mkF3 0 3 4 6 1 5) (by decide) (by decide) ?_
+      rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+        hne _ _ h3u h3v _ _ h12u _ <;>
+      (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v h12u
+       first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+    · by_cases h15 : p.rankComp 5 1 ≤ 2
+      · by_cases h24 : p.rankComp 4 2 ≤ 2
+        · refine midGtComp_try p (mkF3 0 3 1 5 2 4) (by decide) (by decide) ?_
+          rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+            ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+            hne _ _ h3u h3v _ _ h12u _ <;>
+          (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v h12u
+           first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+        · by_cases h26 : p.rankComp 6 2 ≤ 2
+          · refine midGtComp_try p (mkF3 0 3 1 5 2 6) (by decide) (by decide) ?_
+            rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+              ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+              hne _ _ h3u h3v _ _ h12u _ <;>
+            (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v h12u
+             first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+          · refine midGtComp_try p (mkF3 0 3 1 5 4 6) (by decide) (by decide) ?_
+            rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+              ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+              hne _ _ h3u h3v hmu hmv h12u _ <;>
+            (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v hmu hmv h12u
+             try (have := hmu (by decide))
+             try (have := hmv (by decide))
+             first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+      · refine midGtComp_try p (mkF3 0 3 2 6 4 5) (by decide) (by decide) ?_
+        rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+          ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+          hne _ _ h3u h3v hmu hmv h12u _ <;>
+        (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v hmu hmv h12u
+         try (have := hmu (by decide))
+         try (have := hmv (by decide))
+         first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+
+private lemma midGtComp_case_ear_rim (p : TieProfile midGtCompGraph)
+    (h35 : p.rankComp 3 5 ≤ 2 ∧ p.rankComp 5 3 ≤ 2)
+    (h06 : ¬ (p.rankComp 0 6 ≤ 2 ∧ p.rankComp 6 0 ≤ 2)) :
+    ∃ μ : Matching (Fin 7), p.IsKStable .comp 2 μ := by
+  obtain ⟨h35a, h35b⟩ := h35
+  by_cases h46 : p.rankComp 4 6 ≤ 2 ∧ p.rankComp 6 4 ≤ 2
+  · obtain ⟨h46a, h46b⟩ := h46
+    refine midGtComp_try p (mkF2 3 5 4 6) (by decide) (by decide) ?_
+    rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      hne _ _ h3u h3v _ _ _ _ <;>
+    (simp only [mkF2, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v
+     first | exact hne rfl | omega)
+  · refine midGtComp_try p (mkF3 3 5 0 4 2 6) (by decide) (by decide) ?_
+    rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      hne _ _ h3u h3v hmu hmv h12u _ <;>
+    (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v hmu hmv h12u
+     try (have := hmu (by decide))
+     try (have := hmv (by decide))
+     first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+
+private lemma midGtComp_case_cross_rim (p : TieProfile midGtCompGraph)
+    (h36 : p.rankComp 3 6 ≤ 2 ∧ p.rankComp 6 3 ≤ 2)
+    (h04 : ¬ (p.rankComp 0 4 ≤ 2 ∧ p.rankComp 4 0 ≤ 2))
+    (h05 : ¬ (p.rankComp 0 5 ≤ 2 ∧ p.rankComp 5 0 ≤ 2)) :
+    ∃ μ : Matching (Fin 7), p.IsKStable .comp 2 μ := by
+  obtain ⟨h36a, h36b⟩ := h36
+  by_cases h45 : p.rankComp 4 5 ≤ 2 ∧ p.rankComp 5 4 ≤ 2
+  · obtain ⟨h45a, h45b⟩ := h45
+    refine midGtComp_try p (mkF2 3 6 4 5) (by decide) (by decide) ?_
+    rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      hne _ _ h3u h3v _ _ _ _ <;>
+    (simp only [mkF2, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v
+     first | exact hne rfl | omega)
+  · by_cases h15 : p.rankComp 5 1 ≤ 2
+    · by_cases h24 : p.rankComp 4 2 ≤ 2
+      · refine midGtComp_try p (mkF3 3 6 1 5 2 4) (by decide) (by decide) ?_
+        rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+          ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+          hne _ _ h3u h3v _ _ h12u _ <;>
+        (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v h12u
+         first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+      · refine midGtComp_try p (mkF3 3 6 0 4 1 5) (by decide) (by decide) ?_
+        rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+          ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+          hne _ _ h3u h3v hmu hmv h12u _ <;>
+        (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v hmu hmv h12u
+         try (have := hmu (by decide))
+         try (have := hmv (by decide))
+         first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+    · refine midGtComp_try p (mkF3 3 6 0 5 2 4) (by decide) (by decide) ?_
+      rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+        hne _ _ h3u h3v hmu hmv h12u _ <;>
+      (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v hmu hmv h12u
+       try (have := hmu (by decide))
+       try (have := hmv (by decide))
+       first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+
+/-- Subcase 4b (canonical): no good edge in `W_4`, `(1, 3)` and `(2, 6)` good,
+and neither `(1, 5)` nor `(2, 4)` good (`rankComp 5 1 ≥ 3`, `rankComp 4 2 ≥ 3`). -/
+private lemma midGtComp_case_triangle (p : TieProfile midGtCompGraph)
+    (h03 : ¬ (p.rankComp 0 3 ≤ 2 ∧ p.rankComp 3 0 ≤ 2))
+    (h04 : ¬ (p.rankComp 0 4 ≤ 2 ∧ p.rankComp 4 0 ≤ 2))
+    (h05 : ¬ (p.rankComp 0 5 ≤ 2 ∧ p.rankComp 5 0 ≤ 2))
+    (h06 : ¬ (p.rankComp 0 6 ≤ 2 ∧ p.rankComp 6 0 ≤ 2))
+    (h35 : ¬ (p.rankComp 3 5 ≤ 2 ∧ p.rankComp 5 3 ≤ 2))
+    (h36 : ¬ (p.rankComp 3 6 ≤ 2 ∧ p.rankComp 6 3 ≤ 2))
+    (h45 : ¬ (p.rankComp 4 5 ≤ 2 ∧ p.rankComp 5 4 ≤ 2))
+    (h46 : ¬ (p.rankComp 4 6 ≤ 2 ∧ p.rankComp 6 4 ≤ 2))
+    (h13 : p.rankComp 3 1 ≤ 2) (h26 : p.rankComp 6 2 ≤ 2)
+    (h15 : ¬ p.rankComp 5 1 ≤ 2) (h24 : ¬ p.rankComp 4 2 ≤ 2) :
+    ∃ μ : Matching (Fin 7), p.IsKStable .comp 2 μ := by
+  -- Helper: check if a matching on `T = {0, 4, 5}` (with `(1, 3)` and `(2, 6)`) already works!
+  -- Specifically:
+  -- * `mkF3 1 3 2 6 0 4` (5 unmatched): blocked only by `(0, 5)` or `(4, 5)`.
+  -- * `mkF3 1 3 2 6 4 5` (0 unmatched): blocked only by `(0, 4)` or `(0, 5)`.
+  -- * `mkF3 1 3 2 6 0 5` (4 unmatched): blocked only by `(0, 4)` or `(4, 5)`.
+  have hS := midGtComp_rk_self p
+  have h13' : p.rankComp 1 3 ≤ 2 := midGtComp_ear_rk_le2 p (Or.inl rfl) (by decide)
+  have h26' : p.rankComp 2 6 ≤ 2 := midGtComp_ear_rk_le2 p (Or.inr rfl) (by decide)
+  by_cases hm1 : (p.rankComp 0 5 + 2 ≤ p.rankComp 0 4 ∧ p.rankComp 5 0 ≤ 3) ∨
+                 (p.rankComp 4 5 + 2 ≤ p.rankComp 4 0 ∧ p.rankComp 5 4 ≤ 3)
+  · by_cases hm2 : (p.rankComp 0 4 ≤ 3 ∧ p.rankComp 4 0 + 2 ≤ p.rankComp 4 5) ∨
+                   (p.rankComp 0 5 ≤ 3 ∧ p.rankComp 5 0 + 2 ≤ p.rankComp 5 4)
+    · by_cases hm3 : (p.rankComp 0 4 + 2 ≤ p.rankComp 0 5 ∧ p.rankComp 4 0 ≤ 3) ∨
+                     (p.rankComp 4 5 ≤ 3 ∧ p.rankComp 5 4 + 2 ≤ p.rankComp 5 0)
+      · -- All three matchings on `{0, 4, 5}` are blocked => directed 3-cycle!
+        have hpos04 := p.rankComp_pos 0 4 (by decide)
+        have hpos05 := p.rankComp_pos 0 5 (by decide)
+        have hpos40 := p.rankComp_pos 4 0 (by decide)
+        have hpos45 := p.rankComp_pos 4 5 (by decide)
+        have hpos50 := p.rankComp_pos 5 0 (by decide)
+        have hpos54 := p.rankComp_pos 5 4 (by decide)
+        -- Two orientations:
+        --   (A) `0 -> 5 -> 4 -> 0`: `r 0 4 = 3, r 5 0 = 3, r 4 5 = 3`
+        --   (B) `0 -> 4 -> 5 -> 0`: `r 0 5 = 3, r 4 0 = 3, r 5 4 = 3`
+        -- In EITHER orientation, both `r 5 3 ≤ 2` and `r 4 6 ≤ 2` hold! Wait: check!
+        -- In (A): `r 5 0 = 3, r 5 1 ≥ 3` => `r 5 3 ≤ 2`; `r 4 5 = 3, r 4 2 ≥ 3` => `r 4 6 ≤ 2`; `r 0 4 = 3` => `r 0 3 ≤ 2 ∨ r 0 6 ≤ 2`.
+        -- In (B): `r 5 4 = 3, r 5 1 ≥ 3` => `r 5 3 ≤ 2`; `r 4 0 = 3, r 4 2 ≥ 3` => `r 4 6 ≤ 2`; `r 0 5 = 3` => `r 0 3 ≤ 2 ∨ r 0 6 ≤ 2`!!
+        -- OH!! BOTH ORIENTATIONS GIVE THE EXACT SAME THREE FACTS (`r 5 3 ≤ 2`, `r 4 6 ≤ 2`, `r 0 3 ≤ 2 ∨ r 0 6 ≤ 2`)!!
+        have h53 : p.rankComp 5 3 ≤ 2 := by
+          have h5_ge3 : 3 ≤ p.rankComp 5 0 ∨ 3 ≤ p.rankComp 5 4 := by omega
+          rcases h5_ge3 with h50 | h54
+          · exact (midGtComp_deg4_two_ge3 p 5 0 1 3 4 midGtComp_nf5 (by decide) h50 (by omega)).1
+          · exact (midGtComp_deg4_two_ge3 p 5 4 1 3 0 (by rw [midGtComp_nf5]; decide) (by decide) h54 (by omega)).1
+        have h46 : p.rankComp 4 6 ≤ 2 := by
+          have h4_ge3 : 3 ≤ p.rankComp 4 5 ∨ 3 ≤ p.rankComp 4 0 := by omega
+          rcases h4_ge3 with h45' | h40'
+          · exact (midGtComp_deg4_two_ge3 p 4 5 2 0 6 (by rw [midGtComp_nf4]; decide) (by decide) h45' (by omega)).2
+          · exact (midGtComp_deg4_two_ge3 p 4 0 2 5 6 midGtComp_nf4 (by decide) h40' (by omega)).2
+        have h0_3or6 : p.rankComp 0 3 ≤ 2 ∨ p.rankComp 0 6 ≤ 2 := by
+          have h0_ge3 : 3 ≤ p.rankComp 0 4 ∨ 3 ≤ p.rankComp 0 5 := by omega
+          by_contra hboth
+          push_neg at hboth
+          have h045 := midGtComp_deg4_two_ge3 p 0 3 6 4 5 (by rw [midGtComp_nf0]; decide) (by decide) (by omega) (by omega)
+          omega
+        rcases h0_3or6 with h03_le | h06_le
+        · have h30_ge : 3 ≤ p.rankComp 3 0 := by omega
+          have h35_ge : 3 ≤ p.rankComp 3 5 := by omega
+          have h36_le : p.rankComp 3 6 ≤ 2 :=
+            (midGtComp_deg4_two_ge3 p 3 0 5 1 6 (by rw [midGtComp_nf3]; decide) (by decide) h30_ge h35_ge).2
+          have h63_ge : 3 ≤ p.rankComp 6 3 := by omega
+          have h64_ge : 3 ≤ p.rankComp 6 4 := by omega
+          have h60_le : p.rankComp 6 0 ≤ 2 :=
+            (midGtComp_deg4_two_ge3 p 6 3 4 0 2 (by rw [midGtComp_nf6]; decide) (by decide) h63_ge h64_ge).1
+          refine midGtComp_try p (mkF3 0 6 1 3 4 5) (by decide) (by decide) ?_
+          rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+            ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+            hne _ _ h3u h3v hmu hmv h12u _ <;>
+          (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v hmu hmv h12u
+           try (have := hmu (by decide))
+           try (have := hmv (by decide))
+           first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+        · have h60_ge : 3 ≤ p.rankComp 6 0 := by omega
+          have h64_ge : 3 ≤ p.rankComp 6 4 := by omega
+          have h63_le : p.rankComp 6 3 ≤ 2 :=
+            (midGtComp_deg4_two_ge3 p 6 0 4 2 3 (by rw [midGtComp_nf6]; decide) (by decide) h60_ge h64_ge).2
+          have h36_ge : 3 ≤ p.rankComp 3 6 := by omega
+          have h35_ge : 3 ≤ p.rankComp 3 5 := by omega
+          have h30_le : p.rankComp 3 0 ≤ 2 :=
+            (midGtComp_deg4_two_ge3 p 3 5 6 0 1 (by rw [midGtComp_nf3]; decide) (by decide) h35_ge h36_ge).1
+          refine midGtComp_try p (mkF3 0 3 2 6 4 5) (by decide) (by decide) ?_
+          rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+            ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+            hne _ _ h3u h3v hmu hmv h12u _ <;>
+          (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v hmu hmv h12u
+           try (have := hmu (by decide))
+           try (have := hmv (by decide))
+           first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+      · have hS4 : p.rankComp 4 4 = 5 := by simpa using hS 4
+        refine midGtComp_try p (mkF3 1 3 2 6 0 5) (by decide) (by decide) ?_
+        rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+          ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+          hne hu hv h3u h3v _ _ h12u _ <;>
+        (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne hu hv h3u h3v h12u
+         first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+    · have hS0 : p.rankComp 0 0 = 5 := by simpa using hS 0
+      refine midGtComp_try p (mkF3 1 3 2 6 4 5) (by decide) (by decide) ?_
+      rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+        ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+        hne hu hv h3u h3v _ _ h12u _ <;>
+      (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne hu hv h3u h3v h12u
+       first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+  · have hS5 : p.rankComp 5 5 = 5 := by simpa using hS 5
+    refine midGtComp_try p (mkF3 1 3 2 6 0 4) (by decide) (by decide) ?_
+    rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      hne hu hv h3u h3v _ _ h12u _ <;>
+    (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne hu hv h3u h3v h12u
+     first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+
+/-- Pulling back a `TieProfile` along an involutive automorphism commutes with `rankComp`. -/
+private lemma midGtComp_aut_rankComp (p : TieProfile midGtCompGraph) (φ : Fin 7 → Fin 7)
+    (hinv : Function.Involutive φ)
+    (hadj : ∀ u v, midGtCompGraph.Adj u v ↔ midGtCompGraph.Adj (φ u) (φ v))
+    (hdeg : ∀ u, midGtCompGraph.degree (φ u) = midGtCompGraph.degree u)
+    (u v : Fin 7) :
+    (⟨fun a b ↦ p.tier (φ a) (φ b)⟩ : TieProfile midGtCompGraph).rankComp u v =
+      p.rankComp (φ u) (φ v) := by
+  unfold TieProfile.rankComp
+  by_cases huv : midGtCompGraph.Adj u v
+  · rw [if_pos huv, if_pos ((hadj u v).mp huv)]; congr 1
+    refine Finset.card_bij (fun w _ ↦ φ w) ?_ ?_ ?_
+    · intro w hw; rw [Finset.mem_filter, SimpleGraph.mem_neighborFinset] at hw ⊢
+      exact ⟨(hadj u w).mp hw.1, hw.2⟩
+    · intro w1 _ w2 _ heq; exact hinv.injective heq
+    · intro w hw; rw [Finset.mem_filter, SimpleGraph.mem_neighborFinset] at hw
+      refine ⟨φ w, Finset.mem_filter.mpr ⟨(SimpleGraph.mem_neighborFinset _ _ _).mpr ?_, ?_⟩, hinv w⟩
+      · rw [hadj, hinv]; exact hw.1
+      · dsimp; rw [hinv]; exact hw.2
+  · rw [if_neg huv, if_neg (fun h' ↦ huv ((hadj u v).mpr h')), hdeg u]
+
+private lemma midGtCompPhi1_deg : ∀ u, midGtCompGraph.degree (midGtCompPhi1 u) = midGtCompGraph.degree u := by
+  intro u; rw [midGtCompGraph_deg, midGtCompGraph_deg]; revert u; decide
+
+private lemma midGtCompPhi2_deg : ∀ u, midGtCompGraph.degree (midGtCompPhi2 u) = midGtCompGraph.degree u := by
+  intro u; rw [midGtCompGraph_deg, midGtCompGraph_deg]; revert u; decide
+
+private lemma midGtCompPhi3_deg : ∀ u, midGtCompGraph.degree (midGtCompPhi3 u) = midGtCompGraph.degree u := by
+  intro u; rw [midGtCompGraph_deg, midGtCompGraph_deg]; revert u; decide
+
+/-- Subcase 4a: both `(1, 3)` and `(2, 4)` are good (`rankComp 3 1 ≤ 2`, `rankComp 4 2 ≤ 2`). -/
+private lemma midGtComp_case_nonadj_ears (p : TieProfile midGtCompGraph)
+    (h13 : p.rankComp 3 1 ≤ 2) (h24 : p.rankComp 4 2 ≤ 2) :
+    ∃ μ : Matching (Fin 7), p.IsKStable .comp 2 μ := by
+  have h13' : p.rankComp 1 3 ≤ 2 := midGtComp_ear_rk_le2 p (Or.inl rfl) (by decide)
+  have h24' : p.rankComp 2 4 ≤ 2 := midGtComp_ear_rk_le2 p (Or.inr rfl) (by decide)
+  by_cases hle : p.rankComp 0 5 ≤ p.rankComp 0 6
+  · refine midGtComp_try p (mkF3 1 3 2 4 0 5) (by decide) (by decide) ?_
+    rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      hne hu _ h3u h3v hmu hmv h12u _ <;>
+    (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne hu h3u h3v hmu hmv h12u
+     try (have := hmu (by decide))
+     try (have := hmv (by decide))
+     first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+  · refine midGtComp_try p (mkF3 1 3 2 4 0 6) (by decide) (by decide) ?_
+    rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+      hne hu _ h3u h3v hmu hmv h12u _ <;>
+    (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne hu h3u h3v hmu hmv h12u
+     try (have := hmu (by decide))
+     try (have := hmv (by decide))
+     first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+
+/-- Subcase 4c: no good edge in `W_4` and ear `1` has no good edge (`rankComp 3 1 ≥ 3`, `rankComp 5 1 ≥ 3`). -/
+private lemma midGtComp_case_no_ear1 (p : TieProfile midGtCompGraph)
+    (h03 : ¬ (p.rankComp 0 3 ≤ 2 ∧ p.rankComp 3 0 ≤ 2))
+    (h04 : ¬ (p.rankComp 0 4 ≤ 2 ∧ p.rankComp 4 0 ≤ 2))
+    (h05 : ¬ (p.rankComp 0 5 ≤ 2 ∧ p.rankComp 5 0 ≤ 2))
+    (h06 : ¬ (p.rankComp 0 6 ≤ 2 ∧ p.rankComp 6 0 ≤ 2))
+    (h35 : ¬ (p.rankComp 3 5 ≤ 2 ∧ p.rankComp 5 3 ≤ 2))
+    (h36 : ¬ (p.rankComp 3 6 ≤ 2 ∧ p.rankComp 6 3 ≤ 2))
+    (h45 : ¬ (p.rankComp 4 5 ≤ 2 ∧ p.rankComp 5 4 ≤ 2))
+    (h46 : ¬ (p.rankComp 4 6 ≤ 2 ∧ p.rankComp 6 4 ≤ 2))
+    (h13 : ¬ p.rankComp 3 1 ≤ 2) (h15 : ¬ p.rankComp 5 1 ≤ 2) :
+    ∃ μ : Matching (Fin 7), p.IsKStable .comp 2 μ := by
+  refine midGtComp_try p (mkF3 2 4 0 6 3 5) (by decide) (by decide) ?_
+  rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+    ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    hne _ _ h3u h3v hmu hmv h12u _ <;>
+  (simp only [mkF3, Fin.reduceEq, ite_true, ite_false] at hne h3u h3v hmu hmv h12u
+   try (have := hmu (by decide))
+   try (have := hmv (by decide))
+   first | exact hne rfl | exact absurd (h12u (by decide)) (by decide) | omega)
+
+/-- Every tie profile on `midGtCompGraph` admits a `comp` `2`-stable matching. -/
+theorem tieGraphBound_midGtCompGraph_comp :
+    TieGraphBound .comp midGtCompGraph 2 := by
+  intro p
+  have hφ1 := midGtComp_aut_rankComp p midGtCompPhi1 midGtCompPhi1_inv midGtCompPhi1_adj midGtCompPhi1_deg
+  have hφ2 := midGtComp_aut_rankComp p midGtCompPhi2 midGtCompPhi2_inv midGtCompPhi2_adj midGtCompPhi2_deg
+  have hφ3 := midGtComp_aut_rankComp p midGtCompPhi3 midGtCompPhi3_inv midGtCompPhi3_adj midGtCompPhi3_deg
+  -- Case 1: some spoke `(0, x)` (`x ∈ {3, 4, 5, 6}`) is mutually `≤ 2`.
+  by_cases h03 : p.rankComp 0 3 ≤ 2 ∧ p.rankComp 3 0 ≤ 2
+  · exact midGtComp_case_spoke p h03
+  by_cases h04 : p.rankComp 0 4 ≤ 2 ∧ p.rankComp 4 0 ≤ 2
+  · exact midGtComp_aut_push p midGtCompPhi1 midGtCompPhi1_inv midGtCompPhi1_adj
+      (midGtComp_case_spoke _ (by rw [hφ1, hφ1]; exact h04))
+  by_cases h05 : p.rankComp 0 5 ≤ 2 ∧ p.rankComp 5 0 ≤ 2
+  · exact midGtComp_aut_push p midGtCompPhi2 midGtCompPhi2_inv midGtCompPhi2_adj
+      (midGtComp_case_spoke _ (by rw [hφ2, hφ2]; exact h05))
+  by_cases h06 : p.rankComp 0 6 ≤ 2 ∧ p.rankComp 6 0 ≤ 2
+  · exact midGtComp_aut_push p midGtCompPhi3 midGtCompPhi3_inv midGtCompPhi3_adj
+      (midGtComp_case_spoke _ (by rw [hφ3, hφ3]; exact h06))
+  -- Case 2: some ear-rim `(3, 5)` or `(4, 6)` is mutually `≤ 2`.
+  by_cases h35 : p.rankComp 3 5 ≤ 2 ∧ p.rankComp 5 3 ≤ 2
+  · exact midGtComp_case_ear_rim p h35 h06
+  by_cases h46 : p.rankComp 4 6 ≤ 2 ∧ p.rankComp 6 4 ≤ 2
+  · exact midGtComp_aut_push p midGtCompPhi1 midGtCompPhi1_inv midGtCompPhi1_adj
+      (midGtComp_case_ear_rim _
+        (by rw [hφ1, hφ1]; exact h46)
+        (by rw [hφ1, hφ1]; exact h05))
+  -- Case 3: some cross-rim `(3, 6)` or `(4, 5)` is mutually `≤ 2`.
+  by_cases h36 : p.rankComp 3 6 ≤ 2 ∧ p.rankComp 6 3 ≤ 2
+  · exact midGtComp_case_cross_rim p h36 h04 h05
+  by_cases h45 : p.rankComp 4 5 ≤ 2 ∧ p.rankComp 5 4 ≤ 2
+  · exact midGtComp_aut_push p midGtCompPhi1 midGtCompPhi1_inv midGtCompPhi1_adj
+      (midGtComp_case_cross_rim _
+        (by rw [hφ1, hφ1]; exact h45)
+        (by rw [hφ1, hφ1]; exact h03)
+        (by rw [hφ1, hφ1]; exact h06))
+  -- Case 4: no good edge in `W_4`.
+  by_cases h13 : p.rankComp 3 1 ≤ 2
+  · by_cases h24 : p.rankComp 4 2 ≤ 2
+    · exact midGtComp_case_nonadj_ears p h13 h24
+    · by_cases h15 : p.rankComp 5 1 ≤ 2
+      · by_cases h26 : p.rankComp 6 2 ≤ 2
+        · exact midGtComp_aut_push p midGtCompPhi2 midGtCompPhi2_inv midGtCompPhi2_adj
+            (midGtComp_case_nonadj_ears _ (by rw [hφ2]; exact h15) (by rw [hφ2]; exact h26))
+        · exact midGtComp_aut_push p midGtCompPhi1 midGtCompPhi1_inv midGtCompPhi1_adj
+            (midGtComp_case_no_ear1 _
+              (by rw [hφ1, hφ1]; exact h04) (by rw [hφ1, hφ1]; exact h03)
+              (by rw [hφ1, hφ1]; exact h06) (by rw [hφ1, hφ1]; exact h05)
+              (by rw [hφ1, hφ1]; exact h46) (by rw [hφ1, hφ1]; exact h45)
+              (by rw [hφ1, hφ1]; exact h36) (by rw [hφ1, hφ1]; exact h35)
+              (by rw [hφ1]; exact h24) (by rw [hφ1]; exact h26))
+      · by_cases h26 : p.rankComp 6 2 ≤ 2
+        · exact midGtComp_case_triangle p h03 h04 h05 h06 h35 h36 h45 h46 h13 h26 h15 h24
+        · exact midGtComp_aut_push p midGtCompPhi1 midGtCompPhi1_inv midGtCompPhi1_adj
+            (midGtComp_case_no_ear1 _
+              (by rw [hφ1, hφ1]; exact h04) (by rw [hφ1, hφ1]; exact h03)
+              (by rw [hφ1, hφ1]; exact h06) (by rw [hφ1, hφ1]; exact h05)
+              (by rw [hφ1, hφ1]; exact h46) (by rw [hφ1, hφ1]; exact h45)
+              (by rw [hφ1, hφ1]; exact h36) (by rw [hφ1, hφ1]; exact h35)
+              (by rw [hφ1]; exact h24) (by rw [hφ1]; exact h26))
+  · by_cases h15 : p.rankComp 5 1 ≤ 2
+    · by_cases h26 : p.rankComp 6 2 ≤ 2
+      · exact midGtComp_aut_push p midGtCompPhi2 midGtCompPhi2_inv midGtCompPhi2_adj
+          (midGtComp_case_nonadj_ears _ (by rw [hφ2]; exact h15) (by rw [hφ2]; exact h26))
+      · by_cases h24 : p.rankComp 4 2 ≤ 2
+        · exact midGtComp_aut_push p midGtCompPhi2 midGtCompPhi2_inv midGtCompPhi2_adj
+            (midGtComp_case_triangle _
+              (by rw [hφ2, hφ2]; exact h05) (by rw [hφ2, hφ2]; exact h06)
+              (by rw [hφ2, hφ2]; exact h03) (by rw [hφ2, hφ2]; exact h04)
+              (by rw [hφ2, hφ2]; exact fun ⟨a, b⟩ ↦ h35 ⟨b, a⟩)
+              (by rw [hφ2, hφ2]; exact fun ⟨a, b⟩ ↦ h45 ⟨b, a⟩)
+              (by rw [hφ2, hφ2]; exact fun ⟨a, b⟩ ↦ h36 ⟨b, a⟩)
+              (by rw [hφ2, hφ2]; exact fun ⟨a, b⟩ ↦ h46 ⟨b, a⟩)
+              (by rw [hφ2]; exact h15) (by rw [hφ2]; exact h24)
+              (by rw [hφ2]; exact h13) (by rw [hφ2]; exact h26))
+        · exact midGtComp_aut_push p midGtCompPhi1 midGtCompPhi1_inv midGtCompPhi1_adj
+            (midGtComp_case_no_ear1 _
+              (by rw [hφ1, hφ1]; exact h04) (by rw [hφ1, hφ1]; exact h03)
+              (by rw [hφ1, hφ1]; exact h06) (by rw [hφ1, hφ1]; exact h05)
+              (by rw [hφ1, hφ1]; exact h46) (by rw [hφ1, hφ1]; exact h45)
+              (by rw [hφ1, hφ1]; exact h36) (by rw [hφ1, hφ1]; exact h35)
+              (by rw [hφ1]; exact h24) (by rw [hφ1]; exact h26))
+    · exact midGtComp_case_no_ear1 p h03 h04 h05 h06 h35 h36 h45 h46 h13 h15
+
+/-- Separation `midRank > comp`: on the 7-vertex, 12-edge graph `midGtCompGraph`,
+`tiesGraphThreshold .comp = 2 < 3 ≤ tiesGraphThreshold .midRank`. -/
+theorem exists_tiesGraphThreshold_midRank_gt_comp :
+    ∃ (α : Type) (_ : Fintype α) (G : SimpleGraph α) (_ : DecidableRel G.Adj),
+      tiesGraphThreshold .comp G < tiesGraphThreshold .midRank G := by
+  refine ⟨Fin 7, inferInstance, midGtCompGraph, inferInstance, ?_⟩
+  have hcomp : tiesGraphThreshold .comp midGtCompGraph ≤ 2 :=
+    tiesGraphThreshold_le (by omega) tieGraphBound_midGtCompGraph_comp
+  have hmid : 3 ≤ tiesGraphThreshold .midRank midGtCompGraph :=
+    le_tiesGraphThreshold fun j _ hj ↦ by
+      by_contra hlt
+      exact not_tieGraphBound_midGtCompGraph_midRank fun p ↦ let ⟨μ, hμ⟩ := hj p; ⟨μ, hμ.mono (by omega)⟩
+  omega
+
+end MidGtComp
+
+section CompSepGeFiveMain
+
+/-- Given `S.card = 4`, `H ⊆ S` disjoint from `img f`, with `d + H.card ≤ 4`,
+construct `φ : Fin 4 ≃ {x // x ∈ S}` placing `f i` at `i` (`i < d`) and every `h ∈ H` at an index `≥ 4 - H.card`. -/
+private lemma extend_fin_equiv4 {α : Type*} [DecidableEq α] {S H : Finset α}
+    (hS : S.card = 4) (hH_sub : H ⊆ S)
+    {d : ℕ} (f : Fin d → α) (hf_mem : ∀ i, f i ∈ S) (hf_inj : Function.Injective f)
+    (hf_disj : ∀ i, f i ∉ H) :
+    ∃ φ : Fin 4 ≃ {x // x ∈ S},
+      (∀ i : Fin d, (φ ⟨i.1, by
+        have h1 : (Finset.univ.image f).card ≤ S.card :=
+          Finset.card_le_card (fun x hx ↦ by rcases Finset.mem_image.mp hx with ⟨j, _, rfl⟩; exact hf_mem j)
+        rw [Finset.card_image_of_injective _ hf_inj, Finset.card_fin, hS] at h1; omega⟩).1 = f i) ∧
+      (∀ x : {x // x ∈ S}, x.1 ∈ H → 4 - H.card ≤ (φ.symm x).1) := by
+  classical
+  let img : Finset α := Finset.univ.image f
+  have himg_sub : img ⊆ S := fun x hx ↦ by
+    rcases Finset.mem_image.mp hx with ⟨i, _, rfl⟩; exact hf_mem i
+  have himg_card : img.card = d := by
+    rw [Finset.card_image_of_injective _ hf_inj, Finset.card_fin]
+  have hdisj : Disjoint img H := by
+    rw [Finset.disjoint_left]
+    intro x hx; rcases Finset.mem_image.mp hx with ⟨i, _, rfl⟩; exact hf_disj i
+  have hiu_sub : img ∪ H ⊆ S := Finset.union_subset himg_sub hH_sub
+  have hiu_card : (img ∪ H).card = d + H.card := by
+    rw [Finset.card_union_of_disjoint hdisj, himg_card]
+  have hdH : d + H.card ≤ 4 := by
+    have := Finset.card_le_card hiu_sub; omega
+  let mid : Finset α := S \ (img ∪ H)
+  have hmid_card : mid.card = 4 - d - H.card := by
+    have h1 := Finset.card_sdiff_add_card_eq_card hiu_sub
+    change mid.card + (img ∪ H).card = S.card at h1
+    omega
+  obtain ⟨ψM⟩ := Fintype.truncEquivFinOfCardEq (α := {x // x ∈ mid}) (n := 4 - d - H.card) (by simp [hmid_card])
+  obtain ⟨ψH⟩ := Fintype.truncEquivFinOfCardEq (α := {x // x ∈ H}) (n := H.card) (by simp)
+  let g : Fin 4 → {x // x ∈ S} := fun j ↦
+    if hj1 : j.1 < d then ⟨f ⟨j.1, hj1⟩, hf_mem _⟩
+    else if hj2 : j.1 < 4 - H.card then
+      ⟨(ψM.symm ⟨j.1 - d, by omega⟩).1, (Finset.mem_sdiff.mp (ψM.symm ⟨j.1 - d, by omega⟩).2).1⟩
+    else
+      ⟨(ψH.symm ⟨j.1 - (4 - H.card), by omega⟩).1, hH_sub (ψH.symm ⟨j.1 - (4 - H.card), by omega⟩).2⟩
+  have hg_mem_img : ∀ j (h : j.1 < d), (g j).1 ∈ img := fun j h ↦ by
+    simp only [g, dif_pos h]; exact Finset.mem_image.mpr ⟨⟨j.1, h⟩, Finset.mem_univ _, rfl⟩
+  have hg_mem_mid : ∀ j (h1 : ¬ j.1 < d) (h2 : j.1 < 4 - H.card), (g j).1 ∈ mid := fun j h1 h2 ↦ by
+    simp only [g, dif_neg h1, dif_pos h2]; exact (ψM.symm _).2
+  have hg_mem_H : ∀ j (h1 : ¬ j.1 < d) (h2 : ¬ j.1 < 4 - H.card), (g j).1 ∈ H := fun j h1 h2 ↦ by
+    simp only [g, dif_neg h1, dif_neg h2]; exact (ψH.symm _).2
+  have hg_inj : Function.Injective g := by
+    intro j1 j2 heq
+    have hval : (g j1).1 = (g j2).1 := congrArg Subtype.val heq
+    by_cases a1 : j1.1 < d <;> by_cases b1 : j2.1 < d
+    · simp only [g, dif_pos a1, dif_pos b1, Subtype.mk.injEq] at heq
+      have := congrArg Fin.val (hf_inj heq); exact Fin.ext this
+    · exfalso; by_cases b2 : j2.1 < 4 - H.card
+      · exact (Finset.mem_sdiff.mp (hg_mem_mid j2 b1 b2)).2 (Finset.mem_union_left _ (hval ▸ hg_mem_img j1 a1))
+      · exact Finset.disjoint_left.mp hdisj (hg_mem_img j1 a1) (hval ▸ hg_mem_H j2 b1 b2)
+    · exfalso; by_cases a2 : j1.1 < 4 - H.card
+      · exact (Finset.mem_sdiff.mp (hg_mem_mid j1 a1 a2)).2 (Finset.mem_union_left _ (hval.symm ▸ hg_mem_img j2 b1))
+      · exact Finset.disjoint_left.mp hdisj (hg_mem_img j2 b1) (hval.symm ▸ hg_mem_H j1 a1 a2)
+    · by_cases a2 : j1.1 < 4 - H.card <;> by_cases b2 : j2.1 < 4 - H.card
+      · simp only [g, dif_neg a1, dif_pos a2, dif_neg b1, dif_pos b2, Subtype.mk.injEq] at heq
+        have hfin := congrArg Fin.val (ψM.symm.injective (Subtype.ext heq)); dsimp at hfin
+        exact Fin.ext (by omega)
+      · exfalso
+        exact (Finset.mem_sdiff.mp (hg_mem_mid j1 a1 a2)).2 (Finset.mem_union_right _ (hval ▸ hg_mem_H j2 b1 b2))
+      · exfalso
+        exact (Finset.mem_sdiff.mp (hg_mem_mid j2 b1 b2)).2 (Finset.mem_union_right _ (hval.symm ▸ hg_mem_H j1 a1 a2))
+      · simp only [g, dif_neg a1, dif_neg a2, dif_neg b1, dif_neg b2, Subtype.mk.injEq] at heq
+        have hfin := congrArg Fin.val (ψH.symm.injective (Subtype.ext heq)); dsimp at hfin
+        exact Fin.ext (by omega)
+  have hbij : Function.Bijective g :=
+    (Fintype.bijective_iff_injective_and_card g).mpr ⟨hg_inj, by simp [hS]⟩
+  let φ : Fin 4 ≃ {x // x ∈ S} := Equiv.ofBijective g hbij
+  refine ⟨φ, fun i ↦ ?_, fun x hx ↦ ?_⟩
+  · change (g ⟨i.1, _⟩).1 = f i; simp [g, i.2]
+  · by_contra hlt; push_neg at hlt
+    let j := φ.symm x
+    have hgj : (g j).1 = x.1 := by
+      have : φ j = x := φ.apply_symm_apply x; exact congrArg Subtype.val this
+    by_cases h1 : j.1 < d
+    · exact Finset.disjoint_left.mp hdisj (hg_mem_img j h1) (hgj ▸ hx)
+    · exact (Finset.mem_sdiff.mp (hg_mem_mid j h1 hlt)).2 (Finset.mem_union_right _ (hgj ▸ hx))
+
+/-- Core size-4 case (`|A4| = |B4| = 4`): given `d` disjoint mutual-best pairs in `(A4 \ Ah) × (B4 \ Bh)`
+with `|Ah| ≤ 2`, `|Bh| ≤ 2`, and worst partners `wA, wB` such that no mutual-best pair is each other's
+worst partner, there exists a bijection avoiding `wA` on `Ah`, `wB` on `Bh`, and simultaneous worst-worst
+on every mutual-best pair. -/
+private lemma size4_bij {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (A4 : Finset α) (B4 : Finset β) (Ah : Finset α) (Bh : Finset β)
+    (wA : α → Option β) (wB : β → Option α)
+    (hA4 : A4.card = 4) (hB4 : B4.card = 4)
+    (hAh_sub : Ah ⊆ A4) (hBh_sub : Bh ⊆ B4)
+    (hAh_le : Ah.card ≤ 2) (hBh_le : Bh.card ≤ 2)
+    (d : ℕ) (fA : Fin d → α) (fB : Fin d → β)
+    (hfA_mem : ∀ i, fA i ∈ A4) (hfB_mem : ∀ i, fB i ∈ B4)
+    (hfA_inj : Function.Injective fA) (hfB_inj : Function.Injective fB)
+    (hfA_disj : ∀ i, fA i ∉ Ah) (hfB_disj : ∀ i, fB i ∉ Bh)
+    (hwA_ne : ∀ i, wA (fA i) ≠ some (fB i))
+    (hwB_ne : ∀ i, wB (fB i) ≠ some (fA i)) :
+    ∃ e : {a // a ∈ A4} ≃ {b // b ∈ B4},
+      (∀ a, a.1 ∈ Ah → wA a.1 ≠ some (e a).1) ∧
+      (∀ b, b.1 ∈ Bh → wB b.1 ≠ some (e.symm b).1) ∧
+      (∀ i : Fin d, ¬ (wA (fA i) = some (e ⟨fA i, hfA_mem i⟩).1 ∧
+                       wB (fB i) = some (e.symm ⟨fB i, hfB_mem i⟩).1)) := by
+  classical
+  have hd_le : d ≤ 4 := by
+    have h1 : (Finset.univ.image fA).card ≤ A4.card :=
+      Finset.card_le_card (fun x hx ↦ by rcases Finset.mem_image.mp hx with ⟨i, _, rfl⟩; exact hfA_mem i)
+    rw [Finset.card_image_of_injective _ hfA_inj, Finset.card_fin, hA4] at h1; exact h1
+  obtain ⟨φA, hφA, hφA_hot⟩ := extend_fin_equiv4 hA4 hAh_sub fA hfA_mem hfA_inj hfA_disj
+  obtain ⟨φB, hφB, hφB_hot⟩ := extend_fin_equiv4 hB4 hBh_sub fB hfB_mem hfB_inj hfB_disj
+  let toB (i : Fin 4) (a : α) : Fin 4 :=
+    match wA a with
+    | none => ⟨(i.1 + 1) % 4, Nat.mod_lt _ (by omega)⟩
+    | some b => if hb : b ∈ B4 then φB.symm ⟨b, hb⟩ else ⟨(i.1 + 1) % 4, Nat.mod_lt _ (by omega)⟩
+  let toA (i : Fin 4) (b : β) : Fin 4 :=
+    match wB b with
+    | none => ⟨(i.1 + 1) % 4, Nat.mod_lt _ (by omega)⟩
+    | some a => if ha : a ∈ A4 then φA.symm ⟨a, ha⟩ else ⟨(i.1 + 1) % 4, Nat.mod_lt _ (by omega)⟩
+  have htoB_eq : ∀ (i : Fin 4) (a : α) (b : {b // b ∈ B4}),
+      wA a = some b.1 → toB i a = φB.symm b := by
+    intro i a b hw; simp only [toB, hw, dif_pos b.2, Subtype.coe_eta]
+  have htoA_eq : ∀ (i : Fin 4) (b : β) (a : {a // a ∈ A4}),
+      wB b = some a.1 → toA i b = φA.symm a := by
+    intro i b a hw; simp only [toA, hw, dif_pos a.2, Subtype.coe_eta]
+  have htoB_ne : ∀ (i : Fin d), toB ⟨i.1, by omega⟩ (fA i) ≠ ⟨i.1, by omega⟩ := by
+    intro i h
+    dsimp only [toB] at h
+    cases hw : wA (fA i) with
+    | none => simp only [hw] at h; have := congrArg Fin.val h; dsimp at this; omega
+    | some b =>
+      simp only [hw] at h
+      split_ifs at h with hb
+      · apply hwA_ne i
+        have h1 : (φB (φB.symm ⟨b, hb⟩)).1 = (φB ⟨i.1, by omega⟩).1 := congrArg (fun x ↦ (φB x).1) h
+        rw [φB.apply_symm_apply, hφB i] at h1
+        dsimp at h1; rw [hw, h1]
+      · have := congrArg Fin.val h; dsimp at this; omega
+  have htoA_ne : ∀ (i : Fin d), toA ⟨i.1, by omega⟩ (fB i) ≠ ⟨i.1, by omega⟩ := by
+    intro i h
+    dsimp only [toA] at h
+    cases hw : wB (fB i) with
+    | none => simp only [hw] at h; have := congrArg Fin.val h; dsimp at this; omega
+    | some a =>
+      simp only [hw] at h
+      split_ifs at h with ha
+      · apply hwB_ne i
+        have h1 : (φA (φA.symm ⟨a, ha⟩)).1 = (φA ⟨i.1, by omega⟩).1 := congrArg (fun x ↦ (φA x).1) h
+        rw [φA.apply_symm_apply, hφA i] at h1
+        dsimp at h1; rw [hw, h1]
+      · have := congrArg Fin.val h; dsimp at this; omega
+  by_cases hd4 : d = 4
+  · subst hd4
+    refine ⟨φA.symm.trans φB, ?_, ?_, ?_⟩
+    · intro a ha
+      exfalso
+      have h1 : (φA (φA.symm a)).1 = fA (φA.symm a) := hφA (φA.symm a)
+      rw [φA.apply_symm_apply] at h1
+      exact hfA_disj (φA.symm a) (h1 ▸ ha)
+    · intro b hb
+      exfalso
+      have h1 : (φB (φB.symm b)).1 = fB (φB.symm b) := hφB (φB.symm b)
+      rw [φB.apply_symm_apply] at h1
+      exact hfB_disj (φB.symm b) (h1 ▸ hb)
+    · intro i ⟨hw1, _⟩
+      have hAeq : φA.symm ⟨fA i, hfA_mem i⟩ = i := by
+        apply φA.injective; rw [φA.apply_symm_apply]; exact Subtype.ext (hφA i).symm
+      change wA (fA i) = some (φB (φA.symm ⟨fA i, hfA_mem i⟩)).1 at hw1
+      rw [hAeq, hφB i] at hw1
+      exact hwA_ne i hw1
+  · by_cases hd3 : d = 3
+    · subst hd3
+      obtain ⟨σ, h3a, h3b, h0, h1, h2⟩ := s4_exists_perm_d3
+        (toB 3 (φA 3).1) (toA 3 (φB 3).1)
+        (toB 0 (fA 0)) (toA 0 (fB 0))
+        (toB 1 (fA 1)) (toA 1 (fB 1))
+        (toB 2 (fA 2)) (toA 2 (fB 2))
+        (htoB_ne 0) (htoA_ne 0) (htoB_ne 1) (htoA_ne 1) (htoB_ne 2) (htoA_ne 2)
+      let e : {a // a ∈ A4} ≃ {b // b ∈ B4} := (φA.symm.trans σ).trans φB
+      refine ⟨e, ?_, ?_, ?_⟩
+      · intro a ha hw
+        have hj3 : φA.symm a = 3 := by
+          by_contra hne
+          have hlt : (φA.symm a).1 < 3 := by omega
+          have h1' : a.1 = fA ⟨(φA.symm a).1, hlt⟩ := by
+            have := hφA ⟨(φA.symm a).1, hlt⟩; simp at this; exact this
+          exact hfA_disj ⟨(φA.symm a).1, hlt⟩ (h1' ▸ ha)
+        have ha3 : a = φA 3 := by rw [← hj3, φA.apply_symm_apply]
+        have heq : toB 3 (φA 3).1 = σ 3 := by
+          have := htoB_eq 3 a.1 (e a) hw
+          rw [ha3] at this; rw [this]; dsimp [e]; rw [Equiv.symm_apply_apply, ← ha3, hj3]
+        exact h3a heq.symm
+      · intro b hb hw
+        have hj3 : φB.symm b = 3 := by
+          by_contra hne
+          have hlt : (φB.symm b).1 < 3 := by omega
+          have h1' : b.1 = fB ⟨(φB.symm b).1, hlt⟩ := by
+            have := hφB ⟨(φB.symm b).1, hlt⟩; simp at this; exact this
+          exact hfB_disj ⟨(φB.symm b).1, hlt⟩ (h1' ▸ hb)
+        have hb3 : b = φB 3 := by rw [← hj3, φB.apply_symm_apply]
+        have heq : toA 3 (φB 3).1 = σ.symm 3 := by
+          have := htoA_eq 3 b.1 (e.symm b) hw
+          rw [hb3] at this; rw [this]; dsimp [e]; rw [Equiv.symm_apply_apply, ← hb3, hj3]
+        exact h3b heq.symm
+      · intro i ⟨hw1, hw2⟩
+        have hAi : φA.symm ⟨fA i, hfA_mem i⟩ = ⟨i.1, by omega⟩ := by
+          apply φA.injective; rw [φA.apply_symm_apply]; exact Subtype.ext (hφA i).symm
+        have hBi : φB.symm ⟨fB i, hfB_mem i⟩ = ⟨i.1, by omega⟩ := by
+          apply φB.injective; rw [φB.apply_symm_apply]; exact Subtype.ext (hφB i).symm
+        have h1' : σ ⟨i.1, by omega⟩ = toB ⟨i.1, by omega⟩ (fA i) := by
+          rw [htoB_eq _ _ _ hw1]; dsimp [e]; rw [Equiv.symm_apply_apply, hAi]
+        have h2' : σ.symm ⟨i.1, by omega⟩ = toA ⟨i.1, by omega⟩ (fB i) := by
+          rw [htoA_eq _ _ _ hw2]; dsimp [e]; rw [Equiv.symm_apply_apply, hBi]
+        fin_cases i
+        · exact h0 ⟨h1', h2'⟩
+        · exact h1 ⟨h1', h2'⟩
+        · exact h2 ⟨h1', h2'⟩
+    · have hd2 : d ≤ 2 := by omega
+      let x0 : Fin 4 := if h : 0 < d then toB 0 (fA ⟨0, h⟩) else 1
+      let y0 : Fin 4 := if h : 0 < d then toA 0 (fB ⟨0, h⟩) else 1
+      let x1 : Fin 4 := if h : 1 < d then toB 1 (fA ⟨1, h⟩) else 2
+      let y1 : Fin 4 := if h : 1 < d then toA 1 (fB ⟨1, h⟩) else 2
+      have hx0 : x0 ≠ 0 := by dsimp [x0]; split_ifs with h; exact htoB_ne ⟨0, h⟩; decide
+      have hy0 : y0 ≠ 0 := by dsimp [y0]; split_ifs with h; exact htoA_ne ⟨0, h⟩; decide
+      have hx1 : x1 ≠ 1 := by dsimp [x1]; split_ifs with h; exact htoB_ne ⟨1, h⟩; decide
+      have hy1 : y1 ≠ 1 := by dsimp [y1]; split_ifs with h; exact htoA_ne ⟨1, h⟩; decide
+      obtain ⟨σ, h2a, h3a, h2b, h3b, h0, h1⟩ := s4_exists_perm_d2
+        (toB 2 (φA 2).1) (toB 3 (φA 3).1) (toA 2 (φB 2).1) (toA 3 (φB 3).1)
+        x0 y0 x1 y1 hx0 hy0 hx1 hy1
+      let e : {a // a ∈ A4} ≃ {b // b ∈ B4} := (φA.symm.trans σ).trans φB
+      refine ⟨e, ?_, ?_, ?_⟩
+      · intro a ha hw
+        have hge := hφA_hot a ha
+        have hj : φA.symm a = 2 ∨ φA.symm a = 3 := by
+          have : 2 ≤ (φA.symm a).1 := by omega
+          rcases Nat.lt_or_eq_of_le (show (φA.symm a).1 ≤ 3 by omega) with hlt | heq
+          · left; exact Fin.ext (by omega)
+          · right; exact Fin.ext heq
+        rcases hj with hj2 | hj3
+        · have ha2 : a = φA 2 := by rw [← hj2, φA.apply_symm_apply]
+          have heq : toB 2 (φA 2).1 = σ 2 := by
+            have := htoB_eq 2 a.1 (e a) hw
+            rw [ha2] at this; rw [this]; dsimp [e]; rw [Equiv.symm_apply_apply, ← ha2, hj2]
+          exact h2a heq.symm
+        · have ha3 : a = φA 3 := by rw [← hj3, φA.apply_symm_apply]
+          have heq : toB 3 (φA 3).1 = σ 3 := by
+            have := htoB_eq 3 a.1 (e a) hw
+            rw [ha3] at this; rw [this]; dsimp [e]; rw [Equiv.symm_apply_apply, ← ha3, hj3]
+          exact h3a heq.symm
+      · intro b hb hw
+        have hge := hφB_hot b hb
+        have hj : φB.symm b = 2 ∨ φB.symm b = 3 := by
+          have : 2 ≤ (φB.symm b).1 := by omega
+          rcases Nat.lt_or_eq_of_le (show (φB.symm b).1 ≤ 3 by omega) with hlt | heq
+          · left; exact Fin.ext (by omega)
+          · right; exact Fin.ext heq
+        rcases hj with hj2 | hj3
+        · have hb2 : b = φB 2 := by rw [← hj2, φB.apply_symm_apply]
+          have heq : toA 2 (φB 2).1 = σ.symm 2 := by
+            have := htoA_eq 2 b.1 (e.symm b) hw
+            rw [hb2] at this; rw [this]; dsimp [e]; rw [Equiv.symm_apply_apply, ← hb2, hj2]
+          exact h2b heq.symm
+        · have hb3 : b = φB 3 := by rw [← hj3, φB.apply_symm_apply]
+          have heq : toA 3 (φB 3).1 = σ.symm 3 := by
+            have := htoA_eq 3 b.1 (e.symm b) hw
+            rw [hb3] at this; rw [this]; dsimp [e]; rw [Equiv.symm_apply_apply, ← hb3, hj3]
+          exact h3b heq.symm
+      · intro i ⟨hw1, hw2⟩
+        have hAi : φA.symm ⟨fA i, hfA_mem i⟩ = ⟨i.1, by omega⟩ := by
+          apply φA.injective; rw [φA.apply_symm_apply]; exact Subtype.ext (hφA i).symm
+        have hBi : φB.symm ⟨fB i, hfB_mem i⟩ = ⟨i.1, by omega⟩ := by
+          apply φB.injective; rw [φB.apply_symm_apply]; exact Subtype.ext (hφB i).symm
+        have h1' : σ ⟨i.1, by omega⟩ = toB ⟨i.1, by omega⟩ (fA i) := by
+          rw [htoB_eq _ _ _ hw1]; dsimp [e]; rw [Equiv.symm_apply_apply, hAi]
+        have h2' : σ.symm ⟨i.1, by omega⟩ = toA ⟨i.1, by omega⟩ (fB i) := by
+          rw [htoA_eq _ _ _ hw2]; dsimp [e]; rw [Equiv.symm_apply_apply, hBi]
+        have hi2 : i.1 = 0 ∨ i.1 = 1 := by omega
+        rcases hi2 with hi0 | hi1
+        · have hd0 : 0 < d := by omega
+          have hi_eq : i = ⟨0, hd0⟩ := Fin.ext hi0
+          rw [hi_eq] at h1' h2'
+          exact h0 ⟨by simpa [x0, hd0] using h1', by simpa [y0, hd0] using h2'⟩
+        · have hd1 : 1 < d := by omega
+          have hi_eq : i = ⟨1, hd1⟩ := Fin.ext hi1
+          rw [hi_eq] at h1' h2'
+          exact h1 ⟨by simpa [x1, hd1] using h1', by simpa [y1, hd1] using h2'⟩
+
+/-- Attached-gadget `(k - 1)`-stability matching lemma for ALL `k ≥ 5` (down from `k ≥ 7`). -/
+private theorem attached_k_minus_one_matching_of_ge_five {k : ℕ} (hk : 5 ≤ k)
+    (r0 : Fin k → ℕ) (hr0_pos : ∀ b, 1 ≤ r0 b) (hr0_inj : Function.Injective r0)
+    (rA : Fin k → Fin k → ℕ) (hrA_inj : ∀ a, Function.Injective (rA a))
+    (rB : Fin k → Fin k → ℕ) (hrB_pos : ∀ b a, 1 ≤ rB b a) (hrB_inj : ∀ b, Function.Injective (rB b)) :
+    ∃ (bstar : Fin k) (e : {a : Fin k // a.val ≠ 0} ≃ {b : Fin k // b ≠ bstar}),
+      3 ≤ r0 bstar ∧
+      (∀ b : {b : Fin k // b ≠ bstar},
+        ¬ (r0 b.1 ≤ 2 ∧ rB b.1 ⟨0, by omega⟩ = 1 ∧ rB b.1 (e.symm b).1 = k)) ∧
+      (∀ a : {a : Fin k // a.val ≠ 0},
+        ¬ (rB bstar a.1 ≤ 2 ∧ rA a.1 bstar = 1 ∧ rA a.1 (e a).1 = k)) ∧
+      (∀ (a : {a : Fin k // a.val ≠ 0}) (b : {b : Fin k // b ≠ bstar}),
+        e a ≠ b →
+        ¬ (rA a.1 b.1 = 1 ∧ rA a.1 (e a).1 = k ∧ rB b.1 a.1 = 1 ∧ rB b.1 (e.symm b).1 = k)) := by
+  classical
+  -- Step 1: Pick `bstar` maximizing `r0`, so `3 ≤ r0 bstar`.
+  obtain ⟨bstar, _, hmax⟩ := Finset.exists_max_image (Finset.univ : Finset (Fin k)) r0
+    ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
+  have hr0_bstar : 3 ≤ r0 bstar := by
+    by_contra hlt; push_neg at hlt
+    have hsub : Finset.univ.image r0 ⊆ ({1, 2} : Finset ℕ) := by
+      intro x hx
+      rcases Finset.mem_image.mp hx with ⟨b, _, rfl⟩
+      have h1 := hr0_pos b
+      have h2 := hmax b (Finset.mem_univ b)
+      simp only [Finset.mem_insert, Finset.mem_singleton]; omega
+    have hc := Finset.card_le_card hsub
+    rw [Finset.card_image_of_injective _ hr0_inj, Finset.card_fin] at hc
+    have h2 : ({1, 2} : Finset ℕ).card ≤ 2 := Finset.card_le_two
+    omega
+  -- Step 2: Sets `A'`, `B'`, hot subsets `Ah`, `Bh`, worst maps `wA`, `wB`.
+  let A' : Finset (Fin k) := Finset.univ.filter (fun a : Fin k ↦ a.val ≠ 0)
+  let B' : Finset (Fin k) := Finset.univ.filter (fun b : Fin k ↦ b ≠ bstar)
+  have hA'_card : A'.card = k - 1 := by
+    have heq : A' = Finset.univ.erase ⟨0, by omega⟩ := by
+      ext a; simp [A', Fin.ext_iff]
+    rw [heq, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_fin]
+  have hB'_card : B'.card = k - 1 := by
+    have heq : B' = Finset.univ.erase bstar := by ext b; simp [B']
+    rw [heq, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_fin]
+  let Ah : Finset (Fin k) := A'.filter (fun a ↦ rB bstar a ≤ 2)
+  let Bh : Finset (Fin k) := B'.filter (fun b ↦ r0 b ≤ 2)
+  have hAh_le : Ah.card ≤ 2 := by
+    have hsub : Ah.image (rB bstar) ⊆ ({1, 2} : Finset ℕ) := by
+      intro x hx; rcases Finset.mem_image.mp hx with ⟨a, ha, rfl⟩
+      have h1 := hrB_pos bstar a; have h2 := (Finset.mem_filter.mp ha).2
+      simp only [Finset.mem_insert, Finset.mem_singleton]; omega
+    have hc := Finset.card_le_card hsub
+    rw [Finset.card_image_of_injective _ (hrB_inj bstar)] at hc
+    exact le_trans hc Finset.card_le_two
+  have hBh_le : Bh.card ≤ 2 := by
+    have hsub : Bh.image r0 ⊆ ({1, 2} : Finset ℕ) := by
+      intro x hx; rcases Finset.mem_image.mp hx with ⟨b, hb, rfl⟩
+      have h1 := hr0_pos b; have h2 := (Finset.mem_filter.mp hb).2
+      simp only [Finset.mem_insert, Finset.mem_singleton]; omega
+    have hc := Finset.card_le_card hsub
+    rw [Finset.card_image_of_injective _ hr0_inj] at hc
+    exact le_trans hc Finset.card_le_two
+  let wA : Fin k → Option (Fin k) := fun a ↦
+    if h : ∃ b : Fin k, rA a b = k then some (Classical.choose h) else none
+  let wB : Fin k → Option (Fin k) := fun b ↦
+    if h : ∃ a : Fin k, rB b a = k then some (Classical.choose h) else none
+  have hwA_eq : ∀ a b, rA a b = k → wA a = some b := fun a b h ↦ by
+    have hex : ∃ b', rA a b' = k := ⟨b, h⟩
+    simp only [wA, dif_pos hex, Option.some.injEq]
+    exact hrA_inj a ((Classical.choose_spec hex).trans h.symm)
+  have hwB_eq : ∀ b a, rB b a = k → wB b = some a := fun b a h ↦ by
+    have hex : ∃ a', rB b a' = k := ⟨a, h⟩
+    simp only [wB, dif_pos hex, Option.some.injEq]
+    exact hrB_inj b ((Classical.choose_spec hex).trans h.symm)
+  -- Step 3: Mutual rank-1 pairs `M1 ⊆ (A' \ Ah) × (B' \ Bh)`.
+  let M1 : Finset (Fin k × Fin k) :=
+    ((A' \ Ah) ×ˢ (B' \ Bh)).filter (fun p ↦ rA p.1 p.2 = 1 ∧ rB p.2 p.1 = 1)
+  have hM1_fst_inj : Set.InjOn Prod.fst (M1 : Set (Fin k × Fin k)) := by
+    intro p1 hp1 p2 hp2 heq
+    have h1 := (Finset.mem_filter.mp hp1).2
+    have h2 := (Finset.mem_filter.mp hp2).2
+    have hfst : p1.1 = p2.1 := heq
+    rw [← hfst] at h2
+    exact Prod.ext hfst (hrA_inj p1.1 (h1.1.trans h2.1.symm))
+  have hM1_snd_inj : Set.InjOn Prod.snd (M1 : Set (Fin k × Fin k)) := by
+    intro p1 hp1 p2 hp2 heq
+    have h1 := (Finset.mem_filter.mp hp1).2
+    have h2 := (Finset.mem_filter.mp hp2).2
+    have hsnd : p1.2 = p2.2 := heq
+    rw [← hsnd] at h2
+    exact Prod.ext (hrB_inj p1.2 (h1.2.trans h2.2.symm)) hsnd
+  -- Choose `M0 ⊆ M1` to pre-match directly so that `A_rem = A' \ M0.image fst` has card `≥ 4`,
+  -- and if `M0 ≠ M1` then `A_rem.card = 4`!
+  let preCard : ℕ := min M1.card (k - 5)
+  have hpre_le : preCard ≤ M1.card := Nat.min_le_left _ _
+  obtain ⟨M0, hM0_sub, hM0_card⟩ := Finset.exists_subset_card_eq hpre_le
+  let A0 : Finset (Fin k) := M0.image Prod.fst
+  let B0 : Finset (Fin k) := M0.image Prod.snd
+  have hA0_sub : A0 ⊆ A' \ Ah := fun a ha ↦ by
+    rcases Finset.mem_image.mp ha with ⟨p, hp, rfl⟩
+    exact (Finset.mem_product.mp (Finset.mem_filter.mp (hM0_sub hp)).1).1
+  have hB0_sub : B0 ⊆ B' \ Bh := fun b hb ↦ by
+    rcases Finset.mem_image.mp hb with ⟨p, hp, rfl⟩
+    exact (Finset.mem_product.mp (Finset.mem_filter.mp (hM0_sub hp)).1).2
+  have hA0_sub' : A0 ⊆ A' := fun a ha ↦ (Finset.mem_sdiff.mp (hA0_sub ha)).1
+  have hB0_sub' : B0 ⊆ B' := fun b hb ↦ (Finset.mem_sdiff.mp (hB0_sub hb)).1
+  have hA0_card : A0.card = preCard := by
+    rw [Finset.card_image_of_injOn (hM1_fst_inj.mono (Finset.coe_subset.mpr hM0_sub)), hM0_card]
+  have hB0_card : B0.card = preCard := by
+    rw [Finset.card_image_of_injOn (hM1_snd_inj.mono (Finset.coe_subset.mpr hM0_sub)), hM0_card]
+  let Arem : Finset (Fin k) := A' \ A0
+  let Brem : Finset (Fin k) := B' \ B0
+  have hArem_card : Arem.card = (k - 1) - preCard := by
+    have := Finset.card_sdiff_add_card_eq_card hA0_sub'
+    change Arem.card + A0.card = A'.card at this; omega
+  have hBrem_card : Brem.card = (k - 1) - preCard := by
+    have := Finset.card_sdiff_add_card_eq_card hB0_sub'
+    change Brem.card + B0.card = B'.card at this; omega
+  have hAh_rem : Ah ⊆ Arem := fun a ha ↦ Finset.mem_sdiff.mpr
+    ⟨(Finset.mem_filter.mp ha).1, fun h0 ↦ (Finset.mem_sdiff.mp (hA0_sub h0)).2 ha⟩
+  have hBh_rem : Bh ⊆ Brem := fun b hb ↦ Finset.mem_sdiff.mpr
+    ⟨(Finset.mem_filter.mp hb).1, fun h0 ↦ (Finset.mem_sdiff.mp (hB0_sub h0)).2 hb⟩
+  -- Build the matching `eRem : Arem ≃ Brem` (Case 1: `M0 = M1` via Hall; Case 2: `Arem.card = 4` via `size4_bij`).
+  have heRem : ∃ eRem : {a // a ∈ Arem} ≃ {b // b ∈ Brem},
+      (∀ a, a.1 ∈ Ah → wA a.1 ≠ some (eRem a).1) ∧
+      (∀ b, b.1 ∈ Bh → wB b.1 ≠ some (eRem.symm b).1) ∧
+      (∀ p (hp : p ∈ M1 \ M0), ¬ (wA p.1 = some (eRem ⟨p.1, by
+          have hp1 := (Finset.mem_sdiff.mp hp).1
+          have hpnot := (Finset.mem_sdiff.mp hp).2
+          have hmem := (Finset.mem_product.mp (Finset.mem_filter.mp hp1).1).1
+          refine Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hmem).1, fun h0 ↦ ?_⟩
+          rcases Finset.mem_image.mp h0 with ⟨q, hq0, hqeq⟩
+          exact hpnot ((hM1_fst_inj (hM0_sub hq0) hp1 hqeq) ▸ hq0)⟩).1 ∧
+        wB p.2 = some (eRem.symm ⟨p.2, by
+          have hp1 := (Finset.mem_sdiff.mp hp).1
+          have hpnot := (Finset.mem_sdiff.mp hp).2
+          have hmem := (Finset.mem_product.mp (Finset.mem_filter.mp hp1).1).2
+          refine Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hmem).1, fun h0 ↦ ?_⟩
+          rcases Finset.mem_image.mp h0 with ⟨q, hq0, hqeq⟩
+          exact hpnot ((hM1_snd_inj (hM0_sub hq0) hp1 hqeq) ▸ hq0)⟩).1)) := by
+    by_cases hM : M1.card ≤ k - 5
+    · -- Case 1: `preCard = M1.card`, so `M0 = M1`, `M1 \ M0 = ∅`, and `Arem.card ≥ 4`!
+      have hM0_eq : M0 = M1 := Finset.eq_of_subset_of_card_le hM0_sub (by omega)
+      obtain ⟨eRem, hhall⟩ := hall_bij_worst_pair Arem Brem Ah Bh wA wB
+        (by omega) (by omega) hAh_le hBh_le
+      refine ⟨eRem, fun a ha ↦ (hhall a).1 ha, fun b hb ↦ ?_, fun p hp ↦ ?_⟩
+      · have := (hhall (eRem.symm b)).2 (by simpa using hb)
+        simpa using this
+      · simp [hM0_eq] at hp
+    · -- Case 2: `preCard = k - 5`, so `Arem.card = 4` and `Brem.card = 4`!
+      have hA4 : Arem.card = 4 := by omega
+      have hB4 : Brem.card = 4 := by omega
+      let Mrem := M1 \ M0
+      obtain ⟨ψ⟩ := Fintype.truncEquivFinOfCardEq (α := {p // p ∈ Mrem}) (n := Mrem.card) (by simp)
+      let fA : Fin Mrem.card → Fin k := fun i ↦ (ψ.symm i).1.1
+      let fB : Fin Mrem.card → Fin k := fun i ↦ (ψ.symm i).1.2
+      have hfA_mem : ∀ i, fA i ∈ Arem := fun i ↦ by
+        have hp1 := (Finset.mem_sdiff.mp (ψ.symm i).2).1
+        have hpnot := (Finset.mem_sdiff.mp (ψ.symm i).2).2
+        have hmem := (Finset.mem_product.mp (Finset.mem_filter.mp hp1).1).1
+        refine Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hmem).1, fun h0 ↦ ?_⟩
+        rcases Finset.mem_image.mp h0 with ⟨q, hq0, hqeq⟩
+        exact hpnot ((hM1_fst_inj (hM0_sub hq0) hp1 hqeq) ▸ hq0)
+      have hfB_mem : ∀ i, fB i ∈ Brem := fun i ↦ by
+        have hp1 := (Finset.mem_sdiff.mp (ψ.symm i).2).1
+        have hpnot := (Finset.mem_sdiff.mp (ψ.symm i).2).2
+        have hmem := (Finset.mem_product.mp (Finset.mem_filter.mp hp1).1).2
+        refine Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hmem).1, fun h0 ↦ ?_⟩
+        rcases Finset.mem_image.mp h0 with ⟨q, hq0, hqeq⟩
+        exact hpnot ((hM1_snd_inj (hM0_sub hq0) hp1 hqeq) ▸ hq0)
+      have hfA_inj : Function.Injective fA := fun i1 i2 heq ↦ by
+        have hp1 := (Finset.mem_sdiff.mp (ψ.symm i1).2).1
+        have hp2 := (Finset.mem_sdiff.mp (ψ.symm i2).2).1
+        exact ψ.symm.injective (Subtype.ext (hM1_fst_inj hp1 hp2 heq))
+      have hfB_inj : Function.Injective fB := fun i1 i2 heq ↦ by
+        have hp1 := (Finset.mem_sdiff.mp (ψ.symm i1).2).1
+        have hp2 := (Finset.mem_sdiff.mp (ψ.symm i2).2).1
+        exact ψ.symm.injective (Subtype.ext (hM1_snd_inj hp1 hp2 heq))
+      have hfA_disj : ∀ i, fA i ∉ Ah := fun i ↦ by
+        have hp1 := (Finset.mem_sdiff.mp (ψ.symm i).2).1
+        exact (Finset.mem_sdiff.mp (Finset.mem_product.mp (Finset.mem_filter.mp hp1).1).1).2
+      have hfB_disj : ∀ i, fB i ∉ Bh := fun i ↦ by
+        have hp1 := (Finset.mem_sdiff.mp (ψ.symm i).2).1
+        exact (Finset.mem_sdiff.mp (Finset.mem_product.mp (Finset.mem_filter.mp hp1).1).2).2
+      have hwA_ne : ∀ i, wA (fA i) ≠ some (fB i) := fun i h ↦ by
+        have hr : rA (fA i) (fB i) = 1 := (Finset.mem_filter.mp (Finset.mem_sdiff.mp (ψ.symm i).2).1).2.1
+        dsimp only [wA] at h
+        split_ifs at h with hex
+        · have heq : Classical.choose hex = fB i := Option.some.inj h
+          have hspec := Classical.choose_spec hex; rw [heq] at hspec; omega
+      have hwB_ne : ∀ i, wB (fB i) ≠ some (fA i) := fun i h ↦ by
+        have hr : rB (fB i) (fA i) = 1 := (Finset.mem_filter.mp (Finset.mem_sdiff.mp (ψ.symm i).2).1).2.2
+        dsimp only [wB] at h
+        split_ifs at h with hex
+        · have heq : Classical.choose hex = fA i := Option.some.inj h
+          have hspec := Classical.choose_spec hex; rw [heq] at hspec; omega
+      obtain ⟨eRem, hAh', hBh', hM'⟩ := size4_bij Arem Brem Ah Bh wA wB hA4 hB4
+        hAh_rem hBh_rem hAh_le hBh_le Mrem.card fA fB hfA_mem hfB_mem hfA_inj hfB_inj
+        hfA_disj hfB_disj hwA_ne hwB_ne
+      refine ⟨eRem, hAh', hBh', fun p hp ↦ ?_⟩
+      let i := ψ ⟨p, hp⟩
+      have hi1 : fA i = p.1 := congrArg (fun x ↦ x.1.1) (ψ.symm_apply_apply ⟨p, hp⟩)
+      have hi2 : fB i = p.2 := congrArg (fun x ↦ x.1.2) (ψ.symm_apply_apply ⟨p, hp⟩)
+      rintro ⟨h1, h2⟩
+      apply hM' i
+      refine ⟨?_, ?_⟩
+      · have hsub : (⟨fA i, hfA_mem i⟩ : {a // a ∈ Arem}) = ⟨p.1, hi1 ▸ hfA_mem i⟩ := Subtype.ext hi1
+        rw [hsub]; exact (congrArg wA hi1).trans h1
+      · have hsub : (⟨fB i, hfB_mem i⟩ : {b // b ∈ Brem}) = ⟨p.2, hi2 ▸ hfB_mem i⟩ := Subtype.ext hi2
+        rw [hsub]; exact (congrArg wB hi2).trans h2
+  -- Step 4: Glue `M0` (`A0 ≃ B0`) and `eRem` (`Arem ≃ Brem`) into `e : {a // a.val ≠ 0} ≃ {b // b ≠ bstar}`.
+  obtain ⟨eRem, heRem_Ah, heRem_Bh, heRem_M⟩ := heRem
+  have hM0_toB : ∀ a : Fin k, a ∈ A0 → ∃ b ∈ B0, (a, b) ∈ M0 := fun a ha ↦ by
+    rcases Finset.mem_image.mp ha with ⟨⟨a', b⟩, hp, rfl⟩
+    exact ⟨b, Finset.mem_image.mpr ⟨(a', b), hp, rfl⟩, hp⟩
+  have hM0_toA : ∀ b : Fin k, b ∈ B0 → ∃ a ∈ A0, (a, b) ∈ M0 := fun b hb ↦ by
+    rcases Finset.mem_image.mp hb with ⟨⟨a, b'⟩, hp, rfl⟩
+    exact ⟨a, Finset.mem_image.mpr ⟨(a, b'), hp, rfl⟩, hp⟩
+  let toFun : {a : Fin k // a.val ≠ 0} → {b : Fin k // b ≠ bstar} := fun a ↦
+    if ha : a.1 ∈ A0 then
+      ⟨Classical.choose (hM0_toB a.1 ha),
+        (Finset.mem_filter.mp (hB0_sub' (Classical.choose_spec (hM0_toB a.1 ha)).1)).2⟩
+    else
+      ⟨(eRem ⟨a.1, Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, a.2⟩, ha⟩⟩).1,
+        (Finset.mem_filter.mp (Finset.mem_sdiff.mp (eRem _).2).1).2⟩
+  let invFun : {b : Fin k // b ≠ bstar} → {a : Fin k // a.val ≠ 0} := fun b ↦
+    if hb : b.1 ∈ B0 then
+      ⟨Classical.choose (hM0_toA b.1 hb),
+        (Finset.mem_filter.mp (hA0_sub' (Classical.choose_spec (hM0_toA b.1 hb)).1)).2⟩
+    else
+      ⟨(eRem.symm ⟨b.1, Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, b.2⟩, hb⟩⟩).1,
+        (Finset.mem_filter.mp (Finset.mem_sdiff.mp (eRem.symm _).2).1).2⟩
+  have hleft : Function.LeftInverse invFun toFun := by
+    intro a; apply Subtype.ext; dsimp only [toFun, invFun]
+    by_cases ha : a.1 ∈ A0
+    · rw [dif_pos ha]
+      have hspec := Classical.choose_spec (hM0_toB a.1 ha)
+      rw [dif_pos hspec.1]
+      have hspec2 := Classical.choose_spec (hM0_toA _ hspec.1)
+      exact congrArg Prod.fst (hM1_snd_inj (hM0_sub hspec2.2) (hM0_sub hspec.2) rfl)
+    · rw [dif_neg ha]
+      have hnotB : (eRem ⟨a.1, Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, a.2⟩, ha⟩⟩).1 ∉ B0 :=
+        (Finset.mem_sdiff.mp (eRem _).2).2
+      rw [dif_neg hnotB]
+      change (eRem.symm (eRem _)).1 = a.1
+      rw [eRem.symm_apply_apply]
+  have hright : Function.RightInverse invFun toFun := by
+    intro b; apply Subtype.ext; dsimp only [toFun, invFun]
+    by_cases hb : b.1 ∈ B0
+    · rw [dif_pos hb]
+      have hspec := Classical.choose_spec (hM0_toA b.1 hb)
+      rw [dif_pos hspec.1]
+      have hspec2 := Classical.choose_spec (hM0_toB _ hspec.1)
+      exact congrArg Prod.snd (hM1_fst_inj (hM0_sub hspec2.2) (hM0_sub hspec.2) rfl)
+    · rw [dif_neg hb]
+      have hnotA : (eRem.symm ⟨b.1, Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, b.2⟩, hb⟩⟩).1 ∉ A0 :=
+        (Finset.mem_sdiff.mp (eRem.symm _).2).2
+      rw [dif_neg hnotA]
+      change (eRem (eRem.symm _)).1 = b.1
+      rw [eRem.apply_symm_apply]
+  let e : {a : Fin k // a.val ≠ 0} ≃ {b : Fin k // b ≠ bstar} := ⟨toFun, invFun, hleft, hright⟩
+  refine ⟨bstar, e, hr0_bstar, ?_, ?_, ?_⟩
+  · -- Condition 1: `b ∈ Bh` cannot get `rB b (e.symm b) = k`.
+    intro b ⟨hr0b, _, hrbk⟩
+    have hb_mem : b.1 ∈ Bh := Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, b.2⟩, hr0b⟩
+    have hb_not0 : b.1 ∉ B0 := fun h0 ↦ (Finset.mem_sdiff.mp (hB0_sub h0)).2 hb_mem
+    have heinv : (e.symm b).1 = (eRem.symm ⟨b.1, hBh_rem hb_mem⟩).1 := by
+      change (invFun b).1 = _; simp [invFun, dif_neg hb_not0]
+    rw [heinv] at hrbk
+    exact heRem_Bh ⟨b.1, hBh_rem hb_mem⟩ hb_mem (hwB_eq b.1 _ hrbk)
+  · -- Condition 2: `a ∈ Ah` cannot get `rA a (e a) = k`.
+    intro a ⟨hrba, _, hrak⟩
+    have ha_mem : a.1 ∈ Ah := Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, a.2⟩, hrba⟩
+    have ha_not0 : a.1 ∉ A0 := fun h0 ↦ (Finset.mem_sdiff.mp (hA0_sub h0)).2 ha_mem
+    have hea : (e a).1 = (eRem ⟨a.1, hAh_rem ha_mem⟩).1 := by
+      change (toFun a).1 = _; simp [toFun, dif_neg ha_not0]
+    rw [hea] at hrak
+    exact heRem_Ah ⟨a.1, hAh_rem ha_mem⟩ ha_mem (hwA_eq a.1 _ hrak)
+  · -- Condition 3: mutual rank-1 `(a, b)` with `e a ≠ b` cannot have both `rA a (e a) = k` and `rB b (e.symm b) = k`.
+    intro a b hne ⟨hrab, hrak, hrba, hrbk⟩
+    by_cases ha_hot : a.1 ∈ Ah
+    · have ha_not0 : a.1 ∉ A0 := fun h0 ↦ (Finset.mem_sdiff.mp (hA0_sub h0)).2 ha_hot
+      have hea : (e a).1 = (eRem ⟨a.1, hAh_rem ha_hot⟩).1 := by
+        change (toFun a).1 = _; simp [toFun, dif_neg ha_not0]
+      rw [hea] at hrak
+      exact heRem_Ah ⟨a.1, hAh_rem ha_hot⟩ ha_hot (hwA_eq a.1 _ hrak)
+    by_cases hb_hot : b.1 ∈ Bh
+    · have hb_not0 : b.1 ∉ B0 := fun h0 ↦ (Finset.mem_sdiff.mp (hB0_sub h0)).2 hb_hot
+      have heinv : (e.symm b).1 = (eRem.symm ⟨b.1, hBh_rem hb_hot⟩).1 := by
+        change (invFun b).1 = _; simp [invFun, dif_neg hb_not0]
+      rw [heinv] at hrbk
+      exact heRem_Bh ⟨b.1, hBh_rem hb_hot⟩ hb_hot (hwB_eq b.1 _ hrbk)
+    -- So `(a.1, b.1) ∈ M1`!
+    have hpM1 : (a.1, b.1) ∈ M1 := Finset.mem_filter.mpr
+      ⟨Finset.mem_product.mpr
+        ⟨Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, a.2⟩, ha_hot⟩,
+         Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, b.2⟩, hb_hot⟩⟩,
+       ⟨hrab, hrba⟩⟩
+    by_cases hpM0 : (a.1, b.1) ∈ M0
+    · -- Pre-matched in `M0` ⇒ `e a = b`, contradicting `hne`!
+      have ha0 : a.1 ∈ A0 := Finset.mem_image.mpr ⟨(a.1, b.1), hpM0, rfl⟩
+      apply hne; apply Subtype.ext
+      change (toFun a).1 = b.1; simp only [toFun, dif_pos ha0]
+      have hspec := Classical.choose_spec (hM0_toB a.1 ha0)
+      exact congrArg Prod.snd (hM1_fst_inj (hM0_sub hspec.2) (hM0_sub hpM0) rfl)
+    · -- In `M1 \ M0`: `a.1 ∉ A0` and `b.1 ∉ B0`!
+      have ha_not0 : a.1 ∉ A0 := fun h0 ↦ by
+        rcases Finset.mem_image.mp h0 with ⟨q, hq0, hqeq⟩
+        exact hpM0 ((hM1_fst_inj (hM0_sub hq0) hpM1 hqeq) ▸ hq0)
+      have hb_not0 : b.1 ∉ B0 := fun h0 ↦ by
+        rcases Finset.mem_image.mp h0 with ⟨q, hq0, hqeq⟩
+        exact hpM0 ((hM1_snd_inj (hM0_sub hq0) hpM1 hqeq) ▸ hq0)
+      have hea : (e a).1 = (eRem ⟨a.1, Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, a.2⟩, ha_not0⟩⟩).1 := by
+        change (toFun a).1 = _; simp [toFun, dif_neg ha_not0]
+      have heinv : (e.symm b).1 = (eRem.symm ⟨b.1, Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, b.2⟩, hb_not0⟩⟩).1 := by
+        change (invFun b).1 = _; simp [invFun, dif_neg hb_not0]
+      rw [hea] at hrak; rw [heinv] at hrbk
+      exact heRem_M (a.1, b.1) (Finset.mem_sdiff.mpr ⟨hpM1, hpM0⟩)
+        ⟨hwA_eq a.1 _ hrak, hwB_eq b.1 _ hrbk⟩
+
+/-- Strict `(k - 1)`-stability on `compSepGraph k` for every `k ≥ 5` (sharp threshold `k = 5`, 243 vertices). -/
+theorem graphBound_compSepGraph_strict_of_ge_five {k : ℕ} (hk : 5 ≤ k) :
+    Roommates.GraphBound (compSepGraph k) (k - 1) := by
+  classical
+  intro p
+  let z : Fin k := ⟨0, by omega⟩
+  have h2k_pos : 0 < 2 * k - 2 := by omega
+  -- Step 1: For each core vertex `i : Fin 3`, pick `bestRoot i` minimizing `p.rank (Sum.inl i) (root i t)`.
+  have hbestRoot : ∀ i : Fin 3, ∃ t0 : Fin (2 * k - 2),
+      p.rank (Sum.inl i) (Sum.inr (i, t0, Sum.inl z)) ≤ 3 := by
+    intro i
+    obtain ⟨t0, _, hmin⟩ := Finset.exists_min_image (Finset.univ : Finset (Fin (2 * k - 2)))
+      (fun t ↦ p.rank (Sum.inl i) (Sum.inr (i, t, Sum.inl z)))
+      ⟨⟨0, h2k_pos⟩, Finset.mem_univ _⟩
+    refine ⟨t0, ?_⟩
+    -- At most 2 neighbors of `Sum.inl i` are NOT roots (namely the 2 other core vertices),
+    -- so among the ranks `{1, 2, 3}`, at least one must be achieved by a root!
+    by_contra hgt
+    push_neg at hgt
+    have hall_gt3 : ∀ t : Fin (2 * k - 2), 4 ≤ p.rank (Sum.inl i) (Sum.inr (i, t, Sum.inl z)) :=
+      fun t ↦ Nat.lt_of_lt_of_le hgt (hmin t (Finset.mem_univ t))
+    have hdeg_i : (compSepGraph k).degree (Sum.inl i) = 2 * k :=
+      compSepGraph_degree_core (by omega) i
+    obtain ⟨w1, hw1_adj, hw1_r⟩ := p.exists_rank_eq (Sum.inl i) (r := 1) (by omega) (by omega)
+    obtain ⟨w2, hw2_adj, hw2_r⟩ := p.exists_rank_eq (Sum.inl i) (r := 2) (by omega) (by omega)
+    obtain ⟨w3, hw3_adj, hw3_r⟩ := p.exists_rank_eq (Sum.inl i) (r := 3) (by omega) (by omega)
+    have hcore_of_le3 : ∀ w, (compSepGraph k).Adj (Sum.inl i) w →
+        p.rank (Sum.inl i) w ≤ 3 → ∃ j : Fin 3, j ≠ i ∧ w = Sum.inl j := by
+      intro w hadj hle
+      cases w with
+      | inl j => exact ⟨j, hadj.symm, rfl⟩
+      | inr q =>
+        rcases q with ⟨i', t', a | b⟩
+        · rcases hadj with ⟨rfl, ha0⟩
+          have haz : a = z := Fin.ext ha0; subst haz
+          have := hall_gt3 t'; omega
+        · exact False.elim hadj
+    obtain ⟨j1, hj1_ne, rfl⟩ := hcore_of_le3 w1 hw1_adj (by omega)
+    obtain ⟨j2, hj2_ne, rfl⟩ := hcore_of_le3 w2 hw2_adj (by omega)
+    obtain ⟨j3, hj3_ne, rfl⟩ := hcore_of_le3 w3 hw3_adj (by omega)
+    have h12 : j1 ≠ j2 := fun h ↦ by subst h; omega
+    have h13 : j1 ≠ j3 := fun h ↦ by subst h; omega
+    have h23 : j2 ≠ j3 := fun h ↦ by subst h; omega
+    omega
+  choose bestRoot hbestRoot_le using hbestRoot
+  -- Step 2: For each `i : Fin 3`, apply `attached_k_minus_one_matching` to the attached gadget `(i, bestRoot i)`.
+  have hatt_exists : ∀ i : Fin 3,
+      ∃ (bstar : Fin k) (e : {a : Fin k // a.val ≠ 0} ≃ {b : Fin k // b ≠ bstar}),
+        3 ≤ p.rank (Sum.inr (i, bestRoot i, Sum.inl z)) (Sum.inr (i, bestRoot i, Sum.inr bstar)) ∧
+        (∀ b : {b : Fin k // b ≠ bstar},
+          ¬ (p.rank (Sum.inr (i, bestRoot i, Sum.inl z)) (Sum.inr (i, bestRoot i, Sum.inr b.1)) ≤ 2 ∧
+             p.rank (Sum.inr (i, bestRoot i, Sum.inr b.1)) (Sum.inr (i, bestRoot i, Sum.inl z)) = 1 ∧
+             p.rank (Sum.inr (i, bestRoot i, Sum.inr b.1)) (Sum.inr (i, bestRoot i, Sum.inl (e.symm b).1)) = k)) ∧
+        (∀ a : {a : Fin k // a.val ≠ 0},
+          ¬ (p.rank (Sum.inr (i, bestRoot i, Sum.inr bstar)) (Sum.inr (i, bestRoot i, Sum.inl a.1)) ≤ 2 ∧
+             p.rank (Sum.inr (i, bestRoot i, Sum.inl a.1)) (Sum.inr (i, bestRoot i, Sum.inr bstar)) = 1 ∧
+             p.rank (Sum.inr (i, bestRoot i, Sum.inl a.1)) (Sum.inr (i, bestRoot i, Sum.inr (e a).1)) = k)) ∧
+        (∀ (a : {a : Fin k // a.val ≠ 0}) (b : {b : Fin k // b ≠ bstar}),
+          e a ≠ b →
+          ¬ (p.rank (Sum.inr (i, bestRoot i, Sum.inl a.1)) (Sum.inr (i, bestRoot i, Sum.inr b.1)) = 1 ∧
+             p.rank (Sum.inr (i, bestRoot i, Sum.inl a.1)) (Sum.inr (i, bestRoot i, Sum.inr (e a).1)) = k ∧
+             p.rank (Sum.inr (i, bestRoot i, Sum.inr b.1)) (Sum.inr (i, bestRoot i, Sum.inl a.1)) = 1 ∧
+             p.rank (Sum.inr (i, bestRoot i, Sum.inr b.1)) (Sum.inr (i, bestRoot i, Sum.inl (e.symm b).1)) = k)) := by
+    intro i
+    let t := bestRoot i
+    refine attached_k_minus_one_matching_of_ge_five hk
+      (fun b ↦ p.rank (Sum.inr (i, t, Sum.inl z)) (Sum.inr (i, t, Sum.inr b)))
+      (fun b ↦ p.rank_pos _ _ ⟨rfl, rfl⟩)
+      (fun b1 b2 h ↦ by
+        have := p.rank_inj _ _ _ (show (compSepGraph k).Adj (Sum.inr (i, t, Sum.inl z)) (Sum.inr (i, t, Sum.inr b1)) from ⟨rfl, rfl⟩)
+          (show (compSepGraph k).Adj (Sum.inr (i, t, Sum.inl z)) (Sum.inr (i, t, Sum.inr b2)) from ⟨rfl, rfl⟩) h
+        injection this with h1; injection h1 with _ h2; exact Sum.inr.inj (Prod.mk.inj h2).2)
+      (fun a b ↦ p.rank (Sum.inr (i, t, Sum.inl a)) (Sum.inr (i, t, Sum.inr b)))
+      (fun a b1 b2 h ↦ by
+        have := p.rank_inj _ _ _ (show (compSepGraph k).Adj (Sum.inr (i, t, Sum.inl a)) (Sum.inr (i, t, Sum.inr b1)) from ⟨rfl, rfl⟩)
+          (show (compSepGraph k).Adj (Sum.inr (i, t, Sum.inl a)) (Sum.inr (i, t, Sum.inr b2)) from ⟨rfl, rfl⟩) h
+        injection this with h1; injection h1 with _ h2; exact Sum.inr.inj (Prod.mk.inj h2).2)
+      (fun b a ↦ p.rank (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, Sum.inl a)))
+      (fun b a ↦ p.rank_pos _ _ ⟨rfl, rfl⟩)
+      (fun b a1 a2 h ↦ by
+        have := p.rank_inj _ _ _ (show (compSepGraph k).Adj (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, Sum.inl a1)) from ⟨rfl, rfl⟩)
+          (show (compSepGraph k).Adj (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, Sum.inl a2)) from ⟨rfl, rfl⟩) h
+        injection this with h1; injection h1 with _ h2; exact Sum.inl.inj (Prod.mk.inj h2).2)
+  choose bstar eAtt hbstar_ge hcondB hcondA hcondAB using hatt_exists
+  -- Step 3: For each unattached gadget `(i, t)`, obtain a 1-stable matching on `K_{k,k}` via T1.7.
+  let bipK : SimpleGraph (Fin k ⊕ Fin k) :=
+    { Adj := fun x y ↦ (x.isLeft ∧ y.isRight) ∨ (x.isRight ∧ y.isLeft)
+      symm := by intro x y h; rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> [exact Or.inr ⟨h2, h1⟩; exact Or.inl ⟨h2, h1⟩]
+      loopless := by rintro (a | b) h <;> simp at h }
+  have hunatt_exists : ∀ (i : Fin 3) (t : Fin (2 * k - 2)),
+      ∃ μg : Matching (Fin k ⊕ Fin k),
+        Roommates.IsAcceptable bipK μg ∧
+        ∀ (a b : Fin k), μg.val (Sum.inl a) ≠ Sum.inr b →
+          ¬ (p.rank (Sum.inr (i, t, Sum.inl a)) (Sum.inr (i, t, Sum.inr b)) <
+               p.rank (Sum.inr (i, t, Sum.inl a)) (Sum.inr (i, t, μg.val (Sum.inl a))) ∧
+             p.rank (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, Sum.inl a)) <
+               p.rank (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, μg.val (Sum.inr b)))) := by
+    intro i t
+    let q : TieProfile bipK := ⟨fun x y ↦ p.rank (Sum.inr (i, t, x)) (Sum.inr (i, t, y))⟩
+    obtain ⟨μg, hμg⟩ := tieGraphBound_one_of_bipartite .dense
+      (G := bipK) (fun x ↦ x.isLeft)
+      (by rintro (a | b) (c | d) (⟨h1, h2⟩ | ⟨h1, h2⟩) <;> simp at h1 h2 ⊢) q
+    have hweak : q.IsWeaklyStable μg := (isKStable_one_iff_isWeaklyStable q .dense μg).mp hμg
+    refine ⟨μg, hweak.1, fun a b hne ⟨ha_lt, hb_lt⟩ ↦ ?_⟩
+    exact hweak.2 (Sum.inl a) (Sum.inr b) (Or.inl ⟨rfl, rfl⟩) hne
+      ⟨by rcases hweak.1 (Sum.inl a) with hf | hadj_a
+          · exact Or.inl hf
+          · exact Or.inr ⟨hadj_a, ha_lt⟩,
+       by rcases hweak.1 (Sum.inr b) with hf | hadj_b
+          · exact Or.inl hf
+          · exact Or.inr ⟨hadj_b, hb_lt⟩⟩
+  choose μUnatt hμUnatt_acc hμUnatt_stab using hunatt_exists
+  -- Step 4: Assemble the global matching `μ : Matching (CompSepV k)`!
+  let f : CompSepV k → CompSepV k
+    | Sum.inl i => Sum.inr (i, bestRoot i, Sum.inl z)
+    | Sum.inr (i, t, x) =>
+        if ht : t = bestRoot i then
+          match x with
+          | Sum.inl a =>
+              if ha0 : a.val = 0 then Sum.inl i
+              else Sum.inr (i, t, Sum.inr (eAtt i ⟨a, ha0⟩).1)
+          | Sum.inr b =>
+              if hbb : b = bstar i then Sum.inr (i, t, Sum.inr b)
+              else Sum.inr (i, t, Sum.inl ((eAtt i).symm ⟨b, hbb⟩).1)
+        else Sum.inr (i, t, (μUnatt i t).val x)
+  have hinv : Function.Involutive f := by
+    intro u
+    cases u with
+    | inl i =>
+      dsimp [f]; rw [if_pos rfl, dif_pos rfl]
+    | inr q =>
+      rcases q with ⟨i, t, x⟩
+      by_cases ht : t = bestRoot i
+      · cases x with
+        | inl a =>
+          dsimp [f]; rw [if_pos ht]
+          by_cases ha0 : a.val = 0
+          · rw [dif_pos ha0]; dsimp [f]; rw [ht]
+            have ha_eq : z = a := Fin.ext ha0.symm
+            rw [ha_eq]
+          · rw [dif_neg ha0]; dsimp [f]; rw [if_pos ht]
+            have hne : (eAtt i ⟨a, ha0⟩).1 ≠ bstar i := (eAtt i ⟨a, ha0⟩).2
+            rw [dif_neg hne]
+            have hsymm : ((eAtt i).symm ⟨(eAtt i ⟨a, ha0⟩).1, hne⟩).1 = a := by
+              change ((eAtt i).symm (eAtt i ⟨a, ha0⟩)).1 = a
+              rw [(eAtt i).symm_apply_apply]
+            rw [hsymm]
+        | inr b =>
+          dsimp [f]; rw [if_pos ht]
+          by_cases hbb : b = bstar i
+          · rw [dif_pos hbb]; dsimp [f]; rw [if_pos ht, dif_pos hbb]
+          · rw [dif_neg hbb]; dsimp [f]; rw [if_pos ht]
+            have hne0 : ((eAtt i).symm ⟨b, hbb⟩).1.val ≠ 0 := ((eAtt i).symm ⟨b, hbb⟩).2
+            rw [dif_neg hne0]
+            have happ : (eAtt i ⟨((eAtt i).symm ⟨b, hbb⟩).1, hne0⟩).1 = b := by
+              change (eAtt i ((eAtt i).symm ⟨b, hbb⟩)).1 = b
+              rw [(eAtt i).apply_symm_apply]
+            rw [happ]
+      · dsimp [f]; rw [if_neg ht]; dsimp [f]; rw [if_neg ht, (μUnatt i t).2]
+  let μ : Matching (CompSepV k) := ⟨⟨f, f, hinv, hinv⟩, hinv⟩
+  refine ⟨μ, ?_, ?_⟩
+  · -- Acceptability
+    intro u
+    cases u with
+    | inl i => exact Or.inr ⟨rfl, rfl⟩
+    | inr q =>
+      rcases q with ⟨i, t, x⟩
+      change f (Sum.inr (i, t, x)) = Sum.inr (i, t, x) ∨
+        (compSepGraph k).Adj (Sum.inr (i, t, x)) (f (Sum.inr (i, t, x)))
+      by_cases ht : t = bestRoot i
+      · cases x with
+        | inl a =>
+          dsimp [f]; rw [if_pos ht]
+          by_cases ha0 : a.val = 0
+          · rw [dif_pos ha0]; exact Or.inr ⟨rfl, ha0⟩
+          · rw [dif_neg ha0]; exact Or.inr ⟨rfl, rfl⟩
+        | inr b =>
+          dsimp [f]; rw [if_pos ht]
+          by_cases hbb : b = bstar i
+          · rw [dif_pos hbb]; exact Or.inl rfl
+          · rw [dif_neg hbb]; exact Or.inr ⟨rfl, rfl⟩
+      · dsimp [f]; rw [if_neg ht]
+        rcases hμUnatt_acc i t x with hself | hadj
+        · left; rw [hself]
+        · right
+          cases x with
+          | inl a =>
+            cases hm : (μUnatt i t).val (Sum.inl a) with
+            | inl c => rw [hm] at hadj; simp [bipK] at hadj
+            | inr b => exact ⟨rfl, rfl⟩
+          | inr b =>
+            cases hm : (μUnatt i t).val (Sum.inr b) with
+            | inl a => exact ⟨rfl, rfl⟩
+            | inr d => rw [hm] at hadj; simp [bipK] at hadj
+  · -- No `(k - 1)`-blocking pair `(u, v)`!
+    -- Helper: every core vertex `Sum.inl i` has `p.rank (Sum.inl i) (μ (Sum.inl i)) ≤ 3 ≤ k - 1`,
+    -- hence can NEVER `(k - 1)`-block with ANY neighbor!
+    have hcore_shield : ∀ (i : Fin 3) (w : CompSepV k), (compSepGraph k).Adj (Sum.inl i) w →
+        ¬ (p.rank (Sum.inl i) w + (k - 1) ≤ p.rank (Sum.inl i) (μ.val (Sum.inl i))) := by
+      intro i w hadj hle
+      have h1 := p.rank_pos (Sum.inl i) w hadj
+      have h2 : p.rank (Sum.inl i) (μ.val (Sum.inl i)) ≤ 3 := hbestRoot_le i
+      omega
+    -- Helper: inside an attached/unattached gadget `(i, t)`, check `(inl a, inr b)`.
+    have hgad_no_block : ∀ (i : Fin 3) (t : Fin (2 * k - 2)) (a b : Fin k),
+        μ.val (Sum.inr (i, t, Sum.inl a)) ≠ Sum.inr (i, t, Sum.inr b) →
+        ¬ (p.rank (Sum.inr (i, t, Sum.inl a)) (Sum.inr (i, t, Sum.inr b)) + (k - 1) ≤
+             p.rank (Sum.inr (i, t, Sum.inl a)) (μ.val (Sum.inr (i, t, Sum.inl a))) ∧
+           p.rank (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, Sum.inl a)) + (k - 1) ≤
+             p.rank (Sum.inr (i, t, Sum.inr b)) (μ.val (Sum.inr (i, t, Sum.inr b)))) := by
+      intro i t a b hne ⟨ha_imp, hb_imp⟩
+      by_cases ht : t = bestRoot i
+      · subst ht
+        have hda_pos : 1 ≤ p.rank (Sum.inr (i, bestRoot i, Sum.inl a)) (Sum.inr (i, bestRoot i, Sum.inr b)) :=
+          p.rank_pos _ _ ⟨rfl, rfl⟩
+        have hdb_pos : 1 ≤ p.rank (Sum.inr (i, bestRoot i, Sum.inr b)) (Sum.inr (i, bestRoot i, Sum.inl a)) :=
+          p.rank_pos _ _ ⟨rfl, rfl⟩
+        by_cases ha0 : a.val = 0
+        · have haz : a = z := Fin.ext ha0; subst haz
+          have hμa : μ.val (Sum.inr (i, bestRoot i, Sum.inl z)) = Sum.inl i := by
+            dsimp [μ, f]; rw [if_pos rfl, dif_pos rfl]
+          rw [hμa] at ha_imp
+          have hr_ai : p.rank (Sum.inr (i, bestRoot i, Sum.inl z)) (Sum.inl i) ≤ k + 1 := by
+            have := p.rank_le (Sum.inr (i, bestRoot i, Sum.inl z)) (Sum.inl i) ⟨rfl, rfl⟩
+            rw [compSepGraph_degree_gadA] at this; simpa using this
+          by_cases hbb : b = bstar i
+          · subst hbb
+            have := hbstar_ge i; omega
+          · have hμb : μ.val (Sum.inr (i, bestRoot i, Sum.inr b)) =
+                Sum.inr (i, bestRoot i, Sum.inl ((eAtt i).symm ⟨b, hbb⟩).1) := by
+              dsimp [μ, f]; rw [if_pos rfl, dif_neg hbb]
+            rw [hμb] at hb_imp
+            have hr_b_le : p.rank (Sum.inr (i, bestRoot i, Sum.inr b))
+                (Sum.inr (i, bestRoot i, Sum.inl ((eAtt i).symm ⟨b, hbb⟩).1)) ≤ k := by
+              have := p.rank_le (Sum.inr (i, bestRoot i, Sum.inr b))
+                (Sum.inr (i, bestRoot i, Sum.inl ((eAtt i).symm ⟨b, hbb⟩).1)) ⟨rfl, rfl⟩
+              rwa [compSepGraph_degree_gadB] at this
+            exact hcondB i ⟨b, hbb⟩ ⟨by dsimp only; omega, by dsimp only; omega, by dsimp only; omega⟩
+        · have hμa : μ.val (Sum.inr (i, bestRoot i, Sum.inl a)) =
+              Sum.inr (i, bestRoot i, Sum.inr (eAtt i ⟨a, ha0⟩).1) := by
+            dsimp [μ, f]; rw [if_pos rfl, dif_neg ha0]
+          rw [hμa] at ha_imp
+          have hr_a_le : p.rank (Sum.inr (i, bestRoot i, Sum.inl a))
+              (Sum.inr (i, bestRoot i, Sum.inr (eAtt i ⟨a, ha0⟩).1)) ≤ k := by
+            have := p.rank_le (Sum.inr (i, bestRoot i, Sum.inl a))
+              (Sum.inr (i, bestRoot i, Sum.inr (eAtt i ⟨a, ha0⟩).1)) ⟨rfl, rfl⟩
+            rw [compSepGraph_degree_gadA, if_neg ha0] at this; exact this
+          by_cases hbb : b = bstar i
+          · subst hbb
+            have hμb : μ.val (Sum.inr (i, bestRoot i, Sum.inr (bstar i))) =
+                Sum.inr (i, bestRoot i, Sum.inr (bstar i)) := by
+              dsimp [μ, f]; rw [if_pos rfl, dif_pos rfl]
+            rw [hμb] at hb_imp
+            have hr_bb : p.rank (Sum.inr (i, bestRoot i, Sum.inr (bstar i)))
+                (Sum.inr (i, bestRoot i, Sum.inr (bstar i))) = k + 1 := by
+              rw [p.rank_self, compSepGraph_degree_gadB]
+            exact hcondA i ⟨a, ha0⟩ ⟨by dsimp only; omega, by dsimp only; omega, by dsimp only; omega⟩
+          · have hμb : μ.val (Sum.inr (i, bestRoot i, Sum.inr b)) =
+                Sum.inr (i, bestRoot i, Sum.inl ((eAtt i).symm ⟨b, hbb⟩).1) := by
+              dsimp [μ, f]; rw [if_pos rfl, dif_neg hbb]
+            rw [hμb] at hb_imp
+            have hr_b_le : p.rank (Sum.inr (i, bestRoot i, Sum.inr b))
+                (Sum.inr (i, bestRoot i, Sum.inl ((eAtt i).symm ⟨b, hbb⟩).1)) ≤ k := by
+              have := p.rank_le (Sum.inr (i, bestRoot i, Sum.inr b))
+                (Sum.inr (i, bestRoot i, Sum.inl ((eAtt i).symm ⟨b, hbb⟩).1)) ⟨rfl, rfl⟩
+              rwa [compSepGraph_degree_gadB] at this
+            have hea_ne : eAtt i ⟨a, ha0⟩ ≠ ⟨b, hbb⟩ := by
+              intro h; apply hne
+              rw [hμa]; exact congrArg (fun x ↦ Sum.inr (i, bestRoot i, Sum.inr x.1)) h
+            exact hcondAB i ⟨a, ha0⟩ ⟨b, hbb⟩ hea_ne
+              ⟨by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, by dsimp only; omega⟩
+      · -- Unattached gadget `(i, t)`: `μUnatt i t` is 1-stable!
+        have hμa : μ.val (Sum.inr (i, t, Sum.inl a)) = Sum.inr (i, t, (μUnatt i t).val (Sum.inl a)) := by
+          dsimp [μ, f]; rw [if_neg ht]
+        have hμb : μ.val (Sum.inr (i, t, Sum.inr b)) = Sum.inr (i, t, (μUnatt i t).val (Sum.inr b)) := by
+          dsimp [μ, f]; rw [if_neg ht]
+        rw [hμa] at ha_imp hne; rw [hμb] at hb_imp
+        have hne' : (μUnatt i t).val (Sum.inl a) ≠ Sum.inr b := fun h ↦ hne (by rw [h])
+        exact hμUnatt_stab i t a b hne' ⟨by omega, by omega⟩
+    intro u v ⟨hadj, hne, hu_imp, hv_imp⟩
+    cases u with
+    | inl i => exact hcore_shield i v hadj hu_imp
+    | inr q =>
+      rcases q with ⟨i, t, a | b⟩
+      · cases v with
+        | inl j => exact hcore_shield j (Sum.inr (i, t, Sum.inl a)) hadj.symm hv_imp
+        | inr q2 =>
+          rcases q2 with ⟨j, s, c' | b⟩
+          · exact False.elim hadj
+          · rcases hadj with ⟨rfl, rfl⟩
+            exact hgad_no_block i t a b hne ⟨hu_imp, hv_imp⟩
+      · cases v with
+        | inl _ => exact False.elim hadj
+        | inr q2 =>
+          rcases q2 with ⟨j, s, a | d⟩
+          · rcases hadj with ⟨rfl, rfl⟩
+            have hne' : μ.val (Sum.inr (i, t, Sum.inl a)) ≠ Sum.inr (i, t, Sum.inr b) :=
+              fun h ↦ hne (by rw [← h, μ.2])
+            exact hgad_no_block i t a b hne' ⟨hv_imp, hu_imp⟩
+          · exact False.elim hadj
+
+
+theorem graphThreshold_compSepGraph_le_of_ge_five {k : ℕ} (hk : 5 ≤ k) :
+    Roommates.graphThreshold (compSepGraph k) ≤ k - 1 :=
+  Roommates.graphThreshold_le (by omega) (graphBound_compSepGraph_strict_of_ge_five hk)
+
+theorem tiesGraphThreshold_compSepGraph_dense_le_of_ge_five {k : ℕ} (hk : 5 ≤ k) :
+    tiesGraphThreshold .dense (compSepGraph k) ≤ k - 1 := by
+  rw [tiesGraphThreshold_dense_eq]
+  exact graphThreshold_compSepGraph_le_of_ge_five hk
+
+/-- Sharpened Corollary T1.12 (`5 ≤ k`): for every `k ≥ 5`,
+`graphThreshold (compSepGraph k) + 2 ≤ tiesGraphThreshold .comp (compSepGraph k)`
+(at `k = 5`, a 243-vertex witness; `k = 4` fails). -/
+theorem tiesGraphThreshold_compSepGraph_gap_ge_two_of_ge_five {k : ℕ} (hk : 5 ≤ k) :
+    Roommates.graphThreshold (compSepGraph k) + 2 ≤ tiesGraphThreshold .comp (compSepGraph k) := by
+  have h1 := graphThreshold_compSepGraph_le_of_ge_five hk
+  have h2 := tiesGraphThreshold_compSepGraph_comp (by omega : 2 ≤ k)
+  omega
+
+end CompSepGeFiveMain
+
+/-! ### Unbounded Separation `K_ties^comp - K_ties^midRank` on `compSepGraph k` -/
+
+section CompMidUnbounded
+
+/-- Elementary `midRank` lower-tail cardinality bound: in any finite neighborhood `N` with tier
+function `tier`, at most `t - 1` neighbors satisfy `rankMid2 ≤ t`. -/
+private lemma card_filter_rankMid2_le {α : Type*} [DecidableEq α]
+    (N : Finset α) (tier : α → ℕ) (t : ℕ) :
+    (N.filter (fun v ↦
+      (1 + (N.filter (fun w ↦ tier w < tier v)).card) +
+      (N.filter (fun w ↦ tier w ≤ tier v)).card ≤ t)).card ≤ t - 1 := by
+  classical
+  set S := N.filter (fun v ↦
+    (1 + (N.filter (fun w ↦ tier w < tier v)).card) +
+    (N.filter (fun w ↦ tier w ≤ tier v)).card ≤ t)
+  by_cases hS : S.Nonempty
+  · obtain ⟨v, hvS, hvmax⟩ := Finset.exists_max_image S tier hS
+    have hsub : S ⊆ N.filter (fun w ↦ tier w ≤ tier v) := fun w hw ↦
+      Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hw).1, hvmax w hw⟩
+    have hle1 : S.card ≤ (N.filter (fun w ↦ tier w ≤ tier v)).card := Finset.card_le_card hsub
+    have hle2 := (Finset.mem_filter.mp hvS).2
+    omega
+  · rw [Finset.not_nonempty_iff_eq_empty] at hS
+    simp [hS]
+
+/-- Elementary `midRank` upper-tail cardinality bound: in any finite neighborhood `N` with tier
+function `tier`, at most `t - 1` neighbors satisfy `2 * |N| + 2 ≤ rankMid2 + t`. -/
+private lemma card_filter_rankMid2_ge {α : Type*} [DecidableEq α]
+    (N : Finset α) (tier : α → ℕ) (t : ℕ) :
+    (N.filter (fun v ↦
+      2 * N.card + 2 ≤
+      ((1 + (N.filter (fun w ↦ tier w < tier v)).card) +
+      (N.filter (fun w ↦ tier w ≤ tier v)).card) + t)).card ≤ t - 1 := by
+  classical
+  set S := N.filter (fun v ↦
+    2 * N.card + 2 ≤
+    ((1 + (N.filter (fun w ↦ tier w < tier v)).card) +
+    (N.filter (fun w ↦ tier w ≤ tier v)).card) + t)
+  by_cases hS : S.Nonempty
+  · obtain ⟨v, hvS, hvmin⟩ := Finset.exists_min_image S tier hS
+    set A := N.filter (fun w ↦ tier w < tier v)
+    have hdisj : Disjoint S A := by
+      rw [Finset.disjoint_left]
+      intro w hwS hwA
+      have h1 := hvmin w hwS
+      have h2 := (Finset.mem_filter.mp hwA).2
+      omega
+    have hunion_sub : S ∪ A ⊆ N := Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _)
+    have hcard_sum : S.card + A.card ≤ N.card := by
+      rw [← Finset.card_union_of_disjoint hdisj]
+      exact Finset.card_le_card hunion_sub
+    have hmax_le : (N.filter (fun w ↦ tier w ≤ tier v)).card ≤ N.card :=
+      Finset.card_le_card (Finset.filter_subset _ _)
+    have hge : 2 * N.card + 2 ≤ (1 + A.card + (N.filter (fun w ↦ tier w ≤ tier v)).card) + t :=
+      (Finset.mem_filter.mp hvS).2
+    omega
+  · rw [Finset.not_nonempty_iff_eq_empty] at hS
+    simp [hS]
+
+/-- Attached-gadget `midRank` matching lemma (Unpopular-Vertex + Hall):
+for any `g ≥ 1` and `16 * g * g ≤ k`, given `rankMid2` functions on an attached `K_{k, k}` gadget
+satisfying the `midRank` cardinality bounds, there exist an unmatched `b* : Fin k` and a bijection
+`e : {a // a.val ≠ 0} ≃ {b // b ≠ b*}` leaving zero `midRank` `(k - g)`-blocking pairs inside the gadget. -/
+private theorem attached_midRank_gap_matching {k g : ℕ}
+    (hg : 1 ≤ g) (hk : 16 * g * g ≤ k)
+    (r0 : Fin k → ℕ) (rA : Fin k → Fin k → ℕ) (rB : Fin k → Fin k → ℕ)
+    (hr0_hot : (Finset.univ.filter (fun b : Fin k ↦ r0 b ≤ 2 * g + 2)).card ≤ 2 * g + 1)
+    (hrB_hot : ∀ b : Fin k, (Finset.univ.filter (fun a : Fin k ↦ rB b a ≤ 2 * g + 2)).card ≤ 2 * g + 1)
+    (hrB_tempt : ∀ b : Fin k, (Finset.univ.filter (fun a : Fin k ↦ rB b a ≤ 2 * g)).card ≤ 2 * g - 1)
+    (hrA_bad : ∀ a : Fin k, a.val ≠ 0 →
+      (Finset.univ.filter (fun b : Fin k ↦ 2 * k + 2 ≤ rA a b + 2 * g)).card ≤ 2 * g - 1)
+    (hrB_bad : ∀ b : Fin k,
+      (Finset.univ.filter (fun a : Fin k ↦ 2 * k + 2 ≤ rB b a + 2 * g)).card ≤ 2 * g - 1)
+    (hrA_pos : ∀ a : Fin k, a.val ≠ 0 → ∀ b, 2 ≤ rA a b)
+    (hrB_pos : ∀ b a, 2 ≤ rB b a)
+    (hrB_le : ∀ b a, rB b a ≤ 2 * k) :
+    ∃ (bstar : Fin k) (e : {a : Fin k // a.val ≠ 0} ≃ {b : Fin k // b ≠ bstar}),
+      2 * g + 3 ≤ r0 bstar ∧
+      (∀ b : {b : Fin k // b ≠ bstar}, r0 b.1 ≤ 2 * g + 2 → rB b.1 (e.symm b).1 + 2 * g < 2 * k + 2) ∧
+      (∀ a : {a : Fin k // a.val ≠ 0}, rB bstar a.1 ≤ 2 * g + 2 → rA a.1 (e a).1 + 2 * g < 2 * k + 2) ∧
+      (∀ (a : {a : Fin k // a.val ≠ 0}) (b : {b : Fin k // b ≠ bstar}),
+        ¬(rA a.1 b.1 + 2 * (k - g) ≤ rA a.1 (e a).1 ∧
+          rB b.1 a.1 + 2 * (k - g) ≤ rB b.1 (e.symm b).1)) := by
+  classical
+  have hgg : g ≤ g * g := Nat.le_mul_self g
+  have hk_ge_16g : 16 * g ≤ k := by nlinarith
+  have hk_pos : 0 < k := by omega
+  haveI : Nonempty (Fin k) := ⟨⟨0, hk_pos⟩⟩
+  have hbstar_ex : (Finset.univ.filter (fun b : Fin k ↦ ¬(r0 b ≤ 2 * g + 2))).Nonempty := by
+    by_contra hempty
+    rw [Finset.not_nonempty_iff_eq_empty] at hempty
+    have hsub : (Finset.univ : Finset (Fin k)) ⊆ Finset.univ.filter (fun b : Fin k ↦ r0 b ≤ 2 * g + 2) := by
+      intro b _
+      by_contra hnot
+      have hmem : b ∈ Finset.univ.filter (fun b : Fin k ↦ ¬(r0 b ≤ 2 * g + 2)) :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ b, fun h ↦ hnot (Finset.mem_filter.mpr ⟨Finset.mem_univ b, h⟩)⟩
+      rw [hempty] at hmem; exact Finset.notMem_empty b hmem
+    have hle := Finset.card_le_card hsub
+    rw [Finset.card_univ, Fintype.card_fin] at hle
+    omega
+  obtain ⟨bstar, hbstar_mem⟩ := hbstar_ex
+  have hr0_bstar : 2 * g + 3 ≤ r0 bstar := by
+    have hnot := (Finset.mem_filter.mp hbstar_mem).2; omega
+  let a0 : Fin k := ⟨0, hk_pos⟩
+  let A' : Finset (Fin k) := Finset.univ.erase a0
+  let B' : Finset (Fin k) := Finset.univ.erase bstar
+  have hA'_card : A'.card = k - 1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ a0), Finset.card_univ, Fintype.card_fin]
+  have hB'_card : B'.card = k - 1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ bstar), Finset.card_univ, Fintype.card_fin]
+  have hmem_A' : ∀ a : Fin k, a ∈ A' ↔ a.val ≠ 0 := fun a ↦ by
+    simp only [A', Finset.mem_erase, Finset.mem_univ, and_true]
+    exact ⟨fun h h0 ↦ h (Fin.ext h0), fun h0 h ↦ h0 (congrArg Fin.val h)⟩
+  have hmem_B' : ∀ b : Fin k, b ∈ B' ↔ b ≠ bstar := fun b ↦ by simp [B']
+  let B_hot : Finset (Fin k) := B'.filter (fun b ↦ r0 b ≤ 2 * g + 2)
+  let A_hot : Finset (Fin k) := A'.filter (fun a ↦ rB bstar a ≤ 2 * g + 2)
+  have hB_hot_card : B_hot.card ≤ 2 * g + 1 :=
+    le_trans (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _))) hr0_hot
+  have hA_hot_card : A_hot.card ≤ 2 * g + 1 :=
+    le_trans (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _))) (hrB_hot bstar)
+  let badA : Fin k → Finset (Fin k) := fun a ↦ B'.filter (fun b ↦ 2 * k + 2 ≤ rA a b + 2 * g)
+  let badB : Fin k → Finset (Fin k) := fun b ↦ A'.filter (fun a ↦ 2 * k + 2 ≤ rB b a + 2 * g)
+  let temptB : Fin k → Finset (Fin k) := fun b ↦ A'.filter (fun a ↦ rB b a ≤ 2 * g)
+  let badB_of_a : Fin k → Finset (Fin k) := fun a ↦ B'.filter (fun b ↦ 2 * k + 2 ≤ rB b a + 2 * g)
+  have hbadA_card : ∀ a ∈ A', (badA a).card ≤ 2 * g - 1 := fun a ha ↦
+    le_trans (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _)))
+      (hrA_bad a ((hmem_A' a).mp ha))
+  have hbadB_card : ∀ b ∈ B', (badB b).card ≤ 2 * g - 1 := fun b _ ↦
+    le_trans (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _))) (hrB_bad b)
+  have htemptB_card : ∀ b ∈ B', (temptB b).card ≤ 2 * g - 1 := fun b _ ↦
+    le_trans (Finset.card_le_card (Finset.filter_subset_filter _ (Finset.subset_univ _))) (hrB_tempt b)
+  let thresh : ℕ := k / 2
+  let A_unpop : Finset (Fin k) := A'.filter (fun a ↦ thresh < (badB_of_a a).card)
+  have hA_unpop_card : A_unpop.card ≤ 4 * g - 3 := by
+    have hsum_eq : ∑ a ∈ A', (badB_of_a a).card = ∑ b ∈ B', (badB b).card := by
+      simp_rw [badB_of_a, badB, Finset.card_filter]
+      rw [Finset.sum_comm]
+    have hsum_ub : ∑ b ∈ B', (badB b).card ≤ (k - 1) * (2 * g - 1) := by
+      calc ∑ b ∈ B', (badB b).card ≤ ∑ _b ∈ B', (2 * g - 1) := Finset.sum_le_sum hbadB_card
+        _ = B'.card * (2 * g - 1) := by rw [Finset.sum_const, smul_eq_mul]
+        _ = (k - 1) * (2 * g - 1) := by rw [hB'_card]
+    have hsum_lb : A_unpop.card * (thresh + 1) ≤ ∑ a ∈ A', (badB_of_a a).card := by
+      calc A_unpop.card * (thresh + 1)
+          = ∑ _a ∈ A_unpop, (thresh + 1) := by rw [Finset.sum_const, smul_eq_mul]
+        _ ≤ ∑ a ∈ A_unpop, (badB_of_a a).card := by
+            refine Finset.sum_le_sum (fun a ha ↦ ?_)
+            have := (Finset.mem_filter.mp ha).2; omega
+        _ ≤ ∑ a ∈ A', (badB_of_a a).card :=
+            Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
+    have hprod : A_unpop.card * (thresh + 1) ≤ (k - 1) * (2 * g - 1) :=
+      le_trans hsum_lb (hsum_eq ▸ hsum_ub)
+    have h2t : k - 1 < 2 * (thresh + 1) := by omega
+    have hstrict : A_unpop.card * (thresh + 1) < (4 * g - 2) * (thresh + 1) := by
+      have h1 : (k - 1) * (2 * g - 1) < (2 * (thresh + 1)) * (2 * g - 1) :=
+        Nat.mul_lt_mul_of_pos_right h2t (by omega)
+      have h2 : (2 * (thresh + 1)) * (2 * g - 1) = (4 * g - 2) * (thresh + 1) := by
+        have h4 : 4 * g - 2 = 2 * (2 * g - 1) := by omega
+        rw [h4]; ring
+      omega
+    have hlt : A_unpop.card < 4 * g - 2 := Nat.lt_of_mul_lt_mul_right hstrict
+    omega
+  let avail : Fin k → Finset (Fin k) := fun a ↦ (B' \ B_hot) \ badA a
+  have havail_card : ∀ a ∈ A_unpop, A_unpop.card ≤ (avail a).card := fun a ha ↦ by
+    have ha' : a ∈ A' := (Finset.mem_filter.mp ha).1
+    have h1 : B'.card ≤ ((B' \ B_hot).card) + B_hot.card := by
+      have := Finset.card_sdiff_add_card_inter B' B_hot
+      have hinter : (B' ∩ B_hot).card ≤ B_hot.card := Finset.card_le_card Finset.inter_subset_right
+      omega
+    have h2 : (B' \ B_hot).card ≤ (avail a).card + (badA a).card := by
+      have := Finset.card_sdiff_add_card_inter (B' \ B_hot) (badA a)
+      have hinter : ((B' \ B_hot) ∩ badA a).card ≤ (badA a).card := Finset.card_le_card Finset.inter_subset_right
+      change (B' \ B_hot).card ≤ ((B' \ B_hot) \ badA a).card + (badA a).card
+      omega
+    have hba := hbadA_card a ha'
+    omega
+  obtain ⟨fU, hfU_mem, hfU_inj⟩ := exists_greedy_inj_on_finset A_unpop avail havail_card
+  let B_used : Finset (Fin k) := A_unpop.image fU
+  have hB_used_card : B_used.card = A_unpop.card := Finset.card_image_of_injOn hfU_inj
+  have hB_used_sub : B_used ⊆ B' := by
+    intro b hb
+    rcases Finset.mem_image.mp hb with ⟨a, ha, rfl⟩
+    exact (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp (hfU_mem a ha)).1).1
+  let A_rem : Finset (Fin k) := A' \ A_unpop
+  let B_rem : Finset (Fin k) := B' \ B_used
+  have hA_unpop_sub : A_unpop ⊆ A' := Finset.filter_subset _ _
+  have hA_rem_card : A_rem.card = k - 1 - A_unpop.card := by
+    rw [Finset.card_sdiff_of_subset hA_unpop_sub, hA'_card]
+  have hB_rem_card : B_rem.card = k - 1 - A_unpop.card := by
+    rw [Finset.card_sdiff_of_subset hB_used_sub, hB'_card, hB_used_card]
+  have hrem_eq : A_rem.card = B_rem.card := by omega
+  let A_danger : Finset (Fin k) := A_hot ∪ B_used.biUnion temptB
+  have hA_danger_card : A_danger.card ≤ (2 * g + 1) + A_unpop.card * (2 * g - 1) := by
+    have hu : A_danger.card ≤ A_hot.card + (B_used.biUnion temptB).card := Finset.card_union_le A_hot (B_used.biUnion temptB)
+    have hbi : (B_used.biUnion temptB).card ≤ ∑ b ∈ B_used, (temptB b).card := Finset.card_biUnion_le
+    have hsum : ∑ b ∈ B_used, (temptB b).card ≤ B_used.card * (2 * g - 1) := by
+      calc ∑ b ∈ B_used, (temptB b).card
+          ≤ ∑ _b ∈ B_used, (2 * g - 1) := Finset.sum_le_sum (fun b hb ↦ htemptB_card b (hB_used_sub hb))
+        _ = B_used.card * (2 * g - 1) := by rw [Finset.sum_const, smul_eq_mul]
+    rw [hB_used_card] at hsum
+    omega
+  let R : Fin k → Fin k → Prop := fun a b ↦
+    rB b a + 2 * g < 2 * k + 2 ∧ (a ∈ A_danger → rA a b + 2 * g < 2 * k + 2)
+  let dA : ℕ := A_rem.card - (thresh + (2 * g - 1))
+  let dB : ℕ := A_rem.card - ((2 * g - 1) + ((2 * g + 1) + A_unpop.card * (2 * g - 1)))
+  have hsum_deg : A_rem.card ≤ dA + dB := by
+    have hprod_le : A_unpop.card * (2 * g) ≤ (4 * g - 3) * (2 * g) :=
+      Nat.mul_le_mul_right (2 * g) hA_unpop_card
+    have hprod_eq : (4 * g - 3) * (2 * g) + 6 * g = 8 * g * g := by
+      have h3 : 3 ≤ 4 * g := by omega
+      zify [h3]; ring
+    have h16 : 16 * g * g = 2 * (8 * g * g) := by ring
+    have h8 : thresh + 8 * g * g ≤ k := by omega
+    have hrem_ub : thresh + (2 * g - 1) + ((2 * g - 1) + ((2 * g + 1) + A_unpop.card * (2 * g - 1))) ≤ A_rem.card := by
+      have h1 : A_unpop.card * (2 * g - 1) + A_unpop.card = A_unpop.card * (2 * g) := by
+        have h2g : 2 * g = (2 * g - 1) + 1 := by omega
+        calc A_unpop.card * (2 * g - 1) + A_unpop.card
+            = A_unpop.card * ((2 * g - 1) + 1) := by ring
+          _ = A_unpop.card * (2 * g) := by rw [← h2g]
+      omega
+    omega
+  have hdegA : ∀ a ∈ A_rem, dA ≤ (B_rem.filter (R a)).card := fun a ha ↦ by
+    have haA' : a ∈ A' := (Finset.mem_sdiff.mp ha).1
+    have ha_not_unpop : a ∉ A_unpop := (Finset.mem_sdiff.mp ha).2
+    have hbadB_a_le : (badB_of_a a).card ≤ thresh := by
+      by_contra hgt; push_neg at hgt
+      exact ha_not_unpop (Finset.mem_filter.mpr ⟨haA', hgt⟩)
+    have hbadA_a_le : (badA a).card ≤ 2 * g - 1 := hbadA_card a haA'
+    have hsub : B_rem \ (badB_of_a a ∪ badA a) ⊆ B_rem.filter (R a) := by
+      intro b hb
+      have hbrem := (Finset.mem_sdiff.mp hb).1
+      have hbnot := (Finset.mem_sdiff.mp hb).2
+      have hbB' : b ∈ B' := (Finset.mem_sdiff.mp hbrem).1
+      have hnot1 : b ∉ badB_of_a a := fun h ↦ hbnot (Finset.mem_union_left _ h)
+      have hnot2 : b ∉ badA a := fun h ↦ hbnot (Finset.mem_union_right _ h)
+      refine Finset.mem_filter.mpr ⟨hbrem, ?_, fun _ ↦ ?_⟩
+      · by_contra hle; push_neg at hle
+        exact hnot1 (Finset.mem_filter.mpr ⟨hbB', hle⟩)
+      · by_contra hle; push_neg at hle
+        exact hnot2 (Finset.mem_filter.mpr ⟨hbB', hle⟩)
+    have hle1 := Finset.card_le_card hsub
+    have hdiff := Finset.card_sdiff_add_card_inter B_rem (badB_of_a a ∪ badA a)
+    have hinter : (B_rem ∩ (badB_of_a a ∪ badA a)).card ≤ (badB_of_a a ∪ badA a).card :=
+      Finset.card_le_card Finset.inter_subset_right
+    have hunion := Finset.card_union_le (badB_of_a a) (badA a)
+    omega
+  have hdegB : ∀ b ∈ B_rem, dB ≤ (A_rem.filter (fun a ↦ R a b)).card := fun b hb ↦ by
+    have hbB' : b ∈ B' := (Finset.mem_sdiff.mp hb).1
+    have hbadB_b_le : (badB b).card ≤ 2 * g - 1 := hbadB_card b hbB'
+    have hsub : A_rem \ (badB b ∪ A_danger) ⊆ A_rem.filter (fun a ↦ R a b) := by
+      intro a ha
+      have harem := (Finset.mem_sdiff.mp ha).1
+      have hanot := (Finset.mem_sdiff.mp ha).2
+      have haA' : a ∈ A' := (Finset.mem_sdiff.mp harem).1
+      have hnot1 : a ∉ badB b := fun h ↦ hanot (Finset.mem_union_left _ h)
+      have hnot2 : a ∉ A_danger := fun h ↦ hanot (Finset.mem_union_right _ h)
+      refine Finset.mem_filter.mpr ⟨harem, ?_, fun hda ↦ False.elim (hnot2 hda)⟩
+      by_contra hle; push_neg at hle
+      exact hnot1 (Finset.mem_filter.mpr ⟨haA', hle⟩)
+    have hle1 := Finset.card_le_card hsub
+    have hdiff := Finset.card_sdiff_add_card_inter A_rem (badB b ∪ A_danger)
+    have hinter : (A_rem ∩ (badB b ∪ A_danger)).card ≤ (badB b ∪ A_danger).card :=
+      Finset.card_le_card Finset.inter_subset_right
+    have hunion := Finset.card_union_le (badB b) A_danger
+    omega
+  obtain ⟨eRem, heRem⟩ := exists_bij_of_min_deg_sum A_rem B_rem R hrem_eq dA dB hsum_deg hdegA hdegB
+  let toFun : {a : Fin k // a.val ≠ 0} → {b : Fin k // b ≠ bstar} := fun a ↦
+    if hu : a.1 ∈ A_unpop then
+      ⟨fU a.1, (hmem_B' _).mp (hB_used_sub (Finset.mem_image_of_mem fU hu))⟩
+    else
+      ⟨(eRem ⟨a.1, Finset.mem_sdiff.mpr ⟨(hmem_A' a.1).mpr a.2, hu⟩⟩).1,
+       (hmem_B' _).mp (Finset.mem_sdiff.mp (eRem ⟨a.1, Finset.mem_sdiff.mpr ⟨(hmem_A' a.1).mpr a.2, hu⟩⟩).2).1⟩
+  have htoFun_inj : Function.Injective toFun := by
+    intro a₁ a₂ h
+    by_cases h1 : a₁.1 ∈ A_unpop <;> by_cases h2 : a₂.1 ∈ A_unpop
+    · simp only [toFun, dif_pos h1, dif_pos h2, Subtype.mk.injEq] at h
+      exact Subtype.ext (hfU_inj h1 h2 h)
+    · simp only [toFun, dif_pos h1, dif_neg h2, Subtype.mk.injEq] at h
+      have hm1 : fU a₁.1 ∈ B_used := Finset.mem_image_of_mem fU h1
+      have hm2 : (eRem ⟨a₂.1, Finset.mem_sdiff.mpr ⟨(hmem_A' a₂.1).mpr a₂.2, h2⟩⟩).1 ∉ B_used :=
+        (Finset.mem_sdiff.mp (eRem _).2).2
+      rw [h] at hm1; exact False.elim (hm2 hm1)
+    · simp only [toFun, dif_neg h1, dif_pos h2, Subtype.mk.injEq] at h
+      have hm2 : fU a₂.1 ∈ B_used := Finset.mem_image_of_mem fU h2
+      have hm1 : (eRem ⟨a₁.1, Finset.mem_sdiff.mpr ⟨(hmem_A' a₁.1).mpr a₁.2, h1⟩⟩).1 ∉ B_used :=
+        (Finset.mem_sdiff.mp (eRem _).2).2
+      rw [← h] at hm2; exact False.elim (hm1 hm2)
+    · simp only [toFun, dif_neg h1, dif_neg h2, Subtype.mk.injEq] at h
+      have heq := congrArg Subtype.val (eRem.injective (Subtype.ext h))
+      exact Subtype.ext heq
+  have hcard_eq : Fintype.card {a : Fin k // a.val ≠ 0} = Fintype.card {b : Fin k // b ≠ bstar} := by
+    have hc1 : Fintype.card {a : Fin k // a.val ≠ 0} = A'.card := by
+      rw [Fintype.card_subtype]; congr 1; ext a; simp [hmem_A']
+    have hc2 : Fintype.card {b : Fin k // b ≠ bstar} = B'.card := by
+      rw [Fintype.card_subtype]; congr 1; ext b; simp [hmem_B']
+    omega
+  let e : {a : Fin k // a.val ≠ 0} ≃ {b : Fin k // b ≠ bstar} :=
+    Equiv.ofBijective toFun ((Fintype.bijective_iff_injective_and_card toFun).mpr ⟨htoFun_inj, hcard_eq⟩)
+  have he_unpop : ∀ (a : {a : Fin k // a.val ≠ 0}), a.1 ∈ A_unpop → (e a).1 = fU a.1 := fun a ha ↦ by
+    change (toFun a).1 = fU a.1; simp [toFun, ha]
+  have he_rem : ∀ (a : {a : Fin k // a.val ≠ 0}) (ha : a.1 ∉ A_unpop),
+      (e a).1 = (eRem ⟨a.1, Finset.mem_sdiff.mpr ⟨(hmem_A' a.1).mpr a.2, ha⟩⟩).1 := fun a ha ↦ by
+    change (toFun a).1 = _; simp [toFun, ha]
+  have hunpop_goodA : ∀ (a : {a : Fin k // a.val ≠ 0}), a.1 ∈ A_unpop → rA a.1 (e a).1 + 2 * g < 2 * k + 2 := by
+    intro a ha
+    rw [he_unpop a ha]
+    have hnot_bad : fU a.1 ∉ badA a.1 := (Finset.mem_sdiff.mp (hfU_mem a.1 ha)).2
+    have hfB' : fU a.1 ∈ B' := hB_used_sub (Finset.mem_image_of_mem fU ha)
+    by_contra hle; push_neg at hle
+    exact hnot_bad (Finset.mem_filter.mpr ⟨hfB', hle⟩)
+  have hBrem_R : ∀ (b : {b : Fin k // b ≠ bstar}), b.1 ∉ B_used →
+      (e.symm b).1 ∉ A_unpop ∧ R (e.symm b).1 b.1 := by
+    intro b hb_not
+    set a := e.symm b
+    have hea : e a = b := e.apply_symm_apply b
+    have ha_not : a.1 ∉ A_unpop := by
+      intro hau
+      have hb_eq : b.1 = fU a.1 := by rw [← hea, he_unpop a hau]
+      exact hb_not (hb_eq ▸ Finset.mem_image_of_mem fU hau)
+    refine ⟨ha_not, ?_⟩
+    have hb_eq : b.1 = (eRem ⟨a.1, Finset.mem_sdiff.mpr ⟨(hmem_A' a.1).mpr a.2, ha_not⟩⟩).1 := by
+      rw [← hea, he_rem a ha_not]
+    rw [hb_eq]; exact heRem ⟨a.1, Finset.mem_sdiff.mpr ⟨(hmem_A' a.1).mpr a.2, ha_not⟩⟩
+  refine ⟨bstar, e, hr0_bstar, ?_, ?_, ?_⟩
+  · intro b hr0b
+    have hb_not_used : b.1 ∉ B_used := by
+      intro hbu
+      rcases Finset.mem_image.mp hbu with ⟨a, ha, hfa⟩
+      have hnot_hot : fU a ∉ B_hot := (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp (hfU_mem a ha)).1).2
+      rw [hfa] at hnot_hot
+      exact hnot_hot (Finset.mem_filter.mpr ⟨(hmem_B' b.1).mpr b.2, hr0b⟩)
+    exact (hBrem_R b hb_not_used).2.1
+  · intro a hrBa
+    by_cases hau : a.1 ∈ A_unpop
+    · exact hunpop_goodA a hau
+    · rw [he_rem a hau]
+      have hR := heRem ⟨a.1, Finset.mem_sdiff.mpr ⟨(hmem_A' a.1).mpr a.2, hau⟩⟩
+      exact hR.2 (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨(hmem_A' a.1).mpr a.2, hrBa⟩))
+  · intro a b ⟨hA_imp, hB_imp⟩
+    by_cases hb_used : b.1 ∈ B_used
+    · by_cases hau : a.1 ∈ A_unpop
+      · have hgood := hunpop_goodA a hau
+        have hpos := hrA_pos a.1 a.2 b.1
+        omega
+      · by_cases htempt : rB b.1 a.1 ≤ 2 * g
+        · have hda : a.1 ∈ A_danger :=
+            Finset.mem_union_right _ (Finset.mem_biUnion.mpr
+              ⟨b.1, hb_used, Finset.mem_filter.mpr ⟨(hmem_A' a.1).mpr a.2, htempt⟩⟩)
+          have hR := heRem ⟨a.1, Finset.mem_sdiff.mpr ⟨(hmem_A' a.1).mpr a.2, hau⟩⟩
+          have hgood : rA a.1 (eRem ⟨a.1, Finset.mem_sdiff.mpr ⟨(hmem_A' a.1).mpr a.2, hau⟩⟩).1 + 2 * g < 2 * k + 2 :=
+            hR.2 hda
+          rw [he_rem a hau] at hA_imp
+          have hpos := hrA_pos a.1 a.2 b.1
+          omega
+        · have hle := hrB_le b.1 (e.symm b).1
+          omega
+    · have hR := (hBrem_R b hb_used).2.1
+      have hpos := hrB_pos b.1 a.1
+      omega
+
+private lemma rankMid2_le_of_tier_le {α : Type} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : TieProfile G) {u v w : α}
+    (huv : G.Adj u v) (huw : G.Adj u w) (ht : p.tier u v ≤ p.tier u w) :
+    p.rankMid2 u v ≤ p.rankMid2 u w := by
+  unfold TieProfile.rankMid2 TieProfile.rankComp TieProfile.rankMax
+  simp only [if_pos huv, if_pos huw]
+  have h1 : ((G.neighborFinset u).filter fun x ↦ p.tier u x < p.tier u v) ⊆
+      (G.neighborFinset u).filter fun x ↦ p.tier u x < p.tier u w :=
+    fun x hx ↦ Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hx).1, lt_of_lt_of_le (Finset.mem_filter.mp hx).2 ht⟩
+  have h2 : ((G.neighborFinset u).filter fun x ↦ p.tier u x ≤ p.tier u v) ⊆
+      (G.neighborFinset u).filter fun x ↦ p.tier u x ≤ p.tier u w :=
+    fun x hx ↦ Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hx).1, le_trans (Finset.mem_filter.mp hx).2 ht⟩
+  have hc1 := Finset.card_le_card h1
+  have hc2 := Finset.card_le_card h2
+  omega
+
+private lemma tier_lt_of_rankMid2_lt {α : Type} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : TieProfile G) {u v w : α}
+    (huv : G.Adj u v) (huw : G.Adj u w) (hlt : p.rankMid2 u v < p.rankMid2 u w) :
+    p.tier u v < p.tier u w := by
+  by_contra hle
+  push_neg at hle
+  have := rankMid2_le_of_tier_le p huw huv hle
+  omega
+
+private lemma card_filter_rankMid2_le_of_inj {α : Type} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : TieProfile G) (u : α) {k : ℕ}
+    (φ : Fin k → α) (hinj : Function.Injective φ) (hadj : ∀ x, G.Adj u (φ x)) (t : ℕ) :
+    (Finset.univ.filter (fun x : Fin k ↦ p.rankMid2 u (φ x) ≤ t)).card ≤ t - 1 := by
+  classical
+  let N := G.neighborFinset u
+  let S := Finset.univ.filter (fun x : Fin k ↦ p.rankMid2 u (φ x) ≤ t)
+  have hsub : S.image φ ⊆ N.filter (fun v ↦
+      (1 + (N.filter (fun w ↦ p.tier u w < p.tier u v)).card) +
+      (N.filter (fun w ↦ p.tier u w ≤ p.tier u v)).card ≤ t) := by
+    intro v hv
+    rcases Finset.mem_image.mp hv with ⟨x, hx, rfl⟩
+    have hle := (Finset.mem_filter.mp hx).2
+    unfold TieProfile.rankMid2 TieProfile.rankComp TieProfile.rankMax at hle
+    simp only [if_pos (hadj x)] at hle
+    exact Finset.mem_filter.mpr ⟨(SimpleGraph.mem_neighborFinset G u (φ x)).mpr (hadj x), hle⟩
+  calc S.card = (S.image φ).card := (Finset.card_image_of_injective S hinj).symm
+    _ ≤ _ := Finset.card_le_card hsub
+    _ ≤ t - 1 := card_filter_rankMid2_le N (p.tier u) t
+
+private lemma card_filter_rankMid2_ge_of_inj {α : Type} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : TieProfile G) (u : α) {k : ℕ}
+    (hdeg : G.degree u = k) (φ : Fin k → α) (hinj : Function.Injective φ) (hadj : ∀ x, G.Adj u (φ x)) (t : ℕ) :
+    (Finset.univ.filter (fun x : Fin k ↦ 2 * k + 2 ≤ p.rankMid2 u (φ x) + t)).card ≤ t - 1 := by
+  classical
+  let N := G.neighborFinset u
+  have hNcard : N.card = k := by rw [SimpleGraph.card_neighborFinset_eq_degree, hdeg]
+  let S := Finset.univ.filter (fun x : Fin k ↦ 2 * k + 2 ≤ p.rankMid2 u (φ x) + t)
+  have hsub : S.image φ ⊆ N.filter (fun v ↦
+      2 * N.card + 2 ≤
+      ((1 + (N.filter (fun w ↦ p.tier u w < p.tier u v)).card) +
+      (N.filter (fun w ↦ p.tier u w ≤ p.tier u v)).card) + t) := by
+    intro v hv
+    rcases Finset.mem_image.mp hv with ⟨x, hx, rfl⟩
+    have hge := (Finset.mem_filter.mp hx).2
+    unfold TieProfile.rankMid2 TieProfile.rankComp TieProfile.rankMax at hge
+    simp only [if_pos (hadj x)] at hge
+    rw [hNcard]
+    exact Finset.mem_filter.mpr ⟨(SimpleGraph.mem_neighborFinset G u (φ x)).mpr (hadj x), hge⟩
+  calc S.card = (S.image φ).card := (Finset.card_image_of_injective S hinj).symm
+    _ ≤ _ := Finset.card_le_card hsub
+    _ ≤ t - 1 := card_filter_rankMid2_ge N (p.tier u) t
+
+/-- **Theorem T1.18(a) (Unbounded `comp - midRank` gap upper bound):**
+For every `g ≥ 1` and `16 * g * g ≤ k`, `compSepGraph k` admits a `midRank` `(k - g)`-stable
+matching for every tie profile. -/
+theorem tieGraphBound_compSepGraph_midRank_gap {k g : ℕ}
+    (hg : 1 ≤ g) (hk : 16 * g * g ≤ k) :
+    TieGraphBound .midRank (compSepGraph k) (k - g) := by
+  classical
+  intro p
+  have hgg : g ≤ g * g := Nat.le_mul_self g
+  have hk_ge_16g : 16 * g ≤ k := by nlinarith
+  have hk_pos : 0 < k := by omega
+  have h2k_pos : 0 < 2 * k - 2 := by omega
+  let z : Fin k := ⟨0, hk_pos⟩
+  let k' : ℕ := k - g
+  have hk'_ge2 : 2 ≤ k' := by omega
+  -- Step 1: For each core `i`, pick `bestRoot i` minimizing `tier` among all `2 * k - 2` roots.
+  have hbest_ex : ∀ i : Fin 3, ∃ t : Fin (2 * k - 2),
+      ∀ t' : Fin (2 * k - 2),
+        p.tier (Sum.inl i) (Sum.inr (i, t, Sum.inl z)) ≤
+        p.tier (Sum.inl i) (Sum.inr (i, t', Sum.inl z)) := fun i ↦ by
+    obtain ⟨t, _, hmin⟩ := Finset.exists_min_image (Finset.univ : Finset (Fin (2 * k - 2)))
+      (fun t ↦ p.tier (Sum.inl i) (Sum.inr (i, t, Sum.inl z))) ⟨⟨0, h2k_pos⟩, Finset.mem_univ _⟩
+    exact ⟨t, fun t' ↦ hmin t' (Finset.mem_univ t')⟩
+  choose bestRoot hbestRoot using hbest_ex
+  -- Core rank bound: if core `i` strictly prefers core `j` over `bestRoot i`, then `rankMid2 i j ≤ 4`.
+  have hcore_le4 : ∀ (i j : Fin 3), i ≠ j →
+      p.rankMid2 (Sum.inl i) (Sum.inl j) < p.rankMid2 (Sum.inl i) (Sum.inr (i, bestRoot i, Sum.inl z)) →
+      p.rankMid2 (Sum.inl i) (Sum.inl j) ≤ 4 := by
+    intro i j hij hlt
+    have hadj_ij : (compSepGraph k).Adj (Sum.inl i) (Sum.inl j) := hij
+    have hadj_ir : (compSepGraph k).Adj (Sum.inl i) (Sum.inr (i, bestRoot i, Sum.inl z)) := ⟨rfl, rfl⟩
+    have ht_lt := tier_lt_of_rankMid2_lt p hadj_ij hadj_ir hlt
+    have hmax_le : p.rankMax (Sum.inl i) (Sum.inl j) ≤ 2 := by
+      unfold TieProfile.rankMax
+      rw [if_pos hadj_ij]
+      have hsub : ((compSepGraph k).neighborFinset (Sum.inl i)).filter
+          (fun w ↦ p.tier (Sum.inl i) w ≤ p.tier (Sum.inl i) (Sum.inl j)) ⊆
+          (Finset.univ.erase i).map ⟨Sum.inl, Sum.inl_injective⟩ := by
+        intro w hw
+        have ⟨hwN, hwle⟩ := Finset.mem_filter.mp hw
+        have hwadj := (SimpleGraph.mem_neighborFinset _ _ _).mp hwN
+        rcases w with c | ⟨i', t', a | b⟩
+        · exact Finset.mem_map.mpr ⟨c, Finset.mem_erase.mpr ⟨hwadj.symm, Finset.mem_univ c⟩, rfl⟩
+        · rcases hwadj with ⟨rfl, ha0⟩
+          have haz : a = z := Fin.ext ha0
+          subst haz
+          have hbr := hbestRoot i t'
+          omega
+        · exact False.elim hwadj
+      have hc := Finset.card_le_card hsub
+      rw [Finset.card_map, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_fin] at hc
+      exact hc
+    have hcm := rankComp_le_rankMax_adj p hadj_ij
+    unfold TieProfile.rankMid2
+    omega
+  -- Decide core matching: either pair two mutually blocking cores `(i₀, j₀)` or attach all 3 cores.
+  let corePairPref (i j : Fin 3) : Prop :=
+    i ≠ j ∧
+    p.rankMid2 (Sum.inl i) (Sum.inl j) + 2 * k' ≤ p.rankMid2 (Sum.inl i) (Sum.inr (i, bestRoot i, Sum.inl z)) ∧
+    p.rankMid2 (Sum.inl j) (Sum.inl i) + 2 * k' ≤ p.rankMid2 (Sum.inl j) (Sum.inr (j, bestRoot j, Sum.inl z))
+  have hcm_ex : ∃ cm : Fin 3 → Option (Fin 3),
+      (∀ i j, cm i = some j ↔ cm j = some i) ∧
+      (∀ i, cm i ≠ some i) ∧
+      (∀ i j, cm i = some j → p.rankMid2 (Sum.inl i) (Sum.inl j) ≤ 4) ∧
+      (∀ i j, i ≠ j → cm i = none → cm j = none → ¬ corePairPref i j) := by
+    by_cases hpair : ∃ i j : Fin 3, corePairPref i j
+    · obtain ⟨i₀, j₀, hij₀, hi₀, hj₀⟩ := hpair
+      let cm : Fin 3 → Option (Fin 3) := fun x ↦
+        if x = i₀ then some j₀ else if x = j₀ then some i₀ else none
+      refine ⟨cm, ?_, ?_, ?_, ?_⟩
+      · intro i j; dsimp only [cm]
+        by_cases h1 : i = i₀ <;> by_cases h2 : i = j₀ <;> by_cases h3 : j = i₀ <;> by_cases h4 : j = j₀ <;>
+          simp_all [eq_comm]
+      · intro i h; dsimp only [cm] at h
+        by_cases h1 : i = i₀
+        · rw [if_pos h1] at h; cases h; exact hij₀ h1.symm
+        · rw [if_neg h1] at h
+          by_cases h2 : i = j₀
+          · rw [if_pos h2] at h; cases h; exact hij₀ h2
+          · rw [if_neg h2] at h; cases h
+      · intro i j h; dsimp only [cm] at h
+        by_cases h1 : i = i₀
+        · rw [if_pos h1] at h; rw [h1, ← Option.some.inj h]; exact hcore_le4 i₀ j₀ hij₀ (by omega)
+        · rw [if_neg h1] at h
+          by_cases h2 : i = j₀
+          · rw [if_pos h2] at h; rw [h2, ← Option.some.inj h]; exact hcore_le4 j₀ i₀ hij₀.symm (by omega)
+          · rw [if_neg h2] at h; cases h
+      · intro i j hij hni hnj
+        dsimp only [cm] at hni hnj
+        have hi1 : i ≠ i₀ := by intro h; rw [if_pos h] at hni; cases hni
+        have hi2 : i ≠ j₀ := by intro h; rw [if_neg hi1, if_pos h] at hni; cases hni
+        have hj1 : j ≠ i₀ := by intro h; rw [if_pos h] at hnj; cases hnj
+        have hj2 : j ≠ j₀ := by intro h; rw [if_neg hj1, if_pos h] at hnj; cases hnj
+        omega
+    · push_neg at hpair
+      exact ⟨fun _ ↦ none, by simp, by simp, by simp, fun i j _ _ _ ↦ hpair i j⟩
+  obtain ⟨cm, hcm_symm, hcm_ne, hcm_le4, hcm_none⟩ := hcm_ex
+  -- Step 2: Attached gadget matching for each core `i` on `bestRoot i`.
+  have hatt_ex : ∀ i : Fin 3,
+      ∃ (bstar : Fin k) (e : {a : Fin k // a.val ≠ 0} ≃ {b : Fin k // b ≠ bstar}),
+        2 * g + 3 ≤ p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inl z)) (Sum.inr (i, bestRoot i, Sum.inr bstar)) ∧
+        (∀ b : {b : Fin k // b ≠ bstar},
+          p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inl z)) (Sum.inr (i, bestRoot i, Sum.inr b.1)) ≤ 2 * g + 2 →
+          p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inr b.1)) (Sum.inr (i, bestRoot i, Sum.inl (e.symm b).1)) + 2 * g < 2 * k + 2) ∧
+        (∀ a : {a : Fin k // a.val ≠ 0},
+          p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inr bstar)) (Sum.inr (i, bestRoot i, Sum.inl a.1)) ≤ 2 * g + 2 →
+          p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inl a.1)) (Sum.inr (i, bestRoot i, Sum.inr (e a).1)) + 2 * g < 2 * k + 2) ∧
+        (∀ (a : {a : Fin k // a.val ≠ 0}) (b : {b : Fin k // b ≠ bstar}),
+          ¬(p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inl a.1)) (Sum.inr (i, bestRoot i, Sum.inr b.1)) + 2 * k' ≤
+              p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inl a.1)) (Sum.inr (i, bestRoot i, Sum.inr (e a).1)) ∧
+            p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inr b.1)) (Sum.inr (i, bestRoot i, Sum.inl a.1)) + 2 * k' ≤
+              p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inr b.1)) (Sum.inr (i, bestRoot i, Sum.inl (e.symm b).1)))) := by
+    intro i
+    let t := bestRoot i
+    refine attached_midRank_gap_matching hg hk
+      (fun b ↦ p.rankMid2 (Sum.inr (i, t, Sum.inl z)) (Sum.inr (i, t, Sum.inr b)))
+      (fun a b ↦ p.rankMid2 (Sum.inr (i, t, Sum.inl a)) (Sum.inr (i, t, Sum.inr b)))
+      (fun b a ↦ p.rankMid2 (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, Sum.inl a)))
+      (card_filter_rankMid2_le_of_inj p (Sum.inr (i, t, Sum.inl z))
+        (fun b ↦ Sum.inr (i, t, Sum.inr b)) (fun _ _ h ↦ by cases h; rfl) (fun _ ↦ ⟨rfl, rfl⟩) (2 * g + 2))
+      (fun b ↦ card_filter_rankMid2_le_of_inj p (Sum.inr (i, t, Sum.inr b))
+        (fun a ↦ Sum.inr (i, t, Sum.inl a)) (fun _ _ h ↦ by cases h; rfl) (fun _ ↦ ⟨rfl, rfl⟩) (2 * g + 2))
+      (fun b ↦ card_filter_rankMid2_le_of_inj p (Sum.inr (i, t, Sum.inr b))
+        (fun a ↦ Sum.inr (i, t, Sum.inl a)) (fun _ _ h ↦ by cases h; rfl) (fun _ ↦ ⟨rfl, rfl⟩) (2 * g))
+      (fun a ha0 ↦ card_filter_rankMid2_ge_of_inj p (Sum.inr (i, t, Sum.inl a))
+        (by rw [compSepGraph_degree_gadA, if_neg ha0])
+        (fun b ↦ Sum.inr (i, t, Sum.inr b)) (fun _ _ h ↦ by cases h; rfl) (fun _ ↦ ⟨rfl, rfl⟩) (2 * g))
+      (fun b ↦ card_filter_rankMid2_ge_of_inj p (Sum.inr (i, t, Sum.inr b))
+        (compSepGraph_degree_gadB i t b)
+        (fun a ↦ Sum.inr (i, t, Sum.inl a)) (fun _ _ h ↦ by cases h; rfl) (fun _ ↦ ⟨rfl, rfl⟩) (2 * g))
+      (fun a _ b ↦ scaleK_one_le_rank_adj .midRank p
+        (show (compSepGraph k).Adj (Sum.inr (i, t, Sum.inl a)) (Sum.inr (i, t, Sum.inr b)) from ⟨rfl, rfl⟩))
+      (fun b a ↦ scaleK_one_le_rank_adj .midRank p
+        (show (compSepGraph k).Adj (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, Sum.inl a)) from ⟨rfl, rfl⟩))
+      (fun b a ↦ by
+        have h := rank_adj_le_scale_deg .midRank p
+          (show (compSepGraph k).Adj (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, Sum.inl a)) from ⟨rfl, rfl⟩)
+        rw [compSepGraph_degree_gadB] at h; exact h)
+  choose bstar eAtt hbstar_ge hcondB hcondA hcondAB using hatt_ex
+  -- Step 3: Unattached gadgets get a weakly stable matching on `K_{k, k}` via T1.7.
+  let bipK : SimpleGraph (Fin k ⊕ Fin k) :=
+    { Adj := fun x y ↦ (x.isLeft ∧ y.isRight) ∨ (x.isRight ∧ y.isLeft)
+      symm := by intro x y h; rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> [exact Or.inr ⟨h2, h1⟩; exact Or.inl ⟨h2, h1⟩]
+      loopless := by rintro (a | b) h <;> simp at h }
+  have hunatt_ex : ∀ (i : Fin 3) (t : Fin (2 * k - 2)),
+      ∃ μg : Matching (Fin k ⊕ Fin k),
+        Roommates.IsAcceptable bipK μg ∧
+        ∀ (a b : Fin k), μg.val (Sum.inl a) ≠ Sum.inr b →
+          ¬(p.rankMid2 (Sum.inr (i, t, Sum.inl a)) (Sum.inr (i, t, Sum.inr b)) <
+              p.rankMid2 (Sum.inr (i, t, Sum.inl a)) (Sum.inr (i, t, μg.val (Sum.inl a))) ∧
+            p.rankMid2 (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, Sum.inl a)) <
+              p.rankMid2 (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, μg.val (Sum.inr b)))) := by
+    intro i t
+    let q : TieProfile bipK := ⟨fun x y ↦ p.tier (Sum.inr (i, t, x)) (Sum.inr (i, t, y))⟩
+    obtain ⟨μg, hμg⟩ := tieGraphBound_one_of_bipartite .midRank (G := bipK) (fun x ↦ x.isLeft)
+      (by rintro (a | b) (c | d) (⟨h1, h2⟩ | ⟨h1, h2⟩) <;> simp at h1 h2 ⊢) q
+    have hweak : q.IsWeaklyStable μg := (isKStable_one_iff_isWeaklyStable q .midRank μg).mp hμg
+    refine ⟨μg, hweak.1, fun a b hne ⟨ha_lt, hb_lt⟩ ↦ hweak.2 (Sum.inl a) (Sum.inr b) (Or.inl ⟨rfl, rfl⟩) hne ⟨?_, ?_⟩⟩
+    · rcases hweak.1 (Sum.inl a) with hf | hadj
+      · exact Or.inl hf
+      · right; refine ⟨hadj, ?_⟩
+        have hadjG : (compSepGraph k).Adj (Sum.inr (i, t, Sum.inl a)) (Sum.inr (i, t, μg.val (Sum.inl a))) := by
+          cases h2 : μg.val (Sum.inl a) with
+          | inl _ => rw [h2] at hadj; simp [bipK] at hadj
+          | inr _ => exact ⟨rfl, rfl⟩
+        exact tier_lt_of_rankMid2_lt p ⟨rfl, rfl⟩ hadjG ha_lt
+    · rcases hweak.1 (Sum.inr b) with hf | hadj
+      · exact Or.inl hf
+      · right; refine ⟨hadj, ?_⟩
+        have hadjG : (compSepGraph k).Adj (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, μg.val (Sum.inr b))) := by
+          cases h2 : μg.val (Sum.inr b) with
+          | inl _ => exact ⟨rfl, rfl⟩
+          | inr _ => rw [h2] at hadj; simp [bipK] at hadj
+        exact tier_lt_of_rankMid2_lt p ⟨rfl, rfl⟩ hadjG hb_lt
+  choose μUnatt hμUnatt_acc hμUnatt_stab using hunatt_ex
+  -- Step 4: Assemble global matching `μ` and verify `midRank` `k'`-stability.
+  let f : CompSepV k → CompSepV k
+    | Sum.inl i =>
+      match cm i with
+      | some j => Sum.inl j
+      | none => Sum.inr (i, bestRoot i, Sum.inl z)
+    | Sum.inr (i, t, x) =>
+      if cm i = none ∧ t = bestRoot i then
+        match x with
+        | Sum.inl a =>
+          if ha0 : a.val = 0 then Sum.inl i else Sum.inr (i, t, Sum.inr (eAtt i ⟨a, ha0⟩).1)
+        | Sum.inr b =>
+          if hbb : b = bstar i then Sum.inr (i, t, Sum.inr b)
+          else Sum.inr (i, t, Sum.inl ((eAtt i).symm ⟨b, hbb⟩).1)
+      else Sum.inr (i, t, (μUnatt i t).val x)
+  have hinv : Function.Involutive f := by
+    intro u; rcases u with i | ⟨i, t, a | b⟩
+    · cases hci : cm i with
+      | some j =>
+        have hcj : cm j = some i := (hcm_symm i j).mp hci
+        simp [f, hci, hcj]
+      | none =>
+        simp [f, hci, z]
+    · by_cases hct : cm i = none ∧ t = bestRoot i
+      · rcases hct with ⟨hci, rfl⟩
+        by_cases ha0 : a.val = 0
+        · have haz : a = z := Fin.ext ha0
+          subst haz; simp [f, hci, z]
+        · have hne := (eAtt i ⟨a, ha0⟩).2
+          simp only [f, hci, and_self, ↓reduceIte, dif_neg ha0, dif_neg hne]
+          have hv : ((eAtt i).symm ⟨(eAtt i ⟨a, ha0⟩).1, hne⟩).1 = a :=
+            congrArg Subtype.val ((eAtt i).symm_apply_apply ⟨a, ha0⟩)
+          rw [hv]
+      · simp only [f, if_neg hct]; rw [(μUnatt i t).2]
+    · by_cases hct : cm i = none ∧ t = bestRoot i
+      · rcases hct with ⟨hci, rfl⟩
+        by_cases hbb : b = bstar i
+        · simp [f, hci, hbb]
+        · have hne := ((eAtt i).symm ⟨b, hbb⟩).2
+          simp only [f, hci, and_self, ↓reduceIte, dif_neg hbb, dif_neg hne]
+          have hv : (eAtt i ⟨((eAtt i).symm ⟨b, hbb⟩).1, hne⟩).1 = b :=
+            congrArg Subtype.val ((eAtt i).apply_symm_apply ⟨b, hbb⟩)
+          rw [hv]
+      · simp only [f, if_neg hct]; rw [(μUnatt i t).2]
+  let μ : Matching (CompSepV k) := ⟨hinv.toPerm f, hinv⟩
+  have hμ_eq : ∀ v, μ.val v = f v := fun _ ↦ rfl
+  have hacc : Roommates.IsAcceptable (compSepGraph k) μ := by
+    intro u; rw [hμ_eq]; rcases u with i | ⟨i, t, a | b⟩
+    · cases hci : cm i with
+      | some j =>
+        right; simp only [f, hci]
+        intro hij; subst hij; exact hcm_ne i hci
+      | none =>
+        right; simp only [f, hci]; exact ⟨rfl, rfl⟩
+    · by_cases hct : cm i = none ∧ t = bestRoot i
+      · by_cases ha0 : a.val = 0
+        · right; simp only [f, if_pos hct, dif_pos ha0]; exact ⟨rfl, ha0⟩
+        · right; simp only [f, if_pos hct, dif_neg ha0]; exact ⟨rfl, rfl⟩
+      · simp only [f, if_neg hct]
+        rcases hμUnatt_acc i t (Sum.inl a) with h | h
+        · left; rw [h]
+        · right; cases h2 : (μUnatt i t).val (Sum.inl a) with
+          | inl _ => rw [h2] at h; simp [bipK] at h
+          | inr _ => exact ⟨rfl, rfl⟩
+    · by_cases hct : cm i = none ∧ t = bestRoot i
+      · by_cases hbb : b = bstar i
+        · left; simp only [f, if_pos hct, dif_pos hbb]
+        · right; simp only [f, if_pos hct, dif_neg hbb]; exact ⟨rfl, rfl⟩
+      · simp only [f, if_neg hct]
+        rcases hμUnatt_acc i t (Sum.inr b) with h | h
+        · left; rw [h]
+        · right; cases h2 : (μUnatt i t).val (Sum.inr b) with
+          | inl _ => exact ⟨rfl, rfl⟩
+          | inr _ => rw [h2] at h; simp [bipK] at h
+  -- Core-root non-blocking: core `i` never `midRank` `k'`-blocks with any root `(i, t, inl a)`.
+  have hcore_no_root : ∀ (i : Fin 3) (t : Fin (2 * k - 2)) (a : Fin k), a.val = 0 →
+      ¬(p.rankMid2 (Sum.inl i) (Sum.inr (i, t, Sum.inl a)) + 2 * k' ≤
+        p.rankMid2 (Sum.inl i) (μ.val (Sum.inl i))) := by
+    intro i t a ha0 hgain
+    have haz : a = z := Fin.ext ha0
+    subst haz
+    rw [hμ_eq] at hgain
+    cases hci : cm i with
+    | some j =>
+      simp only [f, hci] at hgain
+      have hle4 := hcm_le4 i j hci
+      have hpos : 2 ≤ p.rankMid2 (Sum.inl i) (Sum.inr (i, t, Sum.inl z)) :=
+        scaleK_one_le_rank_adj .midRank p (show (compSepGraph k).Adj (Sum.inl i) (Sum.inr (i, t, Sum.inl z)) from ⟨rfl, rfl⟩)
+      omega
+    | none =>
+      simp only [f, hci] at hgain
+      have hle := rankMid2_le_of_tier_le p
+        (show (compSepGraph k).Adj (Sum.inl i) (Sum.inr (i, bestRoot i, Sum.inl z)) from ⟨rfl, rfl⟩)
+        (show (compSepGraph k).Adj (Sum.inl i) (Sum.inr (i, t, Sum.inl z)) from ⟨rfl, rfl⟩)
+        (hbestRoot i t)
+      omega
+  -- Core-core non-blocking: no two cores `(i, j)` `midRank` `k'`-block.
+  have hcore_no_core : ∀ (i j : Fin 3), i ≠ j →
+      ¬(p.rankMid2 (Sum.inl i) (Sum.inl j) + 2 * k' ≤ p.rankMid2 (Sum.inl i) (μ.val (Sum.inl i)) ∧
+        p.rankMid2 (Sum.inl j) (Sum.inl i) + 2 * k' ≤ p.rankMid2 (Sum.inl j) (μ.val (Sum.inl j))) := by
+    intro i j hij ⟨hi_imp, hj_imp⟩
+    rw [hμ_eq] at hi_imp hj_imp
+    cases hci : cm i with
+    | some i' =>
+      simp only [f, hci] at hi_imp
+      have hle4 := hcm_le4 i i' hci
+      have hpos : 2 ≤ p.rankMid2 (Sum.inl i) (Sum.inl j) := scaleK_one_le_rank_adj .midRank p hij
+      omega
+    | none =>
+      cases hcj : cm j with
+      | some j' =>
+        simp only [f, hcj] at hj_imp
+        have hle4 := hcm_le4 j j' hcj
+        have hpos : 2 ≤ p.rankMid2 (Sum.inl j) (Sum.inl i) := scaleK_one_le_rank_adj .midRank p hij.symm
+        omega
+      | none =>
+        simp only [f, hci] at hi_imp
+        simp only [f, hcj] at hj_imp
+        exact hcm_none i j hij hci hcj ⟨hij, hi_imp, hj_imp⟩
+  -- Gadget non-blocking: no edge `(a, b)` inside gadget `(i, t)` `midRank` `k'`-blocks.
+  have hgad_no_blk : ∀ (i : Fin 3) (t : Fin (2 * k - 2)) (a b : Fin k),
+      μ.val (Sum.inr (i, t, Sum.inl a)) ≠ Sum.inr (i, t, Sum.inr b) →
+      ¬(p.rankMid2 (Sum.inr (i, t, Sum.inl a)) (Sum.inr (i, t, Sum.inr b)) + 2 * k' ≤
+          p.rankMid2 (Sum.inr (i, t, Sum.inl a)) (μ.val (Sum.inr (i, t, Sum.inl a))) ∧
+        p.rankMid2 (Sum.inr (i, t, Sum.inr b)) (Sum.inr (i, t, Sum.inl a)) + 2 * k' ≤
+          p.rankMid2 (Sum.inr (i, t, Sum.inr b)) (μ.val (Sum.inr (i, t, Sum.inr b)))) := by
+    intro i t a b hne ⟨ha_imp, hb_imp⟩
+    by_cases hct : cm i = none ∧ t = bestRoot i
+    · rcases hct with ⟨hci, rfl⟩
+      by_cases ha0 : a.val = 0
+      · have haz : a = z := Fin.ext ha0; subst haz
+        have hμa : μ.val (Sum.inr (i, bestRoot i, Sum.inl z)) = Sum.inl i := by
+          rw [hμ_eq]; simp [f, hci, z]
+        have hr0_core_le : p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inl z)) (Sum.inl i) ≤ 2 * k + 2 := by
+          have h := rank_adj_le_scale_deg .midRank p
+            (show (compSepGraph k).Adj (Sum.inr (i, bestRoot i, Sum.inl z)) (Sum.inl i) from ⟨rfl, rfl⟩)
+          rw [compSepGraph_degree_gadA] at h; simp only [z, ↓reduceIte] at h; exact h
+        rw [hμa] at ha_imp
+        by_cases hbb : b = bstar i
+        · subst hbb; have := hbstar_ge i; omega
+        · have hr0_le : p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inl z)) (Sum.inr (i, bestRoot i, Sum.inr b)) ≤ 2 * g + 2 := by
+            omega
+          have hμb : μ.val (Sum.inr (i, bestRoot i, Sum.inr b)) =
+              Sum.inr (i, bestRoot i, Sum.inl ((eAtt i).symm ⟨b, hbb⟩).1) := by
+            rw [hμ_eq]; simp only [f, hci, and_self, ↓reduceIte, dif_neg hbb]
+          have hlt := hcondB i ⟨b, hbb⟩ hr0_le
+          dsimp only at hlt
+          have hpos : 2 ≤ p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inr b)) (Sum.inr (i, bestRoot i, Sum.inl z)) :=
+            scaleK_one_le_rank_adj .midRank p
+              (show (compSepGraph k).Adj (Sum.inr (i, bestRoot i, Sum.inr b)) (Sum.inr (i, bestRoot i, Sum.inl z)) from ⟨rfl, rfl⟩)
+          rw [hμb] at hb_imp; omega
+      · have hμa : μ.val (Sum.inr (i, bestRoot i, Sum.inl a)) =
+            Sum.inr (i, bestRoot i, Sum.inr (eAtt i ⟨a, ha0⟩).1) := by
+          rw [hμ_eq]; simp only [f, hci, and_self, ↓reduceIte, dif_neg ha0]
+        by_cases hbb : b = bstar i
+        · subst hbb
+          have hμb : μ.val (Sum.inr (i, bestRoot i, Sum.inr (bstar i))) =
+              Sum.inr (i, bestRoot i, Sum.inr (bstar i)) := by
+            rw [hμ_eq]; simp [f, hci]
+          rw [hμb, TieProfile.rankMid2_self, compSepGraph_degree_gadB] at hb_imp
+          have hlt := hcondA i ⟨a, ha0⟩ (by dsimp only; omega)
+          dsimp only at hlt
+          have hpos : 2 ≤ p.rankMid2 (Sum.inr (i, bestRoot i, Sum.inl a)) (Sum.inr (i, bestRoot i, Sum.inr (bstar i))) :=
+            scaleK_one_le_rank_adj .midRank p
+              (show (compSepGraph k).Adj (Sum.inr (i, bestRoot i, Sum.inl a)) (Sum.inr (i, bestRoot i, Sum.inr (bstar i))) from ⟨rfl, rfl⟩)
+          rw [hμa] at ha_imp; omega
+        · have hμb : μ.val (Sum.inr (i, bestRoot i, Sum.inr b)) =
+              Sum.inr (i, bestRoot i, Sum.inl ((eAtt i).symm ⟨b, hbb⟩).1) := by
+            rw [hμ_eq]; simp only [f, hci, and_self, ↓reduceIte, dif_neg hbb]
+          rw [hμa] at ha_imp; rw [hμb] at hb_imp
+          exact hcondAB i ⟨a, ha0⟩ ⟨b, hbb⟩ ⟨ha_imp, hb_imp⟩
+    · have hμa : μ.val (Sum.inr (i, t, Sum.inl a)) = Sum.inr (i, t, (μUnatt i t).val (Sum.inl a)) := by
+        rw [hμ_eq]; simp only [f, if_neg hct]
+      have hμb : μ.val (Sum.inr (i, t, Sum.inr b)) = Sum.inr (i, t, (μUnatt i t).val (Sum.inr b)) := by
+        rw [hμ_eq]; simp only [f, if_neg hct]
+      rw [hμa] at ha_imp hne; rw [hμb] at hb_imp
+      have hne' : (μUnatt i t).val (Sum.inl a) ≠ Sum.inr b := fun h ↦ hne (by rw [h])
+      exact hμUnatt_stab i t a b hne' ⟨by omega, by omega⟩
+  refine ⟨μ, hacc, fun u v ⟨hadj, hne, hu_imp, hv_imp⟩ ↦ ?_⟩
+  change p.rankMid2 u v + 2 * k' ≤ p.rankMid2 u (μ.val u) at hu_imp
+  change p.rankMid2 v u + 2 * k' ≤ p.rankMid2 v (μ.val v) at hv_imp
+  rcases u with i | ⟨i, t, a | b⟩ <;> rcases v with j | ⟨j, s, c | d⟩
+  · exact hcore_no_core i j hadj ⟨hu_imp, hv_imp⟩
+  · rcases hadj with ⟨rfl, hc0⟩; exact hcore_no_root i s c hc0 hu_imp
+  · exact False.elim hadj
+  · rcases hadj with ⟨rfl, ha0⟩; exact hcore_no_root j t a ha0 hv_imp
+  · exact False.elim hadj
+  · rcases hadj with ⟨rfl, rfl⟩; exact hgad_no_blk i t a d hne ⟨hu_imp, hv_imp⟩
+  · exact False.elim hadj
+  · rcases hadj with ⟨rfl, rfl⟩
+    exact hgad_no_blk i t c b (fun h ↦ hne (by rw [← h, μ.2])) ⟨hv_imp, hu_imp⟩
+  · exact False.elim hadj
+
+/-- **Theorem T1.18(b) (Unbounded gap `K_ties^comp - K_ties^midRank`):**
+For every `g ≥ 1` and `16 * g * g ≤ k`,
+`tiesGraphThreshold .midRank (compSepGraph k) + (g + 1) ≤ tiesGraphThreshold .comp (compSepGraph k)`.
+In particular, at `g = 1, k = 16` (`2883` vertices), `K_ties^midRank + 2 ≤ K_ties^comp`. -/
+theorem tiesGraphThreshold_compSepGraph_comp_midRank_gap_unbounded {k g : ℕ}
+    (hg : 1 ≤ g) (hk : 16 * g * g ≤ k) :
+    tiesGraphThreshold .midRank (compSepGraph k) + (g + 1) ≤
+    tiesGraphThreshold .comp (compSepGraph k) := by
+  have hgg : g ≤ g * g := Nat.le_mul_self g
+  have hk_ge_16g : 16 * g ≤ k := by nlinarith
+  have h1 : tiesGraphThreshold .midRank (compSepGraph k) ≤ k - g :=
+    tiesGraphThreshold_le (by omega) (tieGraphBound_compSepGraph_midRank_gap hg hk)
+  have h2 : tiesGraphThreshold .comp (compSepGraph k) = k + 1 :=
+    tiesGraphThreshold_compSepGraph_comp (by omega)
+  omega
+
+/-- For every `M : ℕ`, there exists a finite graph `G` with
+`tiesGraphThreshold .midRank G + M ≤ tiesGraphThreshold .comp G`
+(refuting any uniform upper bound on `K_ties^comp - K_ties^midRank`). -/
+theorem forall_exists_tiesGraphThreshold_comp_midRank_gap (M : ℕ) :
+    ∃ (α : Type) (_ : Fintype α) (G : SimpleGraph α) (_ : DecidableRel G.Adj),
+      tiesGraphThreshold .midRank G + M ≤ tiesGraphThreshold .comp G := by
+  let g : ℕ := M + 1
+  let k : ℕ := 16 * g * g
+  refine ⟨CompSepV k, inferInstance, compSepGraph k, inferInstance, ?_⟩
+  have h := tiesGraphThreshold_compSepGraph_comp_midRank_gap_unbounded (g := g) (k := k) (by omega) le_rfl
+  omega
+
+end CompMidUnbounded
+
+/-! ### Unbounded Separation `K_ties^midRank - K_ties^comp` on `midCompGraph r` -/
+
+section MidGtCompUnbounded
+
+/-- Vertex type of the bipartite tree gadget `H(r)`:
+left side = root `a0` (`Sum.inl ()`) + `2 * r + 4` leaves of `b0` (`Sum.inr ℓ`);
+right side = `b0` (`Sum.inl ()`) + `r + 1` leaves of `a0` (`Sum.inr ℓ`). -/
+abbrev LeafGadV (r : ℕ) := (Unit ⊕ Fin (2 * r + 4)) ⊕ (Unit ⊕ Fin (r + 1))
+
+/-- Vertex type of `midCompGraph r` (`3 + 3 * (2 * r + 2) * (3 * r + 7)` vertices;
+`45` at `r = 0`, `123` at `r = 1`). -/
+abbrev MidCompV (r : ℕ) := Fin 3 ⊕ (Fin 3 × Fin (2 * r + 2) × LeafGadV r)
+
+private def leafGadAdj {r : ℕ} : LeafGadV r → LeafGadV r → Prop
+  | Sum.inl (Sum.inl ()), Sum.inr (Sum.inl ()) => True
+  | Sum.inr (Sum.inl ()), Sum.inl (Sum.inl ()) => True
+  | Sum.inl (Sum.inl ()), Sum.inr (Sum.inr _) => True
+  | Sum.inr (Sum.inr _), Sum.inl (Sum.inl ()) => True
+  | Sum.inl (Sum.inr _), Sum.inr (Sum.inl ()) => True
+  | Sum.inr (Sum.inl ()), Sum.inl (Sum.inr _) => True
+  | _, _ => False
+
+private instance decLeafGadAdj (r : ℕ) : DecidableRel (@leafGadAdj r) := by
+  intro x y
+  rcases x with (⟨⟩ | ℓ) | (⟨⟩ | ℓ) <;> rcases y with (⟨⟩ | m) | (⟨⟩ | m) <;>
+    simp only [leafGadAdj] <;> infer_instance
+
+private def leafGadGraph (r : ℕ) : SimpleGraph (LeafGadV r) where
+  Adj := leafGadAdj
+  symm := by
+    rintro ((⟨⟩ | ℓ) | (⟨⟩ | ℓ)) ((⟨⟩ | m) | (⟨⟩ | m)) h <;> exact h
+  loopless := by
+    rintro ((⟨⟩ | ℓ) | (⟨⟩ | ℓ)) h <;> exact h
+
+private instance decLeafGadGraph (r : ℕ) : DecidableRel (leafGadGraph r).Adj := decLeafGadAdj r
+
+/-- Graph family `midCompGraph r` proving unbounded `K_ties^midRank - K_ties^comp`:
+a `K_3` core with `2 * r + 2` copies of the leaf-tree gadget `leafGadGraph r` attached at `a0`
+to each core vertex. For every `r : ℕ`, `K_ties^comp ≤ 2` while `K_ties^midRank ≥ r + 3`. -/
+def midCompGraph (r : ℕ) : SimpleGraph (MidCompV r) where
+  Adj
+    | Sum.inl i, Sum.inl j => i ≠ j
+    | Sum.inl i, Sum.inr (i', _, Sum.inl (Sum.inl ())) => i = i'
+    | Sum.inr (i', _, Sum.inl (Sum.inl ())), Sum.inl i => i = i'
+    | Sum.inr (i, t, x), Sum.inr (i', t', y) => i = i' ∧ t = t' ∧ leafGadAdj x y
+    | _, _ => False
+  symm := by
+    rintro (i | ⟨i, t, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩) (j | ⟨j, s, (⟨⟩ | m) | (⟨⟩ | m)⟩) h <;>
+      first
+      | exact h.symm
+      | exact h
+      | exact ⟨h.1.symm, h.2.1.symm, h.2.2⟩
+  loopless := by
+    rintro (i | ⟨i, t, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩) h
+    · exact h rfl
+    all_goals exact h.2.2
+
+instance decMidCompGraph (r : ℕ) : DecidableRel (midCompGraph r).Adj := by
+  intro u v
+  rcases u with i | ⟨i, t, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩ <;>
+    rcases v with j | ⟨j, s, (⟨⟩ | m) | (⟨⟩ | m)⟩ <;>
+    simp only [midCompGraph, leafGadAdj] <;> infer_instance
+
+private lemma rankComp_le_of_tier_le {α : Type} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : TieProfile G) {u v w : α}
+    (huv : G.Adj u v) (huw : G.Adj u w) (ht : p.tier u v ≤ p.tier u w) :
+    p.rankComp u v ≤ p.rankComp u w := by
+  unfold TieProfile.rankComp
+  rw [if_pos huv, if_pos huw]
+  have hsub : ((G.neighborFinset u).filter fun x ↦ p.tier u x < p.tier u v) ⊆
+      (G.neighborFinset u).filter fun x ↦ p.tier u x < p.tier u w :=
+    fun x hx ↦ Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hx).1, lt_of_lt_of_le (Finset.mem_filter.mp hx).2 ht⟩
+  have hc := Finset.card_le_card hsub
+  omega
+
+private lemma tier_lt_of_rankComp_lt {α : Type} [Fintype α] [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : TieProfile G) {u v w : α}
+    (huv : G.Adj u v) (huw : G.Adj u w) (hlt : p.rankComp u v < p.rankComp u w) :
+    p.tier u v < p.tier u w := by
+  by_contra hle
+  push_neg at hle
+  have := rankComp_le_of_tier_le p huw huv hle
+  omega
+
+private lemma midCompGraph_degree_leafA (r : ℕ) (i : Fin 3) (t : Fin (2 * r + 2)) (ℓ : Fin (r + 1)) :
+    (midCompGraph r).degree (Sum.inr (i, t, Sum.inr (Sum.inr ℓ))) = 1 := by
+  rw [← SimpleGraph.card_neighborFinset_eq_degree]
+  have heq : (midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inr (Sum.inr ℓ))) =
+      {Sum.inr (i, t, Sum.inl (Sum.inl ()))} := by
+    ext w
+    simp only [SimpleGraph.mem_neighborFinset, Finset.mem_singleton]
+    rcases w with j | ⟨j, s, (⟨⟩ | m) | (⟨⟩ | m)⟩
+    · simp [midCompGraph]
+    · simp only [midCompGraph, leafGadAdj, and_true, Sum.inr.injEq, Prod.mk.injEq, and_true]
+      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h2.symm⟩, fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h2.symm⟩⟩
+    · simp [midCompGraph, leafGadAdj]
+    · simp [midCompGraph, leafGadAdj]
+    · simp [midCompGraph, leafGadAdj]
+  rw [heq, Finset.card_singleton]
+
+private lemma midCompGraph_degree_leafB (r : ℕ) (i : Fin 3) (t : Fin (2 * r + 2)) (ℓ : Fin (2 * r + 4)) :
+    (midCompGraph r).degree (Sum.inr (i, t, Sum.inl (Sum.inr ℓ))) = 1 := by
+  rw [← SimpleGraph.card_neighborFinset_eq_degree]
+  have heq : (midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inl (Sum.inr ℓ))) =
+      {Sum.inr (i, t, Sum.inr (Sum.inl ()))} := by
+    ext w
+    simp only [SimpleGraph.mem_neighborFinset, Finset.mem_singleton]
+    rcases w with j | ⟨j, s, (⟨⟩ | m) | (⟨⟩ | m)⟩
+    · simp [midCompGraph]
+    · simp [midCompGraph, leafGadAdj]
+    · simp [midCompGraph, leafGadAdj]
+    · simp only [midCompGraph, leafGadAdj, and_true, Sum.inr.injEq, Prod.mk.injEq, and_true]
+      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h2.symm⟩, fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h2.symm⟩⟩
+    · simp [midCompGraph, leafGadAdj]
+  rw [heq, Finset.card_singleton]
+
+/-- **Theorem T1.19(a):** For every `r : ℕ`, `midCompGraph r` satisfies `TieGraphBound .comp · 2`
+(constant threshold `≤ 2`). -/
+theorem tieGraphBound_midCompGraph_comp (r : ℕ) :
+    TieGraphBound .comp (midCompGraph r) 2 := by
+  classical
+  intro p
+  let a0 : LeafGadV r := Sum.inl (Sum.inl ())
+  let b0 : LeafGadV r := Sum.inr (Sum.inl ())
+  -- Step 1: Best root per core `i` and best `leafB` per attached `b0`.
+  have hbestR_ex : ∀ i : Fin 3, ∃ t : Fin (2 * r + 2),
+      ∀ t' : Fin (2 * r + 2),
+        p.tier (Sum.inl i) (Sum.inr (i, t, a0)) ≤ p.tier (Sum.inl i) (Sum.inr (i, t', a0)) := fun i ↦ by
+    obtain ⟨t, _, hmin⟩ := Finset.exists_min_image (Finset.univ : Finset (Fin (2 * r + 2)))
+      (fun t ↦ p.tier (Sum.inl i) (Sum.inr (i, t, a0))) ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
+    exact ⟨t, fun t' ↦ hmin t' (Finset.mem_univ t')⟩
+  choose bestRoot hbestRoot using hbestR_ex
+  have hbestLB_ex : ∀ i : Fin 3, ∃ ℓ : Fin (2 * r + 4),
+      ∀ ℓ' : Fin (2 * r + 4),
+        p.tier (Sum.inr (i, bestRoot i, b0)) (Sum.inr (i, bestRoot i, Sum.inl (Sum.inr ℓ))) ≤
+        p.tier (Sum.inr (i, bestRoot i, b0)) (Sum.inr (i, bestRoot i, Sum.inl (Sum.inr ℓ'))) := fun i ↦ by
+    obtain ⟨ℓ, _, hmin⟩ := Finset.exists_min_image (Finset.univ : Finset (Fin (2 * r + 4)))
+      (fun ℓ ↦ p.tier (Sum.inr (i, bestRoot i, b0)) (Sum.inr (i, bestRoot i, Sum.inl (Sum.inr ℓ))))
+      ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
+    exact ⟨ℓ, fun ℓ' ↦ hmin ℓ' (Finset.mem_univ ℓ')⟩
+  choose bestLB hbestLB using hbestLB_ex
+  have hbestRoot_le3 : ∀ i : Fin 3, p.rankComp (Sum.inl i) (Sum.inr (i, bestRoot i, a0)) ≤ 3 := by
+    intro i
+    have hadj : (midCompGraph r).Adj (Sum.inl i) (Sum.inr (i, bestRoot i, a0)) := rfl
+    unfold TieProfile.rankComp; rw [if_pos hadj]
+    have hsub : ((midCompGraph r).neighborFinset (Sum.inl i)).filter
+        (fun w ↦ p.tier (Sum.inl i) w < p.tier (Sum.inl i) (Sum.inr (i, bestRoot i, a0))) ⊆
+        (Finset.univ.erase i).map ⟨Sum.inl, Sum.inl_injective⟩ := by
+      intro w hw
+      have ⟨hwN, hwlt⟩ := Finset.mem_filter.mp hw
+      have hwadj := (SimpleGraph.mem_neighborFinset _ _ _).mp hwN
+      rcases w with c | ⟨i', t', (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+      · exact Finset.mem_map.mpr ⟨c, Finset.mem_erase.mpr ⟨hwadj.symm, Finset.mem_univ c⟩, rfl⟩
+      · have hi' : i = i' := hwadj; subst hi'; have := hbestRoot i t'; change p.tier (Sum.inl i) (Sum.inr (i, t', a0)) < _ at hwlt; omega
+      · exact False.elim hwadj
+      · exact False.elim hwadj
+      · exact False.elim hwadj
+    have hc := Finset.card_le_card hsub
+    rw [Finset.card_map, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_fin] at hc
+    omega
+  have hbestLB_le2 : ∀ i : Fin 3,
+      p.rankComp (Sum.inr (i, bestRoot i, b0)) (Sum.inr (i, bestRoot i, Sum.inl (Sum.inr (bestLB i)))) ≤ 2 := by
+    intro i
+    have hadj : (midCompGraph r).Adj (Sum.inr (i, bestRoot i, b0))
+        (Sum.inr (i, bestRoot i, Sum.inl (Sum.inr (bestLB i)))) := ⟨rfl, rfl, trivial⟩
+    unfold TieProfile.rankComp; rw [if_pos hadj]
+    have hsub : ((midCompGraph r).neighborFinset (Sum.inr (i, bestRoot i, b0))).filter
+        (fun w ↦ p.tier (Sum.inr (i, bestRoot i, b0)) w <
+          p.tier (Sum.inr (i, bestRoot i, b0)) (Sum.inr (i, bestRoot i, Sum.inl (Sum.inr (bestLB i))))) ⊆
+        {Sum.inr (i, bestRoot i, a0)} := by
+      intro w hw
+      have ⟨hwN, hwlt⟩ := Finset.mem_filter.mp hw
+      have hwadj := (SimpleGraph.mem_neighborFinset _ _ _).mp hwN
+      rcases w with c | ⟨i', t', (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+      · exact False.elim hwadj
+      · rcases hwadj with ⟨rfl, rfl, _⟩; exact Finset.mem_singleton_self _
+      · rcases hwadj with ⟨rfl, rfl, _⟩; have := hbestLB i ℓ; omega
+      · exact False.elim hwadj.2.2
+      · exact False.elim hwadj.2.2
+    have hc := Finset.card_le_card hsub
+    rw [Finset.card_singleton] at hc; omega
+  -- Step 2: Core matching `cm : Fin 3 → Option (Fin 3)`.
+  let corePairPref (i j : Fin 3) : Prop :=
+    i ≠ j ∧
+    p.rankComp (Sum.inl i) (Sum.inl j) + 2 ≤ p.rankComp (Sum.inl i) (Sum.inr (i, bestRoot i, a0)) ∧
+    p.rankComp (Sum.inl j) (Sum.inl i) + 2 ≤ p.rankComp (Sum.inl j) (Sum.inr (j, bestRoot j, a0))
+  have hcm_ex : ∃ cm : Fin 3 → Option (Fin 3),
+      (∀ i j, cm i = some j ↔ cm j = some i) ∧
+      (∀ i, cm i ≠ some i) ∧
+      (∀ i j, cm i = some j → p.rankComp (Sum.inl i) (Sum.inl j) ≤ 1) ∧
+      (∀ i j, i ≠ j → cm i = none → cm j = none → ¬ corePairPref i j) := by
+    by_cases hpair : ∃ i j : Fin 3, corePairPref i j
+    · obtain ⟨i₀, j₀, hij₀, hi₀, hj₀⟩ := hpair
+      let cm : Fin 3 → Option (Fin 3) := fun x ↦
+        if x = i₀ then some j₀ else if x = j₀ then some i₀ else none
+      refine ⟨cm, ?_, ?_, ?_, ?_⟩
+      · intro i j; dsimp only [cm]
+        by_cases h1 : i = i₀ <;> by_cases h2 : i = j₀ <;> by_cases h3 : j = i₀ <;> by_cases h4 : j = j₀ <;>
+          simp_all [eq_comm]
+      · intro i h; dsimp only [cm] at h
+        by_cases h1 : i = i₀
+        · rw [if_pos h1] at h; cases h; exact hij₀ h1.symm
+        · rw [if_neg h1] at h
+          by_cases h2 : i = j₀
+          · rw [if_pos h2] at h; cases h; exact hij₀ h2
+          · rw [if_neg h2] at h; cases h
+      · intro i j h; dsimp only [cm] at h
+        by_cases h1 : i = i₀
+        · rw [if_pos h1] at h; rw [h1, ← Option.some.inj h]; have := hbestRoot_le3 i₀; omega
+        · rw [if_neg h1] at h
+          by_cases h2 : i = j₀
+          · rw [if_pos h2] at h; rw [h2, ← Option.some.inj h]; have := hbestRoot_le3 j₀; omega
+          · rw [if_neg h2] at h; cases h
+      · intro i j hij hni hnj
+        dsimp only [cm] at hni hnj
+        have hi1 : i ≠ i₀ := by intro h; rw [if_pos h] at hni; cases hni
+        have hi2 : i ≠ j₀ := by intro h; rw [if_neg hi1, if_pos h] at hni; cases hni
+        have hj1 : j ≠ i₀ := by intro h; rw [if_pos h] at hnj; cases hnj
+        have hj2 : j ≠ j₀ := by intro h; rw [if_neg hj1, if_pos h] at hnj; cases hnj
+        omega
+    · push_neg at hpair
+      exact ⟨fun _ ↦ none, by simp, by simp, by simp, fun i j _ _ _ ↦ hpair i j⟩
+  obtain ⟨cm, hcm_symm, hcm_ne, hcm_le1, hcm_none⟩ := hcm_ex
+  -- Step 3: Unattached gadgets get a weakly stable matching via T1.7 (bipartite `leafGadGraph r`).
+  have hunatt_ex : ∀ (i : Fin 3) (t : Fin (2 * r + 2)),
+      ∃ μg : Matching (LeafGadV r),
+        Roommates.IsAcceptable (leafGadGraph r) μg ∧
+        ∀ (x y : LeafGadV r), leafGadAdj x y → μg.val x ≠ y →
+          ¬(p.rankComp (Sum.inr (i, t, x)) (Sum.inr (i, t, y)) <
+              p.rankComp (Sum.inr (i, t, x)) (Sum.inr (i, t, μg.val x)) ∧
+            p.rankComp (Sum.inr (i, t, y)) (Sum.inr (i, t, x)) <
+              p.rankComp (Sum.inr (i, t, y)) (Sum.inr (i, t, μg.val y))) := by
+    intro i t
+    let q : TieProfile (leafGadGraph r) := ⟨fun x y ↦ p.tier (Sum.inr (i, t, x)) (Sum.inr (i, t, y))⟩
+    obtain ⟨μg, hμg⟩ := tieGraphBound_one_of_bipartite .comp (G := leafGadGraph r) (fun x ↦ x.isLeft)
+      (by rintro ((⟨⟩ | ℓ) | (⟨⟩ | ℓ)) ((⟨⟩ | m) | (⟨⟩ | m)) h <;> simp [leafGadGraph, leafGadAdj] at h ⊢) q
+    have hweak : q.IsWeaklyStable μg := (isKStable_one_iff_isWeaklyStable q .comp μg).mp hμg
+    have hmkAdj : ∀ (a b : LeafGadV r), leafGadAdj a b → (midCompGraph r).Adj (Sum.inr (i, t, a)) (Sum.inr (i, t, b)) := by
+      rintro ((⟨⟩ | ℓ) | (⟨⟩ | ℓ)) ((⟨⟩ | m) | (⟨⟩ | m)) h <;> exact ⟨rfl, rfl, h⟩
+    refine ⟨μg, hweak.1, fun x y hadj hne ⟨hx_lt, hy_lt⟩ ↦ hweak.2 x y hadj hne ⟨?_, ?_⟩⟩
+    · rcases hweak.1 x with hf | hax
+      · exact Or.inl hf
+      · exact Or.inr ⟨hax, tier_lt_of_rankComp_lt p (hmkAdj x y hadj) (hmkAdj x (μg.val x) hax) hx_lt⟩
+    · rcases hweak.1 y with hf | hay
+      · exact Or.inl hf
+      · exact Or.inr ⟨hay, tier_lt_of_rankComp_lt p (hmkAdj y x ((leafGadGraph r).symm hadj)) (hmkAdj y (μg.val y) hay) hy_lt⟩
+  choose μUnatt hμUnatt_acc hμUnatt_stab using hunatt_ex
+  -- Step 4: Global matching `μ`.
+  let f : MidCompV r → MidCompV r
+    | Sum.inl i =>
+      match cm i with
+      | some j => Sum.inl j
+      | none => Sum.inr (i, bestRoot i, a0)
+    | Sum.inr (i, t, x) =>
+      if cm i = none ∧ t = bestRoot i then
+        match x with
+        | Sum.inl (Sum.inl ()) => Sum.inl i
+        | Sum.inr (Sum.inl ()) => Sum.inr (i, t, Sum.inl (Sum.inr (bestLB i)))
+        | Sum.inl (Sum.inr ℓ) =>
+          if ℓ = bestLB i then Sum.inr (i, t, b0) else Sum.inr (i, t, Sum.inl (Sum.inr ℓ))
+        | Sum.inr (Sum.inr ℓ) => Sum.inr (i, t, Sum.inr (Sum.inr ℓ))
+      else Sum.inr (i, t, (μUnatt i t).val x)
+  have hinv : Function.Involutive f := by
+    intro u; rcases u with i | ⟨i, t, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+    · cases hci : cm i with
+      | some j => have hcj := (hcm_symm i j).mp hci; simp [f, hci, hcj]
+      | none => simp [f, hci, a0]
+    · by_cases hct : cm i = none ∧ t = bestRoot i
+      · rcases hct with ⟨hci, rfl⟩; simp [f, hci, a0]
+      · simp only [f, if_neg hct]; rw [(μUnatt i t).2]
+    · by_cases hct : cm i = none ∧ t = bestRoot i
+      · rcases hct with ⟨hci, rfl⟩
+        by_cases hℓ : ℓ = bestLB i
+        · subst hℓ; simp [f, hci, b0]
+        · simp [f, hci, hℓ]
+      · simp only [f, if_neg hct]; rw [(μUnatt i t).2]
+    · by_cases hct : cm i = none ∧ t = bestRoot i
+      · rcases hct with ⟨hci, rfl⟩; simp [f, hci, b0]
+      · simp only [f, if_neg hct]; rw [(μUnatt i t).2]
+    · by_cases hct : cm i = none ∧ t = bestRoot i
+      · rcases hct with ⟨hci, rfl⟩; simp [f, hci]
+      · simp only [f, if_neg hct]; rw [(μUnatt i t).2]
+  let μ : Matching (MidCompV r) := ⟨hinv.toPerm f, hinv⟩
+  have hμ_eq : ∀ v, μ.val v = f v := fun _ ↦ rfl
+  have hacc : Roommates.IsAcceptable (midCompGraph r) μ := by
+    intro u; rw [hμ_eq]; rcases u with i | ⟨i, t, x⟩
+    · cases hci : cm i with
+      | some j => right; simp only [f, hci]; intro h; subst h; exact hcm_ne i hci
+      | none => right; simp only [f, hci, a0]; rfl
+    · by_cases hct : cm i = none ∧ t = bestRoot i
+      · rcases x with (⟨⟩ | ℓ) | (⟨⟩ | ℓ)
+        · right; simp only [f, if_pos hct]; rfl
+        · by_cases hℓ : ℓ = bestLB i
+          · right; simp only [f, if_pos hct, if_pos hℓ, b0]; exact ⟨rfl, rfl, trivial⟩
+          · left; simp only [f, if_pos hct, if_neg hℓ]
+        · right; simp only [f, if_pos hct]; exact ⟨rfl, rfl, trivial⟩
+        · left; simp only [f, if_pos hct]
+      · simp only [f, if_neg hct]
+        rcases hμUnatt_acc i t x with h | h
+        · left; rw [h]
+        · right
+          rcases x with (⟨⟩ | ℓ) | (⟨⟩ | ℓ) <;> rcases h2 : (μUnatt i t).val _ with (⟨⟩ | m) | (⟨⟩ | m) <;>
+            rw [h2] at h <;> exact ⟨rfl, rfl, h⟩
+  -- Leaf shield: any leaf (`leafA` or `leafB`) has degree 1, so `rankComp(leaf, μ leaf) ≤ 2`, never 2-blocks.
+  have hleafA_shield : ∀ (i : Fin 3) (t : Fin (2 * r + 2)) (ℓ : Fin (r + 1)) (v : MidCompV r),
+      (midCompGraph r).Adj (Sum.inr (i, t, Sum.inr (Sum.inr ℓ))) v →
+      ¬(p.rankComp (Sum.inr (i, t, Sum.inr (Sum.inr ℓ))) v + 2 ≤
+        p.rankComp (Sum.inr (i, t, Sum.inr (Sum.inr ℓ))) (μ.val (Sum.inr (i, t, Sum.inr (Sum.inr ℓ))))) := by
+    intro i t ℓ v hadj hgain
+    have hpos : 1 ≤ p.rankComp (Sum.inr (i, t, Sum.inr (Sum.inr ℓ))) v := scaleK_one_le_rank_adj .comp p hadj
+    have hle : p.rankComp (Sum.inr (i, t, Sum.inr (Sum.inr ℓ))) (μ.val (Sum.inr (i, t, Sum.inr (Sum.inr ℓ)))) ≤ 2 := by
+      rcases hacc (Sum.inr (i, t, Sum.inr (Sum.inr ℓ))) with hf | ha
+      · rw [hf, TieProfile.rankComp_self, midCompGraph_degree_leafA]
+      · have h : p.rankComp _ _ ≤ (midCompGraph r).degree _ := rank_adj_le_scale_deg .comp p ha
+        rw [midCompGraph_degree_leafA] at h; omega
+    omega
+  have hleafB_shield : ∀ (i : Fin 3) (t : Fin (2 * r + 2)) (ℓ : Fin (2 * r + 4)) (v : MidCompV r),
+      (midCompGraph r).Adj (Sum.inr (i, t, Sum.inl (Sum.inr ℓ))) v →
+      ¬(p.rankComp (Sum.inr (i, t, Sum.inl (Sum.inr ℓ))) v + 2 ≤
+        p.rankComp (Sum.inr (i, t, Sum.inl (Sum.inr ℓ))) (μ.val (Sum.inr (i, t, Sum.inl (Sum.inr ℓ))))) := by
+    intro i t ℓ v hadj hgain
+    have hpos : 1 ≤ p.rankComp (Sum.inr (i, t, Sum.inl (Sum.inr ℓ))) v := scaleK_one_le_rank_adj .comp p hadj
+    have hle : p.rankComp (Sum.inr (i, t, Sum.inl (Sum.inr ℓ))) (μ.val (Sum.inr (i, t, Sum.inl (Sum.inr ℓ)))) ≤ 2 := by
+      rcases hacc (Sum.inr (i, t, Sum.inl (Sum.inr ℓ))) with hf | ha
+      · rw [hf, TieProfile.rankComp_self, midCompGraph_degree_leafB]
+      · have h : p.rankComp _ _ ≤ (midCompGraph r).degree _ := rank_adj_le_scale_deg .comp p ha
+        rw [midCompGraph_degree_leafB] at h; omega
+    omega
+  -- Core-root shield: core `i` never 2-blocks with any root `(i, t, a0)`.
+  have hcore_no_root : ∀ (i : Fin 3) (t : Fin (2 * r + 2)),
+      ¬(p.rankComp (Sum.inl i) (Sum.inr (i, t, a0)) + 2 ≤ p.rankComp (Sum.inl i) (μ.val (Sum.inl i))) := by
+    intro i t hgain
+    rw [hμ_eq] at hgain
+    cases hci : cm i with
+    | some j =>
+      simp only [f, hci] at hgain
+      have := hcm_le1 i j hci
+      have hpos : 1 ≤ p.rankComp (Sum.inl i) (Sum.inr (i, t, a0)) := scaleK_one_le_rank_adj .comp p rfl
+      omega
+    | none =>
+      simp only [f, hci] at hgain
+      have hle := rankComp_le_of_tier_le p
+        (show (midCompGraph r).Adj (Sum.inl i) (Sum.inr (i, bestRoot i, a0)) from rfl)
+        (show (midCompGraph r).Adj (Sum.inl i) (Sum.inr (i, t, a0)) from rfl)
+        (hbestRoot i t)
+      omega
+  -- Core-core shield.
+  have hcore_no_core : ∀ (i j : Fin 3), i ≠ j →
+      ¬(p.rankComp (Sum.inl i) (Sum.inl j) + 2 ≤ p.rankComp (Sum.inl i) (μ.val (Sum.inl i)) ∧
+        p.rankComp (Sum.inl j) (Sum.inl i) + 2 ≤ p.rankComp (Sum.inl j) (μ.val (Sum.inl j))) := by
+    intro i j hij ⟨hi, hj⟩
+    rw [hμ_eq] at hi hj
+    cases hci : cm i with
+    | some i' =>
+      simp only [f, hci] at hi; have := hcm_le1 i i' hci
+      have hpos : 1 ≤ p.rankComp (Sum.inl i) (Sum.inl j) := scaleK_one_le_rank_adj .comp p hij
+      omega
+    | none =>
+      cases hcj : cm j with
+      | some j' =>
+        simp only [f, hcj] at hj; have := hcm_le1 j j' hcj
+        have hpos : 1 ≤ p.rankComp (Sum.inl j) (Sum.inl i) := scaleK_one_le_rank_adj .comp p hij.symm
+        omega
+      | none =>
+        simp only [f, hci] at hi; simp only [f, hcj] at hj
+        exact hcm_none i j hij hci hcj ⟨hij, hi, hj⟩
+  -- Gadget-edge shield.
+  have hgad_no_blk : ∀ (i : Fin 3) (t : Fin (2 * r + 2)) (x y : LeafGadV r),
+      leafGadAdj x y → μ.val (Sum.inr (i, t, x)) ≠ Sum.inr (i, t, y) →
+      ¬(p.rankComp (Sum.inr (i, t, x)) (Sum.inr (i, t, y)) + 2 ≤
+          p.rankComp (Sum.inr (i, t, x)) (μ.val (Sum.inr (i, t, x))) ∧
+        p.rankComp (Sum.inr (i, t, y)) (Sum.inr (i, t, x)) + 2 ≤
+          p.rankComp (Sum.inr (i, t, y)) (μ.val (Sum.inr (i, t, y)))) := by
+    intro i t x y hadj hne ⟨hx_imp, hy_imp⟩
+    by_cases hct : cm i = none ∧ t = bestRoot i
+    · rcases hct with ⟨hci, rfl⟩
+      rcases x with (⟨⟩ | ℓ) | (⟨⟩ | ℓ) <;> rcases y with (⟨⟩ | m) | (⟨⟩ | m)
+      · exact False.elim hadj
+      · exact False.elim hadj
+      · -- (a0, b0)
+        change p.rankComp (Sum.inr (i, bestRoot i, b0)) (Sum.inr (i, bestRoot i, a0)) + 2 ≤
+          p.rankComp (Sum.inr (i, bestRoot i, b0)) (μ.val (Sum.inr (i, bestRoot i, b0))) at hy_imp
+        have hμb : μ.val (Sum.inr (i, bestRoot i, b0)) =
+            Sum.inr (i, bestRoot i, Sum.inl (Sum.inr (bestLB i))) := by
+          rw [hμ_eq]; simp [f, hci, b0]
+        have hle2 := hbestLB_le2 i
+        have hpos : 1 ≤ p.rankComp (Sum.inr (i, bestRoot i, b0)) (Sum.inr (i, bestRoot i, a0)) :=
+          scaleK_one_le_rank_adj .comp p ⟨rfl, rfl, trivial⟩
+        rw [hμb] at hy_imp; omega
+      · exact hleafA_shield i (bestRoot i) m (Sum.inr (i, bestRoot i, a0)) ⟨rfl, rfl, trivial⟩ hy_imp
+      · exact False.elim hadj
+      · exact False.elim hadj
+      · exact hleafB_shield i (bestRoot i) ℓ (Sum.inr (i, bestRoot i, b0)) ⟨rfl, rfl, trivial⟩ hx_imp
+      · exact False.elim hadj
+      · -- (b0, a0)
+        change p.rankComp (Sum.inr (i, bestRoot i, b0)) (Sum.inr (i, bestRoot i, a0)) + 2 ≤
+          p.rankComp (Sum.inr (i, bestRoot i, b0)) (μ.val (Sum.inr (i, bestRoot i, b0))) at hx_imp
+        have hμb : μ.val (Sum.inr (i, bestRoot i, b0)) =
+            Sum.inr (i, bestRoot i, Sum.inl (Sum.inr (bestLB i))) := by
+          rw [hμ_eq]; simp [f, hci, b0]
+        have hle2 := hbestLB_le2 i
+        have hpos : 1 ≤ p.rankComp (Sum.inr (i, bestRoot i, b0)) (Sum.inr (i, bestRoot i, a0)) :=
+          scaleK_one_le_rank_adj .comp p ⟨rfl, rfl, trivial⟩
+        rw [hμb] at hx_imp; omega
+      · exact hleafB_shield i (bestRoot i) m (Sum.inr (i, bestRoot i, b0)) ⟨rfl, rfl, trivial⟩ hy_imp
+      · exact False.elim hadj
+      · exact False.elim hadj
+      · exact hleafA_shield i (bestRoot i) ℓ (Sum.inr (i, bestRoot i, a0)) ⟨rfl, rfl, trivial⟩ hx_imp
+      · exact False.elim hadj
+      · exact False.elim hadj
+      · exact False.elim hadj
+    · have hμx : μ.val (Sum.inr (i, t, x)) = Sum.inr (i, t, (μUnatt i t).val x) := by
+        rw [hμ_eq]; simp only [f, if_neg hct]
+      have hμy : μ.val (Sum.inr (i, t, y)) = Sum.inr (i, t, (μUnatt i t).val y) := by
+        rw [hμ_eq]; simp only [f, if_neg hct]
+      rw [hμx] at hx_imp hne; rw [hμy] at hy_imp
+      have hne' : (μUnatt i t).val x ≠ y := fun h ↦ hne (by rw [h])
+      exact hμUnatt_stab i t x y hadj hne' ⟨by omega, by omega⟩
+  refine ⟨μ, hacc, fun u v ⟨hadj, hne, hu_imp, hv_imp⟩ ↦ ?_⟩
+  change p.rankComp u v + 2 ≤ p.rankComp u (μ.val u) at hu_imp
+  change p.rankComp v u + 2 ≤ p.rankComp v (μ.val v) at hv_imp
+  rcases u with i | ⟨i, t, x⟩ <;> rcases v with j | ⟨j, s, y⟩
+  · exact hcore_no_core i j hadj ⟨hu_imp, hv_imp⟩
+  · rcases y with (⟨⟩ | ℓ) | (⟨⟩ | ℓ)
+    · have hij : i = j := hadj; subst hij; exact hcore_no_root i s hu_imp
+    · exact False.elim hadj
+    · exact False.elim hadj
+    · exact False.elim hadj
+  · rcases x with (⟨⟩ | ℓ) | (⟨⟩ | ℓ)
+    · have hij : j = i := hadj; subst hij; exact hcore_no_root j t hv_imp
+    · exact False.elim hadj
+    · exact False.elim hadj
+    · exact False.elim hadj
+  · have hxy : i = j ∧ t = s ∧ leafGadAdj x y := by
+      rcases x with (⟨⟩ | ℓ) | (⟨⟩ | ℓ) <;> rcases y with (⟨⟩ | m) | (⟨⟩ | m) <;> exact hadj
+    rcases hxy with ⟨rfl, rfl, hxy⟩
+    exact hgad_no_blk i t x y hxy hne ⟨hu_imp, hv_imp⟩
+
+private lemma midCompGraph_degree_core (r : ℕ) (i : Fin 3) :
+    (midCompGraph r).degree (Sum.inl i) = 2 * r + 4 := by
+  rw [← SimpleGraph.card_neighborFinset_eq_degree]
+  let S1 : Finset (MidCompV r) := (Finset.univ.erase i).map ⟨Sum.inl, Sum.inl_injective⟩
+  let S2 : Finset (MidCompV r) :=
+    (Finset.univ : Finset (Fin (2 * r + 2))).map
+      ⟨fun t ↦ Sum.inr (i, t, Sum.inl (Sum.inl ())), fun _ _ h ↦ by cases h; rfl⟩
+  have hdisj : Disjoint S1 S2 := by
+    rw [Finset.disjoint_left]
+    intro w h1 h2
+    rcases Finset.mem_map.mp h1 with ⟨_, _, rfl⟩
+    rcases Finset.mem_map.mp h2 with ⟨_, _, h⟩
+    cases h
+  have heq : (midCompGraph r).neighborFinset (Sum.inl i) = S1 ∪ S2 := by
+    ext w
+    simp only [SimpleGraph.mem_neighborFinset, Finset.mem_union, S1, S2,
+      Finset.mem_map, Finset.mem_erase, Finset.mem_univ, and_true, Function.Embedding.coeFn_mk]
+    rcases w with j | ⟨j, t, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+    · simp [midCompGraph, ne_comm]
+    · simp [midCompGraph, eq_comm]
+    · simp [midCompGraph]
+    · simp [midCompGraph]
+    · simp [midCompGraph]
+  rw [heq, Finset.card_union_of_disjoint hdisj, Finset.card_map, Finset.card_map,
+    Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Finset.card_univ,
+    Fintype.card_fin, Fintype.card_fin]
+  omega
+
+private lemma midCompGraph_degree_a0 (r : ℕ) (i : Fin 3) (t : Fin (2 * r + 2)) :
+    (midCompGraph r).degree (Sum.inr (i, t, Sum.inl (Sum.inl ()))) = r + 3 := by
+  rw [← SimpleGraph.card_neighborFinset_eq_degree]
+  let S0 : Finset (MidCompV r) := {Sum.inl i, Sum.inr (i, t, Sum.inr (Sum.inl ()))}
+  let SL : Finset (MidCompV r) :=
+    (Finset.univ : Finset (Fin (r + 1))).map
+      ⟨fun ℓ ↦ Sum.inr (i, t, Sum.inr (Sum.inr ℓ)), fun _ _ h ↦ by cases h; rfl⟩
+  have hdisj : Disjoint S0 SL := by
+    rw [Finset.disjoint_left]
+    intro w h1 h2
+    rcases Finset.mem_map.mp h2 with ⟨ℓ, _, rfl⟩
+    simp [S0] at h1
+  have heq : (midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inl (Sum.inl ()))) = S0 ∪ SL := by
+    ext w
+    simp only [SimpleGraph.mem_neighborFinset, Finset.mem_union, S0, SL,
+      Finset.mem_insert, Finset.mem_singleton, Finset.mem_map, Finset.mem_univ, true_and,
+      Function.Embedding.coeFn_mk]
+    rcases w with j | ⟨j, s, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+    · simp only [midCompGraph, Sum.inl.injEq, reduceCtorEq, or_false, exists_false]
+    · simp [midCompGraph, leafGadAdj]
+    · simp [midCompGraph, leafGadAdj]
+    · constructor
+      · rintro ⟨rfl, rfl, _⟩; exact Or.inl (Or.inr rfl)
+      · rintro ((h | h) | ⟨_, h⟩)
+        · cases h
+        · cases h; exact ⟨rfl, rfl, trivial⟩
+        · cases h
+    · constructor
+      · rintro ⟨rfl, rfl, _⟩; exact Or.inr ⟨ℓ, rfl⟩
+      · rintro ((h | h) | ⟨m, h⟩)
+        · cases h
+        · cases h
+        · cases h; exact ⟨rfl, rfl, trivial⟩
+  rw [heq, Finset.card_union_of_disjoint hdisj, Finset.card_pair (by simp),
+    Finset.card_map, Finset.card_univ, Fintype.card_fin]
+  omega
+
+private lemma midCompGraph_degree_b0 (r : ℕ) (i : Fin 3) (t : Fin (2 * r + 2)) :
+    (midCompGraph r).degree (Sum.inr (i, t, Sum.inr (Sum.inl ()))) = 2 * r + 5 := by
+  rw [← SimpleGraph.card_neighborFinset_eq_degree]
+  let S0 : Finset (MidCompV r) := {Sum.inr (i, t, Sum.inl (Sum.inl ()))}
+  let SL : Finset (MidCompV r) :=
+    (Finset.univ : Finset (Fin (2 * r + 4))).map
+      ⟨fun ℓ ↦ Sum.inr (i, t, Sum.inl (Sum.inr ℓ)), fun _ _ h ↦ by cases h; rfl⟩
+  have hdisj : Disjoint S0 SL := by
+    rw [Finset.disjoint_left]
+    intro w h1 h2
+    rcases Finset.mem_map.mp h2 with ⟨ℓ, _, rfl⟩
+    simp [S0] at h1
+  have heq : (midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inr (Sum.inl ()))) = S0 ∪ SL := by
+    ext w
+    simp only [SimpleGraph.mem_neighborFinset, Finset.mem_union, S0, SL,
+      Finset.mem_singleton, Finset.mem_map, Finset.mem_univ, true_and, Function.Embedding.coeFn_mk]
+    rcases w with j | ⟨j, s, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+    · simp [midCompGraph]
+    · constructor
+      · rintro ⟨rfl, rfl, _⟩; exact Or.inl rfl
+      · rintro (h | ⟨_, h⟩)
+        · cases h; exact ⟨rfl, rfl, trivial⟩
+        · cases h
+    · constructor
+      · rintro ⟨rfl, rfl, _⟩; exact Or.inr ⟨ℓ, rfl⟩
+      · rintro (h | ⟨m, h⟩)
+        · cases h
+        · cases h; exact ⟨rfl, rfl, trivial⟩
+    · simp [midCompGraph, leafGadAdj]
+    · simp [midCompGraph, leafGadAdj]
+  rw [heq, Finset.card_union_of_disjoint hdisj, Finset.card_singleton,
+    Finset.card_map, Finset.card_univ, Fintype.card_fin]
+  omega
+
+/-- Adversarial tie profile on `midCompGraph r` having no `midRank` `(r + 2)`-stable matching:
+* Core `i`: `(i+1)%3` at tier 0, first `r+1` roots at tier 1, `(i+2)%3` at tier 2, remaining `r+1` roots at tier 3.
+* Root `a0`: `b0` at tier 0, all `r+1` `leafA`s at tier 1, `core i` at tier 2.
+* `b0`: `a0` at tier 0, all `2r+4` `leafB`s tied at tier 1. -/
+def midCompProfile (r : ℕ) : TieProfile (midCompGraph r) where
+  tier
+    | Sum.inl i, Sum.inl j =>
+      if j.val = (i.val + 1) % 3 then 0 else 2
+    | Sum.inl _, Sum.inr (_, t, _) =>
+      if t.val < r + 1 then 1 else 3
+    | Sum.inr (_, _, Sum.inl (Sum.inl ())), Sum.inr (_, _, Sum.inr (Sum.inl ())) => 0
+    | Sum.inr (_, _, Sum.inl (Sum.inl ())), Sum.inr (_, _, Sum.inr (Sum.inr _)) => 1
+    | Sum.inr (_, _, Sum.inl (Sum.inl ())), Sum.inl _ => 2
+    | Sum.inr (_, _, Sum.inr (Sum.inl ())), Sum.inr (_, _, Sum.inl (Sum.inl ())) => 0
+    | Sum.inr (_, _, Sum.inr (Sum.inl ())), Sum.inr (_, _, Sum.inl (Sum.inr _)) => 1
+    | _, _ => 0
+
+private lemma midCompProfile_rankMid2_core_succ (r : ℕ) (i j : Fin 3) (hsucc : j.val = (i.val + 1) % 3) :
+    (midCompProfile r).rankMid2 (Sum.inl i) (Sum.inl j) = 2 := by
+  have hij : i ≠ j := by intro h; subst h; omega
+  have hadj : (midCompGraph r).Adj (Sum.inl i) (Sum.inl j) := hij
+  unfold TieProfile.rankMid2 TieProfile.rankComp TieProfile.rankMax
+  simp only [if_pos hadj]
+  have hlt : ((midCompGraph r).neighborFinset (Sum.inl i)).filter
+      (fun w ↦ (midCompProfile r).tier (Sum.inl i) w < (midCompProfile r).tier (Sum.inl i) (Sum.inl j)) = ∅ := by
+    rw [Finset.filter_eq_empty_iff]
+    intro w _; simp [midCompProfile, hsucc]
+  have hle : ((midCompGraph r).neighborFinset (Sum.inl i)).filter
+      (fun w ↦ (midCompProfile r).tier (Sum.inl i) w ≤ (midCompProfile r).tier (Sum.inl i) (Sum.inl j)) = {Sum.inl j} := by
+    ext w
+    simp only [Finset.mem_filter, SimpleGraph.mem_neighborFinset, Finset.mem_singleton]
+    rcases w with c | ⟨i', t, x⟩
+    · simp only [midCompGraph, midCompProfile, hsucc, ↓reduceIte, Sum.inl.injEq]
+      constructor
+      · rintro ⟨_, hc⟩; split_ifs at hc with hcs
+        · exact Fin.ext (hcs.trans hsucc.symm)
+        · omega
+      · rintro rfl; exact ⟨hij, by simp [hsucc]⟩
+    · simp only [midCompProfile, hsucc, ↓reduceIte, reduceCtorEq, iff_false]
+      rintro ⟨_, h⟩; split_ifs at h <;> omega
+  rw [hlt, hle, Finset.card_empty, Finset.card_singleton]
+
+private lemma midCompProfile_rankMid2_core_prev (r : ℕ) (i j : Fin 3) (hprev : j.val = (i.val + 2) % 3) :
+    (midCompProfile r).rankMid2 (Sum.inl i) (Sum.inl j) = 2 * r + 6 := by
+  have hij : i ≠ j := by intro h; subst h; omega
+  have hnsucc : j.val ≠ (i.val + 1) % 3 := by omega
+  have hadj : (midCompGraph r).Adj (Sum.inl i) (Sum.inl j) := hij
+  unfold TieProfile.rankMid2 TieProfile.rankComp TieProfile.rankMax
+  simp only [if_pos hadj]
+  let succFin : Fin 3 := ⟨(i.val + 1) % 3, Nat.mod_lt _ (by omega)⟩
+  let S1 : Finset (MidCompV r) := {Sum.inl succFin}
+  let S2 : Finset (MidCompV r) :=
+    (Finset.univ : Finset (Fin (r + 1))).map
+      ⟨fun u ↦ Sum.inr (i, ⟨u.val, by omega⟩, Sum.inl (Sum.inl ())), fun u₁ u₂ h ↦ by
+        have h1 : (⟨u₁.val, by omega⟩ : Fin (2 * r + 2)) = ⟨u₂.val, by omega⟩ := by
+          injection h with h'; injection h' with _ h''; injection h'' with h''' _
+        exact Fin.ext (congrArg (Fin.val : Fin (2 * r + 2) → ℕ) h1)⟩
+  have hdisj : Disjoint S1 S2 := by
+    rw [Finset.disjoint_left]; intro w h1 h2
+    rcases Finset.mem_map.mp h2 with ⟨_, _, rfl⟩; simp [S1] at h1
+  have hlt : ((midCompGraph r).neighborFinset (Sum.inl i)).filter
+      (fun w ↦ (midCompProfile r).tier (Sum.inl i) w < (midCompProfile r).tier (Sum.inl i) (Sum.inl j)) = S1 ∪ S2 := by
+    ext w
+    simp only [Finset.mem_filter, SimpleGraph.mem_neighborFinset, Finset.mem_union, S1, S2,
+      Finset.mem_singleton, Finset.mem_map, Finset.mem_univ, true_and, Function.Embedding.coeFn_mk]
+    rcases w with c | ⟨i', t, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+    · simp only [midCompGraph, midCompProfile, hnsucc, ↓reduceIte, Sum.inl.injEq, reduceCtorEq, exists_false, or_false]
+      constructor
+      · rintro ⟨_, hc⟩; split_ifs at hc with hcs
+        · exact Fin.ext hcs
+        · omega
+      · rintro rfl; exact ⟨by intro h; have := congrArg Fin.val h; dsimp [succFin] at this; omega, by simp [succFin]⟩
+    · simp only [midCompGraph, midCompProfile, hnsucc, ↓reduceIte, reduceCtorEq, false_or,
+        Sum.inr.injEq, Prod.mk.injEq, and_true]
+      constructor
+      · rintro ⟨rfl, ht⟩; split_ifs at ht with htl
+        · exact ⟨⟨t.val, htl⟩, rfl, Fin.ext rfl⟩
+        · omega
+      · rintro ⟨u, rfl, ht⟩; refine ⟨rfl, ?_⟩
+        have htv : t.val = u.val := congrArg Fin.val ht.symm
+        rw [if_pos (by omega)]; omega
+    · simp [midCompGraph]
+    · simp [midCompGraph]
+    · simp [midCompGraph]
+  have hnot_mem : Sum.inl j ∉ S1 ∪ S2 := by
+    simp only [Finset.mem_union, S1, S2, Finset.mem_singleton, Finset.mem_map, Finset.mem_univ,
+      true_and, Function.Embedding.coeFn_mk, Sum.inl.injEq, reduceCtorEq, exists_false, or_false]
+    intro h; have := congrArg Fin.val h; dsimp [succFin] at this; omega
+  have hle : ((midCompGraph r).neighborFinset (Sum.inl i)).filter
+      (fun w ↦ (midCompProfile r).tier (Sum.inl i) w ≤ (midCompProfile r).tier (Sum.inl i) (Sum.inl j)) =
+      insert (Sum.inl j) (S1 ∪ S2) := by
+    ext w
+    simp only [Finset.mem_filter, SimpleGraph.mem_neighborFinset, Finset.mem_insert, Finset.mem_union,
+      S1, S2, Finset.mem_singleton, Finset.mem_map, Finset.mem_univ, true_and, Function.Embedding.coeFn_mk]
+    rcases w with c | ⟨i', t, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+    · simp only [midCompGraph, midCompProfile, hnsucc, ↓reduceIte, Sum.inl.injEq, reduceCtorEq, exists_false, or_false]
+      constructor
+      · rintro ⟨hci, _⟩
+        by_cases hcs : c.val = (i.val + 1) % 3
+        · exact Or.inr (Fin.ext hcs)
+        · left; exact Fin.ext (by have : c.val ≠ i.val := fun h ↦ hci (Fin.ext h).symm; omega)
+      · rintro (rfl | rfl)
+        · exact ⟨hij, by simp [hnsucc]⟩
+        · exact ⟨by intro h; have := congrArg Fin.val h; dsimp [succFin] at this; omega, by simp [succFin]⟩
+    · simp only [midCompGraph, midCompProfile, hnsucc, ↓reduceIte, reduceCtorEq, false_or,
+        Sum.inr.injEq, Prod.mk.injEq, and_true]
+      constructor
+      · rintro ⟨rfl, ht⟩; split_ifs at ht with htl
+        · exact ⟨⟨t.val, htl⟩, rfl, Fin.ext rfl⟩
+        · omega
+      · rintro ⟨u, rfl, ht⟩; refine ⟨rfl, ?_⟩
+        have htv : t.val = u.val := congrArg Fin.val ht.symm
+        rw [if_pos (by omega)]; omega
+    · simp [midCompGraph]
+    · simp [midCompGraph]
+    · simp [midCompGraph]
+  rw [hlt, hle, Finset.card_insert_of_notMem hnot_mem, Finset.card_union_of_disjoint hdisj,
+    Finset.card_singleton, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+  omega
+
+private lemma midCompProfile_rankMid2_a0_b0 (r : ℕ) (i : Fin 3) (t : Fin (2 * r + 2)) :
+    (midCompProfile r).rankMid2 (Sum.inr (i, t, Sum.inl (Sum.inl ()))) (Sum.inr (i, t, Sum.inr (Sum.inl ()))) = 2 := by
+  have hadj : (midCompGraph r).Adj (Sum.inr (i, t, Sum.inl (Sum.inl ()))) (Sum.inr (i, t, Sum.inr (Sum.inl ()))) :=
+    ⟨rfl, rfl, trivial⟩
+  unfold TieProfile.rankMid2 TieProfile.rankComp TieProfile.rankMax
+  simp only [if_pos hadj]
+  have hlt : ((midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inl (Sum.inl ())))).filter
+      (fun w ↦ (midCompProfile r).tier (Sum.inr (i, t, Sum.inl (Sum.inl ()))) w <
+        (midCompProfile r).tier (Sum.inr (i, t, Sum.inl (Sum.inl ()))) (Sum.inr (i, t, Sum.inr (Sum.inl ())))) = ∅ := by
+    rw [Finset.filter_eq_empty_iff]; intro w _; simp [midCompProfile]
+  have hle : ((midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inl (Sum.inl ())))).filter
+      (fun w ↦ (midCompProfile r).tier (Sum.inr (i, t, Sum.inl (Sum.inl ()))) w ≤
+        (midCompProfile r).tier (Sum.inr (i, t, Sum.inl (Sum.inl ()))) (Sum.inr (i, t, Sum.inr (Sum.inl ())))) =
+      {Sum.inr (i, t, Sum.inr (Sum.inl ()))} := by
+    ext w
+    simp only [Finset.mem_filter, SimpleGraph.mem_neighborFinset, Finset.mem_singleton]
+    rcases w with j | ⟨j, s, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+    · simp [midCompGraph, midCompProfile]
+    · simp [midCompGraph, leafGadAdj]
+    · simp [midCompGraph, leafGadAdj]
+    · simp only [midCompGraph, leafGadAdj, midCompProfile, le_refl, and_true, Sum.inr.injEq, Prod.mk.injEq]
+      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h2.symm⟩, fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h2.symm⟩⟩
+    · simp [midCompGraph, leafGadAdj, midCompProfile]
+  rw [hlt, hle, Finset.card_empty, Finset.card_singleton]
+
+private lemma midCompProfile_rankMid2_a0_core (r : ℕ) (i : Fin 3) (t : Fin (2 * r + 2)) :
+    (midCompProfile r).rankMid2 (Sum.inr (i, t, Sum.inl (Sum.inl ()))) (Sum.inl i) = 2 * r + 6 := by
+  have hadj : (midCompGraph r).Adj (Sum.inr (i, t, Sum.inl (Sum.inl ()))) (Sum.inl i) := rfl
+  unfold TieProfile.rankMid2 TieProfile.rankComp TieProfile.rankMax
+  simp only [if_pos hadj]
+  have hle : ((midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inl (Sum.inl ())))).filter
+      (fun w ↦ (midCompProfile r).tier (Sum.inr (i, t, Sum.inl (Sum.inl ()))) w ≤
+        (midCompProfile r).tier (Sum.inr (i, t, Sum.inl (Sum.inl ()))) (Sum.inl i)) =
+      (midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inl (Sum.inl ()))) := by
+    apply Finset.filter_true_of_mem; intro w _
+    rcases w with j | ⟨j, s, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩ <;> simp [midCompProfile]
+  have hlt : ((midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inl (Sum.inl ())))).filter
+      (fun w ↦ (midCompProfile r).tier (Sum.inr (i, t, Sum.inl (Sum.inl ()))) w <
+        (midCompProfile r).tier (Sum.inr (i, t, Sum.inl (Sum.inl ()))) (Sum.inl i)) =
+      ((midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inl (Sum.inl ())))).erase (Sum.inl i) := by
+    ext w
+    simp only [Finset.mem_filter, Finset.mem_erase, SimpleGraph.mem_neighborFinset]
+    rcases w with j | ⟨j, s, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+    · simp only [midCompGraph, midCompProfile, lt_self_iff_false, and_false, false_iff]
+      rintro ⟨hne, h⟩; exact hne (congrArg Sum.inl h)
+    · simp [midCompGraph, leafGadAdj]
+    · simp [midCompGraph, leafGadAdj]
+    · simp [midCompGraph, leafGadAdj, midCompProfile]
+    · simp [midCompGraph, leafGadAdj, midCompProfile]
+  have hmem : Sum.inl i ∈ (midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inl (Sum.inl ()))) :=
+    (SimpleGraph.mem_neighborFinset _ _ _).mpr hadj
+  rw [hlt, hle, Finset.card_erase_of_mem hmem, SimpleGraph.card_neighborFinset_eq_degree,
+    midCompGraph_degree_a0]
+  omega
+
+private lemma midCompProfile_rankMid2_b0_a0 (r : ℕ) (i : Fin 3) (t : Fin (2 * r + 2)) :
+    (midCompProfile r).rankMid2 (Sum.inr (i, t, Sum.inr (Sum.inl ()))) (Sum.inr (i, t, Sum.inl (Sum.inl ()))) = 2 := by
+  have hadj : (midCompGraph r).Adj (Sum.inr (i, t, Sum.inr (Sum.inl ()))) (Sum.inr (i, t, Sum.inl (Sum.inl ()))) :=
+    ⟨rfl, rfl, trivial⟩
+  unfold TieProfile.rankMid2 TieProfile.rankComp TieProfile.rankMax
+  simp only [if_pos hadj]
+  have hlt : ((midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inr (Sum.inl ())))).filter
+      (fun w ↦ (midCompProfile r).tier (Sum.inr (i, t, Sum.inr (Sum.inl ()))) w <
+        (midCompProfile r).tier (Sum.inr (i, t, Sum.inr (Sum.inl ()))) (Sum.inr (i, t, Sum.inl (Sum.inl ())))) = ∅ := by
+    rw [Finset.filter_eq_empty_iff]; intro w _; simp [midCompProfile]
+  have hle : ((midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inr (Sum.inl ())))).filter
+      (fun w ↦ (midCompProfile r).tier (Sum.inr (i, t, Sum.inr (Sum.inl ()))) w ≤
+        (midCompProfile r).tier (Sum.inr (i, t, Sum.inr (Sum.inl ()))) (Sum.inr (i, t, Sum.inl (Sum.inl ())))) =
+      {Sum.inr (i, t, Sum.inl (Sum.inl ()))} := by
+    ext w
+    simp only [Finset.mem_filter, SimpleGraph.mem_neighborFinset, Finset.mem_singleton]
+    rcases w with j | ⟨j, s, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+    · simp [midCompGraph]
+    · simp only [midCompGraph, leafGadAdj, midCompProfile, le_refl, and_true, Sum.inr.injEq, Prod.mk.injEq]
+      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h2.symm⟩, fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h2.symm⟩⟩
+    · simp [midCompGraph, leafGadAdj, midCompProfile]
+    · simp [midCompGraph, leafGadAdj]
+    · simp [midCompGraph, leafGadAdj]
+  rw [hlt, hle, Finset.card_empty, Finset.card_singleton]
+
+private lemma midCompProfile_rankMid2_b0_leafB (r : ℕ) (i : Fin 3) (t : Fin (2 * r + 2)) (ℓ : Fin (2 * r + 4)) :
+    (midCompProfile r).rankMid2 (Sum.inr (i, t, Sum.inr (Sum.inl ()))) (Sum.inr (i, t, Sum.inl (Sum.inr ℓ))) = 2 * r + 7 := by
+  have hadj : (midCompGraph r).Adj (Sum.inr (i, t, Sum.inr (Sum.inl ()))) (Sum.inr (i, t, Sum.inl (Sum.inr ℓ))) :=
+    ⟨rfl, rfl, trivial⟩
+  unfold TieProfile.rankMid2 TieProfile.rankComp TieProfile.rankMax
+  simp only [if_pos hadj]
+  have hlt : ((midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inr (Sum.inl ())))).filter
+      (fun w ↦ (midCompProfile r).tier (Sum.inr (i, t, Sum.inr (Sum.inl ()))) w <
+        (midCompProfile r).tier (Sum.inr (i, t, Sum.inr (Sum.inl ()))) (Sum.inr (i, t, Sum.inl (Sum.inr ℓ)))) =
+      {Sum.inr (i, t, Sum.inl (Sum.inl ()))} := by
+    ext w
+    simp only [Finset.mem_filter, SimpleGraph.mem_neighborFinset, Finset.mem_singleton]
+    rcases w with j | ⟨j, s, (⟨⟩ | m) | (⟨⟩ | m)⟩
+    · simp [midCompGraph]
+    · simp only [midCompGraph, leafGadAdj, midCompProfile, Nat.zero_lt_one, and_true, Sum.inr.injEq, Prod.mk.injEq]
+      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h2.symm⟩, fun ⟨h1, h2⟩ ↦ ⟨h1.symm, h2.symm⟩⟩
+    · simp [midCompGraph, leafGadAdj, midCompProfile]
+    · simp [midCompGraph, leafGadAdj]
+    · simp [midCompGraph, leafGadAdj]
+  have hle : ((midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inr (Sum.inl ())))).filter
+      (fun w ↦ (midCompProfile r).tier (Sum.inr (i, t, Sum.inr (Sum.inl ()))) w ≤
+        (midCompProfile r).tier (Sum.inr (i, t, Sum.inr (Sum.inl ()))) (Sum.inr (i, t, Sum.inl (Sum.inr ℓ)))) =
+      (midCompGraph r).neighborFinset (Sum.inr (i, t, Sum.inr (Sum.inl ()))) := by
+    apply Finset.filter_true_of_mem; intro w _
+    rcases w with j | ⟨j, s, (⟨⟩ | m) | (⟨⟩ | m)⟩ <;> simp [midCompProfile]
+  rw [hlt, hle, Finset.card_singleton, SimpleGraph.card_neighborFinset_eq_degree, midCompGraph_degree_b0]
+  omega
+
+/-- **Theorem T1.19(b):** For every `r : ℕ`, `midCompProfile r` has no `midRank` `(r + 2)`-stable matching. -/
+theorem not_tieGraphBound_midCompGraph_midRank (r : ℕ) :
+    ¬ TieGraphBound .midRank (midCompGraph r) (r + 2) := by
+  intro hbound
+  obtain ⟨μ, hacc, hstab⟩ := hbound (midCompProfile r)
+  -- Step 1: No core `i` can be matched to any root `(i, t, a0)`.
+  have hcore_not_root : ∀ (i : Fin 3) (t : Fin (2 * r + 2)),
+      μ.val (Sum.inl i) ≠ Sum.inr (i, t, Sum.inl (Sum.inl ())) := by
+    intro i t hmatch
+    have hμa : μ.val (Sum.inr (i, t, Sum.inl (Sum.inl ()))) = Sum.inl i := by
+      rw [← hmatch, μ.2]
+    have hμb_ne : μ.val (Sum.inr (i, t, Sum.inr (Sum.inl ()))) ≠ Sum.inr (i, t, Sum.inl (Sum.inl ())) := by
+      intro h; have h1 := congrArg μ.val h; rw [μ.2, hμa] at h1; cases h1
+    have hb_ge : 2 * r + 7 ≤ (midCompProfile r).rankMid2
+        (Sum.inr (i, t, Sum.inr (Sum.inl ()))) (μ.val (Sum.inr (i, t, Sum.inr (Sum.inl ())))) := by
+      rcases hacc (Sum.inr (i, t, Sum.inr (Sum.inl ()))) with hf | ha
+      · rw [hf, TieProfile.rankMid2_self, midCompGraph_degree_b0]; omega
+      · cases h2 : μ.val (Sum.inr (i, t, Sum.inr (Sum.inl ()))) with
+        | inl _ => rw [h2] at ha; exact False.elim ha
+        | inr q =>
+          rcases q with ⟨j, s, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+          · rw [h2] at ha; rcases ha with ⟨rfl, rfl, _⟩; exact False.elim (hμb_ne h2)
+          · rw [h2] at ha; rcases ha with ⟨rfl, rfl, _⟩
+            rw [midCompProfile_rankMid2_b0_leafB]
+          · rw [h2] at ha; exact False.elim ha.2.2
+          · rw [h2] at ha; exact False.elim ha.2.2
+    have hblk : Roommates.IsKBlockingPair (midCompGraph r) ((midCompProfile r).rank .midRank)
+        (TieProfile.scaleK .midRank (r + 2)) μ
+        (Sum.inr (i, t, Sum.inl (Sum.inl ()))) (Sum.inr (i, t, Sum.inr (Sum.inl ()))) := by
+      refine ⟨⟨rfl, rfl, trivial⟩, ?_, ?_, ?_⟩
+      · rw [hμa]; simp
+      · change (midCompProfile r).rankMid2 _ _ + 2 * (r + 2) ≤ (midCompProfile r).rankMid2 _ _
+        rw [hμa, midCompProfile_rankMid2_a0_b0, midCompProfile_rankMid2_a0_core]; omega
+      · change (midCompProfile r).rankMid2 _ _ + 2 * (r + 2) ≤ (midCompProfile r).rankMid2 _ _
+        rw [midCompProfile_rankMid2_b0_a0]; omega
+    exact hstab _ _ hblk
+  -- Step 2: Every core `i` is matched to a core (or itself), so by oddness of 3 some core `i` is fixed.
+  have hcore_in : ∀ i : Fin 3, ∃ j : Fin 3, μ.val (Sum.inl i) = Sum.inl j := by
+    intro i
+    rcases hacc (Sum.inl i) with hf | ha
+    · exact ⟨i, hf⟩
+    · cases h2 : μ.val (Sum.inl i) with
+      | inl j => exact ⟨j, rfl⟩
+      | inr q =>
+        rcases q with ⟨j, t, (⟨⟩ | ℓ) | (⟨⟩ | ℓ)⟩
+        · rw [h2] at ha; have hij : i = j := ha; subst hij; exact False.elim (hcore_not_root i t h2)
+        · rw [h2] at ha; exact False.elim ha
+        · rw [h2] at ha; exact False.elim ha
+        · rw [h2] at ha; exact False.elim ha
+  have hex_fix : ∃ i : Fin 3, μ.val (Sum.inl i) = Sum.inl i := by
+    obtain ⟨j0, h0⟩ := hcore_in 0
+    obtain ⟨j1, h1⟩ := hcore_in 1
+    obtain ⟨j2, h2⟩ := hcore_in 2
+    by_cases hj00 : j0 = 0
+    · exact ⟨0, hj00 ▸ h0⟩
+    · by_cases hj01 : j0 = 1
+      · rw [hj01] at h0
+        have h10 : μ.val (Sum.inl 1) = Sum.inl 0 := by rw [← h0, μ.2]
+        have hj2 : j2 = 2 := by
+          have hne0 : j2 ≠ 0 := by intro h; rw [h] at h2; have := congrArg μ.val h2; rw [μ.2, h0] at this; cases this
+          have hne1 : j2 ≠ 1 := by intro h; rw [h] at h2; have := congrArg μ.val h2; rw [μ.2, h10] at this; cases this
+          omega
+        exact ⟨2, hj2 ▸ h2⟩
+      · have hj02 : j0 = 2 := by omega
+        rw [hj02] at h0
+        have h20 : μ.val (Sum.inl 2) = Sum.inl 0 := by rw [← h0, μ.2]
+        have hj1 : j1 = 1 := by
+          have hne0 : j1 ≠ 0 := by intro h; rw [h] at h1; have := congrArg μ.val h1; rw [μ.2, h0] at this; cases this
+          have hne2 : j1 ≠ 2 := by intro h; rw [h] at h1; have := congrArg μ.val h1; rw [μ.2, h20] at this; cases this
+          omega
+        exact ⟨1, hj1 ▸ h1⟩
+  obtain ⟨i, hi_fix⟩ := hex_fix
+  let j : Fin 3 := ⟨(i.val + 2) % 3, Nat.mod_lt _ (by omega)⟩
+  have hji_ne : j ≠ i := by intro h; have := congrArg Fin.val h; dsimp [j] at this; omega
+  have hi_succ_j : i.val = (j.val + 1) % 3 := by dsimp [j]; omega
+  have hj_prev_i : j.val = (i.val + 2) % 3 := rfl
+  obtain ⟨k, hjk⟩ := hcore_in j
+  have hk_ne_i : k ≠ i := by
+    intro hki; rw [hki] at hjk
+    have := congrArg μ.val hjk; rw [μ.2, hi_fix] at this; exact hji_ne (Sum.inl.inj this)
+  have hj_ge : 2 * r + 6 ≤ (midCompProfile r).rankMid2 (Sum.inl j) (μ.val (Sum.inl j)) := by
+    rw [hjk]
+    by_cases hkj : k = j
+    · subst hkj; rw [TieProfile.rankMid2_self, midCompGraph_degree_core]; omega
+    · have hk_prev : k.val = (j.val + 2) % 3 := by
+        have h1 : k.val ≠ i.val := fun h ↦ hk_ne_i (Fin.ext h)
+        have h2 : k.val ≠ j.val := fun h ↦ hkj (Fin.ext h)
+        dsimp [j] at h2 ⊢; omega
+      rw [midCompProfile_rankMid2_core_prev r j k hk_prev]
+  have hblk : Roommates.IsKBlockingPair (midCompGraph r) ((midCompProfile r).rank .midRank)
+      (TieProfile.scaleK .midRank (r + 2)) μ (Sum.inl j) (Sum.inl i) := by
+    refine ⟨hji_ne, ?_, ?_, ?_⟩
+    · rw [hjk]; intro h; exact hk_ne_i (Sum.inl.inj h)
+    · change (midCompProfile r).rankMid2 _ _ + 2 * (r + 2) ≤ (midCompProfile r).rankMid2 _ _
+      rw [midCompProfile_rankMid2_core_succ r j i hi_succ_j]; omega
+    · change (midCompProfile r).rankMid2 _ _ + 2 * (r + 2) ≤ (midCompProfile r).rankMid2 _ _
+      rw [hi_fix, TieProfile.rankMid2_self, midCompGraph_degree_core,
+        midCompProfile_rankMid2_core_prev r i j hj_prev_i]; omega
+  exact hstab _ _ hblk
+
+/-- **Theorem T1.19(c) (Unbounded gap `K_ties^midRank - K_ties^comp`):**
+For every `r : ℕ`, `tiesGraphThreshold .comp (midCompGraph r) ≤ 2` while
+`r + 3 ≤ tiesGraphThreshold .midRank (midCompGraph r)`, giving
+`tiesGraphThreshold .comp (midCompGraph r) + (r + 1) ≤ tiesGraphThreshold .midRank (midCompGraph r)`.
+At `r = 1` (`123` vertices), `K_ties^comp ≤ 2` and `K_ties^midRank ≥ 4` (gap `≥ 2`). -/
+theorem tiesGraphThreshold_midCompGraph_comp_le (r : ℕ) :
+    tiesGraphThreshold .comp (midCompGraph r) ≤ 2 :=
+  tiesGraphThreshold_le (by omega) (tieGraphBound_midCompGraph_comp r)
+
+theorem tiesGraphThreshold_midCompGraph_midRank_ge (r : ℕ) :
+    r + 3 ≤ tiesGraphThreshold .midRank (midCompGraph r) := by
+  by_contra hlt
+  have hle : tiesGraphThreshold .midRank (midCompGraph r) ≤ r + 2 := by omega
+  exact not_tieGraphBound_midCompGraph_midRank r
+    ((tiesGraphThreshold_spec .midRank (midCompGraph r)).2.of_le hle)
+
+theorem tiesGraphThreshold_midCompGraph_gap (r : ℕ) :
+    tiesGraphThreshold .comp (midCompGraph r) + (r + 1) ≤
+    tiesGraphThreshold .midRank (midCompGraph r) := by
+  have h1 := tiesGraphThreshold_midCompGraph_comp_le r
+  have h2 := tiesGraphThreshold_midCompGraph_midRank_ge r
+  omega
+
+/-- For every `M : ℕ`, there exists a finite graph `G` with
+`tiesGraphThreshold .comp G + M ≤ tiesGraphThreshold .midRank G`
+(refuting any uniform upper bound on `K_ties^midRank - K_ties^comp`). -/
+theorem forall_exists_tiesGraphThreshold_midRank_comp_gap (M : ℕ) :
+    ∃ (α : Type) (_ : Fintype α) (G : SimpleGraph α) (_ : DecidableRel G.Adj),
+      tiesGraphThreshold .comp G + M ≤ tiesGraphThreshold .midRank G := by
+  refine ⟨MidCompV M, inferInstance, midCompGraph M, inferInstance, ?_⟩
+  have h := tiesGraphThreshold_midCompGraph_gap M
+  omega
+
+end MidGtCompUnbounded
+
+end Roommates.Ties

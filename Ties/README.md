@@ -1,9 +1,9 @@
 # Ties: `k`-stable matchings when preference lists have ties
 
-Added on 2026-12-01. One Lean file, `Ties/Main.lean` (14,616 lines, 142 public theorems). It
-imports Part 2 (`RoommatesGraph`). Versions of the same day: the first had 107 theorems, the
-second 124, the third 142. No statement of an earlier version changed (the fifth audit compared
-the elaborated types of the 124 earlier theorems).
+Added on 2026-12-01. One Lean file, `Ties/Main.lean` (18,416 lines, 158 public theorems). It
+imports Part 2 (`RoommatesGraph`). Versions: the first had 107 theorems, the second 124, the
+third 142 (all on 2026-12-01), the fourth 158 (2026-12-02). No statement of an earlier version
+changed (the fifth and sixth audits compared the elaborated types of the earlier theorems).
 
 ## The question
 
@@ -135,11 +135,17 @@ theorem tiesGraphThreshold_compSepGraph_gap_ge_two {k : ℕ} (hk : 7 ≤ k) :
 So the conventions have no fixed order: `maxRank` is above `comp` on `sunClique r`, and `comp`
 is above `maxRank` and `midRank` on `compSepGraph k`.
 
-Computed by the fourth audit, not Lean and with no certificate: the hypothesis `7 ≤ k` is
-probably not sharp (an exact formula for one gadget gives the bound `k - 1` for `k = 5` and
-`k = 6` also; for `k = 2, 3, 4` a profile on the full graph has no `(k - 1)`-stable matching).
-On each connected graph with at most 8
-vertices, `comp` is at most `midRank`, at most `maxRank`, and at most 1 above strict lists.
+The fourth version has the same bound from `k = 5` (243 vertices):
+
+```lean
+theorem tiesGraphThreshold_compSepGraph_gap_ge_two_of_ge_five {k : ℕ} (hk : 5 ≤ k) :
+    Roommates.graphThreshold (compSepGraph k) + 2 ≤ tiesGraphThreshold .comp (compSepGraph k)
+```
+
+Computed by the audits, not Lean and with no certificate: `5` is the least such `k` on this
+family (for `k = 2, 3, 4` a strict profile on the full graph has no `(k - 1)`-stable
+matching). On each connected graph with at most 8 vertices, `comp` is at most `midRank`, at
+most `maxRank`, and at most 1 above strict lists.
 
 **`midRank` can be above `maxRank` (third version).** `midMaxSepGraph k` is a triangle with
 `2k - 2` copies of a bipartite gadget on each of its 3 vertices (`3 + 3(2k - 2)(4k - 2)`
@@ -188,6 +194,21 @@ theorem exists_high_bipartite_not_tieGraphBound_comp :
       ¬ TieGraphBound .comp G 2
 ```
 
+**`midRank` can be above `comp`; and neither difference is bounded (fourth version).**
+
+```lean
+-- a graph with 7 vertices and 12 edges
+theorem exists_tiesGraphThreshold_midRank_gt_comp :
+    ∃ (α : Type) (_ : Fintype α) (G : SimpleGraph α) (_ : DecidableRel G.Adj),
+      tiesGraphThreshold .comp G < tiesGraphThreshold .midRank G
+theorem forall_exists_tiesGraphThreshold_comp_midRank_gap (M : ℕ) :
+    ∃ (α : Type) (_ : Fintype α) (G : SimpleGraph α) (_ : DecidableRel G.Adj),
+      tiesGraphThreshold .midRank G + M ≤ tiesGraphThreshold .comp G
+theorem forall_exists_tiesGraphThreshold_midRank_comp_gap (M : ℕ) :
+    ∃ (α : Type) (_ : Fintype α) (G : SimpleGraph α) (_ : DecidableRel G.Adj),
+      tiesGraphThreshold .comp G + M ≤ tiesGraphThreshold .midRank G
+```
+
 **The order of the conventions: what Lean has.** Each cell answers "is the threshold of the
 row at most the threshold of the column on each graph?". `strict` and `dense` are equal
 (`tiesGraphThreshold_dense_eq`) and at most each other convention
@@ -195,14 +216,14 @@ row at most the threshold of the column on each graph?". `strict` and `dense` ar
 
 | row \ column | `strict` = `dense` | `comp` | `midRank` | `maxRank` |
 |---|---|---|---|---|
-| `comp` | no, and no bound on the difference | | no (27 vertices) | no (27 vertices) |
-| `midRank` | no, and no bound on the difference | open in Lean | | no (123 vertices) |
+| `comp` | no, and no bound on the difference | | no, and no bound on the difference | no (27 vertices) |
+| `midRank` | no, and no bound on the difference | no, and no bound on the difference | | no (123 vertices) |
 | `maxRank` | no, and no bound on the difference | no, and no bound on the difference | no, and no bound on the difference | |
 
-Each "no" is a Lean counterexample. Open in Lean: `midRank ≤ comp` (a computation of the
-project finds five graphs with 7 vertices where `midRank` needs 3 and `comp` needs 2), and
-bounds on the differences `comp - midRank`, `comp - maxRank`, `midRank - maxRank` and
-`midRank - comp`.
+Each "no" is a Lean counterexample, so no convention other than `dense` is below another one
+on each graph. Open: is the difference `comp - maxRank` bounded, and is `midRank - maxRank`
+bounded? The Lean examples give a difference of at least 1; computations of the audits give
+exactly 1 on these families for small `k`.
 
 From the fifth audit, not Lean:
 - Computed (a formula over all matchings, no certificate): a graph with 49 vertices and a
@@ -250,7 +271,7 @@ lake build Ties
 lake env lean Ties/Audit.lean
 ```
 
-`Ties/Audit.lean` prints the axioms of each of the 142 public theorems. Each one shows only
+`Ties/Audit.lean` prints the axioms of each of the 158 public theorems. Each one shows only
 `propext`, `Classical.choice`, `Quot.sound`. The CI runs the same commands.
 
 ## Limits
@@ -263,12 +284,13 @@ lake env lean Ties/Audit.lean
 - No earlier result found for thresholds of `k`-stability with ties. The search was automatic
   and is not proof that no earlier result exists. If you know earlier work, please open an
   issue.
-- The proofs were written by AI agents (Factory Droid) and audited five times by a separate
-  AI session with its own programs. `Main.lean` is the file of the fifth audit. The fourth
-  and fifth audits had 5 and 4 findings, all in the documents and test programs of the
-  project, none in a Lean statement. For the theorems of the third version the project has
-  no proof in words yet: the Lean file is the only proof.
-- SHA-256 of `Main.lean`: third version (fifth audit)
-  `747579e858eeb557d9a0da77dabe9b60cd0451a8e94641daa637e592e47f8975`; second version (fourth
+- The proofs were written by AI agents (Factory Droid) and audited six times by separate AI
+  sessions with their own programs. `Main.lean` is the file of the sixth audit. The fourth,
+  fifth and sixth audits had 5, 4 and 4 findings, all in the documents and test programs of
+  the project, none in a Lean statement. The project's proofs in words are not in this
+  repository, and the audits found errors in them: the Lean file is the proof.
+- SHA-256 of `Main.lean`: fourth version (sixth audit)
+  `4c769af162be6aaf67fae145013e99aa35db1d46c162fb1e23a662c907950eac`; third version (fifth
+  audit) `747579e858eeb557d9a0da77dabe9b60cd0451a8e94641daa637e592e47f8975`; second version (fourth
   audit) `feab8caf5bfd80ac02541a0e0b40c11f104e6930078158324af72938403468bf`; first version
   (third audit) `5baa012b30cffb7904a5edb09d7968dff930c9ad7eb69b5ac34b043fcee516ef`.
