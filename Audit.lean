@@ -210,6 +210,10 @@ import RoommatesGraph
 #check @Roommates.graphThreshold_le_of_vertexCover_matching
 #check @Roommates.graphThreshold_completeMultipartite_le_of_cover_parts
 #check @Roommates.graphThreshold_completeTripartite_le_of_two_parts
+#check @Roommates.graphThreshold_eq_one_of_highDeg_bipartite
+#check @Roommates.HighDegCapSharp.graphThreshold_capGraph
+#check @Roommates.exists_connected_bipartite_highDeg_graphThreshold_eq
+#check @Roommates.exists_connected_even_bipartite_highDeg_graphThreshold_eq
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -396,3 +400,7 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_le_of_vertexCover_matching
 #print axioms Roommates.graphThreshold_completeMultipartite_le_of_cover_parts
 #print axioms Roommates.graphThreshold_completeTripartite_le_of_two_parts
+#print axioms Roommates.graphThreshold_eq_one_of_highDeg_bipartite
+#print axioms Roommates.HighDegCapSharp.graphThreshold_capGraph
+#print axioms Roommates.exists_connected_bipartite_highDeg_graphThreshold_eq
+#print axioms Roommates.exists_connected_even_bipartite_highDeg_graphThreshold_eq

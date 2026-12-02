@@ -27,6 +27,7 @@ import RoommatesGraph.EvenBipartiteJoin
 import RoommatesGraph.EvenAlphaTwo
 import RoommatesGraph.CoreClique
 import RoommatesGraph.VertexCoverGeneral
+import RoommatesGraph.HighDegCapSharp
 
 /-!
 # End statements: the degree bound is attained for every maximum degree
