@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (36 modules,
-24,275 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (37 modules,
+25,484 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -229,7 +229,21 @@ New in this text (prior-work novelty checked 2026-12-01 20:12 UTC; see `README.m
     (f) complete tripartite graphs `K_{a, b, c}` with `c` completely unrestricted and
     `a + 2b ≤ 2k, 2a + b ≤ 2k` ⇒ `K(K_{a, b, c}) ≤ k` (e.g., `K(K_{2, 2, c}) ≤ 3` and
     `K(K_{2m, 2m, c}) ≤ 3m` for every `c ≥ 1`, beating Theorem 1 by an unbounded gap).
-28. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+28. **Theorem 35 (Exact sharpness of the one-sided degree cap in Theorem 27 for every `k ≥ 1`)
+    [LEAN + HAND].** Settles whether the one-sided cap `d_G(v) ≤ 2k` on one side of a bipartite
+    high-degree induced subgraph `G[{v : d_G(v) ≥ 2k}]` in Theorem 27 (`HighDegBipartite.lean`)
+    is necessary (`HighDegCapSharp.lean`): (a) at `k = 1`, no degree cap is needed at all —
+    whenever `G[{v : d_G(v) ≥ 2}]` is bipartite, `G` itself is bipartite and `K(G) = 1`
+    (`graphThreshold_eq_one_of_highDeg_bipartite`); (b) for every `k ≥ 2`, dropping the
+    one-sided cap fails on explicit connected graphs `capGraph k false` (`5 + 2k(11k - 11)`
+    vertices) and even-order `capGraph k true` (`6 + 2k(11k - 11)` vertices) formed from a
+    5-vertex house core (`C_4` plus triangle `{c_1, c_3, c_4}`) and `11k - 11` copies of the
+    Theorem 29 blocker gadget `H_k`, with `Δ(G) = 3k`, `H = {v : d_G(v) ≥ 2k}` of size `4`
+    inducing `C_4 = K_{2,2}` (degrees `2k, 3k` on each side), and exact threshold `K(G) = k + 1`
+    (`HighDegCapSharp.graphThreshold_capGraph`,
+    `exists_connected_bipartite_highDeg_graphThreshold_eq`,
+    `exists_connected_even_bipartite_highDeg_graphThreshold_eq`).
+29. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -481,7 +495,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (36 modules, 24,275 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (37 modules, 25,484 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -519,6 +533,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 32 | `EvenAlphaTwo` | `even_alpha_le_two_dichotomy`, `exists_pm_of_connected_even_alpha_le_two`, `graphBound_of_even_alpha_le_two_no_maxDeg_claw`, `graphThreshold_le_of_even_alpha_le_two_no_maxDeg_claw`, `graphThreshold_le_of_even_coBipartite_no_maxDeg_claw`, `graphThreshold_le_of_disconnected_alpha_le_two` |
 | Theorem 33 | `CoreClique` | `graphBound_of_core_nonAdj_le_one`, `graphThreshold_le_of_core_nonAdj_le_one`, `graphThreshold_le_of_core_clique`, `graphThreshold_le_of_core_clique_of_three_le`, `graphThreshold_le_of_split_small_indep_deg`, `graphThreshold_le_of_split_clique_le_add_one` |
 | Theorem 34 | `VertexCoverGeneral` | `graphBound_of_vertexCover_internal_deg`, `graphThreshold_le_of_vertexCover_internal_deg`, `graphThreshold_le_of_vertexCover_le`, `graphThreshold_le_of_vertexCover_add_one_maxDeg`, `graphThreshold_le_of_vertexCover_matching`, `graphThreshold_completeMultipartite_le_of_cover_parts`, `graphThreshold_completeTripartite_le_of_two_parts` |
+| Theorem 35 | `HighDegCapSharp` | `graphThreshold_eq_one_of_highDeg_bipartite`, `HighDegCapSharp.graphThreshold_capGraph`, `exists_connected_bipartite_highDeg_graphThreshold_eq`, `exists_connected_even_bipartite_highDeg_graphThreshold_eq` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -2289,6 +2304,102 @@ Lean: `RoommatesGraph/VertexCoverGeneral.lean`
 `Roommates.graphThreshold_le_of_vertexCover_matching`,
 `Roommates.graphThreshold_completeMultipartite_le_of_cover_parts`,
 `Roommates.graphThreshold_completeTripartite_le_of_two_parts`).
+
+---
+
+## 33. Exact sharpness of the one-sided degree cap in Theorem 27 [LEAN + HAND]
+
+Theorem 27 (`HighDegBipartite.lean`) proves that for every `k ≥ 1`, if the high-degree induced
+subgraph `G[H]` on `H = {v : d_G(v) ≥ 2k}` is bipartite (`H = A ⊔ B`) and every vertex of `B`
+satisfies `d_G(v) ≤ 2k` (with no degree cap on `A`), then `K(G) ≤ k`. Here we determine whether
+that one-sided degree cap on `B` can be dropped: the answer is a sharp dichotomy between `k = 1`
+(no cap needed) and every `k ≥ 2` (cap strictly necessary, even with `|H| = 4`, `G[H] ≅ C_4`,
+and `Δ(G) = 3k`).
+
+**Theorem 35 (`HighDegCapSharp.lean`).**
+
+1. *(`k = 1`: no degree cap needed.)* For any finite simple graph `G`, if the induced subgraph
+   `G[{v : d_G(v) ≥ 2}]` is bipartite, then `G` itself is bipartite and hence `K(G) = 1`
+   (`graphThreshold_eq_one_of_highDeg_bipartite`).
+2. *(`k ≥ 2`: one-sided degree cap is strictly necessary, odd and even order.)* For every `k ≥ 2`,
+   there exist connected finite simple graphs — both `capGraph k false` on `5 + 2k(11k − 11)`
+   vertices and even-order `capGraph k true` on `6 + 2k(11k − 11)` vertices — such that:
+   - `Δ(G) = 3k` (and `d_G(v) ≤ 3k` for every `v`);
+   - the high-degree set `H = {v : d_G(v) ≥ 2k}` has size `4` and induces the bipartite graph
+     `C_4 = K_{2,2}` (with one vertex of degree `3k` and one of degree `2k` on each side of
+     `C_4`, and every vertex outside `H` of degree `≤ 2k − 1`); and
+   - `K(G) = k + 1` (`HighDegCapSharp.graphThreshold_capGraph`,
+     `exists_connected_bipartite_highDeg_graphThreshold_eq`,
+     `exists_connected_even_bipartite_highDeg_graphThreshold_eq`).
+
+*Proof.*
+**(1)** Let `col : V → Bool` properly `2`-color `G[H]` where `H = {v : d_G(v) ≥ 2}`. Fix a linear
+ordering `e : V ≃ Fin |V|`. Define `col' : V → Bool` by setting `col'(v) = col(v)` for `v ∈ H`;
+for `v ∉ H`, `d_G(v) ≤ 1`, so if `v` has a unique neighbor `w`, set `col'(v) = !col(w)` when
+`w ∈ H` and `col'(v) = decide (e(v) < e(w))` when `w ∉ H` (otherwise `false`). Every edge
+`{u, v}` of `G` receives opposite colors under `col'`: if `u, v ∈ H`, by hypothesis; if one lies
+in `H` and the other outside `H`, the degree-`1` endpoint has that `H`-vertex as its unique
+neighbor; if both lie outside `H`, `{u, v}` is an isolated `K_2` and `e(u) < e(v)` is asymmetric.
+Thus `G` is bipartite and `Bipartite.lean` gives `K(G) = 1`.
+
+**(2)** Fix `k ≥ 2`. Start from the `5`-vertex house graph on `{c_0, c_1, c_2, c_3, c_4}` with
+edges `C_4 = {c_0 c_2, c_0 c_3, c_1 c_2, c_1 c_3}` plus the triangle `{c_1 c_3, c_1 c_4, c_3 c_4}`.
+To each core vertex `c_i`, attach `numGad(k, i)` disjoint copies of the `2k`-vertex blocker
+gadget `H_k` (`HighDegSharp.GadgetV k`, Section 27) via their roots, with
+`numGad(k, 0) = numGad(k, 2) = 2k − 2`, `numGad(k, 1) = numGad(k, 3) = 3k − 3`, and
+`numGad(k, 4) = k − 1` (a total of `11k − 11` gadgets, giving `5 + 2k(11k − 11)` vertices). For
+the even-order version (`withLeaf = true`), attach one pendant leaf to the `yLast` vertex of
+gadget copy `(0, 0)`, giving `6 + 2k(11k − 11)` vertices.
+
+Check degrees: `d(c_0) = d(c_2) = 2 + (2k − 2) = 2k`, `d(c_1) = d(c_3) = 3 + (3k − 3) = 3k`,
+`d(c_4) = 2 + (k − 1) = k + 1 ≤ 2k − 1` (since `k ≥ 2`), every gadget vertex has degree at most
+`2k − 1` (even after adding the pendant leaf to `yLast`, whose degree rises from `2k − 2` to
+`2k − 1`), and the leaf has degree `1`. Thus `capGraph k withLeaf` is connected, `Δ(G) = 3k`, and
+`H = {v : d(v) ≥ 2k} = {c_0, c_1, c_2, c_3}` has size `4` and induces `C_4` with proper
+`2`-coloring `{c_0, c_1} ⊔ {c_2, c_3}`.
+
+*Upper bound `K(G) ≤ k + 1`.* Only `c_1` and `c_3` have degree `≥ 2(k + 1)` (`d(c_0) = d(c_2) =
+2k < 2k + 2`), so Theorem 8 (`TwoHighDeg.lean`) immediately yields `K(G) ≤ k + 1`.
+
+*Lower bound `K(G) ≥ k + 1`.* Equip every copy of `H_k` with the blocker preference profile of
+Section 27 (putting the attached core vertex last, at rank `2k − 1`, in the root's list, and the
+optional pendant leaf last, at rank `2k − 1`, in `yLast`'s list). By the same counting argument as
+in Section 27 (`gadget_root_ne_core`), in any `k`-stable matching `μ`, no gadget root can be
+matched to its core vertex `c_i`: otherwise the `k − 1` vertices `x_a` must all be matched to
+distinct `y`-vertices, forcing at least one `y_b` to be single or matched to a worse `y`-vertex
+or `x`-vertex, so `(y_b, yLast)` `k`-blocks `μ` (even if `yLast` is matched to the leaf at rank
+`2k − 1`). Therefore `μ` maps the `5`-vertex house `{c_0, …, c_4}` into itself.
+
+On each core vertex `c_i`, interleave its `numGad(k, i)` gadget roots into its preference list so
+that its house neighbors receive exact ranks:
+- `c_0`: `c_2` at rank `1`, `c_3` at rank `k + 1`, single at `2k + 1`;
+- `c_1`: `c_3` at rank `1`, `c_4` at rank `k + 1`, `c_2` at rank `2k + 1`, single at `3k + 1`;
+- `c_2`: `c_1` at rank `1`, `c_0` at rank `k + 1`, single at `2k + 1`;
+- `c_3`: `c_0` at rank `1`, `c_4` at rank `k + 1`, `c_1` at rank `2k + 1`, single at `3k + 1`;
+- `c_4`: `c_1` at rank `1`, `c_3` at rank `2`, single at `k + 2`.
+
+Inspect the three possible values of `μ(c_4) ∈ {c_4, c_1, c_3}`:
+- *`μ(c_4) = c_4` (rank `k + 2`):* if `μ(c_1) ∈ {c_1, c_2}` (rank `≥ 2k + 1`), then `(c_1, c_4)`
+  `k`-blocks (`k + 1 + k ≤ 2k + 1` and `1 + k ≤ k + 2`); otherwise `μ(c_1) = c_3`, so
+  `μ(c_3) = c_1` (rank `2k + 1`) and `(c_3, c_4)` `k`-blocks (`k + 1 + k ≤ 2k + 1` and
+  `2 + k ≤ k + 2`).
+- *`μ(c_4) = c_1` (so `μ(c_1) = c_4`, rank `k + 1`):* if `μ(c_0) = c_0`, then `μ(c_2) = c_2` and
+  `(c_0, c_2)` `k`-blocks; if `μ(c_0) = c_2`, then `μ(c_3) = c_3` (rank `3k + 1`) and
+  `(c_1, c_3)` `k`-blocks (`1 + k ≤ k + 1` and `2k + 1 + k ≤ 3k + 1`); if `μ(c_0) = c_3`
+  (rank `k + 1`), then `μ(c_2) = c_2` (rank `2k + 1`) and `(c_0, c_2)` `k`-blocks
+  (`1 + k ≤ k + 1` and `k + 1 + k ≤ 2k + 1`).
+- *`μ(c_4) = c_3` (so `μ(c_3) = c_4`, rank `k + 1`):* if `μ(c_2) ∈ {c_2, c_1}`, then
+  `μ(c_0) = c_0` (rank `2k + 1`) and `(c_0, c_3)` `k`-blocks (`k + 1 + k ≤ 2k + 1` and
+  `1 + k ≤ k + 1`); if `μ(c_2) = c_0` (rank `k + 1`), then `μ(c_1) = c_1` (rank `3k + 1`) and
+  `(c_1, c_2)` `k`-blocks (`2k + 1 + k ≤ 3k + 1` and `1 + k ≤ k + 1`).
+
+Every matching of the house has a `k`-blocking edge, so `K(G) ≥ k + 1`, hence `K(G) = k + 1`. ∎
+
+Lean: `RoommatesGraph/HighDegCapSharp.lean`
+(`Roommates.graphThreshold_eq_one_of_highDeg_bipartite`,
+`Roommates.HighDegCapSharp.graphThreshold_capGraph`,
+`Roommates.exists_connected_bipartite_highDeg_graphThreshold_eq`,
+`Roommates.exists_connected_even_bipartite_highDeg_graphThreshold_eq`).
 
 
 
