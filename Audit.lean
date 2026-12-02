@@ -214,6 +214,12 @@ import RoommatesGraph
 #check @Roommates.HighDegCapSharp.graphThreshold_capGraph
 #check @Roommates.exists_connected_bipartite_highDeg_graphThreshold_eq
 #check @Roommates.exists_connected_even_bipartite_highDeg_graphThreshold_eq
+#check @Roommates.graphThreshold_completeTripartite_ge_of_apex
+#check @Roommates.graphThreshold_completeTripartite_one_balanced_eq
+#check @Roommates.graphThreshold_completeTripartite_two_odd_balanced_eq
+#check @Roommates.graphThreshold_completeSplit_ge
+#check @Roommates.graphThreshold_completeSplit_ge_of_clique
+#check @Roommates.exists_vertexCover_graphThreshold_ge
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -404,3 +410,9 @@ import RoommatesGraph
 #print axioms Roommates.HighDegCapSharp.graphThreshold_capGraph
 #print axioms Roommates.exists_connected_bipartite_highDeg_graphThreshold_eq
 #print axioms Roommates.exists_connected_even_bipartite_highDeg_graphThreshold_eq
+#print axioms Roommates.graphThreshold_completeTripartite_ge_of_apex
+#print axioms Roommates.graphThreshold_completeTripartite_one_balanced_eq
+#print axioms Roommates.graphThreshold_completeTripartite_two_odd_balanced_eq
+#print axioms Roommates.graphThreshold_completeSplit_ge
+#print axioms Roommates.graphThreshold_completeSplit_ge_of_clique
+#print axioms Roommates.exists_vertexCover_graphThreshold_ge

@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-01): hand proofs audited; Lean library `RoommatesGraph/` complete (37 modules,
-25,484 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-02): hand proofs audited; Lean library `RoommatesGraph/` complete (38 modules,
+26,593 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-01 23:57 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-02 02:48 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -243,7 +243,24 @@ New in this text (prior-work novelty checked 2026-12-01 23:57 UTC; see `README.m
     (`HighDegCapSharp.graphThreshold_capGraph`,
     `exists_connected_bipartite_highDeg_graphThreshold_eq`,
     `exists_connected_even_bipartite_highDeg_graphThreshold_eq`).
-29. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+29. **Theorem 36 (Exact apex complete tripartite thresholds `K(K_{1,b,b}) = ⌊(b + 3) / 2⌋`,
+    `K(K_{2,2k-1,2k-1}) = k + 1`, and `3 / 4` complete-split / vertex-cover lower bound)
+    [LEAN + HAND].** Determines the exact threshold of `K_{1, b, b}` for every `b ≥ 1` and
+    `K_{2, 2k - 1, 2k - 1}` for every `k ≥ 1`, and establishes an explicit `3 / 4` lower bound on
+    the vertex-cover threshold function `V(τ) := max { K(G) : τ(G) ≤ τ }` (`ApexTripartite.lean`):
+    (a) for all `k ≥ 1`, `a ≥ 1`, `b ≥ 2k − 1`, `c ≥ 2k − 1`, `K(K_{a, b, c}) ≥ k + 1`
+    (`graphThreshold_completeTripartite_ge_of_apex`); (b) matching against Theorem 27
+    (`HighDegBipartite.lean`) yields the exact formula `K(K_{1, b, b}) = ⌊(b + 3) / 2⌋` for every
+    `b ≥ 1` (`graphThreshold_completeTripartite_one_balanced_eq`) and
+    `K(K_{2, 2k - 1, 2k - 1}) = k + 1` for every `k ≥ 1`
+    (`graphThreshold_completeTripartite_two_odd_balanced_eq`); (c) an explicit Lemma O
+    (`Obstruction.lean`) construction on the complete split graph `S_{r + 3, r}` with
+    `r = ⌊(4k + 1) / 3⌋` proves `K(S_{r + 3, r}) ≥ k + 1` (`graphThreshold_completeSplit_ge`),
+    giving `K(S_{t, m}) ≥ ⌊(3t − 4) / 4⌋` for all `t ≥ 4, m ≥ t − 3`
+    (`graphThreshold_completeSplit_ge_of_clique`) and hence `V(τ) ≥ ⌊(3τ − 4) / 4⌋` for all
+    `τ ≥ 4` (with no maximum-degree cap, complementing Theorem 34's `V(τ) ≤ τ`,
+    `exists_vertexCover_graphThreshold_ge`).
+30. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -495,7 +512,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (37 modules, 25,484 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (38 modules, 26,593 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -534,6 +551,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 33 | `CoreClique` | `graphBound_of_core_nonAdj_le_one`, `graphThreshold_le_of_core_nonAdj_le_one`, `graphThreshold_le_of_core_clique`, `graphThreshold_le_of_core_clique_of_three_le`, `graphThreshold_le_of_split_small_indep_deg`, `graphThreshold_le_of_split_clique_le_add_one` |
 | Theorem 34 | `VertexCoverGeneral` | `graphBound_of_vertexCover_internal_deg`, `graphThreshold_le_of_vertexCover_internal_deg`, `graphThreshold_le_of_vertexCover_le`, `graphThreshold_le_of_vertexCover_add_one_maxDeg`, `graphThreshold_le_of_vertexCover_matching`, `graphThreshold_completeMultipartite_le_of_cover_parts`, `graphThreshold_completeTripartite_le_of_two_parts` |
 | Theorem 35 | `HighDegCapSharp` | `graphThreshold_eq_one_of_highDeg_bipartite`, `HighDegCapSharp.graphThreshold_capGraph`, `exists_connected_bipartite_highDeg_graphThreshold_eq`, `exists_connected_even_bipartite_highDeg_graphThreshold_eq` |
+| Theorem 36 | `ApexTripartite` | `graphThreshold_completeTripartite_ge_of_apex`, `graphThreshold_completeTripartite_one_balanced_eq`, `graphThreshold_completeTripartite_two_odd_balanced_eq`, `graphThreshold_completeSplit_ge`, `graphThreshold_completeSplit_ge_of_clique`, `exists_vertexCover_graphThreshold_ge` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -2403,6 +2421,158 @@ Lean: `RoommatesGraph/HighDegCapSharp.lean`
 `Roommates.HighDegCapSharp.graphThreshold_capGraph`,
 `Roommates.exists_connected_bipartite_highDeg_graphThreshold_eq`,
 `Roommates.exists_connected_even_bipartite_highDeg_graphThreshold_eq`).
+
+---
+
+## 34. Exact apex tripartite thresholds and `3 / 4` vertex-cover lower bound (Theorem 36) [LEAN + HAND]
+
+Theorem 27 (`HighDegBipartite.lean`) yields sharp upper bounds for asymmetric complete tripartite
+graphs (`K(K_{a, b, c}) ≤ k` whenever `a + c ≤ 2k` and `a + b < 2k`), while Theorem 8
+(`TwoHighDeg.lean`) yields `K(K_{1, b, b}) ≤ ⌊(b + 3) / 2⌋` and `K(K_{2, 2k − 1, 2k − 1}) ≤ k + 1`
+because the vertices of degree `≥ 2k + 2` lie only in the small part of size `≤ 2`. Meanwhile,
+Theorem 34 (`VertexCoverGeneral.lean`) proves `K(G) ≤ τ(G)` with no maximum-degree cap on `G`,
+bracketing the vertex-cover threshold function `V(τ) := max { K(G) : τ(G) ≤ τ }` above by `τ`
+(while `K_{τ + 1}` alone only gives `V(τ) ≥ ⌊τ / 2⌋`). Here we prove exact matching lower bounds
+for `K_{1, b, b}` and `K_{2, 2k − 1, 2k − 1}`, and raise the vertex-cover lower bound to slope
+`3 / 4` via complete split graphs.
+
+**Theorem 36 (`ApexTripartite.lean`).**
+
+1. *(Apex complete tripartite lower bound.)* For every `k ≥ 1` and all `a ≥ 1`, `b ≥ 2k − 1`,
+   `c ≥ 2k − 1`, `K(K_{a, b, c}) ≥ k + 1` (`graphThreshold_completeTripartite_ge_of_apex`).
+2. *(Exact threshold of `K_{1, b, b}` for every `b ≥ 1`.)* For every `b ≥ 1`,
+   `K(K_{1, b, b}) = ⌊(b + 3) / 2⌋` (`graphThreshold_completeTripartite_one_balanced_eq`).
+3. *(Exact threshold of `K_{2, 2k − 1, 2k − 1}` for every `k ≥ 1`.)* For every `k ≥ 1`,
+   `K(K_{2, 2k − 1, 2k − 1}) = k + 1` (`graphThreshold_completeTripartite_two_odd_balanced_eq`).
+4. *(Complete split lower bound by threshold `k`.)* Define the complete split graph
+   `completeSplit t m` (`S_{t, m} = K_t ∨ I_m` on `Fin t ⊕ Fin m`, where `Fin t` is a clique,
+   `Fin m` is an independent set, and every edge between `Fin t` and `Fin m` is present). For
+   every `k ≥ 1`, letting `r = ⌊(4k + 1) / 3⌋`, `K(S_{r + 3, r}) ≥ k + 1`
+   (`graphThreshold_completeSplit_ge`).
+5. *(Complete split lower bound by clique size `t`.)* For every `t ≥ 4` and `m ≥ t − 3`,
+   `K(S_{t, m}) ≥ ⌊(3t − 4) / 4⌋` (`graphThreshold_completeSplit_ge_of_clique`).
+6. *(`3 / 4` lower bound on `V(τ)`.)* For every `t ≥ 4`, there exists a finite simple graph `G`
+   admitting a vertex cover `S` of exact size `t` (with no maximum-degree cap on `G`) such that
+   `K(G) ≥ ⌊(3t − 4) / 4⌋` (`exists_vertexCover_graphThreshold_ge`). Combined with Theorem 34
+   (`K(G) ≤ τ(G)`), `⌊(3τ − 4) / 4⌋ ≤ V(τ) ≤ τ` for every `τ ≥ 4`.
+
+*Proof.*
+**(1)** For `k = 1`, `K_{a, b, c}` with `a, b, c ≥ 1` contains a triangle `K_3`, so `K ≥ 2` by
+`two_le_graphThreshold_of_triangle`. For `k ≥ 2`, by subgraph monotonicity it suffices to prove
+`K(K_{1, 2k − 1, 2k − 1}) ≥ k + 1`.
+
+Label the `4k − 1` vertices of `K_{1, 2k − 1, 2k − 1}` (`ApexV k`) by: part `0` = `{a*}` (degree
+`4k − 2`), part `1` = `{b*} ∪ {x_i : i ∈ Fin(2k − 2)}` (each of degree `2k`), and part `2` =
+`{c*} ∪ {y_j : j ∈ Fin(2k − 2)}` (each of degree `2k`). Let `P = {x_i, y_j}` be the `4k − 4` pads
+with mate involution `mate(x_i) = y_i`, `mate(y_i) = x_i`, and let
+`d(i, j) = (j − i) mod (2k − 2)` be cyclic distance on `Fin(2k − 2)` (note `d(i, j) + d(j, i) =
+2k − 2` for `i ≠ j`). Define the strict profile `apexProfile hk` (`apexRank k`) as follows:
+- `a*` (degree `4k − 2`, single at `4k − 1`): `b*` at rank `1`; `y_j` at `2 + j` (`j < k − 1`)
+  and `3 + j` (`j ≥ k − 1`), occupying `{2, …, 2k} \ {k + 1}`; `c*` at `k + 1`; and `x_i` at
+  `2k + 1 + i` (`2k + 1, …, 4k − 2`).
+- `b*` (degree `2k`, single at `2k + 1`): `c*` at rank `1`; `y_j` at `2 + j` (`j < k − 1`) and
+  `3 + j` (`j ≥ k − 1`); `a*` at `k + 1`.
+- `c*` (degree `2k`, single at `2k + 1`): `a*` at rank `1`; `x_i` at `2 + i` (`i < k − 1`) and
+  `3 + i` (`i ≥ k − 1`); `b*` at `k + 1`.
+- `x_i` (degree `2k`, single at `2k + 1`): mate `y_i` at rank `1`; `a*` at rank `2`; `y_j`
+  (`j ≠ i`) at `2 + d(i, j)` (`3, …, 2k − 1`); `c*` at `2k`.
+- `y_j` (degree `2k`, single at `2k + 1`): `x_i` at `1 + d(j, i)` (mate `x_j` at `1`, others at
+  `2, …, 2k − 2`); `a*` at `2k − 1`; `b*` at `2k`.
+
+Observe two immediate properties of `apexRank k`:
+- *(Non-mate rank sum)* For every adjacent pair `(u, v) ∈ P × P` with `v ≠ mate(u)`,
+  `rank_u(v) + rank_v(u) = (2 + d(i, j)) + (1 + d(j, i)) = 2k + 1`, so `u` and `v` cannot both
+  rank each other `≤ k`.
+- *(Happy-partner restriction)* For every `u ∈ P` and neighbor `v` with `rank_u(v) ≤ k`, either
+  `v ∈ P`, or `u = x_i` and `v = a*` (since `rank_{x_i}(c*) = 2k > k`, `rank_{y_j}(a*) = 2k − 1 > k`,
+  and `rank_{y_j}(b*) = 2k > k`).
+
+Suppose for contradiction that `μ` is a `k`-stable matching for `apexProfile hk`. Partition `P`
+into `H = {v ∈ P : rank_v(μ(v)) ≤ k}` and `L = P \ H`, and further partition `H` into three
+disjoint sets: `H_mate = {v ∈ H : μ(v) ∈ H}`, `H_pad = {v ∈ H : μ(v) ∈ L}`, and
+`H_party = {v ∈ H : μ(v) = a*}` (complete by the happy-partner restriction).
+- Every `v ∈ H_mate` satisfies `μ(v) = mate(v)` (by the non-mate rank-sum property), and `μ` is a
+  fixed-point-free involution on `H_mate`, so `|H_mate|` is even; similarly `|P| = 4k − 4` is even.
+- Every `v ∈ L` has `mate(v) ∈ H` (else `(v, mate(v))` would `k`-block `μ`, as both mates rank
+  each other `1`). Moreover `mate(v) ∉ H_mate` (else `μ(mate(v)) = v ∈ H`, contradicting `v ∈ L`).
+  Thus `mate` injects `L` into `H_pad ∪ H_party`, giving `|L| ≤ |H_pad| + |H_party|`.
+- On the other hand, `μ` injects `H_pad` into `L` with image `L_used := μ(H_pad) ⊆ L`, giving
+  `|H_pad| = |L_used| ≤ |L|`. Also `H_party ⊆ {μ(a*)}`, so `|H_party| ≤ 1`.
+
+Now split on `|H_party| ∈ {0, 1}`:
+- *Case 1 (`|H_party| = 0`):* Then `|L| = |H_pad| = |L_used|`, so `L_used = L` and `μ` maps `P`
+  into `P`, hence maps `{a*, b*, c*}` into itself. On `{a*, b*, c*}`, `a*, b*, c*` cyclically rank
+  `(b*, c*, a*)` at `(1, k + 1, ≥ 2k + 1)` (gap `≥ k` at every step), so every matching of
+  `{a*, b*, c*}` is `k`-blocked: `(a*, b*)` if `μ(a*) = a*, μ(b*) = b*` or `μ(a*) = c*, μ(b*) = b*`;
+  `(c*, a*)` if `μ(a*) = a*, μ(b*) = c*`; and `(b*, c*)` if `μ(a*) = b*, μ(c*) = c*`.
+- *Case 2 (`|H_party| = 1`):* Then `μ(a*) = x_{i_0}` for some `i_0`, so
+  `rank_{a*}(μ(a*)) = 2k + 1 + i_0 ≥ 2k + 1`. Because `|P| = |H_mate| + |H_pad| + 1 + |L|` and
+  both `|P|` and `|H_mate|` are even, `|H_pad|` and `|L|` have opposite parity; since
+  `|H_pad| ≤ |L| ≤ |H_pad| + 1`, we obtain `|L| = |H_pad| + 1`, so `|L \ L_used| = 1`.
+  - If `μ(c*) ∉ P`, then `μ(c*) ∈ {b*, c*}` (it cannot be `a*`), so `rank_{c*}(μ(c*)) ≥ k + 1`
+    and `(a*, c*)` `k`-blocks `μ` (`rank_{a*}(c*) + k = 2k + 1 ≤ rank_{a*}(μ(a*))` and
+    `rank_{c*}(a*) + k = k + 1 ≤ rank_{c*}(μ(c*))`). Thus `μ(c*) ∈ P`; since every pad ranks `c*`
+    at `2k > k` (or is non-adjacent), `μ(c*) ∈ L`, and since `c* ∉ P`, `μ(c*) ∈ L \ L_used`.
+  - Consequently `μ(b*)` cannot be `a*` (matched to `x_{i_0}`), cannot be `c*` (matched into `P`),
+    cannot be any `x_i` (same part `1`), and cannot be any `y_j` (else `y_j ∈ L \ L_used`, forcing
+    `y_j = μ(c*)` as `|L \ L_used| = 1`, contradicting `b* ≠ c*`). Thus `μ(b*) = b*` (rank
+    `2k + 1`), and `(a*, b*)` `k`-blocks `μ` (`1 + k ≤ 2k + 1` and `k + 1 + k ≤ 2k + 1`),
+    contradiction.
+
+**(2)–(3)** For `K_{1, b, b}` (`b ≥ 1`), set `k = ⌊(b + 1) / 2⌋ ≥ 1`, so `2k − 1 ≤ b ≤ 2k` and
+`k + 1 = ⌊(b + 3) / 2⌋`. The lower bound `k + 1 ≤ K(K_{1, b, b})` is (1); the upper bound
+`K(K_{1, b, b}) ≤ k + 1` holds by Theorem 8 (`TwoHighDeg.lean`) with the singleton high-degree
+set `S = {(0, 0)}` (the unique apex vertex in part `0`), since every vertex in parts `1` and `2`
+has degree `1 + b ≤ 2k + 1 = 2(k + 1) − 1`. Similarly, for `K_{2, 2k − 1, 2k − 1}` (`k ≥ 1`), (1)
+gives `k + 1 ≤ K`, while Theorem 8 with the `2`-vertex set `S = part 0` gives `K ≤ k + 1` because
+every vertex in parts `1` and `2` has degree `2 + (2k − 1) = 2k + 1 = 2(k + 1) − 1`.
+
+**(4)–(6)** Fix `k ≥ 1` and set `r = ⌊(4k + 1) / 3⌋`, `h = ⌊(r − 1) / 2⌋`, `g = r − k`. Elementary
+division arithmetic gives `k ≤ r` and `2k − 1 ≤ r + h`, equivalently `1 + g + h ≥ k`. Build the
+complete split graph `splitObsGraph k ≅ S_{r + 3, r}` on vertex set `SplitObsV k` consisting of:
+`3` party vertices `party t` (`t ∈ Fin 3`) and `r` clique pads `s_i` (`i ∈ Fin r`) forming the
+clique `K_{r + 3}` (degree `2r + 2`), plus `r` independent-set pads `w_i` (`i ∈ Fin r`, degree
+`r + 3`). Using cyclic distance `d(i, j) = (j − i) mod r` on `Fin r`, define strict preferences
+`splitObsProfile hk` (`splitObsRank k`):
+- `party t` (degree `2r + 2`, single at `2r + 3`): `party(t + 1)` at rank `1`; `party(t + 2)` at
+  `k + 1`; `s_i` at `2 + i` (`i < k − 1`) and `3 + i` (`i ≥ k − 1`), occupying
+  `{2, …, r + 2} \ {k + 1}`; `w_i` at `r + 3 + i` (`r + 3, …, 2r + 2`).
+- `s_i` (degree `2r + 2`, single at `2r + 3`): mate `w_i` at rank `1`; `w_j` (`1 ≤ d(i, j) ≤ g`)
+  at `1 + d(i, j)` (`2, …, 1 + g`); `s_j` (`1 ≤ d(i, j) ≤ h`) at `1 + g + d(i, j)`
+  (`2 + g, …, 1 + g + h`); `w_j` (`g < d(i, j) ≤ r − 1`) at `1 + h + d(i, j)`
+  (`2 + g + h, …, r + h`); `s_j` (`h < d(i, j) ≤ r − 1`) at `r + d(i, j)`
+  (`r + h + 1, …, 2r − 1`); and `party t` at `2r + t` (`2r, 2r + 1, 2r + 2`).
+- `w_i` (degree `r + 3`, single at `r + 4`): `s_j` at `1 + d(i, j)` (mate `s_i` at `1`, others at
+  `2, …, r`); `party t` at `r + 1 + t` (`r + 1, r + 2, r + 3`).
+
+Verify all hypotheses of Lemma O (`Obstruction.not_isKStable_of_party`) with party `party 0, 1, 2`,
+pads `{s_i, w_i}`, and involution `mate(s_i) = w_i`, `mate(w_i) = s_i`:
+- *(B1) & (B2):* `1 + k ≤ k + 1` and `(k + 1) + k = 2k + 1 ≤ 2r + 3` (since `r ≥ k`).
+- *(M) & (S):* `rank_{s_i}(w_i) = rank_{w_i}(s_i) = 1`, and single ranks `2r + 3 > k`, `r + 4 > k`.
+- *(L):* All party vertices appear at ranks `≥ 2r > k` on `s_i` and `≥ r + 1 > k` on `w_i`. For
+  non-mate pad pairs:
+  - if `rank_{s_i}(s_j) ≤ k` (`i ≠ j`), then `d(i, j) ≤ h` (since `r + d > k`), so
+    `d(j, i) = r − d(i, j) > h`, hence `rank_{s_j}(s_i) = r + d(j, i) > r ≥ k`;
+  - if `rank_{s_i}(w_j) ≤ k` (`i ≠ j`), then `d(i, j) ≤ g = r − k` (since `1 + h + d ≥ 2 + g + h > k`),
+    so `d(j, i) = r − d(i, j) ≥ k`, hence `rank_{w_j}(s_i) = 1 + d(j, i) ≥ k + 1 > k`;
+  - if `rank_{w_i}(s_j) ≤ k` (`i ≠ j`), then `d(i, j) ≤ k − 1`, so
+    `d(j, i) = r − d(i, j) ≥ r − k + 1 = g + 1 > g`, hence
+    `rank_{s_j}(w_i) = 1 + h + d(j, i) ≥ 2 + g + h > k`.
+
+Hence `splitObsProfile hk` admits no `k`-stable matching (`splitObs_no_stable`), giving
+`K(S_{r + 3, r}) ≥ k + 1` (part 4). For part (5), given `t ≥ 4` and `m ≥ t − 3`, set
+`k = ⌊(3(t − 3) + 1) / 4⌋ ≥ 1`; then `r = ⌊(4k + 1) / 3⌋ ≤ t − 3 ≤ m` and `k + 1 = ⌊(3t − 4) / 4⌋`,
+so `S_{r + 3, r}` embeds into `S_{t, m}` and subgraph monotonicity yields
+`K(S_{t, m}) ≥ ⌊(3t − 4) / 4⌋`. Finally, `S_{t, t − 3}` has vertex cover `Fin t` of exact size `t`,
+proving (6). ∎
+
+Lean: `RoommatesGraph/ApexTripartite.lean`
+(`Roommates.graphThreshold_completeTripartite_ge_of_apex`,
+`Roommates.graphThreshold_completeTripartite_one_balanced_eq`,
+`Roommates.graphThreshold_completeTripartite_two_odd_balanced_eq`,
+`Roommates.graphThreshold_completeSplit_ge`,
+`Roommates.graphThreshold_completeSplit_ge_of_clique`,
+`Roommates.exists_vertexCover_graphThreshold_ge`).
 
 
 
