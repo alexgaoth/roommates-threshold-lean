@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-01 20:12 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-01 23:57 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -2365,10 +2365,13 @@ Check degrees: `d(c_0) = d(c_2) = 2 + (2k − 2) = 2k`, `d(c_1) = d(c_3) = 3 + (
 Section 27 (putting the attached core vertex last, at rank `2k − 1`, in the root's list, and the
 optional pendant leaf last, at rank `2k − 1`, in `yLast`'s list). By the same counting argument as
 in Section 27 (`gadget_root_ne_core`), in any `k`-stable matching `μ`, no gadget root can be
-matched to its core vertex `c_i`: otherwise the `k − 1` vertices `x_a` must all be matched to
-distinct `y`-vertices, forcing at least one `y_b` to be single or matched to a worse `y`-vertex
-or `x`-vertex, so `(y_b, yLast)` `k`-blocks `μ` (even if `yLast` is matched to the leaf at rank
-`2k − 1`). Therefore `μ` maps the `5`-vertex house `{c_0, …, c_4}` into itself.
+matched to its core vertex `c_i`: otherwise `root` would `k`-prefer every `x_a` to `c_i`
+(`(a + 1) + k ≤ 2k − 1`), forcing all `k − 1` vertices `x_a` to match at rank `≤ k` (neither
+single, nor `yLast`, nor `root`), hence into the `k − 1` vertices `{y_0, …, y_{k-2}}`. By
+pigeonhole on `Fin (k − 1)`, every `y_b` matches some `x_a` (rank `≥ k + 1`), so `y_0`
+`k`-prefers `yLast` (rank `1`) to `μ(y_0)`, while `yLast` cannot match any `x_a` or `y_b` and is
+therefore single or matched to the pendant leaf (rank `≥ 2k − 1 ≥ 1 + k`), whence `(y_0, yLast)`
+`k`-blocks `μ`. Therefore `μ` maps the `5`-vertex house `{c_0, …, c_4}` into itself.
 
 On each core vertex `c_i`, interleave its `numGad(k, i)` gadget roots into its preference list so
 that its house neighbors receive exact ranks:
