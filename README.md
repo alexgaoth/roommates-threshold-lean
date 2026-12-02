@@ -437,7 +437,10 @@ the `8`-regular `12`-vertex settlement. If you know earlier work, please open an
 
 For each fixed `k ≥ 2`, to decide if a strict profile has a `k`-stable matching is NP-complete:
 with complete lists, with incomplete lists, and with incomplete lists of maximum degree at most
-`3k + 2`. Lean has the reductions from 3-SAT (library `Complexity/`, 12 audited statements).
+`2k` (added on 2026-12-02; with maximum degree at most `2k - 1` a `k`-stable matching always
+exists, by Part 2). For complete lists the reduction also holds when `k` grows with `N`:
+`k = ⌊cN⌋` for each rational `c < 1/2`, while `k = (N - 1) / 2` is always sufficient. Lean has
+the reductions from 3-SAT (library `Complexity/`, 25 audited statements).
 Three standard facts are not formalized: 3-SAT is NP-complete, the reduction runs in polynomial
 time, and the problem is in NP. For `k = 1` the problem is the stable roommates problem, which
 is polynomial (Irving 1985). No earlier result found; no person of the field has read it. The
