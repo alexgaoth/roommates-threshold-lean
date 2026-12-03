@@ -109,3 +109,23 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakThresholds.weakEmptyConvergenceThreshold_top
 #print axioms Roommates.Convergence.WeakThresholds.weakConvergenceThreshold_top
 #print axioms Roommates.Convergence.WeakThresholds.graphThreshold_lt_weakEmptyConvergenceThreshold_top
+
+-- `Convergence/SingleInstance.lean`
+#print axioms Roommates.Convergence.SingleInstance.isActiveEdge_symm
+#print axioms Roommates.Convergence.SingleInstance.isActiveEdge_of_vecKBlockingPair
+#print axioms Roommates.Convergence.SingleInstance.activeJumpRel_irrefl
+#print axioms Roommates.Convergence.SingleInstance.exists_simple_active_ring_of_cycle
+#print axioms Roommates.Convergence.SingleInstance.not_vecStrongConvergesFromEmpty_of_not_activeJumpAcyclic
+#print axioms Roommates.Convergence.SingleInstance.wellFounded_of_no_directed_cycle
+#print axioms Roommates.Convergence.SingleInstance.wf_activeJumpRel
+#print axioms Roommates.Convergence.SingleInstance.dynW_eq
+#print axioms Roommates.Convergence.SingleInstance.dynW_pos
+#print axioms Roommates.Convergence.SingleInstance.dynW_ge_step
+#print axioms Roommates.Convergence.SingleInstance.vecStrongConvergesIn_of_activeJumpAcyclic_bound
+#print axioms Roommates.Convergence.SingleInstance.vecStrongConverges_of_activeJumpAcyclic
+#print axioms Roommates.Convergence.SingleInstance.vecStrongConverges_iff_activeJumpAcyclic
+#print axioms Roommates.Convergence.SingleInstance.vecStrongConvergesFromEmpty_iff_activeJumpAcyclic
+#print axioms Roommates.Convergence.SingleInstance.vecStrongConverges_iff_vecStrongConvergesFromEmpty
+#print axioms Roommates.Convergence.SingleInstance.strongConverges_iff_activeJumpAcyclic
+#print axioms Roommates.Convergence.SingleInstance.strongConverges_iff_strongConvergesFromEmpty
+#print axioms Roommates.Convergence.SingleInstance.checkStrongConverges_iff_vecStrongConverges

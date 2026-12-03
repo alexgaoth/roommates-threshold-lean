@@ -18,6 +18,23 @@ We define the weak convergence graph bounds and thresholds (`WeakConvBound`, `We
    `weakEmptyConvergenceThreshold (⊤ : SimpleGraph (Fin N)) = (N + 1) / 2` and
    `weakConvergenceThreshold (⊤ : SimpleGraph (Fin N)) = (N + 1) / 2`
    (matching `strongConvergenceThreshold (⊤ : SimpleGraph (Fin N)) = (N + 1) / 2`).
+
+## Remarks on definition and prior work
+- **Threshold definition (`Nat.find`) and non-monotonicity**: `weakConvergenceThreshold` and
+  `weakEmptyConvergenceThreshold` are defined via `Nat.find` as the *least* `k ≥ 1` for which
+  `WeakConvBound G k` (resp. `WeakEmptyConvBound G k`) holds. Because weak `k`-convergence is
+  not monotone in `k` (Theorem 4 in `Convergence/NonMonotone.lean`), "for each `k` above the
+  threshold" does not follow for a general graph `G`. On `K_N` and on cycles `C_n`, it does hold
+  above the threshold because `StrongConvBound` holds from that value on (and on even cycles,
+  `WeakConvBound` holds at `k = 1` by `BipartiteWeak` and `StrongConvBound` holds for all `k ≥ 2`).
+- **Prior work separation**: `weakConvergenceThreshold_top` for `N ≥ 5` and the cycle threshold
+  values are short corollaries of Fanelli & Moscardelli (ECAI 2025, Theorems 1 and 2), Roth &
+  Vande Vate (1990), and the classical odd-cycle 1-instability example (and `N ≤ 6` follows from
+  `RoommatesGraph/CompleteLower.lean` and FM25). What has no earlier result found is
+  `weakEmptyConvergenceThreshold_top` (`weakEmptyConvergenceThreshold K_N = (N + 1) / 2`) and the
+  strict separation `graphThreshold K_N < weakEmptyConvergenceThreshold K_N` for every `N ≥ 7`
+  (contrasting with `k = 1`, where Diamantoudi, Miyagawa & Xue, *Games Econ. Behav.* 2004, show
+  that existence of a 1-stable matching always gives a path to stability, so no such gap exists).
 -/
 
 namespace Roommates.Convergence.WeakThresholds

@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03. Six Lean files (5,258 lines, 94 public theorems). They import Part 2
-(`RoommatesGraph.Defs`; the last file also imports `RoommatesGraph.CompleteLower`).
+Added on 2026-12-03. Seven Lean files (6,218 lines, 112 public theorems). They import Part 2
+(`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`).
 
 | File | Content |
 |---|---|
@@ -11,6 +11,7 @@ Added on 2026-12-03. Six Lean files (5,258 lines, 94 public theorems). They impo
 | `BipartiteWeak.lean` | Theorem 3: a path to a `k`-stable matching on a bipartite graph |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
+| `SingleInstance.lean` | Theorem 5: which single instances converge (second pull request, same day) |
 
 ## The question
 
@@ -148,6 +149,37 @@ theorem exists_nonmonotone_weakConvergesFromEmpty :
 The two profiles are explicit. The proofs use kernel `decide` on the matchings of `K_6` and
 `K_8` (no `native_decide`).
 
+**Theorem 5 (`SingleInstance.lean`).** One instance: a graph, a strict profile `p`, and one
+threshold `k v ≥ 1` for each agent. An edge `{u, v}` is *active* when each end ranks the other
+at least its threshold above the single state (`rank u v + k u ≤ deg u + 1`, and the same for
+`v`). There is a *jump* from an active edge `{x, y₁}` to an active edge `{x, y₂}` when `x`
+gains at least `k x` positions by the change (`rank x y₂ + k x ≤ rank x y₁`). The instance
+converges exactly when the jump relation has no directed cycle. The same condition decides
+convergence from the empty matching, so the two notions agree for each instance.
+
+```lean
+theorem vecStrongConverges_iff_activeJumpAcyclic {G : SimpleGraph α} [DecidableRel G.Adj]
+    (p : GraphProfile G) {k : α → ℕ} (hk : ∀ v, 1 ≤ k v) :
+    VecStrongConverges G p.rank k ↔ ActiveJumpAcyclic G p.rank k
+
+theorem vecStrongConverges_iff_vecStrongConvergesFromEmpty {G : SimpleGraph α} [DecidableRel G.Adj]
+    (p : GraphProfile G) {k : α → ℕ} (hk : ∀ v, 1 ≤ k v) :
+    VecStrongConverges G p.rank k ↔ VecStrongConvergesFromEmpty G p.rank k
+
+theorem checkStrongConverges_iff_vecStrongConverges {G : SimpleGraph α} [DecidableRel G.Adj]
+    (p : GraphProfile G) {k : α → ℕ} (hk : ∀ v, 1 ≤ k v) :
+    checkStrongConverges G p.rank k = true ↔ VecStrongConverges G p.rank k
+```
+
+Three cautions. (1) This statement is stronger than Theorem 1: the second audit showed that
+Theorem 1 follows from it in a few lines. `StrongChar.lean` keeps its own proof. (2)
+`checkStrongConverges` is a Boolean function with a Lean proof that it is correct. As written
+it is a recursion with no memory and is not efficient (the audit counted `2^(n-1) + n(n-1)/2`
+calls on a star with `n` vertices). That a cycle test on the jump relation takes polynomial
+time is a remark; it is not a Lean statement. (3) The hypothesis `1 ≤ k v` is necessary, and
+the statement is for strict profiles of the graph (the single state has rank `deg + 1`); the
+audit has small examples where the equivalence fails without these.
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -198,6 +230,12 @@ statement:
 - Theorem 3: `k = 1` is Roth and Vande Vate, *Random paths to stability in two-sided
   matching*, Econometrica 58 (1990). For `k ≥ 2`: no earlier result found.
 - Theorem 4: no earlier result found.
+- Theorem 5: for `k = 1` the jump relation is the digraph `P(G)` of Abraham, Levavi, Manlove
+  and O'Malley (Internet Mathematics 5 (2008)). That acyclic preferences give convergence of
+  blocking-pair dynamics is known (Lebedev, Mathieu, Viennot, Gai, Reynier and de
+  Montgolfier, arXiv:cs/0612108; Ackermann, Goldberg, Mirrokni, Röglin and Vöcking, SIAM J.
+  Comput. 40 (2011)); the converse for `k = 1` is a short corollary. For `k ≥ 2` and for one
+  threshold for each agent: no earlier result found.
 - Thresholds: `weakConvergenceThreshold_top` for `N ≥ 5` and the values on cycles are short
   corollaries of the paper's Theorems 1 and 2, of Roth and Vande Vate, and of the odd-cycle
   instance with no stable matching. For `weakEmptyConvergenceThreshold_top` and the strict
@@ -210,11 +248,7 @@ statement is new.
 
 ## Not in this version
 
-- A characterization for one instance (a graph, one profile and thresholds): strong
-  convergence holds exactly when a relation on the edges has no directed cycle. The Lean
-  proof exists and passed the second audit; the file is held back for its comment text. For
-  `k = 1` the "if" direction is known (acyclic preferences: Lebedev, Mathieu, Viennot, Gai,
-  Reynier and de Montgolfier, arXiv:cs/0612108; Abraham, Levavi, Manlove and O'Malley 2008).
+- A decision function for Theorem 5 with a proved polynomial step count.
 - The largest number of moves on each tree; a bound on the number of moves when the
   high-degree vertices span a forest and `k ≥ 2`; the graphs on which each profile converges
   weakly. These are open here.
@@ -227,7 +261,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 94 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 112 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -241,6 +275,9 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   graph-and-threshold pairs, 0 counterexamples, and changed statements that fail). These
   tests are not part of the proofs.
 - `ForestLength.lean` differs from the audited file in two lines of its module comment (the
-  sentence on the paper's bounds). The other five files are the audited files.
+  sentence on the paper's bounds). `SingleInstance.lean` and `WeakThresholds.lean` differ from
+  the audited files in comment text only: the second audit asked for these changes, and a
+  program that removes the comments found the code identical. The other four files are the
+  audited files.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

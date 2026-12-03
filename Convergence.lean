@@ -4,3 +4,4 @@ import Convergence.ForestLength
 import Convergence.BipartiteWeak
 import Convergence.NonMonotone
 import Convergence.WeakThresholds
+import Convergence.SingleInstance
