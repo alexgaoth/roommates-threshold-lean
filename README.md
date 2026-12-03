@@ -466,7 +466,7 @@ with complete lists, with incomplete lists, and with incomplete lists of maximum
 `2k` (added on 2026-12-02; with maximum degree at most `2k - 1` a `k`-stable matching always
 exists, by Part 2). For complete lists the reduction also holds when `k` grows with `N`:
 `k = ⌊cN⌋` for each rational `c < 1/2`, while `k = (N - 1) / 2` is always sufficient. Lean has
-the reductions from 3-SAT (library `Complexity/`, 42 audited statements). At maximum degree `2k`
+the reductions from 3-SAT (library `Complexity/`, 47 audited statements). At maximum degree `2k`
 the reduction also holds on triangle-free graphs with a proper 3-colouring, while each
 bipartite graph has a `k`-stable matching (added on 2026-12-03).
 Three standard facts are not formalized: 3-SAT is NP-complete, the reduction runs in polynomial

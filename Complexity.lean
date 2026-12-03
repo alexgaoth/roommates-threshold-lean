@@ -5,3 +5,4 @@ import Complexity.Inapprox
 import Complexity.DegreeRestrictions
 import Complexity.DegreeGap
 import Complexity.CompleteWindow
+import Complexity.DegreeBoundaryGap

@@ -108,3 +108,16 @@ Run: `lake env lean Complexity/Audit.lean`. -/
 #print axioms Roommates.Complexity.CompleteWindow.exists_isKStable_of_mutualTopK_cover
 #print axioms Roommates.Complexity.CompleteWindow.exists_isKStable_of_bottomAvoid
 #print axioms Roommates.Complexity.CompleteWindow.padBank_card_ge_two_mul
+
+-- The gap on the instance of `DegreeBoundary.lean` (`Complexity/DegreeBoundaryGap.lean`).
+#check @Roommates.Complexity.DegreeBoundaryGap.sat_imp_exists_is2Stable_deg2k
+#check @Roommates.Complexity.DegreeBoundaryGap.deg2k_boundary_always_k_add_one
+#check @Roommates.Complexity.DegreeBoundaryGap.deg2k_boundary_inapprox_gap
+#check @Roommates.Complexity.DegreeBoundaryGap.deg2k_boundary_unsat_exact_ceiling
+#check @Roommates.Complexity.DegreeBoundaryGap.exists_isKStable_deg2k_range_iff
+
+#print axioms Roommates.Complexity.DegreeBoundaryGap.sat_imp_exists_is2Stable_deg2k
+#print axioms Roommates.Complexity.DegreeBoundaryGap.deg2k_boundary_always_k_add_one
+#print axioms Roommates.Complexity.DegreeBoundaryGap.deg2k_boundary_inapprox_gap
+#print axioms Roommates.Complexity.DegreeBoundaryGap.deg2k_boundary_unsat_exact_ceiling
+#print axioms Roommates.Complexity.DegreeBoundaryGap.exists_isKStable_deg2k_range_iff

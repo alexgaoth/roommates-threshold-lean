@@ -21,9 +21,9 @@ Consequently (`deg2k_inapprox_gap`, `deg2k_unsat_exact_ceiling`, `exists_isKStab
 distinguishing `K(I) ≤ 2` from `K(I) = k + 1 = (Δ + 2)/2` on triangle-free, 3-colorable graphs of
 maximum degree `Δ = 2k` reduces from 3-SAT — giving a zero-`ε` `(Δ + 2)/4` inapproximability gap
 matching the trivial algorithm "test `K(I) = 1` via Gusfield & Irving (1989, §4.5); if NO output
-`⌈(Δ + 1)/2⌉ = (Δ + 2)/2`". (Without the triangle-free and 3-colorable restrictions, an audit
-computed the same `(2` vs `k + 1)` gap on the instance of the public `Complexity/DegreeBoundary.lean`
-for `k = 2, …, 6`; this version has no Lean statement for it.)
+`⌈(Δ + 1)/2⌉ = (Δ + 2)/2`". (Without the triangle-free and 3-colorable restrictions, the same
+`(2` vs `k + 1)` gap holds on the instance of the public `Complexity/DegreeBoundary.lean`; see
+`Complexity/DegreeBoundaryGap.lean`.)
 
 External facts not formalized in Lean (needed to conclude NP-completeness / NP-hardness):
 (i) 3-SAT is NP-complete (external theorem);

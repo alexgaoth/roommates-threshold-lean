@@ -4,8 +4,8 @@ Added on 2026-12-01 (`NPComplete.lean`, `NPCompleteBounded.lean`); a second set 
 2026-12-02 (`DegreeBoundary.lean`, `Inapprox.lean`). The first set uses only the definitions of
 `RoommatesGraph/Defs.lean` and `RoommatesEven/Upstream.lean`. The second set imports Parts 1
 and 2 (`RoommatesGraph.Main`, `RoommatesGraph.HighDegSharp`, `RoommatesEven.Main`). A third set
-was added on 2026-12-03 (`DegreeRestrictions.lean`, `DegreeGap.lean`, `CompleteWindow.lean`); it
-imports Part 2 and the second set.
+was added on 2026-12-03 (`DegreeRestrictions.lean`, `DegreeGap.lean`, `CompleteWindow.lean`,
+`DegreeBoundaryGap.lean`); it imports Part 2 and the second set.
 
 ## The problem
 
@@ -133,7 +133,7 @@ sufficient `k` of an instance cannot be approximated within a factor `(1/4 - ε)
 
 ## Third set: graph classes at the degree boundary, and a window below `(N - 1) / 2`
 
-Added on 2026-12-03. 17 statements in the audit file.
+Added on 2026-12-03. 22 statements in the audit file.
 
 **Triangle-free and 3-colourable graphs (`DegreeRestrictions.lean`).** The reduction at maximum
 degree `2k` holds on graphs that have no triangle and a proper colouring with 3 colours.
@@ -188,8 +188,27 @@ theorem deg2k_unsat_exact_ceiling (φ : Formula) {k : ℕ} (hk : 2 ≤ k)
 
 With the three facts and P ≠ NP: on these graphs no polynomial-time algorithm separates the
 instances where `k = 2` is sufficient from those where the least sufficient `k` is
-`k + 1 = (Δ + 2) / 2`. An audit computed the same gap on the instance of `DegreeBoundary.lean`
-(no graph restriction) for `k = 2, …, 6`; this version has no Lean statement for it.
+`k + 1 = (Δ + 2) / 2`.
+
+**The same gap with no graph restriction (`DegreeBoundaryGap.lean`).** The instance of
+`DegreeBoundary.lean` (second set) has the same gap: this file adds the 2-stable matching for a
+satisfiable formula; the other half was in the second set.
+
+```lean
+namespace Roommates.Complexity.DegreeBoundaryGap
+
+theorem exists_isKStable_deg2k_range_iff (φ : Formula) {k r : ℕ}
+    (hk : 2 ≤ k) (hr2 : 2 ≤ r) (hrk : r ≤ k) :
+    (∃ μ : Matching (VDeg2k φ k),
+      IsKStable (deg2kGraph φ k) (deg2kProfile φ hk).rank r μ) ↔ φ.Satisfiable
+
+theorem deg2k_boundary_unsat_exact_ceiling (φ : Formula) {k : ℕ} (hk : 2 ≤ k)
+    (hunsat : ¬ φ.Satisfiable) :
+    (¬ ∃ μ : Matching (VDeg2k φ k),
+        IsKStable (deg2kGraph φ k) (deg2kProfile φ hk).rank k μ) ∧
+    (∃ μ : Matching (VDeg2k φ k),
+        IsKStable (deg2kGraph φ k) (deg2kProfile φ hk).rank (k + 1) μ)
+```
 
 **A window below `(N - 1) / 2` for complete lists (`CompleteWindow.lean`): a corollary.** This
 part is a short arithmetic corollary of `inapprox_gap` and `always_yes_at_half` of the second
@@ -245,7 +264,7 @@ lake build Complexity
 lake env lean Complexity/Audit.lean
 ```
 
-`Complexity/Audit.lean` prints the axioms of 42 statements. Each one shows only `propext`,
+`Complexity/Audit.lean` prints the axioms of 47 statements. Each one shows only `propext`,
 `Classical.choice`, `Quot.sound`. The CI runs the same commands.
 
 ## Earlier work
@@ -289,8 +308,13 @@ corollary of the second set, as said above.
   `DegreeRestrictions.lean` the only change is that 8 helper declarations are no longer
   `private`). `DegreeRestrictions.lean` and `CompleteWindow.lean` are the files of the fifth
   audit. `DegreeGap.lean` differs from its audited file in two sentences of the module
-  comment, which that audit asked to change (a reference to a file that is not public, and
-  the name of a private helper).
+  comment, which that audit asked to change (a reference to a file that was not public then,
+  and the name of a private helper); the code is the same.
+- `DegreeBoundaryGap.lean` had the sixth audit (3 notes, none in a Lean statement) and is the
+  audited file. About 40 % of its code lines prove again nine helper declarations that
+  `DegreeBoundary.lean` keeps `private` (the matching of the earlier proof). Its comments say
+  "degree `2k`": the theorem of the second set is "maximum degree at most `2k`", with
+  equality for each formula that has a clause.
   In both cases the Lean code is the same as in the audited file.
 - The audit of the second set rebuilt both reductions from the Lean definitions and tested
   them on small formulas with a SAT solver. It also checked that, on unsatisfiable formulas,
