@@ -3,7 +3,9 @@
 Added on 2026-12-01 (`NPComplete.lean`, `NPCompleteBounded.lean`); a second set was added on
 2026-12-02 (`DegreeBoundary.lean`, `Inapprox.lean`). The first set uses only the definitions of
 `RoommatesGraph/Defs.lean` and `RoommatesEven/Upstream.lean`. The second set imports Parts 1
-and 2 (`RoommatesGraph.Main`, `RoommatesGraph.HighDegSharp`, `RoommatesEven.Main`).
+and 2 (`RoommatesGraph.Main`, `RoommatesGraph.HighDegSharp`, `RoommatesEven.Main`). A third set
+was added on 2026-12-03 (`DegreeRestrictions.lean`, `DegreeGap.lean`, `CompleteWindow.lean`); it
+imports Part 2 and the second set.
 
 ## The problem
 
@@ -129,6 +131,97 @@ P ≠ NP: no polynomial-time algorithm separates the instances where `k = 2` is 
 the instances where no `k ≤ cN` is sufficient, for each fixed rational `c < 1/2`. So the least
 sufficient `k` of an instance cannot be approximated within a factor `(1/4 - ε)N`.
 
+## Third set: graph classes at the degree boundary, and a window below `(N - 1) / 2`
+
+Added on 2026-12-03. 17 statements in the audit file.
+
+**Triangle-free and 3-colourable graphs (`DegreeRestrictions.lean`).** The reduction at maximum
+degree `2k` holds on graphs that have no triangle and a proper colouring with 3 colours.
+
+```lean
+namespace Roommates.Complexity.DegreeRestrictions
+
+theorem exists_isKStable_triFree_iff {k : ℕ} (hk : 2 ≤ k) (φ : Formula) :
+    (∃ μ : Matching (VTriFree φ k),
+      IsKStable (triFreeGraph φ k) (triFreeProfile φ hk).rank k μ) ↔ φ.Satisfiable
+
+theorem triFreeGraph_degree_le (φ : Formula) {k : ℕ} (hk : 2 ≤ k) (v : VTriFree φ k) :
+    (triFreeGraph φ k).degree v ≤ 2 * k
+
+theorem triFreeGraph_triangle_free (φ : Formula) (k : ℕ) :
+    ∀ a b c : VTriFree φ k,
+      ¬ ((triFreeGraph φ k).Adj a b ∧ (triFreeGraph φ k).Adj b c ∧ (triFreeGraph φ k).Adj c a)
+
+-- `triFreeColor : VTriFree φ k → Fin 3`
+theorem triFreeGraph_three_colorable (φ : Formula) (k : ℕ) :
+    ∀ u v : VTriFree φ k, (triFreeGraph φ k).Adj u v → triFreeColor u ≠ triFreeColor v
+
+theorem card_VTriFree_le (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    Fintype.card (VTriFree φ k) ≤ 35 * φ.clauses.length * (1 + (2 * k - 2) * (6 * k - 6))
+```
+
+With 2 colours the answer is always yes, by Part 2: `exists_isKStable_of_bipartite` (each
+bipartite graph, each `k ≥ 1`) and `exists_isKStable_of_maxDeg_bipartite` (maximum degree at
+most `2k`, and the vertices of degree `2k` span a bipartite graph). So at maximum degree `2k`:
+with 2 colours a `k`-stable matching always exists; with 3 colours and no triangle the
+decision problem is NP-complete, given the three facts of the next section.
+
+**The gap on these graphs (`DegreeGap.lean`).** On the same instances a satisfiable formula
+gives a 2-stable matching, and an unsatisfiable formula gives an instance with no `k`-stable
+matching and with a `(k + 1)`-stable matching.
+
+```lean
+namespace Roommates.Complexity.DegreeGap
+
+theorem exists_isKStable_deg2kGap_iff (φ : Formula) {k r : ℕ}
+    (hk : 2 ≤ k) (hr2 : 2 ≤ r) (hrk : r ≤ k) :
+    (∃ μ : Matching (VTriFree φ k),
+      IsKStable (triFreeGraph φ k) (triFreeProfile φ hk).rank r μ) ↔ φ.Satisfiable
+
+theorem deg2k_unsat_exact_ceiling (φ : Formula) {k : ℕ} (hk : 2 ≤ k)
+    (hunsat : ¬ φ.Satisfiable) :
+    (¬ ∃ μ : Matching (VTriFree φ k),
+        IsKStable (triFreeGraph φ k) (triFreeProfile φ hk).rank k μ) ∧
+    (∃ μ : Matching (VTriFree φ k),
+        IsKStable (triFreeGraph φ k) (triFreeProfile φ hk).rank (k + 1) μ)
+```
+
+With the three facts and P ≠ NP: on these graphs no polynomial-time algorithm separates the
+instances where `k = 2` is sufficient from those where the least sufficient `k` is
+`k + 1 = (Δ + 2) / 2`. An audit computed the same gap on the instance of `DegreeBoundary.lean`
+(no graph restriction) for `k = 2, …, 6`; this version has no Lean statement for it.
+
+**A window below `(N - 1) / 2` for complete lists (`CompleteWindow.lean`): a corollary.** This
+part is a short arithmetic corollary of `inapprox_gap` and `always_yes_at_half` of the second
+set. It has no new gadget.
+
+```lean
+namespace Roommates.Complexity.CompleteWindow
+
+theorem exists_isKStable_sublinear_window_iff (φ : Formula) {d : ℕ} (hd : 2 ≤ d) :
+    let φ' := padOddFormula φ
+    let T := windowT φ
+    let g := windowG φ d
+    let N := 2 * g + 27 * φ'.clauses.length
+    let hg := windowG_ge_two φ hd
+    (T ^ d ≤ N ∧ N < (T + 1) ^ d ∧ N ≤ (14 * (φ.clauses.length + 1)) ^ d + 1) ∧
+    ((∃ μ : Matching (Fin N),
+      IsKStable ⊤ (inapproxProfile φ' hg).partnerRank ((N - 1) / 2 - T) μ) ↔
+      φ.Satisfiable)
+```
+
+In words: for each fixed `d ≥ 2`, the reduction reaches `k = (N - 1) / 2 - T` with
+`T^d ≤ N < (T + 1)^d`, a distance of about `N^(1/d)` below the value `(N - 1) / 2` at which
+the answer is always yes. Its limits: it reaches only the sizes `N` in `{T^d, T^d + 1}` with
+`T = (27m' - 1) / 2` (for `d = 2`: 169, 1601, 4489, …), not each `N`; and the case of a fixed
+distance (`k = (N - 1) / 2 - t` for a constant `t ≥ 1`) is open.
+
+The file also has two sufficient conditions for complete lists
+(`exists_isKStable_of_mutualTopK_cover`, `exists_isKStable_of_bottomAvoid`; both are close to
+lemmas of other authors and of Part 1, with credits in the module comment) and
+`padBank_card_ge_two_mul`, which is a limit of one proof method and not a statement on the
+complexity of the problem.
+
 ## What is not proved in Lean
 
 The Lean theorems are the two directions of each reduction. To conclude "NP-complete" you also
@@ -137,7 +230,8 @@ need three standard facts, which are not formalized here:
 1. 3-SAT is NP-complete (Cook, Levin, Karp).
 2. The map from `φ` to the instance can be computed in polynomial time. The preference lists are
    explicit (`basePref`, `prefComp`, `prefBdd`; in the second set `deg2kProfile` and
-   `inapproxProfile`) and the sizes are linear in the formula for fixed `k`, and for fixed
+   `inapproxProfile`; in the third set `triFreeProfile`, with the sizes `card_VTriFree_le` and
+   `N ≤ (14(m + 1))^d + 1`) and the sizes are linear in the formula for fixed `k`, and for fixed
    `a, b` (`card_V_eq`, `card_VBdd_eq`, `card_VDeg2k_le`, `N = 2g + 27m`), but no machine model
    is formalized. `completeProfileOfFormula` moves the
    explicit profile `profileComp` to `Fin n` with a bijection that Lean marks `noncomputable`.
@@ -151,7 +245,7 @@ lake build Complexity
 lake env lean Complexity/Audit.lean
 ```
 
-`Complexity/Audit.lean` prints the axioms of 25 statements. Each one shows only `propext`,
+`Complexity/Audit.lean` prints the axioms of 42 statements. Each one shows only `propext`,
 `Classical.choice`, `Quot.sound`. The CI runs the same commands.
 
 ## Earlier work
@@ -171,6 +265,12 @@ example the least number of blocking pairs: Abraham, Biró and Manlove, 2005); t
 sufficient `k` is a different measure. The audit also tested that the second set does not
 follow from the first set by a simple padding argument.
 
+For the third set: no earlier result found for the reduction on triangle-free 3-colourable
+graphs of maximum degree `2k` and for the gap on these graphs (151 automatic queries of the
+fourth audit on 2026-12-02; it also tested that the statement does not follow from
+`DegreeBoundary.lean` by a subdivision of the triangles). The window statement is a short
+corollary of the second set, as said above.
+
 ## Limits
 
 - No person has refereed the reductions, and no person of the field has read this folder. The
@@ -183,6 +283,14 @@ follow from the first set by a simple padding argument.
   files, with these changes after the audits: six `#print axioms` lines and one empty line
   were removed from the end of `NPComplete.lean`; in `DegreeBoundary.lean` and `Inapprox.lean`
   the text of the module docstring changed (the note on the three facts above, and wording).
+- The third set had two audits: the fourth audit judged each statement (5 findings: copied
+  code and wording, none in a Lean statement); the fifth audit compared the files after the
+  copies were replaced by imports (17 of 17 end statements the same; in
+  `DegreeRestrictions.lean` the only change is that 8 helper declarations are no longer
+  `private`). `DegreeRestrictions.lean` and `CompleteWindow.lean` are the files of the fifth
+  audit. `DegreeGap.lean` differs from its audited file in two sentences of the module
+  comment, which that audit asked to change (a reference to a file that is not public, and
+  the name of a private helper).
   In both cases the Lean code is the same as in the audited file.
 - The audit of the second set rebuilt both reductions from the Lean definitions and tested
   them on small formulas with a SAT solver. It also checked that, on unsatisfiable formulas,
