@@ -65,3 +65,46 @@ Run: `lake env lean Complexity/Audit.lean`. -/
 #print axioms Roommates.Complexity.Inapprox.always_yes_at_half
 #print axioms Roommates.Complexity.Inapprox.sat_imp_is2Stable_inapprox
 #print axioms Roommates.Complexity.Inapprox.isGStable_inapprox_imp_sat
+
+-- Triangle-free, 3-colourable graphs at maximum degree `2k` (`Complexity/DegreeRestrictions.lean`).
+#check @Roommates.Complexity.DegreeRestrictions.exists_isKStable_triFree_iff
+#check @Roommates.Complexity.DegreeRestrictions.triFreeGraph_degree_le
+#check @Roommates.Complexity.DegreeRestrictions.triFreeGraph_triangle_free
+#check @Roommates.Complexity.DegreeRestrictions.triFreeGraph_three_colorable
+#check @Roommates.Complexity.DegreeRestrictions.card_VTriFree_le
+#check @Roommates.Complexity.DegreeRestrictions.exists_isKStable_of_bipartite
+#check @Roommates.Complexity.DegreeRestrictions.exists_isKStable_of_maxDeg_bipartite
+
+#print axioms Roommates.Complexity.DegreeRestrictions.exists_isKStable_triFree_iff
+#print axioms Roommates.Complexity.DegreeRestrictions.triFreeGraph_degree_le
+#print axioms Roommates.Complexity.DegreeRestrictions.triFreeGraph_triangle_free
+#print axioms Roommates.Complexity.DegreeRestrictions.triFreeGraph_three_colorable
+#print axioms Roommates.Complexity.DegreeRestrictions.card_VTriFree_le
+#print axioms Roommates.Complexity.DegreeRestrictions.exists_isKStable_of_bipartite
+#print axioms Roommates.Complexity.DegreeRestrictions.exists_isKStable_of_maxDeg_bipartite
+
+-- The gap on these graphs (`Complexity/DegreeGap.lean`).
+#check @Roommates.Complexity.DegreeGap.sat_imp_exists_is2Stable_deg2kGap
+#check @Roommates.Complexity.DegreeGap.exists_isKStable_deg2kGap_iff
+#check @Roommates.Complexity.DegreeGap.deg2k_always_k_add_one
+#check @Roommates.Complexity.DegreeGap.deg2k_inapprox_gap
+#check @Roommates.Complexity.DegreeGap.deg2k_unsat_exact_ceiling
+
+#print axioms Roommates.Complexity.DegreeGap.sat_imp_exists_is2Stable_deg2kGap
+#print axioms Roommates.Complexity.DegreeGap.exists_isKStable_deg2kGap_iff
+#print axioms Roommates.Complexity.DegreeGap.deg2k_always_k_add_one
+#print axioms Roommates.Complexity.DegreeGap.deg2k_inapprox_gap
+#print axioms Roommates.Complexity.DegreeGap.deg2k_unsat_exact_ceiling
+
+-- A window below `(N - 1) / 2` for complete lists, a corollary (`Complexity/CompleteWindow.lean`).
+#check @Roommates.Complexity.CompleteWindow.exists_isKStable_sublinear_window_iff
+#check @Roommates.Complexity.CompleteWindow.sublinear_window_gap
+#check @Roommates.Complexity.CompleteWindow.exists_isKStable_of_mutualTopK_cover
+#check @Roommates.Complexity.CompleteWindow.exists_isKStable_of_bottomAvoid
+#check @Roommates.Complexity.CompleteWindow.padBank_card_ge_two_mul
+
+#print axioms Roommates.Complexity.CompleteWindow.exists_isKStable_sublinear_window_iff
+#print axioms Roommates.Complexity.CompleteWindow.sublinear_window_gap
+#print axioms Roommates.Complexity.CompleteWindow.exists_isKStable_of_mutualTopK_cover
+#print axioms Roommates.Complexity.CompleteWindow.exists_isKStable_of_bottomAvoid
+#print axioms Roommates.Complexity.CompleteWindow.padBank_card_ge_two_mul
