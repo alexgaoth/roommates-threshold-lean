@@ -2574,6 +2574,129 @@ Lean: `RoommatesGraph/ApexTripartite.lean`
 `Roommates.graphThreshold_completeSplit_ge_of_clique`,
 `Roommates.exists_vertexCover_graphThreshold_ge`).
 
+## 35. Unbounded stability threshold on 2-degenerate, treewidth-2, 3-colorable graphs (Theorem 37)
+
+**Theorem 37 [LEAN].**
+1. *(Unbounded threshold on sparse graphs)* For every `k ≥ 1`, there exists a finite connected,
+   `2`-degenerate, `3`-colorable graph `G` of treewidth `≤ 2` (hence `K_4`-minor-free,
+   series-parallel, and planar) with maximum degree `Δ(G) ≤ 2k` and exact stability threshold
+   `K(G) = k + 1`.
+2. *(Even-order family)* For every `k ≥ 2`, there exists an even-order finite connected,
+   `2`-degenerate, `3`-colorable graph `G` of treewidth `≤ 2` with `Δ(G) ≤ 2k` and
+   `K(G) = k + 1`. (For `k = 1`, every connected even-order graph with `Δ ≤ 2` is a path or
+   even cycle and hence bipartite with `K(G) = 1`, so `k ≥ 2` is sharp.)
+3. *(Attainment of the full degree threshold)* For every `Δ ≥ 0`, there exists a finite
+   connected, `2`-degenerate, `3`-colorable graph `G` of treewidth `≤ 2` with `Δ(G) ≤ Δ`
+   such that `K(G) = degreeThreshold Δ = ⌈(Δ + 1)/2⌉`.
+
+In particular, `K(G)` is unbounded on `2`-degenerate graphs, on treewidth-`≤ 2` (series-parallel,
+`K_4`-minor-free) graphs, on planar graphs, and on `3`-colorable graphs — refuting the conjecture
+that `2`-degeneracy, bounded treewidth, or planarity bounds `K(G)` by a constant (and showing
+that no sparsity condition weaker than a bounded feedback vertex set or bounded vertex cover can
+beat Fanelli–Moscardelli's general degree bound `⌈(Δ + 1)/2⌉`).
+
+*Proof.*
+For `k = 1` in (1), `K_3` is connected, has `Δ = 2`, is `2`-degenerate and `3`-colorable,
+admits the single-bag tree decomposition `({0, 1, 2})` of width `2`, and satisfies
+`K(K_3) = 2`. For `Δ ∈ {0, 1}` in (3), `K_1` satisfies `Δ(K_1) = 0 ≤ Δ` and
+`K(K_1) = 1 = degreeThreshold Δ`; for `Δ ≥ 2`, applying (1) to `k = ⌊Δ/2⌋ ≥ 1` gives a
+witness with `Δ(G) ≤ 2k ≤ Δ` and `K(G) = k + 1 = ⌊(Δ + 2)/2⌋ = degreeThreshold Δ`.
+
+Now fix `k ≥ 2` and `withExtra ∈ {false, true}`. We construct the graph
+`G = TwoDeg.G k withExtra` as follows.
+
+**1. Blocker gadget `B_k` and global graph `G`.**
+A single `2`-degenerate `k`-blocker gadget `B_k` (`GadgetV k`, `k² + 1` vertices) has:
+- a root `r` (`root`) and center `w` (`center`), adjacent to each other;
+- `k − 1` spine vertices `s_0, …, s_{k−2}` (`spine i`), each adjacent to both `r` and `w`;
+- `k − 1` root leaves `a_0, …, a_{k−2}` (`rleaf j`), each adjacent only to `r`;
+- `(k − 1)²` spine leaves `b_{i, j}` (`sleaf i j`, `0 ≤ i, j < k − 1`), with `b_{i, j}`
+  adjacent only to `s_i`.
+
+The core of `G` (`CoreV k`) consists of a triangle `C = {c_0, c_1, c_2}` (`core c`, `c ∈ Fin 3`)
+together with `2(k − 1)` disjoint copies `B_k^{(c, g)}` (`g ∈ Fin (2(k − 1))`) attached to each
+core vertex `c` by the single edge `{c, r^{(c, g)}}`. When `withExtra = false`, `V(G) = CoreV k`
+has odd order `3 + 6(k − 1)(k² + 1)`. When `withExtra = true`, we attach one extra pendant leaf
+`e` (`Sum.inr 0`) to the anchor vertex `a_0^{(0, 0)}` (`gad 0 0 (rleaf 0)`), yielding even order
+`4 + 6(k − 1)(k² + 1)`.
+
+**2. Structural properties.**
+- *Connectivity*: Every vertex in `B_k^{(c, g)}` has a path of length `≤ 2` to `r^{(c, g)}`,
+  hence to `c`, hence to `c_0`; the optional leaf `e` is adjacent to `a_0^{(0, 0)}`.
+- *Degrees*: `d(c) = 2 + 2(k − 1) = 2k`; `d(r) = 1 + 1 + (k − 1) + (k − 1) = 2k`;
+  `d(w) = 1 + (k − 1) = k`; `d(s_i) = 2 + (k − 1) = k + 1`; `d(b_{i, j}) = 1`;
+  `d(a_j) = 1` except `d(a_0^{(0, 0)}) = 2` when `withExtra = true`; `d(e) = 1`. Hence
+  `Δ(G) = 2k`.
+- *`2`-degeneracy*: Define the elimination height `ord : V(G) → ℕ` by `ord(e) = 0`,
+  `ord(b_{i, j}) = 1`, `ord(a_j) = 2`, `ord(s_i) = 3`, `ord(w) = 4`, `ord(r) = 5`, and
+  `ord(c) = 6 + c` (`c ∈ {0, 1, 2}`). Adjacent vertices always have distinct `ord` values, and
+  every vertex `v` has at most `2` neighbors `u` with `ord(v) < ord(u)`: `e` has `1`
+  (`a_0^{(0, 0)}`), `b_{i, j}` has `1` (`s_i`), `a_j` has `1` (`r`), `s_i` has `2`
+  (`r` and `w`), `w` has `1` (`r`), `r` has `1` (`c`), and `c` has at most `2`
+  (`{c_1, c_2}`). Thus in any nonempty `S ⊆ V(G)`, a vertex minimizing `ord` on `S` has at
+  most `2` neighbors in `S`.
+- *`3`-colorability*: Assign `color3(c) = c`, `color3(r^{(c, g)}) = c + 1`,
+  `color3(w^{(c, g)}) = c + 2`, `color3(s_i^{(c, g)}) = c`, `color3(a_j^{(c, g)}) = c`,
+  `color3(b_{i, j}^{(c, g)}) = c + 1` (arithmetic in `Fin 3`), and `color3(e) = 1`. Because
+  `a_0^{(0, 0)}` has color `0 ≠ 1`, every edge is properly colored.
+- *Treewidth `≤ 2`*: Define a rooted tree `T = bagTree` (`BagIdx k withExtra`) by parent
+  pointers with strictly decreasing depth (`isAcyclic_of_parent` proves acyclicity for any
+  parent-depth pair by rotating a putative cycle to a vertex of maximum depth and observing that
+  both incident cycle edges must point to its unique parent):
+  - root bag `core` (depth `0`): `{c_0, c_1, c_2}` (size `3`);
+  - for each `(c, g)`: `gRoot` (parent `core`, depth `1`): `{c, r}` (size `2`);
+    `gCenter` (parent `gRoot`, depth `2`): `{r, w}` (size `2`);
+    `gRleaf j` (parent `gRoot`, depth `2`): `{r, a_j}` (size `2`);
+    `gSpine i` (parent `gCenter`, depth `3`): `{r, w, s_i}` (size `3`);
+    `gSleaf i j` (parent `gSpine i`, depth `4`): `{s_i, b_{i, j}}` (size `2`);
+  - when `withExtra = true`: `extra 0` (parent `(0, 0, gRleaf 0)`, depth `3`):
+    `{a_0^{(0, 0)}, e}` (size `2`).
+  Every bag has size `≤ 3`, every edge of `G` lies inside a bag, and for every vertex `v`
+  the bags containing `v` form a connected subtree of depth `≤ 2` rooted at `rootBag v`.
+
+**3. Exact threshold `K(G) = k + 1`.**
+Since `Δ(G) ≤ 2k`, Theorem 1 (`exists_isKStable_of_rank_self_le`) gives `K(G) ≤ k + 1`. For
+the lower bound `K(G) ≥ k + 1`, define the strict preference profile `profile k hk withExtra`
+on `G` by:
+- Core `c ∈ Fin 3`: `c + 1` at rank `1`; `r^{(c, 0)}, …, r^{(c, k−2)}` at ranks `2, …, k`;
+  `c + 2` at rank `k + 1`; `r^{(c, k−1)}, …, r^{(c, 2k−3)}` at ranks `k + 2, …, 2k`;
+  self at rank `2k + 1`.
+- Gadget root `r = r^{(c, g)}`: `w` at rank `1`; `s_0, …, s_{k−2}` at ranks `2, …, k`;
+  `a_0, …, a_{k−2}` at ranks `k + 1, …, 2k − 1`; core `c` at rank `2k`; self at rank `2k + 1`.
+- Gadget center `w`: `r` at rank `1`; `s_0, …, s_{k−2}` at ranks `2, …, k`; self at rank `k + 1`.
+- Spine `s_i`: `r` at rank `1`; `b_{i, 0}, …, b_{i, k−2}` at ranks `2, …, k`; `w` at rank
+  `k + 1`; self at rank `k + 2`.
+- Leaves `a_j`, `b_{i, j}`, `e`: unique parent at rank `1` (and for `a_0^{(0, 0)}` when
+  `withExtra = true`, `e` at rank `2`, self at rank `3`).
+
+Suppose for contradiction that `μ` is a `k`-stable matching for this profile.
+- *Gadget blocking lemma (`gadget_root_ne_core`)*: No gadget root `r = r^{(c, g)}` can match
+  its core vertex `c`. Indeed, suppose `μ(r) = c`, so `rank_r(μ(r)) = 2k`. Consider `w`:
+  - If `w` is unmatched (`rank_w(w) = k + 1`), then `(r, w)` `k`-blocks `μ`, since
+    `rank_r(w) + k = 1 + k ≤ 2k` and `rank_w(r) + k = 1 + k ≤ k + 1`.
+  - Otherwise `w` is matched to a neighbor; since `μ(r) = c ≠ w`, we must have `μ(w) = s_i`
+    for some `i ∈ Fin (k − 1)`, so `μ(s_i) = w` has `rank_{s_i}(w) = k + 1`. Then
+    `(r, s_i)` `k`-blocks `μ`, since `rank_r(s_i) + k = (2 + i) + k ≤ 2k` (as `i ≤ k − 2`)
+    and `rank_{s_i}(r) + k = 1 + k ≤ k + 1`.
+- *Core triangle contradiction (`no_kStable`)*: Because no core vertex `c` can match any gadget
+  root `r^{(c, g)}`, the involution `μ` restricts to the core triangle `{c_0, c_1, c_2}`.
+  Suppose some `c` is unmatched (`μ(c) = c`, rank `2k + 1`). Look at `c + 1`:
+  - If `c + 1` is also unmatched (rank `2k + 1`), then `(c, c + 1)` `k`-blocks `μ`
+    (`1 + k ≤ 2k + 1` for `c` and `(k + 1) + k = 2k + 1` for `c + 1`).
+  - Otherwise `μ(c + 1) = c + 2`, so `μ(c + 2) = c + 1` (rank `k + 1` on `c + 2`), and
+    `(c + 2, c)` `k`-blocks `μ` (`1 + k ≤ k + 1` for `c + 2` and `(k + 1) + k = 2k + 1`
+    for `c`).
+  Thus `μ` restricts to a fixed-point-free involution on the `3`-element set `Fin 3`,
+  impossible.
+
+Therefore no `k`-stable matching exists, proving `K(G) = k + 1`. ∎
+
+Lean: `RoommatesGraph/TwoDegenerateUnbounded.lean`
+(`Roommates.exists_twoDegenerate_treewidth_two_graphThreshold_eq`,
+`Roommates.exists_even_twoDegenerate_treewidth_two_graphThreshold_eq`,
+`Roommates.exists_twoDegenerate_treewidth_two_attains_degreeThreshold`).
+
+
 
 
 

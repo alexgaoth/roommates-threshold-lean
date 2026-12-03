@@ -220,6 +220,9 @@ import RoommatesGraph
 #check @Roommates.graphThreshold_completeSplit_ge
 #check @Roommates.graphThreshold_completeSplit_ge_of_clique
 #check @Roommates.exists_vertexCover_graphThreshold_ge
+#check @Roommates.exists_twoDegenerate_treewidth_two_graphThreshold_eq
+#check @Roommates.exists_even_twoDegenerate_treewidth_two_graphThreshold_eq
+#check @Roommates.exists_twoDegenerate_treewidth_two_attains_degreeThreshold
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -416,3 +419,6 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_completeSplit_ge
 #print axioms Roommates.graphThreshold_completeSplit_ge_of_clique
 #print axioms Roommates.exists_vertexCover_graphThreshold_ge
+#print axioms Roommates.exists_twoDegenerate_treewidth_two_graphThreshold_eq
+#print axioms Roommates.exists_even_twoDegenerate_treewidth_two_graphThreshold_eq
+#print axioms Roommates.exists_twoDegenerate_treewidth_two_attains_degreeThreshold
