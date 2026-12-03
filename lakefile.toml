@@ -1,6 +1,6 @@
 name = "roommates_threshold"
 version = "0.1.0"
-defaultTargets = ["RoommatesEven", "RoommatesGraph", "Complexity", "Ties"]
+defaultTargets = ["RoommatesEven", "RoommatesGraph", "Complexity", "Ties", "Convergence"]
 
 [leanOptions]
 autoImplicit = false
@@ -22,3 +22,6 @@ name = "Complexity"
 
 [[lean_lib]]
 name = "Ties"
+
+[[lean_lib]]
+name = "Convergence"
