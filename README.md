@@ -499,6 +499,30 @@ theorem Roommates.Ties.tiesCompleteThreshold_comp {N : ℕ} (hN : 1 ≤ N) :
     Roommates.Ties.tiesCompleteThreshold .comp N = (N + 1) / 2
 ```
 
+## Part 5: convergence of `k`-blocking moves (added on 2026-12-03)
+
+The source paper studies the dynamics in which a `k`-blocking pair leaves its partners and
+matches; an instance is `k`-convergent when no sequence of such moves visits one matching two
+times. Library `Convergence/` (94 audited statements) has, in Lean: each strict profile on a
+graph `G` converges for `k` exactly when the vertices of degree at least `2k` span a forest
+(the paper's Theorems 1 and 4 are special cases; also with one threshold for each agent); on a
+forest each dynamics has at most `|A| · |B| ≤ ⌊n²/4⌋` moves, and paths attain `⌊n²/4⌋` (the
+paper's bound is `|N|³/8`); on a bipartite graph a sequence of `k`-blocking moves reaches a
+`k`-stable matching from each matching, for each `k ≥ 1` (`k = 1`: Roth and Vande Vate 1990);
+this weak convergence is not monotone in `k` (explicit profiles on `K_6` and `K_8`); for
+`N ≥ 7` and `k = (N - 1) / 2` each profile on `K_N` has a `k`-stable matching, and some profile
+has no path of `k`-blocking moves from the empty matching to one. No earlier result found for
+these statements, except where the text names one; no person of the field has read them. The
+statements, the earlier work and the limits are in
+[Convergence/README.md](Convergence/README.md).
+
+```lean
+theorem Roommates.Convergence.StrongChar.strongConvBound_iff_highDeg_acyclic
+    (G : SimpleGraph α) [DecidableRel G.Adj] {k : ℕ} (hk : 1 ≤ k) :
+    (∀ p : GraphProfile G, StrongConverges G p.rank k) ↔
+      (G.induce {v : α | 2 * k ≤ G.degree v}).IsAcyclic
+```
+
 ## Check it
 
 You need [elan](https://github.com/leanprover/elan). The toolchain (Lean 4.24.0) and Mathlib

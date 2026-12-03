@@ -42,3 +42,7 @@ jobs:
         run: |
           lake env lean Ties/Audit.lean | tee audit_ties.out
           python3 .github/scripts/check_axiom_output.py audit_ties.out
+      - name: Axiom audit (convergence)
+        run: |
+          lake env lean Convergence/Audit.lean | tee audit_convergence.out
+          python3 .github/scripts/check_axiom_output.py audit_convergence.out

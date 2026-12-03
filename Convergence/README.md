@@ -1,0 +1,246 @@
+# Convergence: when do `k`-blocking moves stop?
+
+Added on 2026-12-03. Six Lean files (5,258 lines, 94 public theorems). They import Part 2
+(`RoommatesGraph.Defs`; the last file also imports `RoommatesGraph.CompleteLower`).
+
+| File | Content |
+|---|---|
+| `Defs.lean` | The move, a dynamics, strong and weak convergence; the equivalence with "no cyclic dynamics" |
+| `StrongChar.lean` | Theorem 1: the graphs on which each profile converges |
+| `ForestLength.lean` | Theorem 2: the number of moves on a forest |
+| `BipartiteWeak.lean` | Theorem 3: a path to a `k`-stable matching on a bipartite graph |
+| `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
+| `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
+
+## The question
+
+Fanelli and Moscardelli (*Approximately Stable Matching*, ECAI 2025,
+[doi:10.3233/FAIA251234](https://doi.org/10.3233/FAIA251234)) study a dynamics. A pair
+`{i, j}` of neighbours `k`-blocks a matching when both agents gain at least `k` rank
+positions. The move matches `i` with `j`; their old partners become single. A single agent has
+the rank `degree + 1`. An instance is `k`-convergent when no sequence of `k`-blocking moves
+visits one matching two times.
+
+The paper proves: an instance converges when `k_i ≥ ⌈(δ_i + 1)/2⌉` for each agent (its
+Theorem 1); on complete graphs with `n ≥ 5` agents some instance does not converge at
+`⌈n/2⌉ - 1` (its Theorem 2); on an acyclic graph each instance converges at `k = 1`, in at most
+`|N|³/8` moves (its Theorem 4 and the remark after its Theorem 5). These theorems of the paper
+are not formalized here as stated. The statements below contain the convergence part of the
+first and of the third as special cases (not the paper's bound on the number of moves in its
+Theorem 1).
+
+## Definitions (`Defs.lean`, `namespace Roommates.Convergence`)
+
+`IsKBlockingPair` and `IsKStable` are those of Part 2 (`RoommatesGraph/Defs.lean`).
+
+- `KBlockingStep G rank k μ μ'`: `μ` is acceptable and `μ'` is `μ` after the move of one
+  `k`-blocking pair.
+- `IsKDynamics G rank k σ`: `σ 0` is acceptable and each `σ t → σ (t + 1)` is a
+  `KBlockingStep`.
+- `StrongConverges G rank k`: the step relation is well-founded (no infinite sequence of
+  moves). `StrongConvergesFromEmpty`: the same for the matchings that the empty matching can
+  reach. `StrongConvergesIn G rank k h`: each dynamics has at most `h` moves.
+- `WeakConverges G rank k`: from each acceptable matching some sequence of `k`-blocking moves
+  reaches a `k`-stable matching. `WeakConvergesFromEmpty`: the same from the empty matching
+  only.
+- Each notion also has a form with one threshold for each agent (`k : α → ℕ`, names with
+  `Vec`); the scalar form is the constant vector (`Iff.rfl`).
+
+On a finite set of agents, `StrongConverges` is the paper's notion:
+
+```lean
+theorem strongConverges_iff_no_cycle [Fintype α] {G : SimpleGraph α} {rank : α → α → ℕ} {k : ℕ} :
+    StrongConverges G rank k ↔
+      ∀ (h : ℕ) (σ : Fin (h + 1) → Matching α), IsKDynamics G rank k σ → Function.Injective σ
+```
+
+## Statements
+
+**Theorem 1 (`StrongChar.lean`).** Each strict profile on `G` converges for `k` exactly when
+the vertices of degree at least `2k` span a forest.
+
+```lean
+theorem strongConvBound_iff_highDeg_acyclic (G : SimpleGraph α) [DecidableRel G.Adj]
+    {k : ℕ} (hk : 1 ≤ k) :
+    (∀ p : GraphProfile G, StrongConverges G p.rank k) ↔
+      (G.induce {v : α | 2 * k ≤ G.degree v}).IsAcyclic
+
+-- One threshold for each agent.
+theorem vecStrongConvBound_iff_highDeg_acyclic (G : SimpleGraph α) [DecidableRel G.Adj]
+    {k : α → ℕ} (hk : ∀ v, 1 ≤ k v) :
+    (∀ p : GraphProfile G, VecStrongConverges G p.rank k) ↔
+      (G.induce {v : α | 2 * k v ≤ G.degree v}).IsAcyclic
+
+-- Start from the empty matching or from each matching: the same graphs.
+theorem strongConvBound_iff_strongEmptyConvBound (G : SimpleGraph α) [DecidableRel G.Adj]
+    {k : ℕ} (hk : 1 ≤ k) :
+    (∀ p : GraphProfile G, StrongConverges G p.rank k) ↔
+      (∀ p : GraphProfile G, StrongConvergesFromEmpty G p.rank k)
+
+theorem strongConvBound_one_iff_isAcyclic (G : SimpleGraph α) [DecidableRel G.Adj] :
+    (∀ p : GraphProfile G, StrongConverges G p.rank 1) ↔ G.IsAcyclic
+
+theorem strongConvergenceThreshold_top {N : ℕ} (hN : 1 ≤ N) :
+    strongConvergenceThreshold (⊤ : SimpleGraph (Fin N)) = (N + 1) / 2
+```
+
+The paper's Theorem 1 with one `k` for all agents is the case where no vertex has degree at
+least `2k`. Its Theorem 4 is the case `k = 1` on a forest. The statement adds the converse and
+each graph between these cases.
+
+**Theorem 2 (`ForestLength.lean`).** On a forest with a proper 2-colouring with classes `A`
+and `B`, each dynamics has at most `|A| · |B| ≤ ⌊n²/4⌋` moves, for each `rank` function and
+each `k ≥ 1`. On the path with `n` vertices a strict profile and a dynamics from the empty
+matching with exactly `⌊n²/4⌋` moves exist.
+
+```lean
+theorem strongConvergesIn_of_isAcyclic_bipartition (T : SimpleGraph α) (hT : T.IsAcyclic)
+    (rank : α → α → ℕ) {k : ℕ} (hk : 1 ≤ k)
+    (c : α → Bool) (hc : ∀ u v, T.Adj u v → c u ≠ c v) :
+    StrongConvergesIn T rank k
+      ((Finset.univ.filter (fun x => c x = false)).card *
+       (Finset.univ.filter (fun x => c x = true)).card)
+
+theorem strongConvergesIn_of_isAcyclic (T : SimpleGraph α) (hT : T.IsAcyclic)
+    (rank : α → α → ℕ) {k : ℕ} (hk : 1 ≤ k) :
+    StrongConvergesIn T rank k ((Fintype.card α) ^ 2 / 4)
+
+theorem exists_dynamics_path_eq_sq_div_four (n : ℕ) :
+    ∃ (p : GraphProfile (pathGraph n)) (σ : Fin (n ^ 2 / 4 + 1) → Matching (Fin n)),
+      IsKDynamics (pathGraph n) p.rank 1 σ ∧ σ ⟨0, by omega⟩ = emptyMatching (Fin n)
+```
+
+The bound `⌊n²/4⌋` is attained on paths. For other trees the largest number of moves can be
+smaller; no exact formula for each tree is proved here.
+
+**Theorem 3 (`BipartiteWeak.lean`).** On a bipartite graph, for each `rank` function and each
+`k ≥ 1`, from each acceptable matching some sequence of `k`-blocking moves reaches a
+`k`-stable matching.
+
+```lean
+theorem weakConverges_of_isBipartite (G : SimpleGraph α) (hbip : G.IsBipartite)
+    (rank : α → α → ℕ) {k : ℕ} (hk : 1 ≤ k) :
+    WeakConverges G rank k
+```
+
+For `k = 1` this is the theorem of Roth and Vande Vate (1990). The statement for `k ≥ 2` is
+the addition.
+
+**Theorem 4 (`NonMonotone.lean`).** Strong convergence is monotone in `k`. Weak convergence
+is not: a larger `k` can remove the moves that leave a cycle.
+
+```lean
+theorem exists_nonmonotone_weakConverges :
+    ∃ p : GraphProfile (⊤ : SimpleGraph (Fin 6)),
+      WeakConverges (⊤ : SimpleGraph (Fin 6)) p.rank 1 ∧
+      ¬ WeakConverges (⊤ : SimpleGraph (Fin 6)) p.rank 2 ∧
+      WeakConverges (⊤ : SimpleGraph (Fin 6)) p.rank 3
+
+theorem exists_nonmonotone_weakConvergesFromEmpty :
+    ∃ p : GraphProfile (⊤ : SimpleGraph (Fin 8)),
+      WeakConvergesFromEmpty (⊤ : SimpleGraph (Fin 8)) p.rank 1 ∧
+      WeakConvergesFromEmpty (⊤ : SimpleGraph (Fin 8)) p.rank 2 ∧
+      (∃ μ : Matching (Fin 8), IsKStable (⊤ : SimpleGraph (Fin 8)) p.rank 3 μ) ∧
+      ¬ WeakConvergesFromEmpty (⊤ : SimpleGraph (Fin 8)) p.rank 3 ∧
+      WeakConvergesFromEmpty (⊤ : SimpleGraph (Fin 8)) p.rank 4
+```
+
+The two profiles are explicit. The proofs use kernel `decide` on the matchings of `K_6` and
+`K_8` (no `native_decide`).
+
+**Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
+the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
+`weakEmptyConvergenceThreshold G` is the same from the empty matching.
+
+```lean
+theorem oddCycle_all_thresholds_eq_two {m : ℕ} (hm : 1 ≤ m) :
+    weakEmptyConvergenceThreshold (cycleGraph (2 * m + 1)) = 2 ∧
+    weakConvergenceThreshold (cycleGraph (2 * m + 1)) = 2 ∧
+    strongEmptyConvergenceThreshold (cycleGraph (2 * m + 1)) = 2 ∧
+    strongConvergenceThreshold (cycleGraph (2 * m + 1)) = 2
+
+theorem evenCycle_all_thresholds {m : ℕ} (hm : 2 ≤ m) :
+    weakEmptyConvergenceThreshold (cycleGraph (2 * m)) = 1 ∧
+    weakConvergenceThreshold (cycleGraph (2 * m)) = 1 ∧
+    strongEmptyConvergenceThreshold (cycleGraph (2 * m)) = 2 ∧
+    strongConvergenceThreshold (cycleGraph (2 * m)) = 2
+
+theorem weakEmptyConvergenceThreshold_top {N : ℕ} (hN : 1 ≤ N) :
+    weakEmptyConvergenceThreshold (⊤ : SimpleGraph (Fin N)) = (N + 1) / 2
+
+theorem weakConvergenceThreshold_top {N : ℕ} (hN : 1 ≤ N) :
+    weakConvergenceThreshold (⊤ : SimpleGraph (Fin N)) = (N + 1) / 2
+
+theorem graphThreshold_lt_weakEmptyConvergenceThreshold_top {N : ℕ} (hN : 7 ≤ N) :
+    graphThreshold (⊤ : SimpleGraph (Fin N)) <
+      weakEmptyConvergenceThreshold (⊤ : SimpleGraph (Fin N))
+```
+
+The last statement in words: for `N ≥ 7` and `k = (N - 1)/2`, each profile on `K_N` has a
+`k`-stable matching (Part 1), and some profile has no sequence of `k`-blocking moves from the
+empty matching to a `k`-stable matching.
+
+A caution on the word "threshold". These numbers are a least `k` (`Nat.find`). Weak
+convergence is not monotone in `k` for one profile (Theorem 4), so for a general graph "each
+`k` above the threshold" does not follow from the definition. On complete graphs and on
+cycles it holds, because strong convergence holds from that value on.
+
+## Earlier work, and what has no earlier result found
+
+Two audits by an independent AI session searched for earlier results (the first: 40 minutes,
+235 queries; the second: 64 queries and 8 primary sources read). Their result, statement by
+statement:
+
+- Theorem 1: the paper's Theorems 1 and 4 are special cases. For the converse and for the
+  graphs between these cases: no earlier result found.
+- Theorem 2: the paper's bound is `|N|³/8`. For the bound `|A| · |B|` and the exact value on
+  paths: no earlier result found.
+- Theorem 3: `k = 1` is Roth and Vande Vate, *Random paths to stability in two-sided
+  matching*, Econometrica 58 (1990). For `k ≥ 2`: no earlier result found.
+- Theorem 4: no earlier result found.
+- Thresholds: `weakConvergenceThreshold_top` for `N ≥ 5` and the values on cycles are short
+  corollaries of the paper's Theorems 1 and 2, of Roth and Vande Vate, and of the odd-cycle
+  instance with no stable matching. For `weakEmptyConvergenceThreshold_top` and the strict
+  inequality for `N ≥ 7`: no earlier result found. For `k = 1` no such gap exists: when a
+  stable matching exists, a path to stability exists (Diamantoudi, Miyagawa and Xue, Games
+  and Economic Behavior 48 (2004)).
+
+"No earlier result found" is the result of these searches. It is not a claim that the
+statement is new.
+
+## Not in this version
+
+- A characterization for one instance (a graph, one profile and thresholds): strong
+  convergence holds exactly when a relation on the edges has no directed cycle. The Lean
+  proof exists and passed the second audit; the file is held back for its comment text. For
+  `k = 1` the "if" direction is known (acyclic preferences: Lebedev, Mathieu, Viennot, Gai,
+  Reynier and de Montgolfier, arXiv:cs/0612108; Abraham, Levavi, Manlove and O'Malley 2008).
+- The largest number of moves on each tree; a bound on the number of moves when the
+  high-degree vertices span a forest and `k ≥ 2`; the graphs on which each profile converges
+  weakly. These are open here.
+
+## Check it
+
+```bash
+lake exe cache get
+lake build Convergence
+lake env lean Convergence/Audit.lean
+```
+
+`Convergence/Audit.lean` prints the axioms of the 94 public theorems. The CI runs it and fails
+if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
+
+## Limits
+
+- No person of the field has read the statements or the proofs. The Lean kernel checks the
+  formal statements; it does not check this README.
+- The definitions are our formalization of Section 2 of the paper. An AI session compared
+  them with the paper's text; no person did.
+- The audits tested each statement with programs of their own on small cases (for example
+  Theorem 1 on each graph with at most 5 vertices, with one threshold for each agent: 3,686
+  graph-and-threshold pairs, 0 counterexamples, and changed statements that fail). These
+  tests are not part of the proofs.
+- `ForestLength.lean` differs from the audited file in two lines of its module comment (the
+  sentence on the paper's bounds). The other five files are the audited files.
+- The proof search and the formalization were done with AI agents (Factory Droid sessions;
+  Claude Code as the supervisor).
