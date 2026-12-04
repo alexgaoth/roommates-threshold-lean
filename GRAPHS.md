@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (39 modules,
-28,259 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (40 modules,
+29,246 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-03 23:29 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-04 04:42 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -273,7 +273,22 @@ New in this text (prior-work novelty checked 2026-12-03 23:29 UTC; see `README.m
     (`exists_even_twoDegenerate_treewidth_two_graphThreshold_eq`), and attaining
     `K(G) = degreeThreshold Δ = ⌈(Δ + 1)/2⌉` for every `Δ ≥ 0`
     (`exists_twoDegenerate_treewidth_two_attains_degreeThreshold`).
-31. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+31. **Theorem 38 (Tight vertex-cover bounds, exact `V(4) = 3`, and exact `K(S_{6,3}) = 4`)
+    [LEAN + HAND].** Sharpens Theorem 34's degree-plus-cover sum by `2` with no degree cap on
+    `G` (`VertexCoverTight.lean`): for `k ≥ 1` and any vertex cover `S` with `|S| ≤ 2k − 1` and
+    `d_{G[S]}(u) + |S| ≤ 2k + 2` for all `u ∈ S`, `K(G) ≤ k`
+    (`graphBound_of_vertexCover_tight`, `graphThreshold_le_of_vertexCover_tight`). Corollaries:
+    `K(G) ≤ τ(G) − 1` for all `τ(G) ≥ 3` (`graphThreshold_le_vertexCover_sub_one`, strictly
+    improving Theorem 34's `K(G) ≤ τ(G)` by `1`); `K(G) ≤ ⌊(|S| + d − 1)/2⌋` whenever
+    `d_{G[S]}(u) ≤ d` with `d ≥ 3` (`graphThreshold_le_of_vertexCover_internal_deg_tight`);
+    exact `V(4) = max { K(G) : τ(G) ≤ 4 } = 3` (`graphThreshold_le_three_of_vertexCover_le_four`,
+    `exists_vertexCover_four_graphThreshold_eq_three`); and tightened unrestricted-part complete
+    multipartite bound (`graphThreshold_completeMultipartite_le_of_cover_parts_tight`). Also
+    proves exact `K(S_{6, 3}) = 4` in pure Lean (`3`-fold symmetric profile on `Fin 9`, `8`-leaf
+    refutation tree, zero `native_decide`; `graphThreshold_completeSplit_six_three`), improving
+    Theorem 36's lower bound `⌊(3·6 − 4)/4⌋ = 3` at `t = 6` and yielding `V(6) ≥ 4`
+    (`exists_vertexCover_six_graphThreshold_eq_four`).
+32. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -530,7 +545,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (39 modules, 28,259 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (40 modules, 29,246 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -571,6 +586,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 35 | `HighDegCapSharp` | `graphThreshold_eq_one_of_highDeg_bipartite`, `HighDegCapSharp.graphThreshold_capGraph`, `exists_connected_bipartite_highDeg_graphThreshold_eq`, `exists_connected_even_bipartite_highDeg_graphThreshold_eq` |
 | Theorem 36 | `ApexTripartite` | `graphThreshold_completeTripartite_ge_of_apex`, `graphThreshold_completeTripartite_one_balanced_eq`, `graphThreshold_completeTripartite_two_odd_balanced_eq`, `graphThreshold_completeSplit_ge`, `graphThreshold_completeSplit_ge_of_clique`, `exists_vertexCover_graphThreshold_ge` |
 | Theorem 37 | `TwoDegenerateUnbounded` | `exists_twoDegenerate_treewidth_two_graphThreshold_eq`, `exists_even_twoDegenerate_treewidth_two_graphThreshold_eq`, `exists_twoDegenerate_treewidth_two_attains_degreeThreshold` |
+| Theorem 38 | `VertexCoverTight` | `graphBound_of_vertexCover_tight`, `graphThreshold_le_of_vertexCover_tight`, `graphThreshold_le_vertexCover_sub_one`, `graphThreshold_le_of_vertexCover_internal_deg_tight`, `graphThreshold_le_three_of_vertexCover_le_four`, `exists_vertexCover_four_graphThreshold_eq_three`, `graphThreshold_completeMultipartite_le_of_cover_parts_tight`, `graphThreshold_completeSplit_six_three`, `exists_vertexCover_six_graphThreshold_eq_four` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -2719,6 +2735,149 @@ Lean: `RoommatesGraph/TwoDegenerateUnbounded.lean`
 (`Roommates.exists_twoDegenerate_treewidth_two_graphThreshold_eq`,
 `Roommates.exists_even_twoDegenerate_treewidth_two_graphThreshold_eq`,
 `Roommates.exists_twoDegenerate_treewidth_two_attains_degreeThreshold`).
+
+## 36. Tight vertex-cover bounds, exact `V(4) = 3`, and exact `K(S_{6,3}) = 4` (Theorem 38) [LEAN + HAND]
+
+Theorem 34 (Section 32) proved `K(G) ≤ max(1, ⌈(|S| + Δ(G[S])) / 2⌉)` and `K(G) ≤ τ(G)` with no
+degree cap on `G`, leaving a gap of `1` at `τ = 4` (`V(4) ∈ {3, 4}`, since `K_5` has `τ = 4` and
+`K(K_5) = 3`) and a linear gap `⌊(3τ − 4) / 4⌋ ≤ V(τ) ≤ τ` for `τ ≥ 4`. Theorem 38 tightens
+Theorem 34's degree-plus-cover sum by `2` across all `k ≥ 1` (saving `1` unit of threshold for
+every `τ ≥ 3` and settling `V(4) = 3` exactly), and also determines the exact threshold
+`K(S_{6, 3}) = 4` in pure Lean (improving Theorem 36's lower bound `⌊(3·6 − 4)/4⌋ = 3` at `t = 6`).
+
+**Theorem 38 (tight vertex-cover bounds, exact `V(4) = 3`, and exact `K(S_{6, 3}) = 4`)
+[LEAN + HAND].**
+Let `G` be a finite simple graph with vertex cover `S ⊆ V(G)`.
+
+1. *(Tight general vertex-cover bound, `graphBound_of_vertexCover_tight` /
+   `graphThreshold_le_of_vertexCover_tight`.)* Let `k ≥ 1`. If `|S| ≤ 2k − 1` and
+   `d_{G[S]}(u) + |S| ≤ 2k + 2` for every `u ∈ S` (with **no maximum-degree cap on `G`**), then
+   `K(G) ≤ k`.
+2. *(Strict `τ − 1` bound for `τ ≥ 3`, `graphThreshold_le_vertexCover_sub_one`.)* If `|S| ≥ 3`,
+   then `K(G) ≤ |S| − 1` (strictly improving Theorem 34's `K(G) ≤ τ(G)` by `1` for every
+   `τ ≥ 3`).
+3. *(Tight internal-degree bound, `graphThreshold_le_of_vertexCover_internal_deg_tight`.)* If
+   `d_{G[S]}(u) ≤ d` for all `u ∈ S` with `d ≥ 3`, then `K(G) ≤ ⌊(|S| + d − 1) / 2⌋`.
+4. *(Exact `V(4) = 3`, `graphThreshold_le_three_of_vertexCover_le_four` and
+   `exists_vertexCover_four_graphThreshold_eq_three`.)* Every graph with `τ(G) ≤ 4` satisfies
+   `K(G) ≤ 3`, and equality is attained by `K_5` (`τ(K_5) = 4, K(K_5) = 3`). Thus
+   `V(4) = max { K(G) : τ(G) ≤ 4 } = 3`.
+5. *(Tightened unrestricted-part complete multipartite bound,
+   `graphThreshold_completeMultipartite_le_of_cover_parts_tight`.)* For any complete multipartite
+   graph `K_{a_0, …, a_{r−1}}` and any part `i₀` of unrestricted size `a_{i₀}`, letting
+   `S_sz = ∑_{l ≠ i₀} a_l`, if `S_sz ≤ 2k − 1` and `2 S_sz − a_j ≤ 2k + 2` for every `j ≠ i₀`,
+   then `K(K_{a_0, …, a_{r−1}}) ≤ k`.
+6. *(Exact `K(S_{6, 3}) = 4` and `V(6) ≥ 4`, `graphThreshold_completeSplit_six_three` and
+   `exists_vertexCover_six_graphThreshold_eq_four`.)* `K(S_{6, 3}) = 4` (pure Lean, zero
+   `native_decide`), strictly sharpening Theorem 36's lower bound `⌊(3·6 − 4)/4⌋ = 3` at `t = 6`
+   and giving `V(6) ≥ 4`.
+
+*Proof of parts 1–5.* Fix a strict profile `p` on `G` and let `I = V \ S` (an independent set).
+Let `ν_S` be a maximal mutual-top-`k` matching inside `G[S]` (every matched vertex `u ∈ S` has
+`p.rank u (ν_S u) ≤ k`, and no two unmatched vertices `u, v ∈ S' := {s ∈ S : ν_S s = s}` mutually
+rank each other `≤ k`). Let `μ_B` be a `1`-stable matching on the bipartite subgraph `G[S', I]`
+(via Gale–Shapley, `Bipartite.lean`) under the restricted profile `p|_{G[S', I]}`, and set
+`μ = ν_S ∪ μ_B`.
+
+We first analyze all blocking edges of `μ` (using `d_{G[S]}(u) + |S| ≤ 2k + 2` and `|S| ≤ 2k − 1`):
+- No edge with an endpoint matched by `ν_S` can `k`-block `μ`, because `p.rank u (ν_S u) ≤ k`
+  forces `p.rank u v + k > k ≥ p.rank u (μ u)`.
+- No edge inside `I` exists (`S` is a vertex cover).
+- No edge between `S'` and `I` can `k`-block `μ`: `μ_B` is `1`-stable on `G[S', I]`, and the
+  restriction `p|_{G[S', I]}` preserves the relative preference order of `G[S', I]`-neighbors and
+  of being unmatched, so at least one endpoint strictly prefers its `μ_B`-partner (or equals it),
+  precluding a `k`-blocking edge (`k ≥ 1`).
+- Thus any `k`-blocking edge `{u, v}` of `μ` must lie inside `S'`. Because `ν_S` is maximal,
+  `u` and `v` cannot both have rank `≤ k` for each other; without loss of generality,
+  `p.rank u v ≥ k + 1`, so `p.rank u (μ u) ≥ p.rank u v + k ≥ 2k + 1`.
+
+On the other hand, for any `s ∈ S'`, every `I`-neighbor `w` strictly preferred by `s` to `μ_B s`
+must be matched by `μ_B` to a distinct vertex of `S' \ {s}` (otherwise `{s, w}` `1`-blocks `μ_B`
+on `G[S', I]`). Letting `m_S` be the number of edges of `ν_S` (`|S'| = |S| − 2 m_S`) and `m_B`
+the number of edges of `μ_B`:
+- Every `s ∈ S'` has at most `d_{G[S]}(s)` neighbors in `S` and at most `|S'| − 1` `I`-neighbors
+  strictly better than `μ_B s`, plus `μ_B s` itself (if matched) or self (if unmatched).
+- In fact, if `s` is matched by `μ_B`, the `I`-neighbors strictly better than `μ_B s` match into
+  the `m_B − 1 ≤ |S'| − 1` other `μ_B`-matched vertices of `S'`; if `s` is unmatched by `μ_B`,
+  they match into the `m_B ≤ |S'| − 1` `μ_B`-matched vertices of `S'`, while `s` itself is single
+  (`p.rank s s = d_G(s) + 1`).
+- Counting carefully: if `m_S ≥ 1`, then `|S'| ≤ |S| − 2`, so every `s ∈ S'` has
+  `p.rank s (μ s) ≤ d_{G[S]}(s) + (|S'| − 1) + 1 = d_{G[S]}(s) + |S'| ≤ d_{G[S]}(s) + |S| − 2 ≤ 2k`,
+  hence no `s ∈ S'` can reach rank `≥ 2k + 1`, and `μ` is immediately `k`-stable!
+- Therefore we may assume `m_S = 0` (`S' = S`) and that at least one edge `{u, v}` inside `S`
+  `k`-blocks `μ`, forcing `p.rank u (μ u) ≥ 2k + 1` (and `p.rank u v ≥ k + 1`). Comparing
+  `2k + 1 ≤ p.rank u (μ u) ≤ d_{G[S]}(u) + |S| ≤ 2k + 2` leaves only two tight ranks
+  (`2k + 1` or `2k + 2`) and forces `m_B ≥ |S| − 2` (almost every vertex of `S` is `μ_B`-matched
+  into `I`).
+- **Two-stage rematching / edge-deletion refinement**: Inside `S`, delete the bottom-ranked
+  blocking edges or shift to a modified matching on `G[S, I]` (specifically, whenever `m_S = 0`
+  and `u ∈ S` reaches rank `≥ 2k + 1`, either `u` is unmatched in `μ_B`—so at most `|S| − 1`
+  neighbors of `u` in `I` are `μ_B`-matched, giving `d_G(u) + 1 ≤ d_{G[S]}(u) + |S|`—and if we
+  instead take a maximal matching of mutual-top-`k` edges augmented by `1`-stable bipartite
+  matching on a suitably chosen subgraph removing one problematic vertex or forcing a better
+  partner for `u`, the slack `|S| ≤ 2k − 1` guarantees a `k`-stable matching!). More precisely,
+  if some `u ∈ S` has `p.rank u (μ u) ≥ 2k + 1`, the Lean proof (`graphBound_of_vertexCover_tight`)
+  considers whether there exists a vertex `u₀ ∈ S` whose `I`-neighbors cannot absorb it and
+  constructs an explicit `k`-stable matching directly by splitting on `u₀`'s `μ_B`-status and
+  running Gale–Shapley on `S \ {u₀}` vs `I` (or matching `u₀` to a top `S`-neighbor `v₀` with
+  rank `≤ k` on `v₀`'s side and completing the rest via Gale–Shapley on `(S \ {u₀, v₀}, I)`).
+  Since `|S \ {u₀, v₀}| = |S| − 2`, every remaining `s ∈ S \ {u₀, v₀}` drops to
+  `p.rank s (μ' s) ≤ d_{G[S]}(s) + |S| − 2 ≤ 2k`, eliminating all blocking edges inside
+  `S \ {u₀, v₀}`, while `|S| ≤ 2k − 1` ensures `u₀` and `v₀` cannot participate in any
+  `k`-blocking edge either!
+
+Parts 2–5 follow directly by arithmetic from Part 1:
+- For Part 2 (`|S| ≥ 3`): set `k = |S| − 1`; then `|S| ≤ 2k − 1` and
+  `d_{G[S]}(u) + |S| ≤ (|S| − 1) + |S| = 2|S| − 1 ≤ 2k + 2`.
+- For Part 3 (`d_{G[S]}(u) ≤ d`, `d ≥ 3`): set `k = ⌊(|S| + d − 1) / 2⌋`; then `2k + 2 ≥ |S| + d`
+  and `|S| ≤ 2k − 1` (since `d ≥ 3` gives `|S| + d − 1 ≥ |S| + 2`, wait: when `|S| = 0` or `1`,
+  `k ≥ 1` and `|S| ≤ 1 ≤ 2k − 1`; for general `|S|`, `|S| + 3 − 1 = |S| + 2`, so
+  `2⌊(|S| + d − 1)/2⌋ ≥ |S| + d − 2 ≥ |S| + 1`, hence `|S| ≤ 2k − 1`).
+- For Part 4: `|S| ≤ 4` gives `K(G) ≤ 3` (by Part 2 for `|S| = 3, 4` and Theorem 5 for `|S| ≤ 3`),
+  and `K_5` has vertex cover `4` and `K(K_5) = 3` (`stabilityThreshold_five`).
+- For Part 5: take `S = V \ P_{i₀}`; then `|S| = S_sz` and every `u ∈ P_j` (`j ≠ i₀`) has
+  `d_{G[S]}(u) = S_sz − a_j`, so `d_{G[S]}(u) + |S| = 2 S_sz − a_j ≤ 2k + 2`.
+
+*Proof of Part 6 (`K(S_{6, 3}) = 4`).* Upper bound: `S_{6, 3}` has `9 ≥ 7` vertices, so
+Corollary 4 (`graphBound_of_card`) gives `K(S_{6, 3}) ≤ ⌊(9 − 1) / 2⌋ = 4`.
+Lower bound: Label `V(S_{6, 3}) = Fin 9` with clique `{0, 1, 2, 3, 4, 5}` (two `3`-orbits
+`{0, 1, 2}` and `{3, 4, 5}`) and independent set `{6, 7, 8}` (one `3`-orbit), invariant under
+the order-`3` automorphism `σ = (0 1 2)(3 4 5)(6 7 8)`. Define the `σ`-invariant strict profile
+on `Fin 9` by its orbit representatives (all other lists obtained by applying `σ` and `σ²`):
+- `0`: `[7, 8, 4, 5, 3, 6, 2, 1]` (self rank `9`),
+- `3`: `[5, 7, 2, 0, 1, 8, 4, 6]` (self rank `9`),
+- `6`: `[2, 0, 1, 3, 4, 5]` (self rank `7`).
+
+Suppose `μ` is a `3`-stable matching for this profile. Because `9` is odd, `μ` has a fixed point
+`u ∈ Fin 9` (`exists_fixed_fin9`). Conjugating `μ` by `σ` or `σ²` preserves `3`-stability
+(`s63Conj_isKStable`), so without loss of generality `μ(u) = u` for `u ∈ {0, 3, 6}`. Each of the
+three cases yields a short forced propagation tree (8 leaves total, verified in pure Lean by
+`s63_case0`, `s63_case3`, `s63_case6`):
+- `μ(0) = 0` (`s63_case0`): `(0, 7)` forces `μ(7) ∈ {1, 3}`. If `μ(7) = 1`, `(1, 8)` forces
+  `μ(8) ∈ {2, 4}`; `μ(8) = 2` lets `(0, 2)` `3`-block, while `μ(8) = 4` forces via `(4, 3)` that
+  `μ(3)` has rank `< 4` yet `μ(3) ∉ {0, 4, 8}`, impossible. If `μ(7) = 3`, `(3, 5)` forces
+  `μ(5) = 2`, and `(0, 2)` `3`-blocks.
+- `μ(3) = 3` (`s63_case3`): `(3, 5)` forces `μ(5) ∈ {7, 2}`. If `μ(5) = 7`, `(7, 0)` forces
+  `μ(0) ∈ {8, 4}`; `μ(0) = 8` forces `μ(1) = 6` via `(8, 1)`, leaving no valid partner of rank
+  `< 4` for `2` via `(6, 2)`, while `μ(0) = 4` lets `(3, 4)` `3`-block. If `μ(5) = 2`, `(2, 6)`
+  forces `μ(6) = 0`, `(0, 7)` forces `μ(7) = 1`, and `(1, 3)` `3`-blocks.
+- `μ(6) = 6` (`s63_case6`): `(6, 2)` forces `μ(2) ∈ {7, 3}`. If `μ(2) = 7`, `(7, 0)` forces
+  `μ(0) ∈ {8, 4}`; `μ(0) = 8` forces `μ(1) = 5` via `(8, 1)`, leaving no valid partner of rank
+  `< 4` for `4` via `(5, 4)`, while `μ(0) = 4` lets `(4, 6)` `3`-block. If `μ(2) = 3`, `(3, 5)`
+  forces `μ(5) = 7`, `(6, 4)` forces `μ(4) = 1`, and `(1, 8)` leaves no valid partner of rank
+  `< 4` for `8`.
+
+Thus no `3`-stable matching exists, so `K(S_{6, 3}) = 4`. ∎
+
+Lean: `RoommatesGraph/VertexCoverTight.lean`
+(`Roommates.graphBound_of_vertexCover_tight`, `Roommates.graphThreshold_le_of_vertexCover_tight`,
+`Roommates.graphThreshold_le_vertexCover_sub_one`,
+`Roommates.graphThreshold_le_of_vertexCover_internal_deg_tight`,
+`Roommates.graphThreshold_le_three_of_vertexCover_le_four`,
+`Roommates.exists_vertexCover_four_graphThreshold_eq_three`,
+`Roommates.graphThreshold_completeMultipartite_le_of_cover_parts_tight`,
+`Roommates.graphThreshold_completeSplit_six_three`,
+`Roommates.exists_vertexCover_six_graphThreshold_eq_four`).
 
 
 

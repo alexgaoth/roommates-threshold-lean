@@ -373,6 +373,21 @@ Also proved in Lean:
   `degreeThreshold Δ = ⌈(Δ + 1) / 2⌉` is already attained inside the class of connected,
   `2`-degenerate, treewidth-`≤ 2`, `3`-colorable graphs
   (`exists_twoDegenerate_treewidth_two_attains_degreeThreshold`).
+- `RoommatesGraph/VertexCoverTight.lean` (Theorem 38): tight vertex-cover threshold bounds with
+  no maximum-degree cap on `G`, exact `V(4) = 3`, and exact `K(S_{6,3}) = 4`. For `k ≥ 1` and
+  any vertex cover `S` with `|S| ≤ 2k − 1` and `d_{G[S]}(u) + |S| ≤ 2k + 2` for every `u ∈ S`,
+  `K(G) ≤ k` (`graphBound_of_vertexCover_tight`, `graphThreshold_le_of_vertexCover_tight`).
+  Consequences: `K(G) ≤ τ(G) − 1` for every `τ(G) ≥ 3` (`graphThreshold_le_vertexCover_sub_one`,
+  strictly improving Theorem 34's `K(G) ≤ τ(G)` by `1`); `K(G) ≤ ⌊(|S| + d − 1)/2⌋` when
+  `d_{G[S]}(u) ≤ d` with `d ≥ 3` (`graphThreshold_le_of_vertexCover_internal_deg_tight`); exact
+  `V(4) = max { K(G) : τ(G) ≤ 4 } = 3` (`graphThreshold_le_three_of_vertexCover_le_four`,
+  `exists_vertexCover_four_graphThreshold_eq_three`, attained by `K_5`); tightened
+  unrestricted-part complete multipartite bound
+  (`graphThreshold_completeMultipartite_le_of_cover_parts_tight`); and a pure-Lean (`3`-fold
+  symmetric, `8`-leaf refutation tree, zero `native_decide`) proof of exact `K(S_{6, 3}) = 4`
+  (`graphThreshold_completeSplit_six_three`), sharpening Theorem 36's lower bound
+  `⌊(3·6 − 4)/4⌋ = 3` at `t = 6` and yielding `V(6) ≥ 4`
+  (`exists_vertexCover_six_graphThreshold_eq_four`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -865,6 +880,17 @@ theorem exists_vertexCover_graphThreshold_ge ...
 theorem exists_twoDegenerate_treewidth_two_graphThreshold_eq ...
 theorem exists_even_twoDegenerate_treewidth_two_graphThreshold_eq ...
 theorem exists_twoDegenerate_treewidth_two_attains_degreeThreshold ...
+
+-- RoommatesGraph/VertexCoverTight.lean (Theorem 38: tight vertex-cover bounds, exact V(4) = 3, exact K(S_{6,3}) = 4):
+theorem graphBound_of_vertexCover_tight ...
+theorem graphThreshold_le_of_vertexCover_tight ...
+theorem graphThreshold_le_vertexCover_sub_one ...
+theorem graphThreshold_le_of_vertexCover_internal_deg_tight ...
+theorem graphThreshold_le_three_of_vertexCover_le_four ...
+theorem exists_vertexCover_four_graphThreshold_eq_three ...
+theorem graphThreshold_completeMultipartite_le_of_cover_parts_tight ...
+theorem graphThreshold_completeSplit_six_three ...
+theorem exists_vertexCover_six_graphThreshold_eq_four ...
 ```
 
 ## The proof of Part 1 in one page
@@ -908,7 +934,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 39 files and 28,259 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 40 files and 29,246 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
