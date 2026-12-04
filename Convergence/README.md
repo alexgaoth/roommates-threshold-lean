@@ -1,8 +1,9 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; eight files were added on 2026-12-04. Fifteen Lean files (18,097 lines, 219
+Added on 2026-12-03; nine files were added on 2026-12-04. Sixteen Lean files (20,235 lines, 245
 public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports
-`RoommatesGraph.CompleteLower`).
+`RoommatesGraph.CompleteLower`). `WeakHardness.lean` also imports the formula type of
+`Complexity/NPComplete.lean`.
 
 | File | Content |
 |---|---|
@@ -21,6 +22,7 @@ public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lea
 | `WeakChar.lean` | Weak convergence: a wider sufficient condition (Theorem 10), an obstruction (Theorem 11), a 6-vertex example (Theorem 12) |
 | `WeakExact.lean` | Theorem 13: for degrees below `3k`, the obstruction of Theorem 11 is the exact condition; Theorem 14: `k = 1` |
 | `WeakEmptyExact.lean` | Theorem 15: the start from the empty matching, for degrees below `3k` (a sufficient condition; exact in one case) |
+| `WeakHardness.lean` | A reduction from 3-SAT: to decide weak convergence of each profile is coNP-hard for `k = 2` and maximum degree 5 |
 
 ## The question
 
@@ -505,6 +507,56 @@ worker's data has 11 graphs with 8 vertices where it is not (a cut-cover odd cyc
 kind exists and each profile converges from the empty matching); the audit did not check
 these 11. Theorem 15 decides 31 graphs with at most 7 vertices that Theorem 10 does not.
 
+**To decide weak convergence is hard (`WeakHardness.lean`).** For each 3-CNF formula `φ`
+with at least one variable the file builds a graph `hardGraph φ` and proves:
+
+```lean
+namespace Roommates.Convergence.WeakHardness
+
+-- `Formula` and `Formula.Satisfiable` are those of `Complexity/NPComplete.lean` (3-CNF:
+-- three literal slots in each clause). `hardGraph φ hvars` is a graph on the type
+-- `HardVert φ`; its adjacency has a `DecidableRel` instance.
+theorem card_hardVert_eq (φ : Formula) (hvars : 0 < φ.numVars) :
+    Fintype.card (HardVert φ) = 13 * φ.numVars + 13 * φ.clauses.length + 3
+
+theorem hardGraph_degree_le_five (φ : Formula) (hvars : 0 < φ.numVars) :
+    ∀ v : HardVert φ, (hardGraph φ hvars).degree v ≤ 5
+
+theorem cutCoverOddCycle_hardGraph_iff (φ : Formula) (hvars : 0 < φ.numVars) :
+    CutCoverOddCycle (hardGraph φ hvars) 2 ↔ φ.Satisfiable
+
+theorem not_weakConvBound_hardGraph_iff (φ : Formula) (hvars : 0 < φ.numVars) :
+    ¬ WeakConvBound (hardGraph φ hvars) 2 ↔ φ.Satisfiable
+```
+
+In words: the graph has `13n + 13m + 3` vertices for `n` variables and `m` clauses, each degree
+is at most 5, and the formula is satisfiable exactly when some strict profile on the graph
+does NOT converge weakly for `k = 2`. The second-last statement is the same for "the graph has
+a cut-cover odd cycle"; the last one follows from it with Theorem 13 (each degree is below
+`3k = 6`).
+
+The graph is a ring of one gadget for each variable: an entry vertex, two parallel branches
+(one for each truth value) and an exit vertex; link vertices join the gadgets. A branch has
+two vertices for each occurrence of its literal in a clause. These two share two "drain"
+neighbours of degree 2, and the first of them is adjacent to the vertex of the clause. The
+remaining vertices are leaves. From a satisfying assignment the file builds a cycle that takes
+one branch in each gadget (`assignCycleList`); the other direction is
+`satisfiable_of_cutCoverOddCycle_hardGraph`.
+
+What this gives, and what stays outside Lean:
+
+- With two standard facts that are not formalized (3-SAT is NP-hard; the map from `φ` to the
+  graph can be computed in polynomial time), the statements read: for `k = 2` and graphs of
+  maximum degree at most 5, "does each strict profile converge weakly?" is coNP-hard, and
+  "does the graph have a cut-cover odd cycle?" is NP-hard. A third fact, by hand only: a
+  cut-cover odd cycle can be checked in polynomial time when it is given, so the two problems
+  are in coNP and in NP on these graphs (for the first one this uses Theorem 13). For
+  contrast: the same question for strong convergence is a forest test (Theorem 1), and for
+  `k = 1` it is "bipartite" (Theorem 14).
+- Only `k = 2`. Nothing on the start from the empty matching.
+- The hypothesis `0 < φ.numVars` excludes only the formula with no variable, which has no
+  clause.
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -570,6 +622,11 @@ statement:
 - Weak convergence on general graphs: the sufficient condition is a short corollary of
   Theorem 3 of this library (no outside paper with it was found). The two examples: no
   earlier result found.
+- `WeakHardness.lean`: no earlier result found for the hardness of "each profile on the graph
+  converges weakly" or of the cut-cover condition, and no short proof from the papers read
+  (the tenth audit: 50 queries and 6 documents read in source; papers on paths to stability,
+  on graphs that ensure stable matchings, on hedonic games, and on induced odd cycles and
+  matching cuts in graphs of bounded degree).
 - `WeakEmptyExact.lean`: no earlier result found for Theorems 15 and 15b with `k ≥ 2` (the
   ninth audit: nine groups of papers on paths to stability and on graphs that ensure stable
   matchings).
@@ -611,7 +668,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 219 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 245 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -676,5 +733,21 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   a program that removes comments found the code identical to the audited file. No audit
   read the repaired comments. Of the public declarations only one small lemma uses
   `WeakExact.lean`; Theorems 15 and 15b do not depend on Theorem 13.
+- `WeakHardness.lean`: the tenth audit judged its statements. Each holds, and each uses the
+  public definitions (`Formula`, `Formula.Satisfiable`, `WeakConvBound`). Its own tests: the
+  graph built from the Lean definition by its own program for 15 formulas (the vertex
+  count, the degrees, and "a cut-cover odd cycle exists" decided exactly against
+  satisfiability: 15 of 15 agree; the largest graph has 146 vertices); 9 changed graphs (6
+  change the answer; 3 do not, and the audit gives the reason); for three small satisfiable
+  formulas (graphs with 16, 29 and 29 vertices) the profile of Theorem 11 and an exhaustive
+  search over the moves from its matching: no 2-stable matching can be reached; for one
+  unsatisfiable formula (42 vertices) 200 random profiles with random start matchings each
+  reached one (a sample, not a proof). A second run of both test programs gave the same
+  results. 2 findings: a count in a document, and one sentence of the header, which the
+  public file has changed (a program that removes comments found the code identical to the
+  audited file; no audit read the changed sentence). The reduction was first written by
+  hand; the ninth audit found a gap in that text for a literal that occurs in no clause.
+  The Lean file has its own construction, and the tests have formulas with no clause and
+  with a variable that does not occur.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

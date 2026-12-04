@@ -13,3 +13,4 @@ import Convergence.WeakGeneral
 import Convergence.WeakChar
 import Convergence.WeakExact
 import Convergence.WeakEmptyExact
+import Convergence.WeakHardness
