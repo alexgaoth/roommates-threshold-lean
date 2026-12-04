@@ -17,8 +17,9 @@ import Mathlib.Data.Int.Basic
 
 We prove a general **Triangle + Pad-Matching obstruction lemma** via balanced graph orientations
 (a classical path-flipping orientation lemma `exists_balanced_orientation`: every finite simple
-graph `H` admits an asymmetric orientation with `|d^+(v) - d^-(v)| ≤ 1`, hence `d^+(v) ≥ ⌊deg_H(v) / 2⌋`),
-and apply it to obtain universal minimum-degree lower bounds and exact / within-1 thresholds across
+graph `H` admits an asymmetric orientation with `d^+(v) ≥ ⌊deg_H(v) / 2⌋`, derived internally in
+the proof from `|d^+(v) - d^-(v)| ≤ 1`), and apply it to obtain universal minimum-degree lower
+bounds and exact / narrow-interval thresholds across
 dense graphs, complete tripartite graphs, and balanced complete `r`-partite graphs:
 
 * **General obstruction method (`exists_balanced_orientation`, `not_graphBound_of_triangle_pad_matching`,
@@ -29,8 +30,9 @@ dense graphs, complete tripartite graphs, and balanced complete `r`-partite grap
   with `|V| + 3 ≤ 2 * d` and `∀ v, d ≤ G.degree v`, `d / 2 ≤ K(G)`.
 * **Theorem 42b (`graphThreshold_ge_of_even_minDeg`):** for every nonempty even-order finite simple
   graph `G` with `|V| + 4 ≤ 2 * d` and `∀ v, d ≤ G.degree v`, `(d - 1) / 2 ≤ K(G)`.
-* **Theorem 42c (`graphThreshold_regular_dense_sandwich`):** within-1 threshold sandwich for every
-  nonempty dense `d`-regular graph (`|V| + 3 ≤ 2 * d` for odd order, `|V| + 4 ≤ 2 * d` for even order).
+* **Theorem 42c (`graphThreshold_regular_dense_sandwich`):** dense `d`-regular threshold sandwich
+  of width at most `1` (or `2` when both `|V|` and `d` are even; `|V| + 3 ≤ 2 * d` for odd order,
+  `|V| + 4 ≤ 2 * d` for even order).
 * **Theorem 42d (`graphThreshold_completeTripartite_eq_of_odd_sum`):** for every `1 ≤ a ≤ b ≤ c`
   with `a + b` odd and (`2 ∣ c ∨ b < c`), `K(K_{a, b, c}) = (a + b + 2) / 2`.
 * **Theorem 42e (`graphThreshold_completeTripartite_even_diag_eq`):** resolves the entire 2-parameter
@@ -434,7 +436,8 @@ private lemma exists_nodup_chain_of_reflTransGen {r : α → α → Prop} {u w :
 
 /-- **Balanced orientation theorem.** Every finite simple graph `H` admits an asymmetric
 orientation `dir : α → α → Bool` in which every vertex `v` satisfies
-`H.degree v / 2 ≤ d^+(v)` (in fact `|d^+(v) - d^-(v)| ≤ 1`). -/
+`H.degree v / 2 ≤ d^+(v)` (the proof internally establishes `|d^+(v) - d^-(v)| ≤ 1`; the exported
+conclusion exposes the out-degree lower bound `H.degree v / 2 ≤ d^+(v)`). -/
 theorem exists_balanced_orientation [DecidableEq α] (H : SimpleGraph α) [DecidableRel H.Adj] :
     ∃ dir : α → α → Bool,
       (∀ u v, dir u v = true → H.Adj u v) ∧
@@ -1054,7 +1057,7 @@ theorem graphThreshold_ge_of_even_minDeg [DecidableEq α] [Nonempty α]
       ((graphThreshold_spec G).2.of_injective Subtype.val Subtype.val_injective fun _ _ h ↦ h)
   exact hlow.trans hmono
 
-/-- **Theorem 42c (dense regular graph within-1 threshold sandwich).**
+/-- **Theorem 42c (dense regular graph threshold sandwich; width ≤ 1, or 2 when |V| and d are both even).**
 For every nonempty `d`-regular graph `G` on `n = |V|` vertices:
 - if `n` is odd and `n + 3 ≤ 2 * d`, then `d / 2 ≤ K(G) ≤ (d + 2) / 2`;
 - if `n` is even and `n + 4 ≤ 2 * d`, then `(d - 1) / 2 ≤ K(G) ≤ (d + 2) / 2`. -/
