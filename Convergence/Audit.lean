@@ -379,3 +379,13 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakEmptyHardnessK.weakEmptyConvBound_emptyHardGraphK_iff
 #print axioms Roommates.Convergence.WeakEmptyHardnessK.not_weakConvBound_emptyHardGraphK_iff
 #print axioms Roommates.Convergence.WeakEmptyHardnessK.weakConvBound_emptyHardGraphK_iff
+
+-- `Convergence/WeakEmptyExact2.lean`
+#print axioms Roommates.Convergence.WeakEmptyExact2.vecKReachable_empty_iff_all_active
+#print axioms Roommates.Convergence.WeakEmptyExact2.vecWeakConvergesFromEmpty_iff_exists_active_stable
+#print axioms Roommates.Convergence.WeakEmptyExact2.weakConvergesFromEmpty_iff_exists_active_stable
+#print axioms Roommates.Convergence.WeakEmptyExact2.vecCutCoverEmptyChain_of_vecCutCoverEmptyOddCycle
+#print axioms Roommates.Convergence.WeakEmptyExact2.vecCutCoverHeavyM_of_vecCutCoverEmptyChain
+#print axioms Roommates.Convergence.WeakEmptyExact2.exists_profile_not_weakConvergesFromEmpty_of_vecCutCoverEmptyChain
+#print axioms Roommates.Convergence.WeakEmptyExact2.not_vecWeakEmptyConvBound_of_vecCutCoverEmptyChain
+#print axioms Roommates.Convergence.WeakEmptyExact2.not_weakEmptyConvBound_of_cutCoverEmptyChain

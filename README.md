@@ -668,7 +668,7 @@ theorem Roommates.Ties.tiesCompleteThreshold_comp {N : ℕ} (hN : 1 ≤ N) :
 
 The source paper studies the dynamics in which a `k`-blocking pair leaves its partners and
 matches; an instance is `k`-convergent when no sequence of such moves visits one matching two
-times. Library `Convergence/` (336 audited statements) has, in Lean: each strict profile on a
+times. Library `Convergence/` (344 audited statements) has, in Lean: each strict profile on a
 graph `G` converges for `k` exactly when the vertices of degree at least `2k` span a forest
 (the paper's Theorems 1 and 4 are special cases; also with one threshold for each agent); on a
 forest each dynamics has at most `|A| · |B| ≤ ⌊n²/4⌋` moves, and paths attain `⌊n²/4⌋` (the
@@ -684,7 +684,9 @@ while one convergent instance can need exponentially many moves (known for `k = 
 convergence of each profile on a graph, one sufficient condition and one obstruction that
 are not a characterization (added on 2026-12-04; `k = 1` is known); on graphs with each
 degree below `3k` the obstruction is the exact condition, and a sufficient condition holds for
-the start from the empty matching (added on 2026-12-04); a reduction from 3-SAT shows that to
+the start from the empty matching (added on 2026-12-04); a matching can be reached from the
+empty matching exactly when each of its edges is active, and a wider obstruction for that
+start that is not an exact condition (added on 2026-12-04); a reduction from 3-SAT shows that to
 decide weak convergence of each profile on a graph is coNP-hard for each fixed `k ≥ 2` on
 graphs of maximum degree `2k`, from each start and from the empty matching, while each
 degree below `2k` always gives convergence (added on 2026-12-04; the standard facts of
