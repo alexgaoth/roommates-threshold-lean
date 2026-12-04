@@ -225,3 +225,17 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakChar.weakEmptyConvBound_sep6Graph_two
 #print axioms Roommates.Convergence.WeakChar.sep6Graph_thresholds
 #print axioms Roommates.Convergence.WeakChar.exists_six_vertex_weakEmpty_lt_weak
+
+-- `Convergence/WeakExact.lean`
+#print axioms Roommates.Convergence.WeakExact.vecWeakConvBound_const_iff
+#print axioms Roommates.Convergence.WeakExact.not_vecWeakConvBound_of_vecCutCoverOddCycle
+#print axioms Roommates.Convergence.WeakExact.not_weakConvBound_of_cutCoverOddCycle'
+#print axioms Roommates.Convergence.WeakExact.vecCutCoverOddCycle_of_oddCycle_cutCover
+#print axioms Roommates.Convergence.WeakExact.cutCoverOddCycle_one_iff_not_isBipartite
+#print axioms Roommates.Convergence.WeakExact.weakConvBound_one_iff_isBipartite
+#print axioms Roommates.Convergence.WeakExact.weakConvBound_one_iff_not_cutCoverOddCycle
+#print axioms Roommates.Convergence.WeakExact.vecWeakConvBound_iff_not_vecCutCoverOddCycle_of_deg_lt_three_mul
+#print axioms Roommates.Convergence.WeakExact.weakConvBound_iff_not_cutCoverOddCycle_of_deg_lt_three_mul
+#print axioms Roommates.Convergence.WeakExact.not_cutCoverOddCycle_of_highDeg_bipartite
+#print axioms Roommates.Convergence.WeakExact.sharpGraph_degree_le_three_mul
+#print axioms Roommates.Convergence.WeakExact.sharpGraph_not_cutCoverOddCycle_and_not_weakConvBound

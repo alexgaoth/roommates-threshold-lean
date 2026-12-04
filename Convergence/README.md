@@ -1,6 +1,6 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; six files were added on 2026-12-04. Thirteen Lean files (13,573 lines, 196
+Added on 2026-12-03; seven files were added on 2026-12-04. Fourteen Lean files (15,811 lines, 208
 public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports
 `RoommatesGraph.CompleteLower`).
 
@@ -19,6 +19,7 @@ public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lea
 | `PolyDecision.lean` | A computable function that decides Theorem 5, with a bound on its tally of steps |
 | `WeakGeneral.lean` | Weak convergence on graphs that are not bipartite: a sufficient condition (a corollary of Theorem 3) and two examples |
 | `WeakChar.lean` | Weak convergence: a wider sufficient condition (Theorem 10), an obstruction (Theorem 11), a 6-vertex example (Theorem 12) |
+| `WeakExact.lean` | Theorem 13: for degrees below `3k`, the obstruction of Theorem 11 is the exact condition; Theorem 14: `k = 1` |
 
 ## The question
 
@@ -317,7 +318,8 @@ threshold below the weak threshold from the empty matching" (`K_7` was the examp
 
 **Weak convergence: a wider condition, an obstruction, an example (`WeakChar.lean`).** Three
 results. The labels "Theorem 10, 11, 12" are those of the Lean file (they continue the labels
-of `WeakGeneral.lean`). Together they are not a characterization.
+of `WeakGeneral.lean`). Together they are not a characterization for all graphs; for graphs
+with each degree below `3k` the obstruction of Theorem 11 is exact (`WeakExact.lean`, below).
 
 ```lean
 namespace Roommates.Convergence.WeakChar
@@ -395,6 +397,64 @@ decide): of the 624 pairs `(G, k)`, Theorem 10 or Theorem 11 decides 618. The ot
 weak-from-empty threshold below its weak threshold, and `sep6Graph` is the only graph with 6
 vertices that has one.
 
+**Weak convergence, exact for degrees below `3k` (`WeakExact.lean`).** A *cut-cover odd
+cycle* of `G` for `k` is what Theorem 11 needs: an induced odd cycle of vertices of degree at
+least `2k`, an acceptable matching that does not touch it, and an assignment of the edges
+between the cycle and the single vertices `w` outside it with `deg w ≥ k`, with at most
+`max (k - 1) (deg u - 2k)` edges at each cycle vertex `u` and at most `k - 1` at each outside
+vertex. Theorem 11 says: if one exists, some profile does not converge weakly.
+
+```lean
+namespace Roommates.Convergence.WeakExact
+
+-- `VecCutCoverOddCycle G k` is the statement "the hypotheses of Theorem 11 hold for some
+-- induced odd cycle, matching and assignment of the cut edges" (line 75 of the file).
+def CutCoverOddCycle (G : SimpleGraph α) [DecidableRel G.Adj] (k : ℕ) : Prop :=
+  VecCutCoverOddCycle G (fun _ => k)
+
+theorem vecWeakConvBound_iff_not_vecCutCoverOddCycle_of_deg_lt_three_mul
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : α → ℕ}
+    (hk : ∀ v, 1 ≤ k v) (hdeg : ∀ v, G.degree v < 3 * k v) :
+    VecWeakConvBound G k ↔ ¬ VecCutCoverOddCycle G k
+
+theorem weakConvBound_iff_not_cutCoverOddCycle_of_deg_lt_three_mul
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
+    (hk : 1 ≤ k) (hdeg : ∀ v, G.degree v < 3 * k) :
+    WeakConvBound G k ↔ ¬ CutCoverOddCycle G k
+
+theorem sharpGraph_not_cutCoverOddCycle_and_not_weakConvBound {k : ℕ} (hk : 2 ≤ k) :
+    (∀ v : SharpVert k, (sharpGraph k).degree v ≤ 3 * k) ∧
+    ¬ CutCoverOddCycle (sharpGraph k) k ∧
+    ¬ WeakConvBound (sharpGraph k) k ∧
+    ¬ WeakEmptyConvBound (sharpGraph k) k
+
+theorem weakConvBound_one_iff_isBipartite
+    (G : SimpleGraph α) [DecidableRel G.Adj] :
+    WeakConvBound G 1 ↔ G.IsBipartite
+```
+
+Theorem 13 in words: when each vertex has degree below `3k`, each strict profile on `G`
+converges weakly for `k` (from each acceptable matching) exactly when `G` has no cut-cover odd
+cycle. The first statement is the same with one threshold `k v` for each agent. In both, the
+hypothesis `1 ≤ k` follows from the degree hypothesis; it is kept for readability.
+
+What is known and what is not:
+
+- The direction "a cut-cover odd cycle gives a profile that does not converge" is Theorem 11.
+  The other direction, for `k ≥ 2` and for one threshold for each agent, is the content of
+  this file; it is about 1,400 lines.
+- `k = 1` (the last statement, with no degree hypothesis: "exactly the bipartite graphs") is
+  known (Roth and Vande Vate 1990; Abeledo and Isaak 1991), and here it is a short corollary of
+  Theorem 3 and Theorem 11.
+- `sharpGraph_not_cutCoverOddCycle_and_not_weakConvBound` (the degree bound cannot be `≤ 3k`)
+  is a short corollary of `WeakGeneral.lean`.
+- The theorem says nothing on a graph with one vertex of degree `3k` or more. There the
+  condition is not exact (`sharpGraph k`), and no exact condition is known.
+- The file also has `vecCutCoverOddCycle_of_oddCycle_cutCover`: an odd cycle that is not
+  induced, with the same data, gives an induced one.
+- A remark, not a Lean statement: a cut-cover odd cycle can be checked in polynomial time when
+  it is given, so under the degree bound "each profile converges weakly" is a problem in coNP.
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -460,6 +520,11 @@ statement:
 - Weak convergence on general graphs: the sufficient condition is a short corollary of
   Theorem 3 of this library (no outside paper with it was found). The two examples: no
   earlier result found.
+- `WeakExact.lean`: for the reverse direction of Theorem 13 with `k ≥ 2` or with one threshold
+  for each agent: no earlier result found, and no short proof from the other files (the
+  eighth audit: 42 minutes, 42 queries, 12 citation sweeps, 16 papers read in source; the
+  graph `K_5` minus one edge at `k = 2` is outside each of the other convergence theorems of
+  this library). `k = 1` is known, as said above.
 - `WeakChar.lean`: for `k ≥ 2`, no earlier result found for Theorems 10, 11 and 12, and no
   short proof from the other files of this library (the seventh audit: 30 minutes, 14
   sources read or checked). For `k = 1`
@@ -480,10 +545,10 @@ statement is new.
 
 - The largest number of moves on each tree; the exact largest number of moves on the graphs
   of Theorem 1 (between about `(2/7)n²` and `n²`). These are open here.
-- A condition that is necessary and sufficient for weak convergence of each profile.
-  Theorems 10 and 11 of `WeakChar.lean` are one condition for each direction; they leave
-  graphs between them (6 pairs `(G, k)` with at most 6 vertices, and `sharpGraph 2`). Open
-  here.
+- A condition that is necessary and sufficient for weak convergence of each profile on a
+  graph with a vertex of degree `3k` or more (`sharpGraph 2` shows that the condition of
+  Theorem 13 is not exact there). Open here. The same question for the start from the
+  empty matching is open too.
 
 ## Check it
 
@@ -493,7 +558,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 196 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 208 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -537,5 +602,16 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   `kReachable_stable_of_monochromatic_low_deg`) have `private` definitions in their
   statements, so other files cannot unfold them; this is not changed. 131 lines of the file
   use kernel `decide` on the 6-vertex graph.
+- `WeakExact.lean`: the eighth audit judged its statements. Each holds; the definition of a
+  cut-cover odd cycle is the hypotheses of Theorem 11, term by term. Its own tests, with 0
+  differences: each graph with at most 6 vertices for `k = 1, 2, 3`; for 7 vertices and
+  maximum degree at most 5 at `k = 2`, the 274 connected graphs that Theorem 10 does not
+  decide; for 8 vertices the 28 graphs that no other theorem decides and 200 more; 325
+  cases with one threshold for each agent; two changed statements that fail (the degree
+  bound `≤ 3k`; a capacity raised by one). 7 findings, in comments and in the worker's
+  documents and test tool; none in a Lean statement. The public file has the comment text
+  repaired as that audit asked; a program that removes comments found the code identical
+  to the audited file. No audit read the repaired comments. The hypothesis `1 ≤ k` of
+  Theorem 13 is redundant (the audit compiled the statement without it).
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

@@ -15,7 +15,7 @@ if "sorryAx" in text:
 if re.search(r"\berror\b", text):
     print("error line found")
     sys.exit(1)
-pat = re.compile(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", re.M | re.S)
+pat = re.compile(r"^'([^\n]+)' depends on axioms: \[([^\]]*)\]$", re.M | re.S)
 matches = pat.findall(text)
 if not matches:
     print("no axiom lines found")
