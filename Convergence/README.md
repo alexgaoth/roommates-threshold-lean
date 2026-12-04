@@ -1,6 +1,6 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; eleven files were added on 2026-12-04. Eighteen Lean files (25,513 lines, 300
+Added on 2026-12-03; twelve files were added on 2026-12-04. Nineteen Lean files (27,777 lines, 316
 public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports
 `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also imports the formula type of
 `Complexity/NPComplete.lean`.
@@ -25,6 +25,7 @@ public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lea
 | `WeakHardness.lean` | A reduction from 3-SAT: to decide weak convergence of each profile is coNP-hard for `k = 2` and maximum degree 5 |
 | `WeakHardnessK.lean` | The same reduction for each `k ≥ 2`, with maximum degree `2k + 1` |
 | `WeakHardnessDeg4.lean` | For `k = 2`: the reduction with maximum degree 4; each degree below `2k` gives weak convergence |
+| `WeakEmptyHardness.lean` | For `k = 2`: the start from the empty matching is hard too (maximum degree 4; one graph for both starts) |
 
 ## The question
 
@@ -556,7 +557,7 @@ What this gives, and what stays outside Lean:
   contrast: the same question for strong convergence is a forest test (Theorem 1), and for
   `k = 1` it is "bipartite" (Theorem 14).
 - This file has `k = 2` only; `WeakHardnessK.lean` (below) has each `k ≥ 2`. Nothing on the
-  start from the empty matching.
+  start from the empty matching (see `WeakEmptyHardness.lean`, below).
 - The hypothesis `0 < φ.numVars` excludes only the formula with no variable, which has no
   clause.
 
@@ -610,7 +611,8 @@ What this gives, and what stays outside Lean:
   `2k` exists, so the condition of Theorem 10 holds). The file has maximum degree `2k + 1`.
   Maximum degree exactly `2k` is in Lean for `k = 2` only (`WeakHardnessDeg4.lean`, below);
   for `k ≥ 3` it is open here (see "Not in this version").
-- Nothing on the start from the empty matching.
+- Nothing on the start from the empty matching (for `k = 2` see `WeakEmptyHardness.lean`,
+  below).
 
 **Maximum degree 4 at `k = 2` (`WeakHardnessDeg4.lean`).** A tightening of `WeakHardness.lean`:
 the same reduction with a graph of maximum degree 4, and the easy side of the degree
@@ -657,7 +659,68 @@ What this is, and what it is not:
 - The first statement is a 10-line corollary of Theorem 10. For `k ≥ 1`, Theorem 1 gives more
   on these graphs: strong convergence (no vertex of degree `2k` exists).
 - Only `k = 2`. For `k ≥ 3`, maximum degree `2k` is open here.
-- Nothing on the start from the empty matching.
+- Nothing on the start from the empty matching (for `k = 2` see `WeakEmptyHardness.lean`,
+  below).
+
+**The start from the empty matching is hard too (`WeakEmptyHardness.lean`).** For `k = 2`, one
+graph of maximum degree 4 for both notions: weak convergence from each acceptable start, and
+weak convergence from the empty matching.
+
+```lean
+namespace Roommates.Convergence.WeakEmptyHardness
+
+theorem card_emptyVert4_eq (φ : Formula) (hvars : 0 < φ.numVars) :
+    Fintype.card (EmptyVert4 φ) = 13 * φ.numVars + 14 * φ.clauses.length + 3
+
+theorem emptyHardGraph4_degree_le_four (φ : Formula) (hvars : 0 < φ.numVars)
+    (v : EmptyVert4 φ) :
+    (emptyHardGraph4 φ hvars).degree v ≤ 4
+
+-- `CutCoverEmptyOddCycle` and `CutCoverHeavyM` are those of `WeakEmptyExact.lean`.
+theorem cutCoverEmptyOddCycle_emptyHardGraph4_iff (φ : Formula) (hvars : 0 < φ.numVars) :
+    CutCoverEmptyOddCycle (emptyHardGraph4 φ hvars) 2 ↔ φ.Satisfiable
+
+theorem cutCoverHeavyM_emptyHardGraph4_iff (φ : Formula) (hvars : 0 < φ.numVars) :
+    CutCoverHeavyM (emptyHardGraph4 φ hvars) 2 ↔ φ.Satisfiable
+
+theorem not_weakEmptyConvBound_emptyHardGraph4_iff (φ : Formula) (hvars : 0 < φ.numVars) :
+    ¬ WeakEmptyConvBound (emptyHardGraph4 φ hvars) 2 ↔ φ.Satisfiable
+
+theorem not_weakConvBound_emptyHardGraph4_iff (φ : Formula) (hvars : 0 < φ.numVars) :
+    ¬ WeakConvBound (emptyHardGraph4 φ hvars) 2 ↔ φ.Satisfiable
+```
+
+In words: `emptyHardGraph4 φ` has `13n + 14m + 3` vertices and each degree at most 4. Some strict
+profile on it does not converge weakly from the EMPTY matching exactly when `φ` is
+satisfiable, and the same holds for convergence from each acceptable start. With the
+standard facts that are not in Lean (see `WeakHardness.lean` above): for `k = 2` and graphs of
+maximum degree at most 4, "does each strict profile converge weakly from the empty matching?"
+is coNP-hard. With maximum degree at most 3 the answer is always yes (Theorem 1). The graph is
+`hardGraph` with another clause gadget: no drain vertices, and two clause vertices that are
+adjacent to the three occurrences of the clause (a `K_{3,2}`).
+
+What is new here, and what is not:
+
+- The statement for the empty start is of a new kind in this library, and the older graphs
+  cannot give it. Computed by the thirteenth audit, not in Lean: on `hardGraph` and on
+  `hardGraph4` a cut-cover odd cycle with the EMPTY matching exists exactly when the formula
+  has an assignment with at least two true literals in each clause (16 of 16 formulas for
+  each graph). That condition is a 2-SAT question and can be decided in polynomial time.
+- The proof uses both directions of `WeakEmptyExact.lean`: a cut-cover odd cycle with the
+  empty matching gives a profile that does not converge from the empty matching; no
+  cut-cover odd cycle with a heavy matching gives convergence (Theorem 15; each degree is
+  below 6). On this graph the three conditions (empty matching, heavy matching, any
+  matching) are each equivalent to satisfiability, so the two directions meet.
+- The statement for each start (`not_weakConvBound_emptyHardGraph4_iff`) covers the reduction
+  of `WeakHardnessDeg4.lean` with a smaller graph (`14m` in place of `25m` vertices for the
+  clauses).
+- Given the new clause gadget, the long part of the proof is not needed in principle: the
+  thirteenth audit wrote a local translation of about 30 lines from the statement on
+  `hardGraph` (by hand; its program checked it on 16 formulas and on 100 random graphs).
+  That translation is not in Lean. The Lean file proves the reduction again (about 1,300
+  lines).
+- Only `k = 2`. Membership is not shown for the empty start (no exact condition is known
+  there), so the text says "coNP-hard" and not "coNP-complete".
 
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
@@ -724,6 +787,9 @@ statement:
 - Weak convergence on general graphs: the sufficient condition is a short corollary of
   Theorem 3 of this library (no outside paper with it was found). The two examples: no
   earlier result found.
+- `WeakEmptyHardness.lean`: no earlier result found for the hardness of weak convergence from
+  the empty matching, for `k ≥ 2` (the thirteenth audit: 12 more queries, after the 72
+  queries and 6 sources of the three audits before it).
 - `WeakHardnessDeg4.lean`: no earlier result found for the hardness at maximum degree 4 (the
   twelfth audit: 8 more queries). Inside this repository it is a short corollary of
   `WeakHardness.lean` by hand (see its section). For other graph problems a threshold of
@@ -775,6 +841,9 @@ statement is new.
   tests of the eleventh audit (33 of 33 cases for `k = 2, 3, 4`: a cut-cover odd cycle
   exists exactly for the satisfiable formulas). For `k ≥ 3` it has a proof sketch and no
   complete proof. Open here.
+- For the start from the empty matching: the hardness for `k ≥ 3`, and membership in coNP for
+  `k = 2` (no exact condition for the empty start is known; Theorem 15 is one direction).
+  Open here.
 
 ## Check it
 
@@ -784,7 +853,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 300 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 316 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -897,5 +966,23 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   changed; a program that removes comments found the code identical to the audited file;
   no audit read the changed comments); the others are in documents. A second run of two
   of its test programs gave the same results.
+- `WeakEmptyHardness.lean`: the thirteenth audit judged its statements. Each holds, and each
+  uses the public definitions; the hypotheses of the three public theorems that the file
+  uses are met. Its own tests: the graph built from the Lean definition by its own program
+  for 16 formulas (16 of 16 agree on the vertex count, maximum degree 4 and each of the
+  three conditions against satisfiability; the largest graph has 154 vertices); 6 changed
+  graphs, each changes an answer (two of them separate the condition with the empty
+  matching from the other two); dynamics from the empty matching: for 4 satisfiable
+  formulas the profile of Theorem 11 and a complete search over the moves (up to 308
+  matchings): no 2-stable matching can be reached; for a fifth one (71 vertices) the
+  search stopped at 50,000 matchings with none found (not complete); for one
+  unsatisfiable formula (44 vertices) 100 random profiles each reached a 2-stable matching
+  from the empty matching (a sample, not a proof). 4 findings: three passages of the
+  header said more than Lean proves (the title; a claim on the older graphs with no label;
+  the scope): the public file has the exact text that the audit gives for them (a program
+  that removes comments found the code identical to the audited file; no audit read the
+  file after that change); a count in documents; the note on the short translation; a
+  note on the test tool of the worker. A second run of two of its test programs gave the
+  same results.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
