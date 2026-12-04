@@ -232,6 +232,15 @@ import RoommatesGraph
 #check @Roommates.graphThreshold_completeMultipartite_le_of_cover_parts_tight
 #check @Roommates.graphThreshold_completeSplit_six_three
 #check @Roommates.exists_vertexCover_six_graphThreshold_eq_four
+#check @Roommates.graphBound_of_threeColorable_local
+#check @Roommates.graphThreshold_le_of_threeColorable_local
+#check @Roommates.graphBound_of_threeColorable
+#check @Roommates.graphThreshold_le_of_threeColorable
+#check @Roommates.graphThreshold_le_of_threeColorable_parts
+#check @Roommates.graphThreshold_completeTripartite_le_asymmetric
+#check @Roommates.graphThreshold_completeTripartite_one_eq
+#check @Roommates.graphThreshold_completeTripartite_two_sandwich
+#check @Roommates.exists_threeColorable_sharp
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -440,3 +449,12 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_completeMultipartite_le_of_cover_parts_tight
 #print axioms Roommates.graphThreshold_completeSplit_six_three
 #print axioms Roommates.exists_vertexCover_six_graphThreshold_eq_four
+#print axioms Roommates.graphBound_of_threeColorable_local
+#print axioms Roommates.graphThreshold_le_of_threeColorable_local
+#print axioms Roommates.graphBound_of_threeColorable
+#print axioms Roommates.graphThreshold_le_of_threeColorable
+#print axioms Roommates.graphThreshold_le_of_threeColorable_parts
+#print axioms Roommates.graphThreshold_completeTripartite_le_asymmetric
+#print axioms Roommates.graphThreshold_completeTripartite_one_eq
+#print axioms Roommates.graphThreshold_completeTripartite_two_sandwich
+#print axioms Roommates.exists_threeColorable_sharp
