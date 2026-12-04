@@ -1,6 +1,6 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; five files were added on 2026-12-04. Twelve Lean files (11,160 lines, 180
+Added on 2026-12-03; six files were added on 2026-12-04. Thirteen Lean files (13,573 lines, 196
 public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports
 `RoommatesGraph.CompleteLower`).
 
@@ -18,6 +18,7 @@ public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lea
 | `StrongCharFromSingle.lean` | Theorem 1 proved again, from Theorem 5 |
 | `PolyDecision.lean` | A computable function that decides Theorem 5, with a bound on its tally of steps |
 | `WeakGeneral.lean` | Weak convergence on graphs that are not bipartite: a sufficient condition (a corollary of Theorem 3) and two examples |
+| `WeakChar.lean` | Weak convergence: a wider sufficient condition (Theorem 10), an obstruction (Theorem 11), a 6-vertex example (Theorem 12) |
 
 ## The question
 
@@ -314,6 +315,86 @@ checked each graph with at most 5 vertices; 6 is the least number of vertices fo
 threshold below the weak threshold from the empty matching" (`K_7` was the example of
 `WeakThresholds.lean`).
 
+**Weak convergence: a wider condition, an obstruction, an example (`WeakChar.lean`).** Three
+results. The labels "Theorem 10, 11, 12" are those of the Lean file (they continue the labels
+of `WeakGeneral.lean`). Together they are not a characterization.
+
+```lean
+namespace Roommates.Convergence.WeakChar
+
+def coreGraph (G : SimpleGraph α) [DecidableRel G.Adj] (k : ℕ) : SimpleGraph α where
+  Adj u v := G.Adj u v ∧
+    ((2 * k ≤ G.degree u ∧ 2 * k ≤ G.degree v) ∨
+     (3 * k ≤ G.degree u ∧ k + 1 ≤ G.degree v) ∨
+     (3 * k ≤ G.degree v ∧ k + 1 ≤ G.degree u))
+  -- (the proofs of `symm` and `loopless` are in the file)
+
+theorem weakConvBound_of_coreGraph_bipartite {G : SimpleGraph α} [DecidableRel G.Adj]
+    {k : ℕ} (hk : 1 ≤ k) (hbip : (coreGraph G k).IsBipartite) :
+    WeakConvBound G k
+
+theorem not_weakConvBound_of_cutCover_oddCycle
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ} (hk : 1 ≤ k)
+    {m : ℕ} (hm : 3 ≤ m) (hodd : Odd m)
+    (v : Fin m → α) (hv_inj : Function.Injective v)
+    (hv_adj : ∀ i : Fin m, G.Adj (v i) (v ⟨(i.val + 1) % m, Nat.mod_lt _ (by omega)⟩))
+    (hv_induced : ∀ i j : Fin m, G.Adj (v i) (v j) →
+      j = ⟨(i.val + 1) % m, Nat.mod_lt _ (by omega)⟩ ∨
+      j = ⟨(i.val + m - 1) % m, Nat.mod_lt _ (by omega)⟩)
+    (hv_heavy : ∀ i : Fin m, 2 * k ≤ G.degree (v i))
+    (M : Matching α) (hM_acc : IsAcceptable G M) (hM_disj : ∀ i : Fin m, M.val (v i) = v i)
+    (cutToC : α → α → Prop)
+    (hcapC : ∀ i : Fin m,
+      (open Classical in
+        ((G.neighborFinset (v i)).filter fun w =>
+          (∀ j : Fin m, v j ≠ w) ∧ M.val w = w ∧ k ≤ G.degree w ∧ cutToC (v i) w).card) ≤
+      max (k - 1) (G.degree (v i) - 2 * k))
+    (hcapR : ∀ w : α, (∀ j : Fin m, v j ≠ w) → M.val w = w → k ≤ G.degree w →
+      (open Classical in
+        ((G.neighborFinset w).filter fun u =>
+          (∃ j : Fin m, v j = u) ∧ ¬ cutToC u w).card) ≤ k - 1) :
+    ¬ WeakConvBound G k
+
+theorem sep6Graph_thresholds :
+    weakEmptyConvergenceThreshold sep6Graph = 2 ∧
+    weakConvergenceThreshold sep6Graph = 3 ∧
+    strongConvergenceThreshold sep6Graph = 3
+```
+
+Theorem 10 in words: take the edges of `G` between two vertices of degree at least `2k`, and
+the edges between a vertex of degree at least `3k` and a vertex of degree at least `k + 1`. If
+these edges form a bipartite graph, each strict profile converges weakly for `k`. The condition
+of `WeakGeneral.lean` (the vertices of degree at least `k + 1` span a bipartite graph) is a
+special case; the seventh audit gives a graph with 7 vertices where only the new condition
+holds. The statement is for one threshold `k` for all agents. For `k = 1` the condition is "`G`
+is bipartite" and the statement is the known one (Roth and Vande Vate 1990). The file has two
+corollaries with simpler hypotheses (`weakConvBound_of_maxDegree_lt_three_mul_and_heavy_bipartite`,
+`weakConvBound_of_heavy_bipartite_no_ultra_mid`).
+
+Theorem 11 in words: `v` is an induced odd cycle of vertices of degree at least `2k`, and `M` is
+an acceptable matching that does not touch the cycle. Look at the edges between the cycle and
+the single vertices `w` outside it with `deg w ≥ k`. If these edges can be shared out so that
+each cycle vertex `u` gets at most `max (k - 1) (deg u - 2k)` of them and each outside vertex
+gets at most `k - 1`, then some strict profile has no sequence of `k`-blocking moves from `M` to
+a `k`-stable matching. The file has the form with one threshold for each agent
+(`exists_profile_not_reachable_stable_of_cutCover_oddCycle`) and the form for the empty
+matching (`not_weakEmptyConvBound_of_cutCover_oddCycle`). This is a sufficient condition for NO
+weak convergence. It is not necessary: `sharpGraph 2` above has no weak convergence, and its
+vertices of degree at least 4 span a 4-cycle. For `k = 1` each odd cycle gives a profile with no
+stable matching (Abeledo and Isaak 1991, by the audit's reading), with no condition on the
+other edges.
+
+Theorem 12: `sep6Graph` has 6 vertices, 11 edges and the degrees `[5, 4, 4, 3, 3, 3]`. For
+`k = 2` each profile reaches a 2-stable matching from the empty matching, and some profile
+does not reach one from the matching `{3, 4}`.
+
+Computed by the seventh audit, not in Lean (its own programs on each graph with at most 6
+vertices, `k = 1, 2, 3`; exhaustive over the strict profiles where the two theorems do not
+decide): of the 624 pairs `(G, k)`, Theorem 10 or Theorem 11 decides 618. The other 6 are `k = 2` with `K_5` minus one edge and five graphs with
+6 vertices; each of them converges weakly. No graph with at most 5 vertices has a
+weak-from-empty threshold below its weak threshold, and `sep6Graph` is the only graph with 6
+vertices that has one.
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -379,6 +460,12 @@ statement:
 - Weak convergence on general graphs: the sufficient condition is a short corollary of
   Theorem 3 of this library (no outside paper with it was found). The two examples: no
   earlier result found.
+- `WeakChar.lean`: for `k ≥ 2`, no earlier result found for Theorems 10, 11 and 12, and no
+  short proof from the other files of this library (the seventh audit: 30 minutes, 14
+  sources read or checked). For `k = 1`
+  Theorem 10 is Roth and Vande Vate 1990 and Theorem 11 follows from Abeledo and Isaak,
+  *A characterization of graphs that ensure the existence of stable matchings*, Math.
+  Social Sciences 22 (1991); the audit wrote both reductions in Lean.
 - Thresholds: `weakConvergenceThreshold_top` for `N ≥ 5` and the values on cycles are short
   corollaries of the paper's Theorems 1 and 2, of Roth and Vande Vate, and of the odd-cycle
   instance with no stable matching. For `weakEmptyConvergenceThreshold_top` and the strict
@@ -393,10 +480,10 @@ statement is new.
 
 - The largest number of moves on each tree; the exact largest number of moves on the graphs
   of Theorem 1 (between about `(2/7)n²` and `n²`). These are open here.
-- A condition that is necessary and sufficient for weak convergence of each profile. The
-  data of the sixth audit (graphs with at most 6 vertices) show two mechanisms: the forest
-  condition of Theorem 1, and a count of the edges that leave a triangle of high-degree
-  vertices. Open here.
+- A condition that is necessary and sufficient for weak convergence of each profile.
+  Theorems 10 and 11 of `WeakChar.lean` are one condition for each direction; they leave
+  graphs between them (6 pairs `(G, k)` with at most 6 vertices, and `sharpGraph 2`). Open
+  here.
 
 ## Check it
 
@@ -406,7 +493,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 180 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 196 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -440,5 +527,15 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   the audited file. About 350 of its lines repeat the
   argument of Theorem 3 where a call of Theorem 3 is sufficient. No audit read the
   repaired comments.
+- `WeakChar.lean`: the seventh audit judged its statements (each holds; tests on each graph
+  with at most 6 vertices, 200 random graphs with 7 and 8 vertices, 8 changed statements
+  that fail) and found that the comments said more than Lean proves ("necessary",
+  "minimum possible vertex count", theorem names that do not exist, two graphs with no
+  theorem). The public file has the comment text repaired as that audit asked; a program
+  that removes comments found the code identical to the audited file. No audit read the
+  repaired comments. Two public theorems (`subgraph_rvv`,
+  `kReachable_stable_of_monochromatic_low_deg`) have `private` definitions in their
+  statements, so other files cannot unfold them; this is not changed. 131 lines of the file
+  use kernel `decide` on the 6-vertex graph.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

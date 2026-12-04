@@ -207,3 +207,21 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakGeneral.not_weakEmptyConvBound_sunTriangleGraph_two
 #print axioms Roommates.Convergence.WeakGeneral.sunTriangleGraph_thresholds
 #print axioms Roommates.Convergence.WeakGeneral.exists_six_vertex_separation
+
+-- `Convergence/WeakChar.lean`
+#print axioms Roommates.Convergence.WeakChar.subgraph_rvv
+#print axioms Roommates.Convergence.WeakChar.kReachable_stable_of_monochromatic_low_deg
+#print axioms Roommates.Convergence.WeakChar.weakConvBound_of_coreGraph_bipartite
+#print axioms Roommates.Convergence.WeakChar.weakConvBound_of_maxDegree_lt_three_mul_and_heavy_bipartite
+#print axioms Roommates.Convergence.WeakChar.weakConvBound_of_heavy_bipartite_no_ultra_mid
+#print axioms Roommates.Convergence.WeakChar.exists_profile_not_reachable_stable_of_cutCover_oddCycle
+#print axioms Roommates.Convergence.WeakChar.not_weakConvBound_of_cutCover_oddCycle
+#print axioms Roommates.Convergence.WeakChar.not_weakEmptyConvBound_of_cutCover_oddCycle
+#print axioms Roommates.Convergence.WeakChar.kReachable_from_empty_of_all_active
+#print axioms Roommates.Convergence.WeakChar.not_weakEmptyConvBound_sep6Graph_one
+#print axioms Roommates.Convergence.WeakChar.not_weakConvBound_sep6Graph_two
+#print axioms Roommates.Convergence.WeakChar.strongConvBound_sep6Graph_three
+#print axioms Roommates.Convergence.WeakChar.weakConvBound_sep6Graph_three
+#print axioms Roommates.Convergence.WeakChar.weakEmptyConvBound_sep6Graph_two
+#print axioms Roommates.Convergence.WeakChar.sep6Graph_thresholds
+#print axioms Roommates.Convergence.WeakChar.exists_six_vertex_weakEmpty_lt_weak
