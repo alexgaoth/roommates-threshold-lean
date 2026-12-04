@@ -303,8 +303,8 @@ statement on the complexity of the problem on planar graphs.
 
 Added on 2026-12-04. 14 statements in the audit file. The subject is complete lists on
 `N = 2k + 1 + b` agents with a fixed `b ≥ 2`. This is `k = ⌊(N − 1)/2⌋ − t` with `b = 2t` for
-odd `N` and `b = 2t + 1` for even `N`. For `t = 0` each instance has a `k`-stable matching
-(Parts 1 and 2). For a fixed `t ≥ 1` instances with the answer "no" exist, and the complexity
+odd `N` and `b = 2t + 1` for even `N`. For `t = 0` and `N ≥ 7` each instance has a `k`-stable
+matching (Parts 1 and 2). For a fixed `t ≥ 1` instances with the answer "no" exist, and the complexity
 of the decision problem is open. This file does not decide it. It limits the instances that
 can have the answer "no" when `k` is large.
 
