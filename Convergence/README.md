@@ -1,6 +1,6 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; nine files were added on 2026-12-04. Sixteen Lean files (20,235 lines, 245
+Added on 2026-12-03; ten files were added on 2026-12-04. Seventeen Lean files (23,010 lines, 268
 public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports
 `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also imports the formula type of
 `Complexity/NPComplete.lean`.
@@ -23,6 +23,7 @@ public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lea
 | `WeakExact.lean` | Theorem 13: for degrees below `3k`, the obstruction of Theorem 11 is the exact condition; Theorem 14: `k = 1` |
 | `WeakEmptyExact.lean` | Theorem 15: the start from the empty matching, for degrees below `3k` (a sufficient condition; exact in one case) |
 | `WeakHardness.lean` | A reduction from 3-SAT: to decide weak convergence of each profile is coNP-hard for `k = 2` and maximum degree 5 |
+| `WeakHardnessK.lean` | The same reduction for each `k ≥ 2`, with maximum degree `2k + 1` |
 
 ## The question
 
@@ -553,9 +554,61 @@ What this gives, and what stays outside Lean:
   are in coNP and in NP on these graphs (for the first one this uses Theorem 13). For
   contrast: the same question for strong convergence is a forest test (Theorem 1), and for
   `k = 1` it is "bipartite" (Theorem 14).
-- Only `k = 2`. Nothing on the start from the empty matching.
+- This file has `k = 2` only; `WeakHardnessK.lean` (below) has each `k ≥ 2`. Nothing on the
+  start from the empty matching.
 - The hypothesis `0 < φ.numVars` excludes only the formula with no variable, which has no
   clause.
+
+**The reduction for each `k ≥ 2` (`WeakHardnessK.lean`).** The same statements for each
+`k ≥ 2`, with a graph `hardGraphK k φ` of maximum degree at most `2k + 1`:
+
+```lean
+namespace Roommates.Convergence.WeakHardnessK
+
+theorem card_hardVertK_eq (k : ℕ) (hk : 2 ≤ k) (φ : Formula) (hvars : 0 < φ.numVars) :
+    Fintype.card (HardVertK k φ) =
+      (10 * k - 7) * φ.numVars + (12 * k - 11) * φ.clauses.length + (2 * k - 1)
+
+theorem hardGraphK_degree_le (k : ℕ) (hk : 2 ≤ k) (φ : Formula) (hvars : 0 < φ.numVars)
+    (v : HardVertK k φ) :
+    (hardGraphK k φ hvars).degree v ≤ 2 * k + 1
+
+theorem cutCoverOddCycle_hardGraphK_iff
+    (k : ℕ) (hk : 2 ≤ k) (φ : Formula) (hvars : 0 < φ.numVars) :
+    CutCoverOddCycle (hardGraphK k φ hvars) k ↔ φ.Satisfiable
+
+theorem not_weakConvBound_hardGraphK_iff
+    (k : ℕ) (hk : 2 ≤ k) (φ : Formula) (hvars : 0 < φ.numVars) :
+    ¬ WeakConvBound (hardGraphK k φ hvars) k ↔ φ.Satisfiable
+
+-- For `k = 2` the graph is the graph of `WeakHardness.lean` (the fields of the isomorphism
+-- are in the file):
+def hardGraphKTwoIso (φ : Formula) (hvars : 0 < φ.numVars) :
+    hardGraphK 2 φ hvars ≃g hardGraph φ hvars
+```
+
+Against `hardGraph`: each ring vertex gets more leaves (its degree is `2k`); each literal
+occurrence is a path of `2k − 2` vertices that forms a complete bipartite graph
+`K_{2k−2,2k−2}` with `2k − 2` drain vertices; a clause vertex is adjacent to `⌊k/2⌋` vertices of
+each of its three occurrences.
+
+What this gives, and what stays outside Lean:
+
+- With the same two facts as above (3-SAT is NP-hard; the graph can be computed in time
+  polynomial in `k` and the size of `φ`): for each fixed `k ≥ 2`, "does each strict profile
+  converge weakly for `k`?" is coNP-hard on graphs of maximum degree at most `2k + 1`, and
+  "does the graph have a cut-cover odd cycle for `k`?" is NP-hard there. Membership is by
+  hand, and for weak convergence it uses Theorem 13 (each degree below `3k`).
+- `k` is fixed. The file proves that the graph has at most `12k(n + m)` vertices
+  (`card_hardGraphK_le`); the number of edges grows with `k²`. Nothing follows when `k` is a
+  part of the input written in binary.
+- The hypothesis `2 ≤ k` is needed: for `k = 1` weak convergence of each profile is
+  "bipartite" (Theorem 14). The eleventh audit proved in Lean that the statements fail at
+  `k = 1` for a formula with one clause.
+- The degree: with each degree below `2k`, each profile converges weakly (no vertex of degree
+  `2k` exists, so the condition of Theorem 10 holds). The file has maximum degree `2k + 1`.
+  Maximum degree exactly `2k` is open here (see "Not in this version").
+- Nothing on the start from the empty matching.
 
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
@@ -622,6 +675,10 @@ statement:
 - Weak convergence on general graphs: the sufficient condition is a short corollary of
   Theorem 3 of this library (no outside paper with it was found). The two examples: no
   earlier result found.
+- `WeakHardnessK.lean`: no earlier result found for the hardness for a general `k`, and no
+  short derivation of the statements for `k ≥ 3` from the `k = 2` file (the eleventh audit:
+  14 more queries and one more paper, after the 50 queries of the tenth audit; padding the
+  `k = 2` graph with leaves does not work, because the drain vertices lose their effect).
 - `WeakHardness.lean`: no earlier result found for the hardness of "each profile on the graph
   converges weakly" or of the cut-cover condition, and no short proof from the papers read
   (the tenth audit: 50 queries and 6 documents read in source; papers on paths to stability,
@@ -659,6 +716,10 @@ statement is new.
   graph with a vertex of degree `3k` or more (`sharpGraph 2` shows that the condition of
   Theorem 13 is not exact there). Open here. The same question for the start from the
   empty matching is open too.
+- The hardness of weak convergence at maximum degree exactly `2k`. A changed construction
+  with maximum degree `2k` passed the tests of the eleventh audit (33 of 33 cases for
+  `k = 2, 3, 4`: a cut-cover odd cycle exists exactly for the satisfiable formulas). It has
+  a proof sketch and no complete proof. Open here.
 
 ## Check it
 
@@ -668,7 +729,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 245 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 268 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -749,5 +810,21 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   hand; the ninth audit found a gap in that text for a literal that occurs in no clause.
   The Lean file has its own construction, and the tests have formulas with no clause and
   with a variable that does not occur.
+- `WeakHardnessK.lean`: the eleventh audit judged its statements. Each holds, and each uses
+  the public definitions. Its own tests: the graph built from the Lean definition by its
+  own program for `k = 2, 3, 4` and 11 formulas (33 of 33 agree on the vertex count, the
+  degree bound and "a cut-cover odd cycle exists" against satisfiability; the largest
+  graph has 402 vertices; for `k = 2` the graph is `hardGraph` under the map of the file in
+  11 of 11 cases); 24 changed graphs, of which 13 change the answer (each of the three
+  kinds of change does so for some `k`); for `k = 3`: on one satisfiable formula (28
+  vertices) the profile of Theorem 11 and a complete search over the moves: no 3-stable
+  matching can be reached; on a second one (53 vertices) the search stopped at 50,000
+  matchings with none found (not complete); on one unsatisfiable formula (78 vertices) 100
+  random profiles with random start matchings each reached a 3-stable matching (a sample,
+  not a proof). A second run of two of its test programs gave the same results. 5
+  findings: the header and two docstrings said "hardness" and "computable" without the
+  facts that are not in Lean; the others are in documents. The public file has that
+  comment text changed; a program that removes comments found the code identical to the
+  audited file. No audit read the changed comments.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
