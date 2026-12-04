@@ -280,3 +280,28 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakHardness.satisfiable_of_cutCoverOddCycle_hardGraph
 #print axioms Roommates.Convergence.WeakHardness.cutCoverOddCycle_hardGraph_iff
 #print axioms Roommates.Convergence.WeakHardness.not_weakConvBound_hardGraph_iff
+
+-- `Convergence/WeakHardnessK.lean`
+#print axioms Roommates.Convergence.WeakHardnessK.card_hardVertK_eq
+#print axioms Roommates.Convergence.WeakHardnessK.card_hardGraphK_le
+#print axioms Roommates.Convergence.WeakHardnessK.hardAdjKDir_irrefl
+#print axioms Roommates.Convergence.WeakHardnessK.mem_hardKNbrs_iff
+#print axioms Roommates.Convergence.WeakHardnessK.neighborFinset_hardGraphK
+#print axioms Roommates.Convergence.WeakHardnessK.hardKDegree_eq
+#print axioms Roommates.Convergence.WeakHardnessK.hardKDegree_clauseV
+#print axioms Roommates.Convergence.WeakHardnessK.hardKDegree_inV
+#print axioms Roommates.Convergence.WeakHardnessK.hardKDegree_outV
+#print axioms Roommates.Convergence.WeakHardnessK.hardKDegree_linkV
+#print axioms Roommates.Convergence.WeakHardnessK.hardKDegree_backV
+#print axioms Roommates.Convergence.WeakHardnessK.hardKDegree_brS0
+#print axioms Roommates.Convergence.WeakHardnessK.hardKDegree_brOcc
+#print axioms Roommates.Convergence.WeakHardnessK.hardKDegree_drain
+#print axioms Roommates.Convergence.WeakHardnessK.hardKDegree_leaf
+#print axioms Roommates.Convergence.WeakHardnessK.hardGraphK_degree_le
+#print axioms Roommates.Convergence.WeakHardnessK.hardGraphK_degree_lt_three_mul
+#print axioms Roommates.Convergence.WeakHardnessK.two_mul_le_degree_iff
+#print axioms Roommates.Convergence.WeakHardnessK.k_le_degree_iff
+#print axioms Roommates.Convergence.WeakHardnessK.cutCoverOddCycle_hardGraphK_of_satisfiable
+#print axioms Roommates.Convergence.WeakHardnessK.satisfiable_of_cutCoverOddCycle_hardGraphK
+#print axioms Roommates.Convergence.WeakHardnessK.cutCoverOddCycle_hardGraphK_iff
+#print axioms Roommates.Convergence.WeakHardnessK.not_weakConvBound_hardGraphK_iff
