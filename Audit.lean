@@ -261,6 +261,20 @@ import RoommatesGraph
 #check @Roommates.graphThreshold_completeTripartite_two_eq_all
 #check @Roommates.graphThreshold_completeTripartite_two_eq_all_sym
 #check @Roommates.graphThreshold_completeTripartite_two_even_jump
+#check @Roommates.exists_balanced_orientation
+#check @Roommates.not_graphBound_of_triangle_pad_matching
+#check @Roommates.graphThreshold_ge_of_triangle_pad_matching
+#check @Roommates.graphThreshold_ge_of_odd_minDeg
+#check @Roommates.graphThreshold_ge_of_even_minDeg
+#check @Roommates.graphThreshold_regular_dense_sandwich
+#check @Roommates.graphThreshold_completeMultipartite_ge_odd
+#check @Roommates.graphThreshold_completeTripartite_eq_of_odd_sum
+#check @Roommates.graphThreshold_completeTripartite_even_diag_eq
+#check @Roommates.graphThreshold_completeTripartite_even_diag_jump
+#check @Roommates.graphThreshold_completeTripartite_sandwich_all
+#check @Roommates.graphThreshold_completeQuadripartite_even_eq
+#check @Roommates.graphThreshold_completeMultipartite_balanced_even_sandwich
+#check @Roommates.graphThreshold_completeMultipartite_balanced_odd_sandwich
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -498,3 +512,17 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_completeTripartite_two_eq_all
 #print axioms Roommates.graphThreshold_completeTripartite_two_eq_all_sym
 #print axioms Roommates.graphThreshold_completeTripartite_two_even_jump
+#print axioms Roommates.exists_balanced_orientation
+#print axioms Roommates.not_graphBound_of_triangle_pad_matching
+#print axioms Roommates.graphThreshold_ge_of_triangle_pad_matching
+#print axioms Roommates.graphThreshold_ge_of_odd_minDeg
+#print axioms Roommates.graphThreshold_ge_of_even_minDeg
+#print axioms Roommates.graphThreshold_regular_dense_sandwich
+#print axioms Roommates.graphThreshold_completeMultipartite_ge_odd
+#print axioms Roommates.graphThreshold_completeTripartite_eq_of_odd_sum
+#print axioms Roommates.graphThreshold_completeTripartite_even_diag_eq
+#print axioms Roommates.graphThreshold_completeTripartite_even_diag_jump
+#print axioms Roommates.graphThreshold_completeTripartite_sandwich_all
+#print axioms Roommates.graphThreshold_completeQuadripartite_even_eq
+#print axioms Roommates.graphThreshold_completeMultipartite_balanced_even_sandwich
+#print axioms Roommates.graphThreshold_completeMultipartite_balanced_odd_sandwich
