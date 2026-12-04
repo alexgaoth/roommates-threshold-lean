@@ -339,3 +339,21 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakHardnessDeg4.satisfiable_of_cutCoverOddCycle_hardGraph4
 #print axioms Roommates.Convergence.WeakHardnessDeg4.cutCoverOddCycle_hardGraph4_iff
 #print axioms Roommates.Convergence.WeakHardnessDeg4.not_weakConvBound_hardGraph4_iff
+
+-- `Convergence/WeakEmptyHardness.lean`
+#print axioms Roommates.Convergence.WeakEmptyHardness.card_emptyVert4_eq
+#print axioms Roommates.Convergence.WeakEmptyHardness.card_emptyVert4_le
+#print axioms Roommates.Convergence.WeakEmptyHardness.degreeE_backV
+#print axioms Roommates.Convergence.WeakEmptyHardness.emptyHardGraph4_degree_le_four
+#print axioms Roommates.Convergence.WeakEmptyHardness.emptyHardGraph4_degree_lt_six
+#print axioms Roommates.Convergence.WeakEmptyHardness.four_le_degreeE_iff
+#print axioms Roommates.Convergence.WeakEmptyHardness.two_le_degreeE_iff
+#print axioms Roommates.Convergence.WeakEmptyHardness.cutCoverEmptyOddCycle_emptyHardGraph4_of_satisfiable
+#print axioms Roommates.Convergence.WeakEmptyHardness.satisfiable_of_cutCoverOddCycle_emptyHardGraph4
+#print axioms Roommates.Convergence.WeakEmptyHardness.cutCoverEmptyOddCycle_emptyHardGraph4_iff
+#print axioms Roommates.Convergence.WeakEmptyHardness.cutCoverHeavyM_emptyHardGraph4_iff
+#print axioms Roommates.Convergence.WeakEmptyHardness.cutCoverOddCycle_emptyHardGraph4_iff
+#print axioms Roommates.Convergence.WeakEmptyHardness.not_weakEmptyConvBound_emptyHardGraph4_iff
+#print axioms Roommates.Convergence.WeakEmptyHardness.weakEmptyConvBound_emptyHardGraph4_iff
+#print axioms Roommates.Convergence.WeakEmptyHardness.not_weakConvBound_emptyHardGraph4_iff
+#print axioms Roommates.Convergence.WeakEmptyHardness.weakConvBound_emptyHardGraph4_iff
