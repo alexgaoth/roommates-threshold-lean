@@ -502,9 +502,11 @@ Also proved in Lean:
     for even `a ≥ 6`; `K_{a, a + 2, a + 2}`, `K_{a, a + 2, a + 3}` for odd `a ≥ 3`;
     `graphThreshold_completeTripartite_eq_except_seven_lines`). Corollaries settle **all**
     `1 ≤ a ≤ b ≤ c` with `c ≥ a + 4` (`graphThreshold_completeTripartite_eq_of_spread_ge_four`),
-    all `K_{4, b, c}` for `b, c ≥ 1` with zero exceptions
-    (`graphThreshold_completeTripartite_four_eq`), all `K_{3, b, c}` except `(5, 5), (5, 6)`
-    (`graphThreshold_completeTripartite_three_eq_of_ne`), the odd-sum diagonal
+    all `K_{4, b, c}` with `b, c ≥ 3` (`graphThreshold_completeTripartite_four_eq`, which together
+    with Theorems 39 and 41 for `min(b, c) ≤ 2` settles all `b, c ≥ 1` with zero exceptions), all
+    `K_{3, b, c}` with `3 ≤ b ≤ c` except `(5, 5), (5, 6)`
+    (`graphThreshold_completeTripartite_three_eq_of_ne`, with `min(b, c) ≤ 2` likewise settled by
+    Theorems 39 and 41), the odd-sum diagonal
     `K(K_{2r, 2m + 1, 2m + 1}) = r + m + 1` (`r < m ∨ r ≤ 2`,
     `graphThreshold_completeTripartite_odd_sum_diag_eq`), and the even-sum odd diagonal
     `K(K_{2r + 1, 2m + 1, 2m + 1}) = r + m + 2` (`r + 2 ≤ m`,

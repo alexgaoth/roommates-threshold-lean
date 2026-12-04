@@ -405,9 +405,11 @@ New in this text (prior-work novelty checked 2026-12-04 16:20 UTC; see `README.m
       for even `a ≥ 6`; `K_{a, a + 2, a + 2}`, `K_{a, a + 2, a + 3}` for odd `a ≥ 3`;
       `graphThreshold_completeTripartite_eq_except_seven_lines`). Corollaries settle **all**
       `1 ≤ a ≤ b ≤ c` with spread `c ≥ a + 4`
-      (`graphThreshold_completeTripartite_eq_of_spread_ge_four`), the entire family `K_{4, b, c}`
-      for all `b, c ≥ 1` with zero exceptions (`graphThreshold_completeTripartite_four_eq`), all
-      `K_{3, b, c}` except `(5, 5)` and `(5, 6)` (`graphThreshold_completeTripartite_three_eq_of_ne`),
+      (`graphThreshold_completeTripartite_eq_of_spread_ge_four`), all `K_{4, b, c}` with `b, c ≥ 3`
+      (`graphThreshold_completeTripartite_four_eq`, which together with Theorems 39 and 41 for
+      `min(b, c) ≤ 2` settles all `b, c ≥ 1` with zero exceptions), all `K_{3, b, c}` with
+      `3 ≤ b ≤ c` except `(5, 5)` and `(5, 6)` (`graphThreshold_completeTripartite_three_eq_of_ne`,
+      with `min(b, c) ≤ 2` likewise settled by Theorems 39 and 41),
       the odd-sum diagonal `K(K_{2r, 2m + 1, 2m + 1}) = r + m + 1` for `1 ≤ r ≤ m` with `r < m ∨ r ≤ 2`
       (`graphThreshold_completeTripartite_odd_sum_diag_eq`), and the even-sum odd diagonal
       `K(K_{2r + 1, 2m + 1, 2m + 1}) = r + m + 2` for `1 ≤ r`, `r + 2 ≤ m`
@@ -3638,7 +3640,7 @@ total deficit `Φ(dir, don) = ∑_{x ∈ V} max(0, t(x) − score(x))`, where
 `score(x) = d^+(x) + |{r : don(r, x)}|`. Suppose for contradiction that `Φ > 0`, and let `v_0` have
 `score(v_0) < t(v_0)`. Define the closure `S ⊆ V` of `{v_0}` under backward augmenting moves:
 - if `y ∈ S` and `dir(x, y) = true` (edge directed `x → y`), add `x` to `S`;
-- if `y ∈ S`, `canDonate(r, y)`, and `don(r, x) = true` for some `x`, add `x` to `S`.
+- if `y ∈ S`, `canDonate(r, y)`, `don(r, y) = false`, and `don(r, x) = true` for some `x`, add `x` to `S`.
 
 By minimality of `Φ`, no vertex `u ∈ S` can have `score(u) > t(u)` (reversing the directed /
 donation-swap path from `u` to `v_0` lowers `score(u)` by `1` and raises `score(v_0)` by `1`,
@@ -3737,9 +3739,12 @@ and perfect matching `M` on `P`, if `δ(G) ≥ d` then every `x ∈ P` has `deg_
   covers the `s = p` deficit whenever `n ≥ 3m − 5`, improving Theorem 42a by `+1` across the
   window `3m − 5 ≤ n ≤ 4m − 5`.)
 - **Theorem 43b (`graphThreshold_ge_of_even_minDeg_relaxed`):** Let `G` be nonempty of even order
-  `n`, `m ≥ 2`, `8m − 6 ≤ 3n`, `n + 4 ≤ 4m`, and `δ(G) ≥ 2m`. Deleting any vertex leaves an
-  odd-order graph of order `n − 1` and minimum degree `≥ 2m − 1` where the `3`-donation cut
-  condition holds for `k = m − 1` (using `8m − 6 ≤ 3n` at intermediate `s`), giving `K(G) ≥ m`.
+  `n`, `m ≥ 2`, `8m − 6 ≤ 3n`, `n + 4 ≤ 4m`, and `δ(G) ≥ 2m`. Deleting a minimum-degree vertex
+  `v_0` leaves an odd-order graph `H = G − v_0` of order `n − 1`, minimum degree `≥ 2m − 1`, and
+  degree sum `∑_{v ≠ v_0} deg_H(v) = ∑_{v ≠ v_0} deg_G(v) − deg_G(v_0) ≥ (n − 2) · deg_G(v_0) ≥ (n − 2)(2m)`.
+  Together with `8m − 6 ≤ 3n`, this guarantees the `3`-donation cut condition for `k = m − 1` at
+  `S = P` as well as at all intermediate subset sizes `s`, giving `K(G) ≥ m` by subgraph
+  monotonicity.
 - **Theorem 43c (`graphThreshold_regular_even_width_one`):** For every nonempty even-order
   `d`-regular graph `G` with even `d ≥ 4`, `n + 4 ≤ 2d`, and `4d − 6 ≤ 3n`, Theorem 43b (`m = d/2`)
   and the degree upper bound give `d / 2 ≤ K(G) ≤ d / 2 + 1`, tightening Theorem 42c's width-`2`
@@ -3770,16 +3775,33 @@ then `K(K_{a, b, c}) ≥ k + 1`.
 
 *Proof.* Take one party vertex `b_i` from each part `i ∈ {0, 1, 2}`. Because `P` is even and
 `2p_i ≤ P`, the complete tripartite pad graph `K_{p_0, p_1, p_2}` admits a perfect matching `M`
-(using `m_{ij} = (p_i + p_j − p_l)/2` matching edges between parts `i` and `j`). For any subset
-`S ⊆ P` with `s_i = |S ∩ P_i|` (`s = s_0 + s_1 + s_2`), the edges of `H = G[P] − M` touching `S`
-satisfy the exact identity
-`touchEdges(H, S) = (p_0 p_1 + p_0 p_2 + p_1 p_2 − P/2) − ((p_0 − s_0)(p_1 − s_1) + (p_0 − s_0)(p_2 − s_2) + (p_1 − s_1)(p_2 − s_2) − |M ∩ E(P \ S)|)`,
-where `|M ∩ E(P \ S)| ≥ max(0, P/2 − s)`. Expanding and comparing against the linear target
-`(k − 1)s` plus the three party donations `min(deg(b_i) − 2k, s − s_i)` shows that the minimum of
-the cut slack over the box `0 ≤ s_i ≤ p_i` is attained at `S = P`, where `touchEdges(H, P) = p_0 p_1 + p_0 p_2 + p_1 p_2 − P/2`
-and the three donations contribute `(b + c − 2k) + (a + c − 2k) + (a + b − 2k) = 2P + 6 − 6k`.
-Rewriting `(k − 1)P ≤ (p_0 p_1 + p_0 p_2 + p_1 p_2 − P/2) + (2P + 6 − 6k)` yields exactly the
-stated surplus inequality. Applying Theorem 43.2 gives `K(K_{a, b, c}) ≥ k + 1`. □
+(using `m_{ij} = (p_i + p_j − p_l)/2` matching edges between parts `i` and `j`). Set `H = G[P] − M`;
+each pad `x ∈ P_i` has `deg_H(x) = (P − p_i) − 1`, and `|E(H)| = p_0 p_1 + p_0 p_2 + p_1 p_2 − P/2`.
+We verify the cut inequality of Theorem 43.2 for every `S ⊆ P` with `s_i = |S ∩ P_i|` and
+`s = s_0 + s_1 + s_2`. If `k = 1` or `s = 0`, the left-hand side `(k − 1)s = 0` holds trivially.
+Assume `k ≥ 2` and `s ≥ 1`:
+1. **`s = 1`.** `S` has no internal edges, so `touchEdges(H, S) = deg_H(x) ≥ (2k − 2) − 1 = 2k − 3 ≥ k − 1 = (k − 1)s`.
+2. **`2 ≤ s < P/2`** (so `2s + 2 ≤ P` since `P` is even). Using `|E_H(S)| ≤ s_0 s_1 + s_0 s_2 + s_1 s_2 ≤ s^2 / 3`,
+   we obtain `touchEdges(H, S) = ∑_{x ∈ S} deg_H(x) − |E_H(S)| ≥ s_0(p_1 + p_2) + s_1(p_0 + p_2) + s_2(p_0 + p_1) − s − s^2 / 3`.
+   - If `s ≤ 3k − 6`, then `p_j + p_l ≥ 2k − 2` gives `3 · touchEdges(H, S) ≥ 3s(2k − 2) − 3s − s^2 = 3s(k − 1) + s(3k − 6 − s) ≥ 3s(k − 1)`.
+   - If `s > 3k − 6`, then `3(k − 1) ≤ 2s` and `2p_i ≤ P` yields `2(s_0(p_1 + p_2) + s_1(p_0 + p_2) + s_2(p_0 + p_1)) ≥ sP ≥ s(2s + 2)`,
+     so `6 · touchEdges(H, S) ≥ 3s(2s + 2) − 6s − 2s^2 = 4s^2 ≥ 2s · 3(k − 1) = 6s(k − 1)`.
+   Thus `touchEdges(H, S) ≥ (k − 1)s` without using any party donations.
+3. **`P/2 ≤ s`.** Let `T = P \ S` with `t = |T| = P − s = t_0 + t_1 + t_2`. Since
+   `|E_H(T)| ≤ t_0 t_1 + t_0 t_2 + t_1 t_2 ≤ t^2 / 3`, we have
+   `6 · touchEdges(H, S) = 6(|E(H)| − |E_H(T)|) ≥ 6(p_0 p_1 + p_0 p_2 + p_1 p_2) − 3P − 2t^2`.
+   - **Subcase 3a (`t ≤ 2k − 2`).** For each `i ∈ {0, 1, 2}`,
+     `|N_G(b_i) ∩ S| = s − s_i = (P − p_i) − (t − t_i) ≥ (P − p_i) − t = (deg_G(b_i) − 2) − t ≥ deg_G(b_i) − 2k`,
+     so every donation source reaches its full capacity `deg_G(b_i) − 2k`, contributing
+     `(b + c − 2k) + (a + c − 2k) + (a + b − 2k) = 2P + 6 − 6k` in total. Since `t ≤ 2k − 2 ≤ 3(k − 1)`,
+     we have `2t^2 ≤ 6t(k − 1)`, and multiplying the surplus hypothesis by `3` gives
+     `6 · (touchEdges(H, S) + 2P + 6 − 6k) ≥ 6(p_0 p_1 + p_0 p_2 + p_1 p_2) + 9P + 36 − 36k − 6t(k − 1) ≥ 6(P − t)(k − 1) = 6s(k − 1)`.
+   - **Subcase 3b (`t ≥ 2k − 1`).** From `2p_i ≤ P` we have `P^2 ≤ 4(p_0 p_1 + p_0 p_2 + p_1 p_2)`,
+     so `12 · touchEdges(H, S) ≥ 3P^2 − 6P − 4t^2 = 3s^2 + 6st − t^2 − 6s − 6t = 6s(t − 1) + 3(s^2 − t^2) + 2t(t − 3)`.
+     Because `t ≥ 2k − 1 ≥ 3` and `t ≤ s`, each term is bounded below (`6s(t − 1) ≥ 12s(k − 1)`, `s^2 ≥ t^2`, `t ≥ 3`),
+     giving `touchEdges(H, S) ≥ (k − 1)s` with zero donations needed.
+
+Applying Theorem 43.2 yields `K(K_{a, b, c}) ≥ k + 1`. □
 
 Combining Theorem 43f (applied either directly to odd-sum `K_{a, b, c}` or via subgraph
 monotonicity to `K_{a, b, c − 1}` when `a + b + c` is even and `b < c`, or to `K_{a − 1, b, c}` /
