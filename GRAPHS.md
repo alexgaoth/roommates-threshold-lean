@@ -504,8 +504,9 @@ Observations:
 ## 7. Open questions
 
 1. Which graphs have `K(G) ≤ 2`? (Monotone property; all 45 minimal excluded graphs up to 8
-   vertices are in the certified dataset, and Theorems 5 and 8 plus the two conjectures in
-   Section 12 give partial structure.)
+   vertices are in the certified dataset, and Theorems 5 and 8 give partial structure. Of the two
+   historical sparse-graph conjectures in Section 12, Conjecture A is now **DISPROVED IN LEAN**
+   by Theorem 37, Section 35, while Conjecture B remains open in the public repository.)
 2. What is the minimum order `f(k)` of a graph with `Δ(G) ≤ 2k` and `K(G) = k + 1`? At `k = 3`,
    `f(3) = 9 = 2k + 3` (all four 6-regular 9-vertex graphs). At `k = 4`, Section 9 proves
    **`K(G) ≤ 4` for every graph on `≤ 11` vertices with `Δ(G) ≤ 8`**, and Section 21 constructs an
@@ -948,20 +949,25 @@ Lean: `RoommatesGraph/TwoHighDeg.lean` (`Roommates.graphBound_of_two_high_degree
   `k = 2`. This also refutes the natural relaxation of Theorem 5 (`τ(G) ≤ 3`) to
   `|{v : d_G(v) ≥ 4}| ≤ 3`, demonstrating that patterns holding for all `n ≤ 8` can fail at `n = 9`.
 
-**Conjectures for `K(G) ≤ 2` [OPEN / CONJECTURE]:** Screening all `12,111` certified graphs on
-`n ≤ 8` together with exploratory `n = 9..11` probes suggests two natural candidate theorems:
-1. *Conjecture A (`2`-degenerate graphs):* Every `2`-degenerate graph (hence every outerplanar,
-   series-parallel, or treewidth-`≤ 2` graph) has `K(G) ≤ 2`. Evidence for: `0` counterexamples on
+**Historical candidate conjectures for `K(G) ≤ 2`:** Screening all `12,111` certified graphs on
+`n ≤ 8` together with exploratory `n = 9..11` probes originally motivated two natural candidate
+theorems:
+1. *Conjecture A (`2`-degenerate graphs) — **DISPROVED IN LEAN (Theorem 37, Section 35)**:*
+   Conjectured that every `2`-degenerate graph (hence every outerplanar, series-parallel, or
+   treewidth-`≤ 2` graph) has `K(G) ≤ 2`. Historical `n ≤ 8` screening found `0` counterexamples on
    `n ≤ 8` (**COMPUTED**, `mono_indep.py`) and quick UNSAT probes on `9`-, `10`-, `11`-vertex
-   maximal `2`-trees (**SEARCH**). Boundary: `3`-degenerate fails (`57` graphs on `n = 7` starting
-   at `13` edges — `5` with `13`, `37` with `14`, `15` with `15`, of which `27` are minimal — and
-   `1,889` total on `n ≤ 8`, **COMPUTED**, `mono_indep.py`).
-2. *Conjecture B (feedback vertex number `≤ 1`):* Every graph with feedback vertex number `≤ 1`
-   (deleting one vertex leaves a forest) has `K(G) ≤ 2`. Evidence for: `0` counterexamples on
-   `n ≤ 8` (**COMPUTED**, `mono_indep.py`) and quick UNSAT probes on `W_8` (`n = 9`) and `K_1 + T_9`
-   (`n = 10`) (**SEARCH**). Boundary: `fvs = 2` fails (`110` graphs on `n ≤ 8`), and odd-cycle
-   transversal `oct = 1` fails (`35` graphs on `n ≤ 8`, starting at `n = 7`; **COMPUTED**,
-   `mono_indep.py`).
+   maximal `2`-trees (**SEARCH**), while `3`-degenerate failed on `57` graphs on `n = 7` starting
+   at `13` edges (`5` with `13`, `37` with `14`, `15` with `15`, of which `27` are minimal) and
+   `1,889` total on `n ≤ 8` (**COMPUTED**, `mono_indep.py`). **Refutation**: Theorem 37
+   (`TwoDegenerateUnbounded.lean`, Section 35) proves `K(G)` is unbounded and attains
+   `degreeThreshold Δ = ⌈(Δ + 1)/2⌉` for every `Δ ≥ 0` already on connected `2`-degenerate,
+   treewidth-`≤ 2`, `3`-colorable graphs.
+2. *Conjecture B (feedback vertex number `≤ 1`) [OPEN / CONJECTURE]:* Every graph with feedback
+   vertex number `≤ 1` (deleting one vertex leaves a forest) has `K(G) ≤ 2`. Evidence for: `0`
+   counterexamples on `n ≤ 8` (**COMPUTED**, `mono_indep.py`) and quick UNSAT probes on `W_8`
+   (`n = 9`) and `K_1 + T_9` (`n = 10`) (**SEARCH**). Boundary: `fvs = 2` fails (`110` graphs on
+   `n ≤ 8`), and odd-cycle transversal `oct = 1` fails (`35` graphs on `n ≤ 8`, starting at
+   `n = 7`; **COMPUTED**, `mono_indep.py`).
 
 ## 13. Factor-critical extension, cocktail party graphs, and independent high-degree sets
 
