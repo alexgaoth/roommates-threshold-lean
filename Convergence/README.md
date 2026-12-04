@@ -1,7 +1,8 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03. Seven Lean files (6,218 lines, 112 public theorems). They import Part 2
-(`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`).
+Added on 2026-12-03; three files were added on 2026-12-04. Ten Lean files (8,968 lines, 149
+public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports
+`RoommatesGraph.CompleteLower`).
 
 | File | Content |
 |---|---|
@@ -12,6 +13,9 @@ Added on 2026-12-03. Seven Lean files (6,218 lines, 112 public theorems). They i
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
 | `SingleInstance.lean` | Theorem 5: which single instances converge (second pull request, same day) |
+| `AcyclicHighDegLength.lean` | At most `n²` moves on the graphs of Theorem 1 (close to the paper's own proofs) |
+| `ExponentialLength.lean` | One convergent instance with exponentially many moves (known for `k = 1`) |
+| `StrongCharFromSingle.lean` | Theorem 1 proved again, from Theorem 5 |
 
 ## The question
 
@@ -180,6 +184,74 @@ time is a remark; it is not a Lean statement. (3) The hypothesis `1 ≤ k v` is 
 the statement is for strict profiles of the graph (the single state has rank `deg + 1`); the
 audit has small examples where the equivalence fails without these.
 
+**The number of moves (`AcyclicHighDegLength.lean`, `ExponentialLength.lean`).** Two facts on
+the length of a dynamics. Neither is a new kind of result; the text says what was known.
+
+On each graph of Theorem 1 the number of moves is polynomial, from each start matching:
+
+```lean
+theorem strongConvergesIn_of_highDeg_acyclic_sq {G : SimpleGraph α} [DecidableRel G.Adj]
+    (p : GraphProfile G) {k : ℕ} (hk : 1 ≤ k)
+    (hH : (G.induce {v : α | 2 * k ≤ G.degree v}).IsAcyclic) :
+    StrongConvergesIn G p.rank k (Fintype.card α * Fintype.card α)
+
+-- One threshold for each agent.
+theorem vecStrongConvergesIn_of_highDeg_acyclic_edges {G : SimpleGraph α} [DecidableRel G.Adj]
+    (p : GraphProfile G) {k : α → ℕ} (hk : ∀ v, 1 ≤ k v)
+    (hH : (G.induce {v : α | 2 * k v ≤ G.degree v}).IsAcyclic) :
+    VecStrongConvergesIn G p.rank k
+      ((Fintype.card α / 2) * (1 + 2 * G.edgeFinset.card))
+```
+
+This is close to the paper. When the high-degree vertices span a forest, the paper's proof of
+its Theorem 1 (on the other vertices) and the claims in the proof of its Theorem 4 (on the
+forest) give `n · |E|` and `2n²` moves in about 20 lines; the fourth audit wrote this argument
+and tested it. The Lean proof has the constant 1 in `n²`. Theorem 2 and this statement do not
+contain each other: Theorem 2 has the smaller bound `|A| · |B|` and each `rank` function, on
+forests only. The forest value `⌊n²/4⌋` does not hold on the larger class: the audit computed
+a family with more moves (a ratio toward `2/7`), and `Ω(n³)` moves with thresholds for each
+agent. These two lower bounds are computed; they are not in Lean.
+
+One convergent instance can need exponentially many moves:
+
+```lean
+theorem exists_exp_dynamics_bipartite_ladder (m : ℕ) :
+    (∀ u v, (ladderGraph m).Adj u v → ladderColor u.val ≠ ladderColor v.val) ∧
+    ActiveJumpAcyclic (ladderGraph m) (ladderProfile m).rank (fun _ => 1) ∧
+    StrongConverges (ladderGraph m) (ladderProfile m).rank 1 ∧
+    ∃ σ : Fin (2 ^ (m + 2) - 3 + 1) → Matching (Fin (2 * m + 2)),
+      IsKDynamics (ladderGraph m) (ladderProfile m).rank 1 σ ∧
+      σ 0 = emptyMatching (Fin (2 * m + 2))
+
+theorem ladderGraph_degree_le_four (m : ℕ) (v : Fin (2 * m + 2)) :
+    (ladderGraph m).degree v ≤ 4
+```
+
+In words: a bipartite graph with `2m + 2` vertices and maximum degree at most 4, with
+preferences from one ranking of the edges; the instance converges; a dynamics from the empty
+matching with `2^(m+2) - 3` moves exists. The number is a lower bound on the longest
+dynamics, not its exact value. `exists_exp_dynamics_for_any_k` gives the same number of moves
+for each `k ≥ 1` on a graph with at most `(2m + 2)(1 + 4(k - 1))` vertices (leaves added to
+each vertex). **For `k = 1` this is known:** Mathieu (SSS 2007, Theorem 4) has `Ω(μ^N)` moves
+with `μ ≈ 1.68` for preferences from one ranking on a complete graph, and the bipartite case
+with maximum degree 4 is a short corollary of Hoefer (ICALP 2011; Inf. Comput. 222 (2013),
+Theorem 2), on `3b + 2` vertices. What this file adds: `2m + 2` vertices for that case, the
+Lean proof, and each `k ≥ 2` (no earlier result found for `k ≥ 2`; the step from `k = 1` is
+elementary).
+
+**Theorem 1 from Theorem 5 (`StrongCharFromSingle.lean`).** The three statements of Theorem 1
+(one threshold for each agent; from the empty matching; one `k`), proved from Theorem 5 with no
+import of `StrongChar.lean`. The fifth audit compared the statements with those of
+`StrongChar.lean`: the same. About 50 of the 483 lines are the deduction; most of the other
+lines convert between two forms of a cycle and build a profile.
+
+```lean
+theorem strongConvBound_iff_highDeg_acyclic_of_singleInstance
+    (G : SimpleGraph α) [DecidableRel G.Adj] {k : ℕ} (hk : 1 ≤ k) :
+    (∀ p : GraphProfile G, StrongConverges G p.rank k) ↔
+      (G.induce {v : α | 2 * k ≤ G.degree v}).IsAcyclic
+```
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -236,6 +308,12 @@ statement:
   Montgolfier, arXiv:cs/0612108; Ackermann, Goldberg, Mirrokni, Röglin and Vöcking, SIAM J.
   Comput. 40 (2011)); the converse for `k = 1` is a short corollary. For `k ≥ 2` and for one
   threshold for each agent: no earlier result found.
+- The number of moves on the graphs of Theorem 1: a short corollary of the paper's Theorems
+  1 and 4, as said above; the constant 1 is the addition.
+- Exponentially many moves in a convergent instance: known for `k = 1` (Mathieu, *Upper
+  bounds for stabilization in acyclic preference-based systems*, SSS 2007; Hoefer, *Local
+  matching dynamics in social networks*, ICALP 2011 and Inf. Comput. 222 (2013)). For
+  `k ≥ 2`: no earlier result found.
 - Thresholds: `weakConvergenceThreshold_top` for `N ≥ 5` and the values on cycles are short
   corollaries of the paper's Theorems 1 and 2, of Roth and Vande Vate, and of the odd-cycle
   instance with no stable matching. For `weakEmptyConvergenceThreshold_top` and the strict
@@ -248,10 +326,11 @@ statement is new.
 
 ## Not in this version
 
-- A decision function for Theorem 5 with a proved polynomial step count.
-- The largest number of moves on each tree; a bound on the number of moves when the
-  high-degree vertices span a forest and `k ≥ 2`; the graphs on which each profile converges
-  weakly. These are open here.
+- A decision function for Theorem 5 with a counted number of steps. A Lean file exists and
+  its statements passed the fifth audit; it waits for a repair of its comment text.
+- The largest number of moves on each tree; the exact largest number of moves on the graphs
+  of Theorem 1 (between about `(2/7)n²` and `n²`); the graphs on which each profile
+  converges weakly. These are open here.
 
 ## Check it
 
@@ -261,7 +340,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 112 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 149 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -279,5 +358,10 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   the audited files in comment text only: the second audit asked for these changes, and a
   program that removes the comments found the code identical. The other four files are the
   audited files.
+- The three files of 2026-12-04 are the files of the fifth audit, byte for byte, except one
+  title line in the module comment of `AcyclicHighDegLength.lean` (a working label was
+  removed). The third
+  and the fourth audit judged their statements and read the earlier work in source; the
+  fifth audit checked the repaired comment text and the corollary file.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
