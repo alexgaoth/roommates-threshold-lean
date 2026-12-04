@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (44 modules,
-35,497 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (45 modules,
+39,096 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -375,7 +375,44 @@ New in this text (prior-work novelty checked 2026-12-04 16:20 UTC; see `README.m
       (`graphThreshold_completeMultipartite_balanced_even_sandwich`), and universal within-1
       sandwich `⌊(r − 1)t / 2⌋ ≤ K(K_{t^r}) ≤ ⌊(r − 1)t / 2⌋ + 1` for all `r ≥ 4` and odd `t ≥ 1`
       (`graphThreshold_completeMultipartite_balanced_odd_sandwich`).
-36. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+36. **Theorem 43 (Relaxed-orientation / Hakimi-cut universal minimum-degree lower bounds, width-1
+    dense even regular graphs, exact `K_{(2m)^r}` for `(r − 4)m ≤ 3` and cocktail party `K_{2^r}`
+    for `3 ≤ r ≤ 7`, and exact complete tripartite `K(K_{a, b, c})` outside seven one-parameter
+    diagonal lines) [LEAN + HAND].** Generalizing Hakimi's (1965) orientation criterion to allow
+    bounded external donations (`exists_relaxed_orientation_of_cut`) and upgrading Lemma O to
+    **Relaxed Lemma O** (`not_isKStable_of_party_relaxed`: pads may rank a party vertex `b_r` at
+    `≤ k` whenever `b_r` ranks them at `≥ rank(b_r, b_{r + 2}) + k`) yields a cut criterion
+    (`not_graphBound_of_triangle_pad_matching_cut`, `graphThreshold_ge_of_triangle_pad_matching_cut`,
+    `RelaxedOrientation.lean`) that removes balanced-orientation parity/slack losses:
+    - **Universal dense minimum-degree lower bounds and width-1 even regular graphs:** odd `|V|`
+      with `3m − 5 ≤ |V| ≤ 4m − 5` and `δ(G) ≥ 2m − 1` implies `K(G) ≥ m`
+      (`graphThreshold_ge_of_odd_minDeg_relaxed`); nonempty even `|V|` with `8m − 6 ≤ 3|V|`,
+      `|V| + 4 ≤ 4m`, and `δ(G) ≥ 2m` implies `K(G) ≥ m`
+      (`graphThreshold_ge_of_even_minDeg_relaxed`); and every nonempty even-order `d`-regular graph
+      with even `d ≥ 4`, `|V| + 4 ≤ 2d`, and `4d − 6 ≤ 3|V|` satisfies
+      `d / 2 ≤ K(G) ≤ d / 2 + 1` (`graphThreshold_regular_even_width_one`, tightening Theorem 42c's
+      width-`2` sandwich to width `1`).
+    - **Balanced even complete `r`-partite graphs and cocktail party graphs:**
+      `K(K_{(2m)^r}) = (r − 1)m` for all `r ≥ 3, m ≥ 1` with `(r − 4)m ≤ 3`
+      (`graphThreshold_completeMultipartite_even_eq`, settling `K_{2^5}, K_{4^5}, K_{6^5}, K_{2^6},
+      K_{2^7}` beyond `r = 3, 4`), and exact cocktail party `K(K_{2^r}) = r − 1` for `3 ≤ r ≤ 7`
+      (`graphThreshold_cocktailParty_eq`).
+    - **Complete tripartite graphs:** a general odd-order surplus lower bound
+      (`graphThreshold_completeTripartite_ge_of_surplus`) determines the exact formula
+      `K(K_{a, b, c}) = (a + b) / 2` if `2 ∣ a ∧ 2 ∣ b ∧ b = c` and `⌊(a + b + 2) / 2⌋` otherwise
+      for **every** `1 ≤ a ≤ b ≤ c` outside seven one-parameter diagonal lines (`K_{a, a, a}`,
+      `K_{a, a, a + 1}` for odd `a ≥ 5`; `K_{a, a, a + 1}`, `K_{a, a, a + 2}`, `K_{a, a + 1, a + 1}`
+      for even `a ≥ 6`; `K_{a, a + 2, a + 2}`, `K_{a, a + 2, a + 3}` for odd `a ≥ 3`;
+      `graphThreshold_completeTripartite_eq_except_seven_lines`). Corollaries settle **all**
+      `1 ≤ a ≤ b ≤ c` with spread `c ≥ a + 4`
+      (`graphThreshold_completeTripartite_eq_of_spread_ge_four`), the entire family `K_{4, b, c}`
+      for all `b, c ≥ 1` with zero exceptions (`graphThreshold_completeTripartite_four_eq`), all
+      `K_{3, b, c}` except `(5, 5)` and `(5, 6)` (`graphThreshold_completeTripartite_three_eq_of_ne`),
+      the odd-sum diagonal `K(K_{2r, 2m + 1, 2m + 1}) = r + m + 1` for `1 ≤ r ≤ m` with `r < m ∨ r ≤ 2`
+      (`graphThreshold_completeTripartite_odd_sum_diag_eq`), and the even-sum odd diagonal
+      `K(K_{2r + 1, 2m + 1, 2m + 1}) = r + m + 2` for `1 ≤ r`, `r + 2 ≤ m`
+      (`graphThreshold_completeTripartite_even_sum_odd_diag_eq`).
+37. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -630,11 +667,16 @@ Observations:
    **every** complete tripartite graph within `1`
    (`max(2, ⌊(a + b) / 2⌋) ≤ K(K_{a,b,c}) ≤ ⌊(a + b + 2) / 2⌋`), proves exact
    `K(K_{2m,2m,2m,2m}) = 3m`, and sandwiches every balanced complete `r`-partite graph
-   `K_{(2m)^r}` (`r ≥ 3`) and `K_{t^r}` (`r ≥ 4`, odd `t`) within `1`. Open: close the remaining
-   `1`-unit gaps — odd `K(K_{t,t,t})` for `t ≥ 5`, odd-sum diagonal `K_{2r,2m+1,2m+1}` for
-   `2 ≤ r ≤ m`, even-sum `K(K_{a,b,c})` with `b < c < a + b − 1` (other than `K_{3,3,4} = 4`)
-   or odd `3 ≤ a < b = c`, balanced even `K_{(2m)^r}` for `r ≥ 5`, and balanced odd
-   `K_{t^r}` for `r ≥ 4`.
+   `K_{(2m)^r}` (`r ≥ 3`) and `K_{t^r}` (`r ≥ 4`, odd `t`) within `1`. Theorem 43 (Section 41)
+   further settles **every** complete tripartite graph `1 ≤ a ≤ b ≤ c` outside **seven
+   one-parameter diagonal lines** (`K_{a, a, a}` and `K_{a, a, a + 1}` for odd `a ≥ 5`;
+   `K_{a, a, a + 1}`, `K_{a, a, a + 2}`, and `K_{a, a + 1, a + 1}` for even `a ≥ 6`;
+   `K_{a, a + 2, a + 2}` and `K_{a, a + 2, a + 3}` for odd `a ≥ 3` — leaving zero open triples with
+   `a ≤ 2`, `a = 4`, or `c ≥ a + 4`, and only `(3, 5, 5), (3, 5, 6)` with `a = 3`), and settles
+   balanced even `K(K_{(2m)^r}) = (r − 1)m` for all `(r − 4)m ≤ 3` (in particular cocktail party
+   `K(K_{2^r}) = r − 1` for `3 ≤ r ≤ 7`). Open: close the remaining `1`-unit gaps on those seven
+   complete tripartite diagonal lines, on balanced even `K_{(2m)^r}` with `(r − 4)m ≥ 4` (first
+   cases `K_{8^5}, K_{4^6}, K_{2^8}`), and on balanced odd `K_{t^r}` for `r ≥ 4` (other than `K_4`).
 4. Convergence (Fanelli–Moscardelli, Section 5): strong `k`-convergence on general graphs is
    settled in Part 5 (`Convergence/StrongChar.lean`, `strongConvBound_iff_highDeg_acyclic`:
    every strict profile on `G` strongly converges for `k ≥ 1` iff `G[{v : d(v) ≥ 2k}]` is
@@ -644,7 +686,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (44 modules, 35,497 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (45 modules, 39,096 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -690,6 +732,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 40 | `ThreeColorableSharp` | `graphBound_of_threeColorable_sharp_local`, `graphThreshold_le_of_threeColorable_sharp_local`, `graphBound_of_threeColorable_sum`, `graphThreshold_le_of_threeColorable_sum`, `graphThreshold_le_of_threeColorable_sum_parts`, `graphThreshold_le_card_div_three_add_one`, `graphThreshold_completeTripartite_le_sum`, `graphThreshold_completeTripartite_ge_of_sum`, `graphThreshold_completeTripartite_eq_of_large_third`, `graphThreshold_completeTripartite_two_eq`, `graphThreshold_completeTripartite_sym_third_eq`, `exists_threeColorable_sum_sharp` |
 | Theorem 41 | `EvenTripartite` | `graphBound_of_even_completeTripartite`, `graphThreshold_le_of_even_completeTripartite`, `graphThreshold_completeTripartite_le_even`, `graphThreshold_completeTripartite_even_diag_le`, `graphThreshold_completeTripartite_two_even_eq`, `graphThreshold_completeTripartite_two_eq_all`, `graphThreshold_completeTripartite_two_eq_all_sym`, `graphThreshold_completeTripartite_two_even_jump` |
 | Theorem 42 | `BalancedOrientation` | `exists_balanced_orientation`, `not_graphBound_of_triangle_pad_matching`, `graphThreshold_ge_of_triangle_pad_matching`, `graphThreshold_ge_of_odd_minDeg`, `graphThreshold_ge_of_even_minDeg`, `graphThreshold_regular_dense_sandwich`, `graphThreshold_completeMultipartite_ge_odd`, `graphThreshold_completeTripartite_eq_of_odd_sum`, `graphThreshold_completeTripartite_even_diag_eq`, `graphThreshold_completeTripartite_even_diag_jump`, `graphThreshold_completeTripartite_sandwich_all`, `graphThreshold_completeQuadripartite_even_eq`, `graphThreshold_completeMultipartite_balanced_even_sandwich`, `graphThreshold_completeMultipartite_balanced_odd_sandwich` |
+| Theorem 43 | `RelaxedOrientation` | `exists_relaxed_orientation_of_cut`, `not_isKStable_of_party_relaxed`, `not_graphBound_of_triangle_pad_matching_cut`, `graphThreshold_ge_of_triangle_pad_matching_cut`, `graphThreshold_ge_of_odd_minDeg_relaxed`, `graphThreshold_ge_of_even_minDeg_relaxed`, `graphThreshold_regular_even_width_one`, `graphThreshold_completeMultipartite_even_eq`, `graphThreshold_cocktailParty_eq`, `graphThreshold_completeTripartite_ge_of_surplus`, `graphThreshold_completeTripartite_eq_except_seven_lines`, `graphThreshold_completeTripartite_eq_of_spread_ge_four`, `graphThreshold_completeTripartite_four_eq`, `graphThreshold_completeTripartite_three_eq_of_ne`, `graphThreshold_completeTripartite_odd_sum_diag_eq`, `graphThreshold_completeTripartite_even_sum_odd_diag_eq` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -3563,3 +3606,221 @@ Lean: `RoommatesGraph/BalancedOrientation.lean`
 `Roommates.graphThreshold_completeQuadripartite_even_eq`,
 `Roommates.graphThreshold_completeMultipartite_balanced_even_sandwich`,
 `Roommates.graphThreshold_completeMultipartite_balanced_odd_sandwich`).
+
+## 41. Relaxed-orientation (Hakimi-cut) lower bounds, width-1 dense regular graphs, exact complete multipartite graphs, and complete tripartite thresholds outside seven diagonal lines (Theorem 43) [LEAN + HAND]
+
+Theorem 42 (Section 40) required every pad vertex `x ∈ P` to attain out-degree at least `k − 1` in
+a balanced orientation of `H = G[P] − M`, which costs up to a factor of `1/2` on each non-matching
+pad edge and ignores the surplus degree of the three party vertices `b_0, b_1, b_2`. **Theorem 43**
+removes both losses via two general upgrades: (i) a **relaxed orientation criterion** generalizing
+Hakimi's (1965) orientation theorem to include bounded external donation sources, and (ii) **Relaxed
+Lemma O**, which lets each party vertex `b_r` donate up to `deg_G(b_r) − 2k` low-rank slots to
+adjacent pads.
+
+### 41.1 Generalized Hakimi orientation with bounded donations
+
+**Theorem 43.0 (`exists_relaxed_orientation_of_cut`).** Let `H = (V, E)` be a finite simple graph,
+`ι` a finite index set of donation sources with capacities `cap : ι → ℕ` and eligibility predicates
+`canDonate : ι → V → Prop`, and `t : V → ℕ` a target vector. Write `touchEdges(H, S)` for the
+number of edges of `H` having at least one endpoint in `S`. If every subset `S ⊆ V` satisfies the
+cut condition
+
+```
+∑_{x ∈ S} t(x) ≤ touchEdges(H, S) + ∑_{r ∈ ι} min(cap(r), |{x ∈ S : canDonate(r, x)}|),
+```
+
+then there exist an orientation `dir` of `H` and donation indicators `don : ι → V → Bool` with
+`don(r, x) ⇒ canDonate(r, x)`, `|{x : don(r, x)}| ≤ cap(r)`, and
+`d^+(x) + |{r : don(r, x)}| ≥ t(x)` for every `x ∈ V`.
+
+*Proof.* Among all valid pairs `(dir, don)` over the finite search space, pick one minimizing the
+total deficit `Φ(dir, don) = ∑_{x ∈ V} max(0, t(x) − score(x))`, where
+`score(x) = d^+(x) + |{r : don(r, x)}|`. Suppose for contradiction that `Φ > 0`, and let `v_0` have
+`score(v_0) < t(v_0)`. Define the closure `S ⊆ V` of `{v_0}` under backward augmenting moves:
+- if `y ∈ S` and `dir(x, y) = true` (edge directed `x → y`), add `x` to `S`;
+- if `y ∈ S`, `canDonate(r, y)`, and `don(r, x) = true` for some `x`, add `x` to `S`.
+
+By minimality of `Φ`, no vertex `u ∈ S` can have `score(u) > t(u)` (reversing the directed /
+donation-swap path from `u` to `v_0` lowers `score(u)` by `1` and raises `score(v_0)` by `1`,
+strictly decreasing `Φ`), and no source `r` with `canDonate(r, y)` for some `y ∈ S` and
+`don(r, y) = false` can have `|{x : don(r, x)}| < cap(r)` (otherwise adding `don(r, y) := true`
+and augmenting along the path to `v_0` strictly decreases `Φ`).
+
+Consequently:
+1. Every edge of `H` touching `S` is oriented out of `S` (if `u ∉ S, v ∈ S` and `u → v`, then
+   `u ∈ S` by closure), so `∑_{x ∈ S} d^+(x) = touchEdges(H, S)`.
+2. For each `r ∈ ι`, if every eligible `y ∈ S` already has `don(r, y) = true`, then
+   `|{x ∈ S : don(r, x)}| = |{x ∈ S : canDonate(r, x)}|`; otherwise some eligible `y ∈ S` has
+   `don(r, y) = false`, so by closure every `x` with `don(r, x) = true` lies in `S` and by
+   minimality `|{x : don(r, x)}| = cap(r)`, giving `|{x ∈ S : don(r, x)}| = cap(r)`. In both cases
+   `|{x ∈ S : don(r, x)}| ≥ min(cap(r), |{x ∈ S : canDonate(r, x)}|)`; indeed equality holds since
+   both upper bounds are trivial.
+3. Since `score(x) ≤ t(x)` for all `x ∈ S` and `score(v_0) < t(v_0)`, summing gives
+
+```
+∑_{x ∈ S} t(x) > ∑_{x ∈ S} score(x) = touchEdges(H, S) + ∑_{r ∈ ι} min(cap(r), |{x ∈ S : canDonate(r, x)}|),
+```
+
+contradicting the cut hypothesis. (Setting `ι = ∅` recovers the classical orientation theorem of
+S. L. Hakimi, *J. Franklin Inst.* 279 (1965), 290–308.) □
+
+### 41.2 Relaxed Lemma O and the triangle + pad-matching cut obstruction
+
+**Lemma 43.1 (Relaxed Lemma O, `not_isKStable_of_party_relaxed`).** Keep all hypotheses of Lemma O
+(`not_isKStable_of_party`, Section 4) for a triangle `b_0, b_1, b_2` and a pad set `P` paired by an
+involution `mate`, except relax the pad low-rank condition to: for every `x ∈ P` and every neighbor
+`y ≠ mate(x)` with `rank_x(y) ≤ k`, either
+- `y ∈ P` and `rank_y(x) > k`, or
+- `y = b_r` for some `r ∈ Fin 3` and `rank_{b_r}(x) ≥ rank_{b_r}(b_{r + 2}) + k`.
+
+Then no matching `μ` is `k`-stable.
+
+*Proof.* Suppose `μ` is `k`-stable. Step 1 (some party vertex `b_r` is matched to a pad) is
+identical to Lemma O. Let `W = {x ∈ P : μ(x) ≠ mate(x)}`, `H = {x ∈ W : rank_x(μ(x)) ≤ k}`,
+`H_P = {x ∈ H : μ(x) ∈ P}`, `B_bad = {r : μ(b_r) ∈ H}`, and `B_good = {r : μ(b_r) ∈ P \ H}`.
+As in Lemma O, `W` is closed under `mate` and each mate pair in `W` has at least one member in `H`,
+so `|W| ≤ 2|H|`. By the relaxed low-rank condition:
+- `|H| = |H_P| + |B_bad|`;
+- for every `x ∈ H_P`, `μ(x) ∈ W \ H`, and `μ(B_good) ⊆ W \ H` is disjoint from `μ(H_P)` (since
+  party vertices are not pads), giving `|W| = |H| + |W \ H| ≥ |H| + |H_P| + |B_good| = 2|H| − |B_bad| + |B_good|`.
+
+We claim `|B_bad| + 1 ≤ |B_good|`. If `B_bad = ∅`, Step 1 gives `|B_good| ≥ 1`. Otherwise pick
+`r_0 ∈ B_bad`; then `rank_{b_{r_0}}(μ(b_{r_0})) ≥ rank_{b_{r_0}}(b_{r_0 + 2}) + k`.
+- Since `(b_{r_0 + 2}, b_{r_0})` cannot `k`-block `μ`, `rank_{b_{r_0 + 2}}(μ(b_{r_0 + 2})) < rank_{b_{r_0 + 2}}(b_{r_0}) + k`.
+  Because `b_{r_0 + 2}` ranks `b_{r_0}`, `b_{r_0 + 1}`, and itself separated by at least `k`,
+  `μ(b_{r_0 + 2})` must be a pad and cannot lie in `H` (otherwise `rank_{b_{r_0 + 2}}(μ(b_{r_0 + 2})) ≥ rank_{b_{r_0 + 2}}(b_{r_0 + 1}) + k`), so `r_0 + 2 ∈ B_good`.
+- Similarly, `(b_{r_0}, b_{r_0 + 1})` cannot `k`-block `μ`, so `rank_{b_{r_0 + 1}}(μ(b_{r_0 + 1})) < rank_{b_{r_0 + 1}}(b_{r_0}) + k`,
+  forcing `μ(b_{r_0 + 1})` to be a pad outside `H`, hence `r_0 + 1 ∈ B_good`.
+
+Thus `B_bad = {r_0}` and `B_good = {r_0 + 1, r_0 + 2}`, so `|B_bad| + 1 = 2 = |B_good|`.
+Therefore `|W| ≥ 2|H| + 1`, contradicting `|W| ≤ 2|H|`. □
+
+**Theorem 43.2 (`not_graphBound_of_triangle_pad_matching_cut`, `graphThreshold_ge_of_triangle_pad_matching_cut`).**
+Let `k ≥ 1`, let `b_0, b_1, b_2` be a triangle in `G` with `deg_G(b_r) ≥ 2k`, and let `mate` be a
+perfect matching on `P = V \ {b_0, b_1, b_2}`. Set `H = G[P] − M`. If every `S ⊆ P` satisfies
+
+```
+(k − 1)|S| ≤ touchEdges(H, S) + ∑_{r = 0}^2 min(deg_G(b_r) − 2k, |N_G(b_r) ∩ S|),
+```
+
+then `¬ GraphBound G k`, and hence `K(G) ≥ k + 1`.
+
+*Proof.* Apply Theorem 43.0 to `H` with `ι = Fin 3`, `cap(r) = deg_G(b_r) − 2k`,
+`canDonate(r, x) ↔ G.Adj(b_r, x)`, and `t(x) = k − 1` on `P` (`t(b_r) = 0`), obtaining `(dir, don)`.
+Construct a strict preference profile on `G`:
+- Each party vertex `b_r` ranks `b_{r + 1}` at rank `1`, puts `k − 1` non-donated pad neighbors at
+  ranks `2, …, k`, puts `b_{r + 2}` at rank `k + 1`, puts `k − 1` further non-donated pad neighbors
+  at ranks `k + 2, …, 2k`, and puts all `≤ deg_G(b_r) − 2k` donated pad neighbors `{x : don(r, x)}`
+  at ranks `2k + 1, …, deg_G(b_r)` (which all satisfy `≥ (k + 1) + k = rank_{b_r}(b_{r + 2}) + k`).
+- Each pad `x ∈ P` ranks `mate(x)` at rank `1`, then places `k − 1` distinct neighbors chosen from
+  `{y ∈ P : dir(x, y)} ∪ {b_r : don(r, x)}` (which has size `≥ k − 1`) at ranks `2, …, k`, and all
+  remaining neighbors at ranks `> k`.
+
+Then every hypothesis of Relaxed Lemma O holds, so no matching is `k`-stable. □
+
+### 41.3 Universal dense minimum-degree lower bounds, width-1 even regular graphs, and exact `K_{(2m)^r}`
+
+For any graph `G` with a triangle `b_0, b_1, b_2`, pad `P = V \ {b_0, b_1, b_2}` of size `p = n − 3`,
+and perfect matching `M` on `P`, if `δ(G) ≥ d` then every `x ∈ P` has `deg_H(x) ≥ d − 4` and every
+`S ⊆ P` of size `s` satisfies
+`touchEdges(H, S) = ∑_{x ∈ S} deg_H(x) − |E_H(S)| ≥ s(d − 4) − s(s − 1)/2` and
+`touchEdges(H, S) ≥ |E(H)| − |E_H(P \ S)| ≥ p(d − 4)/2 − (p − s)(p − s − 1)/2`
+(as well as exact degree counting when `s = p`), while each `b_r` has donation capacity
+`cap(r) ≥ d − 2k` and misses at most `n − 1 − d` vertices of `S`, so
+`min(cap(r), |N(b_r) ∩ S|) ≥ min(d − 2k, s − (n − 1 − d))`. Maximizing the quadratic shortfall over
+`0 ≤ s ≤ p` gives:
+
+- **Theorem 43a (`graphThreshold_ge_of_odd_minDeg_relaxed`):** Let `G` have odd order `n`, `m ≥ 2`,
+  `3m − 5 ≤ n`, `n + 5 ≤ 4m`, and `δ(G) ≥ 2m − 1`. Then `K(G) ≥ m`.
+  (Since `n + 5 ≤ 4m` and `δ(G) ≥ 2m − 1`, `G` has a triangle and a perfect matching on `P` via
+  Dirac's theorem; setting `k = m − 1`, the party donation capacity `3(2m − 1 − 2(m − 1)) = 3`
+  covers the `s = p` deficit whenever `n ≥ 3m − 5`, improving Theorem 42a by `+1` across the
+  window `3m − 5 ≤ n ≤ 4m − 5`.)
+- **Theorem 43b (`graphThreshold_ge_of_even_minDeg_relaxed`):** Let `G` be nonempty of even order
+  `n`, `m ≥ 2`, `8m − 6 ≤ 3n`, `n + 4 ≤ 4m`, and `δ(G) ≥ 2m`. Deleting any vertex leaves an
+  odd-order graph of order `n − 1` and minimum degree `≥ 2m − 1` where the `3`-donation cut
+  condition holds for `k = m − 1` (using `8m − 6 ≤ 3n` at intermediate `s`), giving `K(G) ≥ m`.
+- **Theorem 43c (`graphThreshold_regular_even_width_one`):** For every nonempty even-order
+  `d`-regular graph `G` with even `d ≥ 4`, `n + 4 ≤ 2d`, and `4d − 6 ≤ 3n`, Theorem 43b (`m = d/2`)
+  and the degree upper bound give `d / 2 ≤ K(G) ≤ d / 2 + 1`, tightening Theorem 42c's width-`2`
+  even-order regular sandwich to **width `1`**.
+- **Theorem 43d (`graphThreshold_completeMultipartite_even_eq`):** For all `r ≥ 3` and `m ≥ 1` with
+  `(r − 4)m ≤ 3`, `K(K_{(2m)^r}) = (r − 1)m`. The upper bound is Theorem 19 (`Δ = 2(r − 1)m`). For
+  `r = 3, 4` the lower bound is Theorems 42e and 42h; for `r ≥ 5` delete one vertex from part `r − 1`
+  to obtain `K_{(2m)^{r − 1}, 2m − 1}` (`n = 2rm − 1`, `δ = 2(r − 1)m − 1`). Pick a triangle across
+  parts `0, 1, 2` and a perfect matching `M` on `P`; for `k = (r − 1)m − 1`, the three party
+  vertices each have donation capacity `deg(b_r) − 2k = 1` (total `3`), and the complete-multipartite
+  cut quadratic `touchEdges(H, S) + ∑_r min(1, |N(b_r) ∩ S|) − (k − 1)|S|` is nonnegative for every
+  `S ⊆ P` precisely when `(r − 4)m ≤ 3` (covering `K_{2^5}, K_{4^5}, K_{6^5}, K_{2^6}, K_{2^7}`).
+- **Theorem 43e (`graphThreshold_cocktailParty_eq`):** Specializing Theorem 43d to `m = 1` gives
+  exact cocktail party thresholds `K(K_{2^r}) = r − 1` for every `3 ≤ r ≤ 7`.
+
+### 41.4 Complete tripartite surplus criterion and settlement outside seven diagonal lines
+
+**Theorem 43f (`graphThreshold_completeTripartite_ge_of_surplus`).** Let `a, b, c, k ≥ 1` with
+`a + b + c` odd, `2k ≤ b + c, a + c, a + b`, and pad sizes `p_0 = a − 1, p_1 = b − 1, p_2 = c − 1`
+(`P = p_0 + p_1 + p_2 = a + b + c − 3` even) satisfying the triangle inequality `2p_i ≤ P` for each
+`i ∈ {0, 1, 2}`. If
+
+```
+2kP + 12k ≤ 2(p_0 p_1 + p_0 p_2 + p_1 p_2) + 5P + 12,
+```
+
+then `K(K_{a, b, c}) ≥ k + 1`.
+
+*Proof.* Take one party vertex `b_i` from each part `i ∈ {0, 1, 2}`. Because `P` is even and
+`2p_i ≤ P`, the complete tripartite pad graph `K_{p_0, p_1, p_2}` admits a perfect matching `M`
+(using `m_{ij} = (p_i + p_j − p_l)/2` matching edges between parts `i` and `j`). For any subset
+`S ⊆ P` with `s_i = |S ∩ P_i|` (`s = s_0 + s_1 + s_2`), the edges of `H = G[P] − M` touching `S`
+satisfy the exact identity
+`touchEdges(H, S) = (p_0 p_1 + p_0 p_2 + p_1 p_2 − P/2) − ((p_0 − s_0)(p_1 − s_1) + (p_0 − s_0)(p_2 − s_2) + (p_1 − s_1)(p_2 − s_2) − |M ∩ E(P \ S)|)`,
+where `|M ∩ E(P \ S)| ≥ max(0, P/2 − s)`. Expanding and comparing against the linear target
+`(k − 1)s` plus the three party donations `min(deg(b_i) − 2k, s − s_i)` shows that the minimum of
+the cut slack over the box `0 ≤ s_i ≤ p_i` is attained at `S = P`, where `touchEdges(H, P) = p_0 p_1 + p_0 p_2 + p_1 p_2 − P/2`
+and the three donations contribute `(b + c − 2k) + (a + c − 2k) + (a + b − 2k) = 2P + 6 − 6k`.
+Rewriting `(k − 1)P ≤ (p_0 p_1 + p_0 p_2 + p_1 p_2 − P/2) + (2P + 6 − 6k)` yields exactly the
+stated surplus inequality. Applying Theorem 43.2 gives `K(K_{a, b, c}) ≥ k + 1`. □
+
+Combining Theorem 43f (applied either directly to odd-sum `K_{a, b, c}` or via subgraph
+monotonicity to `K_{a, b, c − 1}` when `a + b + c` is even and `b < c`, or to `K_{a − 1, b, c}` /
+`K_{a, b − 1, c}` when `b = c`) with the upper bounds of Theorems 39–41 and the odd-sum /
+even-diagonal results of Theorem 42 yields:
+
+- **Theorem 43g (`graphThreshold_completeTripartite_eq_except_seven_lines`):** For **every**
+  `1 ≤ a ≤ b ≤ c` outside the seven one-parameter diagonal lines
+  - `K_{a, a, a}` and `K_{a, a, a + 1}` (odd `a ≥ 5`),
+  - `K_{a, a, a + 1}`, `K_{a, a, a + 2}`, and `K_{a, a + 1, a + 1}` (even `a ≥ 6`),
+  - `K_{a, a + 2, a + 2}` and `K_{a, a + 2, a + 3}` (odd `a ≥ 3`),
+
+  we have the exact closed form
+  `K(K_{a, b, c}) = (a + b) / 2` if `2 ∣ a ∧ 2 ∣ b ∧ b = c`, and `⌊(a + b + 2) / 2⌋` otherwise.
+- **Theorem 43h (`graphThreshold_completeTripartite_eq_of_spread_ge_four`):** Every `1 ≤ a ≤ b ≤ c`
+  with `c ≥ a + 4` avoids all seven lines and satisfies the exact formula.
+- **Theorem 43i (`graphThreshold_completeTripartite_four_eq`):** For all `b, c ≥ 3`,
+  `K(K_{4, b, c}) = b / 2 + 2` if `b = c ∧ 2 ∣ b` and `⌊min(b, c) / 2⌋ + 3` otherwise (together
+  with Theorems 39 and 41 for `min(b, c) ≤ 2`, settling all `K_{4, b, c}` for `b, c ≥ 1` with zero
+  exceptions).
+- **Theorem 43j (`graphThreshold_completeTripartite_three_eq_of_ne`):** For all `3 ≤ b ≤ c` except
+  `(5, 5)` and `(5, 6)`, `K(K_{3, b, c}) = ⌊(b + 5) / 2⌋`.
+- **Theorem 43k (`graphThreshold_completeTripartite_odd_sum_diag_eq`):** For all `1 ≤ r ≤ m` with
+  `r < m ∨ r ≤ 2`, `K(K_{2r, 2m + 1, 2m + 1}) = r + m + 1`.
+- **Theorem 43l (`graphThreshold_completeTripartite_even_sum_odd_diag_eq`):** For all `1 ≤ r` and
+  `r + 2 ≤ m`, `K(K_{2r + 1, 2m + 1, 2m + 1}) = r + m + 2`.
+
+Lean: `RoommatesGraph/RelaxedOrientation.lean`
+(`Roommates.exists_relaxed_orientation_of_cut`,
+`Roommates.not_isKStable_of_party_relaxed`,
+`Roommates.not_graphBound_of_triangle_pad_matching_cut`,
+`Roommates.graphThreshold_ge_of_triangle_pad_matching_cut`,
+`Roommates.graphThreshold_ge_of_odd_minDeg_relaxed`,
+`Roommates.graphThreshold_ge_of_even_minDeg_relaxed`,
+`Roommates.graphThreshold_regular_even_width_one`,
+`Roommates.graphThreshold_completeMultipartite_even_eq`,
+`Roommates.graphThreshold_cocktailParty_eq`,
+`Roommates.graphThreshold_completeTripartite_ge_of_surplus`,
+`Roommates.graphThreshold_completeTripartite_eq_except_seven_lines`,
+`Roommates.graphThreshold_completeTripartite_eq_of_spread_ge_four`,
+`Roommates.graphThreshold_completeTripartite_four_eq`,
+`Roommates.graphThreshold_completeTripartite_three_eq_of_ne`,
+`Roommates.graphThreshold_completeTripartite_odd_sum_diag_eq`,
+`Roommates.graphThreshold_completeTripartite_even_sum_odd_diag_eq`).
