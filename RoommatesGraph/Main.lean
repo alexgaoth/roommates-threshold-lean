@@ -31,6 +31,7 @@ import RoommatesGraph.HighDegCapSharp
 import RoommatesGraph.ApexTripartite
 import RoommatesGraph.TwoDegenerateUnbounded
 import RoommatesGraph.VertexCoverTight
+import RoommatesGraph.ThreeColorableBound
 
 /-!
 # End statements: the degree bound is attained for every maximum degree

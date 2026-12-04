@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (40 modules,
-29,246 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (41 modules,
+30,005 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -288,7 +288,21 @@ New in this text (prior-work novelty checked 2026-12-04 04:42 UTC; see `README.m
     refutation tree, zero `native_decide`; `graphThreshold_completeSplit_six_three`), improving
     Theorem 36's lower bound `⌊(3·6 − 4)/4⌋ = 3` at `t = 6` and yielding `V(6) ≥ 4`
     (`exists_vertexCover_six_graphThreshold_eq_four`).
-32. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+32. **Theorem 39 (Asymmetric 3-colorable bounds and exact `K(K_{1,b,c})` for all `b, c ≥ 1`)
+    [LEAN + HAND].** Via a two-stage Gale–Shapley cascade with **no degree cap on `G`** and **no
+    size cap on `C`** (`ThreeColorableBound.lean`): every proper `3`-coloring `(A, B, C)` with
+    `2|A| + |B| ≤ 2k` (`k ≥ 1`) satisfies `K(G) ≤ k` (`graphBound_of_threeColorable`,
+    `graphThreshold_le_of_threeColorable`, `graphThreshold_le_of_threeColorable_parts`, plus local
+    degree form `graphBound_of_threeColorable_local`), which is **exactly sharp at
+    `2|A| + |B| = 2k + 1` for every `k ≥ 1`** via `K_{1, 2k − 1, 2k − 1}`
+    (`exists_threeColorable_sharp`). Corollaries: `2a + b ≤ 2k ⇒ K(K_{a, b, c}) ≤ k` with `c`
+    unrestricted (`graphThreshold_completeTripartite_le_asymmetric`); **exact threshold of the
+    entire infinite two-parameter family `K_{1, b, c}`**:
+    `K(K_{1, b, c}) = ⌊(min(b, c) + 3) / 2⌋` for all `b, c ≥ 1`
+    (`graphThreshold_completeTripartite_one_eq`, generalizing Theorem 36's diagonal `b = c`); and
+    within-`1` sandwich `⌊(min(b, c) + 3) / 2⌋ ≤ K(K_{2, b, c}) ≤ ⌊(min(b, c) + 5) / 2⌋` for
+    all `b, c ≥ 1` (`graphThreshold_completeTripartite_two_sandwich`).
+33. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -545,7 +559,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (40 modules, 29,246 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (41 modules, 30,005 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -587,6 +601,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 36 | `ApexTripartite` | `graphThreshold_completeTripartite_ge_of_apex`, `graphThreshold_completeTripartite_one_balanced_eq`, `graphThreshold_completeTripartite_two_odd_balanced_eq`, `graphThreshold_completeSplit_ge`, `graphThreshold_completeSplit_ge_of_clique`, `exists_vertexCover_graphThreshold_ge` |
 | Theorem 37 | `TwoDegenerateUnbounded` | `exists_twoDegenerate_treewidth_two_graphThreshold_eq`, `exists_even_twoDegenerate_treewidth_two_graphThreshold_eq`, `exists_twoDegenerate_treewidth_two_attains_degreeThreshold` |
 | Theorem 38 | `VertexCoverTight` | `graphBound_of_vertexCover_tight`, `graphThreshold_le_of_vertexCover_tight`, `graphThreshold_le_vertexCover_sub_one`, `graphThreshold_le_of_vertexCover_internal_deg_tight`, `graphThreshold_le_three_of_vertexCover_le_four`, `exists_vertexCover_four_graphThreshold_eq_three`, `graphThreshold_completeMultipartite_le_of_cover_parts_tight`, `graphThreshold_completeSplit_six_three`, `exists_vertexCover_six_graphThreshold_eq_four` |
+| Theorem 39 | `ThreeColorableBound` | `graphBound_of_threeColorable_local`, `graphThreshold_le_of_threeColorable_local`, `graphBound_of_threeColorable`, `graphThreshold_le_of_threeColorable`, `graphThreshold_le_of_threeColorable_parts`, `graphThreshold_completeTripartite_le_asymmetric`, `graphThreshold_completeTripartite_one_eq`, `graphThreshold_completeTripartite_two_sandwich`, `exists_threeColorable_sharp` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -2878,6 +2893,91 @@ Lean: `RoommatesGraph/VertexCoverTight.lean`
 `Roommates.graphThreshold_completeMultipartite_le_of_cover_parts_tight`,
 `Roommates.graphThreshold_completeSplit_six_three`,
 `Roommates.exists_vertexCover_six_graphThreshold_eq_four`).
+
+## 37. Asymmetric 3-colorable bounds and exact `K(K_{1,b,c})` (Theorem 39) [LEAN + HAND]
+
+Theorem 36 (Section 34) settled the diagonal 1-apex complete tripartite family
+`K(K_{1, b, b}) = ⌊(b + 3) / 2⌋` (`b ≥ 1`) by bounding the maximum degree `Δ = b + 1` outside the
+apex (Theorem 8, `TwoHighDeg.lean`). That approach fails as soon as `c > b`, because vertices in
+the `b`-part have degree `1 + c` (unbounded in `c`). Meanwhile, Theorems 34 and 38 treat
+`A ∪ B` as a vertex cover and give `K(K_{1, b, c}) ≤ b`—twice the true value. Theorem 39 introduces
+a two-stage Gale–Shapley cascade on any 3-colorable graph `(A, B, C)` with **no degree cap on `G`**
+and **no size cap on `C`**, cutting the slope on `|B|` in half to `2|A| + |B| ≤ 2k ⇒ K(G) ≤ k`,
+which is **exactly sharp at `2|A| + |B| = 2k + 1` for every `k ≥ 1`** and settles the entire
+infinite two-parameter family `K_{1, b, c}` for all `b, c ≥ 1`.
+
+**Theorem 39 (asymmetric 3-colorable stability threshold bounds and exact `K(K_{1, b, c})`)
+[LEAN + HAND].**
+Let `G` be a finite simple graph with a proper `3`-coloring `(A, B, C)` (pairwise disjoint
+independent sets covering `V(G)`), with **no maximum-degree cap on `G`** and **no size cap on
+`C`**.
+
+1. *(Local asymmetric 3-colorable bound, `graphBound_of_threeColorable_local` /
+   `graphThreshold_le_of_threeColorable_local`.)* Let `k ≥ 1`. If every `y ∈ B` satisfies
+   `d_A(y) + |A| + |B| ≤ 2k` and every `z ∈ C` satisfies `d_G(z) ≤ 2k − 1`, then `K(G) ≤ k`.
+2. *(Global asymmetric 3-colorable bound, `graphBound_of_threeColorable` /
+   `graphThreshold_le_of_threeColorable` / `graphThreshold_le_of_threeColorable_parts`.)* For
+   every `k ≥ 1`, if `2|A| + |B| ≤ 2k`, then `K(G) ≤ k`. Equivalently,
+   `K(G) ≤ max(1, ⌊(2|A| + |B| + 1) / 2⌋)`.
+3. *(Exact sharpness for every `k ≥ 1`, `exists_threeColorable_sharp`.)* For every `k ≥ 1`,
+   `K_{1, 2k − 1, 2k − 1}` has a proper 3-coloring with `|A| = 1`, `|B| = 2k − 1` (so
+   `2|A| + |B| = 2k + 1`) and `K(G) = k + 1`.
+4. *(Asymmetric complete tripartite bound, `graphThreshold_completeTripartite_le_asymmetric`.)*
+   For all `a, b, c ≥ 0` (`c` unrestricted) and `k ≥ 1`, if `2a + b ≤ 2k`, then
+   `K(K_{a, b, c}) ≤ k`.
+5. *(Exact threshold of ALL 1-apex complete tripartite graphs `K_{1, b, c}`,
+   `graphThreshold_completeTripartite_one_eq`.)* For every `b ≥ 1` and `c ≥ 1` (arbitrary and
+   unbalanced),
+   `K(K_{1, b, c}) = ⌊(min(b, c) + 3) / 2⌋`.
+6. *(Within-1 sandwich for ALL 2-apex complete tripartite graphs `K_{2, b, c}`,
+   `graphThreshold_completeTripartite_two_sandwich`.)* For every `b ≥ 1` and `c ≥ 1`,
+   `⌊(min(b, c) + 3) / 2⌋ ≤ K(K_{2, b, c}) ≤ ⌊(min(b, c) + 5) / 2⌋`.
+
+*Proof.* For Part 1, fix a strict profile `p` on `G` and let `BC = B ∪ C`.
+- *Stage 1*: Form the bipartite subgraph `G₁ ≤ G` between `A` and `BC` keeping only edges
+  `{x, y}` (`x ∈ A, y ∈ BC`) with `p.rank y x ≤ k`. By Gale–Shapley (`Bipartite.lean`) on `G₁`
+  under the restricted profile `p|_{G₁}`, obtain a `1`-stable matching `μ₁` of `G₁`. Every vertex
+  `y ∈ BC` matched by `μ₁` satisfies `p.rank y (μ₁ y) ≤ k`, so `y` can never gain `k` ranks by
+  switching to any neighbor (`p.rank y z + k ≥ 1 + k > p.rank y (μ₁ y)`).
+- *Stage 2*: Let `B' = {y ∈ B : μ₁(y) = y}` and `C' = {z ∈ C : μ₁(z) = z}`. Form the bipartite
+  subgraph `G₂ = G[B', C']` and run Gale–Shapley under `p|_{G₂}` to obtain a `1`-stable matching
+  `μ₂` of `G₂`. Since `μ₁` and `μ₂` have disjoint supports, set `μ = μ₁ ∪ μ₂` (`unionDisjoint`).
+
+We check that no edge `{u, v}` of `G` can `k`-block `μ`:
+- *`B`-`C` edges*: If either endpoint is matched by `μ₁`, its partner has rank `≤ k`, impossible.
+  Otherwise `u ∈ B'`, `v ∈ C'` (or symmetric), so `{u, v} ∈ E(G₂)`; because `μ₂` is `1`-stable
+  on `G₂` under `p|_{G₂}`, `{u, v}` cannot `1`-block `μ₂`, hence cannot `k`-block `μ`.
+- *`A`-`BC` edges `{x, y}` (`x ∈ A, y ∈ BC`)*: If `y` is matched by `μ₁`, `p.rank y (μ y) ≤ k`,
+  impossible. Otherwise `μ₁(y) = y`:
+  - If `p.rank y x ≤ k`, then `{x, y} ∈ E(G₁)`. Because `y` is unmatched in `μ₁` and `μ₁` is
+    `1`-stable on `G₁`, `x` must be matched by `μ₁` to a partner it strictly prefers to `y`, so
+    `p.rank x (μ x) = p.rank x (μ₁ x) < p.rank x y`, contradicting that `{x, y}` `k`-blocks `μ`.
+  - If `p.rank y x ≥ k + 1`, then `k`-blocking forces `p.rank y (μ y) ≥ p.rank y x + k ≥ 2k + 1`.
+    - If `y ∈ C'`, then `p.rank y (μ y) ≤ d_G(y) + 1 ≤ (2k − 1) + 1 = 2k`, contradiction.
+    - If `y ∈ B'`, then `p.rank y (μ y) = |W| + 1`, where
+      `W = {w ∈ N_G(y) : p.rank y w < p.rank y (μ y)}` (`rank_eq_card_lt_add_one`). Since `B` is
+      independent, `W ⊆ (N_G(y) ∩ A) ∪ (C \ C') ∪ (W ∩ C')`. We have `|N_G(y) ∩ A| = d_A(y)`,
+      `|C \ C'| ≤ |A|` (since `μ₁` injects `C \ C'` into `A`), and `|W ∩ C'| ≤ |B' \ {y}| ≤ |B| − 1`
+      (for every `z ∈ W ∩ C'`, `y` strictly prefers `z` to `μ₂(y)` in `G₂`, so `1`-stability of
+      `μ₂` forces `μ₂(z) ∈ B' \ {y}`, giving an injection `μ₂ : W ∩ C' → B' \ {y}`). Hence
+      `p.rank y (μ y) = |W| + 1 ≤ d_A(y) + |A| + (|B| − 1) + 1 = d_A(y) + |A| + |B| ≤ 2k`,
+      contradiction!
+
+For Part 2: if `A = ∅`, then `G` is bipartite on `(B, C)` so `K(G) = 1 ≤ k`; otherwise `|A| ≥ 1`,
+so every `y ∈ B` has `d_A(y) + |A| + |B| ≤ 2|A| + |B| ≤ 2k` and every `z ∈ C` has
+`d_G(z) ≤ |A| + |B| ≤ 2|A| + |B| − 1 ≤ 2k − 1`, applying Part 1. Parts 3–6 follow by applying
+Part 2 (plus swapping the `b` and `c` parts when `c < b`) together with Theorem 36a's lower bound
+`K(K_{a, b, c}) ≥ k + 1` for `a ≥ 1, b, c ≥ 2k − 1`. ∎
+
+Lean: `RoommatesGraph/ThreeColorableBound.lean`
+(`Roommates.graphBound_of_threeColorable_local`,
+`Roommates.graphThreshold_le_of_threeColorable_local`,
+`Roommates.graphBound_of_threeColorable`, `Roommates.graphThreshold_le_of_threeColorable`,
+`Roommates.graphThreshold_le_of_threeColorable_parts`,
+`Roommates.graphThreshold_completeTripartite_le_asymmetric`,
+`Roommates.graphThreshold_completeTripartite_one_eq`,
+`Roommates.graphThreshold_completeTripartite_two_sandwich`,
+`Roommates.exists_threeColorable_sharp`).
 
 
 

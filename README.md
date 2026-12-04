@@ -388,6 +388,19 @@ Also proved in Lean:
   (`graphThreshold_completeSplit_six_three`), sharpening Theorem 36's lower bound
   `⌊(3·6 − 4)/4⌋ = 3` at `t = 6` and yielding `V(6) ≥ 4`
   (`exists_vertexCover_six_graphThreshold_eq_four`).
+- `RoommatesGraph/ThreeColorableBound.lean` (Theorem 39): asymmetric `3`-colorable stability
+  threshold bounds with **no degree cap on `G`** and **no size cap on `C`**, plus exact
+  `K(K_{1,b,c})` for the entire two-parameter family. Via a two-stage Gale–Shapley cascade,
+  every proper `3`-coloring `(A, B, C)` with `2|A| + |B| ≤ 2k` (`k ≥ 1`) satisfies `K(G) ≤ k`
+  (`graphBound_of_threeColorable`, `graphThreshold_le_of_threeColorable`,
+  `graphThreshold_le_of_threeColorable_parts`, plus local degree form
+  `graphBound_of_threeColorable_local`), exactly sharp at `2|A| + |B| = 2k + 1` for every
+  `k ≥ 1` (`exists_threeColorable_sharp`). Corollaries: `2a + b ≤ 2k ⇒ K(K_{a,b,c}) ≤ k` with
+  `c` unrestricted (`graphThreshold_completeTripartite_le_asymmetric`), exact
+  `K(K_{1, b, c}) = ⌊(min(b, c) + 3) / 2⌋` for all `b, c ≥ 1`
+  (`graphThreshold_completeTripartite_one_eq`, generalizing Theorem 36's `b = c`), and within-`1`
+  sandwich `⌊(min(b, c) + 3) / 2⌋ ≤ K(K_{2, b, c}) ≤ ⌊(min(b, c) + 5) / 2⌋` for all `b, c ≥ 1`
+  (`graphThreshold_completeTripartite_two_sandwich`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -891,6 +904,17 @@ theorem exists_vertexCover_four_graphThreshold_eq_three ...
 theorem graphThreshold_completeMultipartite_le_of_cover_parts_tight ...
 theorem graphThreshold_completeSplit_six_three ...
 theorem exists_vertexCover_six_graphThreshold_eq_four ...
+
+-- RoommatesGraph/ThreeColorableBound.lean (Theorem 39: asymmetric 3-colorable bounds & exact K(K_{1,b,c})):
+theorem graphBound_of_threeColorable_local ...
+theorem graphThreshold_le_of_threeColorable_local ...
+theorem graphBound_of_threeColorable ...
+theorem graphThreshold_le_of_threeColorable ...
+theorem graphThreshold_le_of_threeColorable_parts ...
+theorem graphThreshold_completeTripartite_le_asymmetric ...
+theorem graphThreshold_completeTripartite_one_eq ...
+theorem graphThreshold_completeTripartite_two_sandwich ...
+theorem exists_threeColorable_sharp ...
 ```
 
 ## The proof of Part 1 in one page
@@ -934,7 +958,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 40 files and 29,246 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 41 files and 30,005 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
