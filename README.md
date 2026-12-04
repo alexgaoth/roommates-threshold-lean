@@ -384,7 +384,7 @@ Also proved in Lean:
   `exists_vertexCover_four_graphThreshold_eq_three`, attained by `K_5`); tightened
   unrestricted-part complete multipartite bound
   (`graphThreshold_completeMultipartite_le_of_cover_parts_tight`); and a pure-Lean (`3`-fold
-  symmetric, `8`-leaf refutation tree, zero `native_decide`) proof of exact `K(S_{6, 3}) = 4`
+  symmetric, `9`-leaf refutation tree (`3` leaves per case), zero `native_decide`) proof of exact `K(S_{6, 3}) = 4`
   (`graphThreshold_completeSplit_six_three`), sharpening Theorem 36's lower bound
   `⌊(3·6 − 4)/4⌋ = 3` at `t = 6` and yielding `V(6) ≥ 4`
   (`exists_vertexCover_six_graphThreshold_eq_four`).

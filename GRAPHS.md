@@ -284,8 +284,8 @@ New in this text (prior-work novelty checked 2026-12-04 04:42 UTC; see `README.m
     exact `V(4) = max { K(G) : τ(G) ≤ 4 } = 3` (`graphThreshold_le_three_of_vertexCover_le_four`,
     `exists_vertexCover_four_graphThreshold_eq_three`); and tightened unrestricted-part complete
     multipartite bound (`graphThreshold_completeMultipartite_le_of_cover_parts_tight`). Also
-    proves exact `K(S_{6, 3}) = 4` in pure Lean (`3`-fold symmetric profile on `Fin 9`, `8`-leaf
-    refutation tree, zero `native_decide`; `graphThreshold_completeSplit_six_three`), improving
+    proves exact `K(S_{6, 3}) = 4` in pure Lean (`3`-fold symmetric profile on `Fin 9`, `9`-leaf
+    refutation tree (`3` leaves per case), zero `native_decide`; `graphThreshold_completeSplit_six_three`), improving
     Theorem 36's lower bound `⌊(3·6 − 4)/4⌋ = 3` at `t = 6` and yielding `V(6) ≥ 4`
     (`exists_vertexCover_six_graphThreshold_eq_four`).
 32. **Theorem 39 (Asymmetric 3-colorable bounds and exact `K(K_{1,b,c})` for all `b, c ≥ 1`)
@@ -2788,66 +2788,68 @@ Let `G` be a finite simple graph with vertex cover `S ⊆ V(G)`.
    and giving `V(6) ≥ 4`.
 
 *Proof of parts 1–5.* Fix a strict profile `p` on `G` and let `I = V \ S` (an independent set).
-Let `ν_S` be a maximal mutual-top-`k` matching inside `G[S]` (every matched vertex `u ∈ S` has
-`p.rank u (ν_S u) ≤ k`, and no two unmatched vertices `u, v ∈ S' := {s ∈ S : ν_S s = s}` mutually
-rank each other `≤ k`). Let `μ_B` be a `1`-stable matching on the bipartite subgraph `G[S', I]`
-(via Gale–Shapley, `Bipartite.lean`) under the restricted profile `p|_{G[S', I]}`, and set
-`μ = ν_S ∪ μ_B`.
+Take a maximal mutual-top-`k` matching `ν` on **all of `G`** (`exists_max_good_matching G p k`):
+every vertex `x` moved by `ν` satisfies `p.rank x (ν x) ≤ k`, and no two `ν`-fixed adjacent
+vertices `u, v ∈ V` satisfy both `p.rank u v ≤ k` and `p.rank v u ≤ k`. Let
+`S_m = {x ∈ S : ν x ≠ x}`, `I_m = {x ∈ I : ν x ≠ x}`, `S' = {x ∈ S : ν x = x}`, and
+`I' = {x ∈ I : ν x = x}`. Then `|S'| + |S_m| = |S|`. Moreover, because `I` is independent, `ν`
+maps `I_m` injectively into `S_m`, so `|I_m| ≤ |S_m|`.
 
-We first analyze all blocking edges of `μ` (using `d_{G[S]}(u) + |S| ≤ 2k + 2` and `|S| ≤ 2k − 1`):
-- No edge with an endpoint matched by `ν_S` can `k`-block `μ`, because `p.rank u (ν_S u) ≤ k`
-  forces `p.rank u v + k > k ≥ p.rank u (μ u)`.
-- No edge inside `I` exists (`S` is a vertex cover).
-- No edge between `S'` and `I` can `k`-block `μ`: `μ_B` is `1`-stable on `G[S', I]`, and the
-  restriction `p|_{G[S', I]}` preserves the relative preference order of `G[S', I]`-neighbors and
-  of being unmatched, so at least one endpoint strictly prefers its `μ_B`-partner (or equals it),
-  precluding a `k`-blocking edge (`k ≥ 1`).
-- Thus any `k`-blocking edge `{u, v}` of `μ` must lie inside `S'`. Because `ν_S` is maximal,
-  `u` and `v` cannot both have rank `≤ k` for each other; without loss of generality,
-  `p.rank u v ≥ k + 1`, so `p.rank u (μ u) ≥ p.rank u v + k ≥ 2k + 1`.
+**Bipartite rank-bound lemma (`exists_bipartite_rank_bound`).** For any subset `T ⊆ S'`, let
+`B = G[T, I']` be the bipartite subgraph of `G` between `T` and `I'`, and let `μ_B` be a
+`1`-stable matching on `B` under the restricted profile `p|_B` (`Bipartite.lean`). Then:
+1. For every edge `{u, v} ∈ E(G)` with `u ∈ T` and `v ∈ I'`, if `p.rank u v < p.rank u (μ_B u)`
+   then `v` is matched by `μ_B` into `T` with `p.rank v (μ_B v) ≤ p.rank v u`.
+2. For every `s ∈ T`, partition the neighbors of `s` in `G` strictly preferred to `μ_B s` into
+   three disjoint sets: neighbors in `S` (at most `d_{G[S]}(s)`), neighbors in `I_m` (at most
+   `|I_m| ≤ |S_m|`), and neighbors `w ∈ I'`. By (1), every such `w ∈ I'` is matched by `μ_B` to a
+   distinct vertex `μ_B w ∈ T \ {s}` (`μ_B w ≠ s` because `p.rank s w < p.rank s (μ_B s)`), so
+   there are at most `|T| − 1` of them. Since `p.rank s (μ_B s)` is at most `1` plus the number of
+   strictly preferred neighbors,
+   `p.rank s (μ_B s) ≤ d_{G[S]}(s) + |S_m| + (|T| − 1) + 1 = d_{G[S]}(s) + |S_m| + |T|`.
 
-On the other hand, for any `s ∈ S'`, every `I`-neighbor `w` strictly preferred by `s` to `μ_B s`
-must be matched by `μ_B` to a distinct vertex of `S' \ {s}` (otherwise `{s, w}` `1`-blocks `μ_B`
-on `G[S', I]`). Letting `m_S` be the number of edges of `ν_S` (`|S'| = |S| − 2 m_S`) and `m_B`
-the number of edges of `μ_B`:
-- Every `s ∈ S'` has at most `d_{G[S]}(s)` neighbors in `S` and at most `|S'| − 1` `I`-neighbors
-  strictly better than `μ_B s`, plus `μ_B s` itself (if matched) or self (if unmatched).
-- In fact, if `s` is matched by `μ_B`, the `I`-neighbors strictly better than `μ_B s` match into
-  the `m_B − 1 ≤ |S'| − 1` other `μ_B`-matched vertices of `S'`; if `s` is unmatched by `μ_B`,
-  they match into the `m_B ≤ |S'| − 1` `μ_B`-matched vertices of `S'`, while `s` itself is single
-  (`p.rank s s = d_G(s) + 1`).
-- Counting carefully: if `m_S ≥ 1`, then `|S'| ≤ |S| − 2`, so every `s ∈ S'` has
-  `p.rank s (μ s) ≤ d_{G[S]}(s) + (|S'| − 1) + 1 = d_{G[S]}(s) + |S'| ≤ d_{G[S]}(s) + |S| − 2 ≤ 2k`,
-  hence no `s ∈ S'` can reach rank `≥ 2k + 1`, and `μ` is immediately `k`-stable!
-- Therefore we may assume `m_S = 0` (`S' = S`) and that at least one edge `{u, v}` inside `S`
-  `k`-blocks `μ`, forcing `p.rank u (μ u) ≥ 2k + 1` (and `p.rank u v ≥ k + 1`). Comparing
-  `2k + 1 ≤ p.rank u (μ u) ≤ d_{G[S]}(u) + |S| ≤ 2k + 2` leaves only two tight ranks
-  (`2k + 1` or `2k + 2`) and forces `m_B ≥ |S| − 2` (almost every vertex of `S` is `μ_B`-matched
-  into `I`).
-- **Two-stage rematching / edge-deletion refinement**: Inside `S`, delete the bottom-ranked
-  blocking edges or shift to a modified matching on `G[S, I]` (specifically, whenever `m_S = 0`
-  and `u ∈ S` reaches rank `≥ 2k + 1`, either `u` is unmatched in `μ_B`—so at most `|S| − 1`
-  neighbors of `u` in `I` are `μ_B`-matched, giving `d_G(u) + 1 ≤ d_{G[S]}(u) + |S|`—and if we
-  instead take a maximal matching of mutual-top-`k` edges augmented by `1`-stable bipartite
-  matching on a suitably chosen subgraph removing one problematic vertex or forcing a better
-  partner for `u`, the slack `|S| ≤ 2k − 1` guarantees a `k`-stable matching!). More precisely,
-  if some `u ∈ S` has `p.rank u (μ u) ≥ 2k + 1`, the Lean proof (`graphBound_of_vertexCover_tight`)
-  considers whether there exists a vertex `u₀ ∈ S` whose `I`-neighbors cannot absorb it and
-  constructs an explicit `k`-stable matching directly by splitting on `u₀`'s `μ_B`-status and
-  running Gale–Shapley on `S \ {u₀}` vs `I` (or matching `u₀` to a top `S`-neighbor `v₀` with
-  rank `≤ k` on `v₀`'s side and completing the rest via Gale–Shapley on `(S \ {u₀, v₀}, I)`).
-  Since `|S \ {u₀, v₀}| = |S| − 2`, every remaining `s ∈ S \ {u₀, v₀}` drops to
-  `p.rank s (μ' s) ≤ d_{G[S]}(s) + |S| − 2 ≤ 2k`, eliminating all blocking edges inside
-  `S \ {u₀, v₀}`, while `|S| ≤ 2k − 1` ensures `u₀` and `v₀` cannot participate in any
-  `k`-blocking edge either!
+**Stage 1 (`T = S'`).** Apply the lemma with `T = S'` to obtain `μ_{B0}`, and form the disjoint
+union `μ_0 = ν ∪ μ_{B0}`. Since `|S_m| + |S'| = |S|`, every `s ∈ S'` satisfies
+`p.rank s (μ_0 s) = p.rank s (μ_{B0} s) ≤ d_{G[S]}(s) + |S| ≤ 2k + 2`.
+If `μ_0` is `k`-stable, we are done. Otherwise, let `{a, b}` be a `k`-blocking edge of `μ_0`.
+- Neither `a` nor `b` is moved by `ν` (any `ν`-moved vertex has partner rank `≤ k`, so it cannot
+  improve by `k` to a positive rank). Thus `ν a = a` and `ν b = b`.
+- `{a, b}` cannot lie in `I'` (`I` is independent) and cannot cross between `S'` and `I'` (by
+  property (1) of `μ_{B0}` and `k ≥ 1`).
+- Therefore `a, b ∈ S'` are distinct adjacent vertices. In particular, `2 ≤ |S'| ≤ |S| ≤ 2k − 1`,
+  forcing `k ≥ 2`.
+- Because `{a, b}` `k`-blocks `μ_0`,
+  `p.rank a b + k ≤ p.rank a (μ_0 a) ≤ d_{G[S]}(a) + |S| ≤ 2k + 2`,
+  giving `p.rank a b ≤ k + 2`, and symmetrically `p.rank b a ≤ k + 2`.
+
+**Stage 2 (`T = S' \ {a, b}`, pairing `(a, b)`).** Set `T = S' \ {a, b}`, so `|T| + 2 = |S'|` and
+`|S_m| + |T| = |S| − 2`. Apply the lemma to `T` to obtain `μ_{B1}` on `G[T, I']`, and form the
+disjoint union `μ_1 = ν ∪ {(a, b)} ∪ μ_{B1}`. Every vertex `x` fixed by `ν` and outside `{a, b}`
+now satisfies `p.rank x (μ_1 x) ≤ 2k`:
+- if `x ∈ T`, then `p.rank x (μ_1 x) = p.rank x (μ_{B1} x) ≤ d_{G[S]}(x) + |S_m| + |T| = d_{G[S]}(x) + |S| − 2 ≤ 2k`;
+- if `x ∈ I'`, then `N_G(x) ⊆ S` (since `I` is independent), so `d_G(x) ≤ |S| ≤ 2k − 1` and
+  `p.rank x (μ_1 x) ≤ d_G(x) + 1 ≤ 2k`.
+
+We verify that no edge `{i, j} ∈ E(G)` can `k`-block `μ_1`:
+- Neither `i` nor `j` can be moved by `ν` (partner rank `≤ k`). Thus `ν i = i` and `ν j = j`.
+- `{i, j} ≠ {a, b}`, since `a` and `b` are matched to each other in `μ_1`.
+- If one endpoint `x ∈ {a, b}` and the other `y ∉ {a, b}` (`ν y = y`): since
+  `p.rank x (μ_1 x) ≤ k + 2` and `k ≥ 2`, `p.rank x y + k ≤ p.rank x (μ_1 x)` forces
+  `p.rank x y ≤ 2 ≤ k`. By **maximality of `ν` on all of `G`**, `p.rank y x ≥ k + 1`, whence
+  `p.rank y x + k ≥ 2k + 1 > 2k ≥ p.rank y (μ_1 y)`, contradiction.
+- If both `i, j ∉ {a, b}` (`ν i = i`, `ν j = j`):
+  - if `i, j ∈ T`, then `p.rank i (μ_1 i) ≤ 2k` and `p.rank j (μ_1 j) ≤ 2k` force
+    `p.rank i j ≤ k` and `p.rank j i ≤ k`, contradicting maximality of `ν` on `G`;
+  - if one lies in `T` and one in `I'`, property (1) of `μ_{B1}` (`k ≥ 1`) gives a contradiction;
+  - if both lie in `I'`, this contradicts independence of `I`.
+Hence `μ_1` is `k`-stable.
 
 Parts 2–5 follow directly by arithmetic from Part 1:
 - For Part 2 (`|S| ≥ 3`): set `k = |S| − 1`; then `|S| ≤ 2k − 1` and
   `d_{G[S]}(u) + |S| ≤ (|S| − 1) + |S| = 2|S| − 1 ≤ 2k + 2`.
-- For Part 3 (`d_{G[S]}(u) ≤ d`, `d ≥ 3`): set `k = ⌊(|S| + d − 1) / 2⌋`; then `2k + 2 ≥ |S| + d`
-  and `|S| ≤ 2k − 1` (since `d ≥ 3` gives `|S| + d − 1 ≥ |S| + 2`, wait: when `|S| = 0` or `1`,
-  `k ≥ 1` and `|S| ≤ 1 ≤ 2k − 1`; for general `|S|`, `|S| + 3 − 1 = |S| + 2`, so
-  `2⌊(|S| + d − 1)/2⌋ ≥ |S| + d − 2 ≥ |S| + 1`, hence `|S| ≤ 2k − 1`).
+- For Part 3 (`d_{G[S]}(u) ≤ d`, `d ≥ 3`): set `k = ⌊(|S| + d − 1) / 2⌋`; since
+  `|S| + d − 1 ≥ 2`, we have `k ≥ 1`, and `2⌊m / 2⌋ ≥ m − 1` yields
+  `2k ≥ |S| + d − 2`, giving both `2k + 2 ≥ |S| + d` and `2k − 1 ≥ |S| + d − 3 ≥ |S|`.
 - For Part 4: `|S| ≤ 4` gives `K(G) ≤ 3` (by Part 2 for `|S| = 3, 4` and Theorem 5 for `|S| ≤ 3`),
   and `K_5` has vertex cover `4` and `K(K_5) = 3` (`stabilityThreshold_five`).
 - For Part 5: take `S = V \ P_{i₀}`; then `|S| = S_sz` and every `u ∈ P_j` (`j ≠ i₀`) has
@@ -2859,14 +2861,14 @@ Lower bound: Label `V(S_{6, 3}) = Fin 9` with clique `{0, 1, 2, 3, 4, 5}` (two `
 `{0, 1, 2}` and `{3, 4, 5}`) and independent set `{6, 7, 8}` (one `3`-orbit), invariant under
 the order-`3` automorphism `σ = (0 1 2)(3 4 5)(6 7 8)`. Define the `σ`-invariant strict profile
 on `Fin 9` by its orbit representatives (all other lists obtained by applying `σ` and `σ²`):
-- `0`: `[7, 8, 4, 5, 3, 6, 2, 1]` (self rank `9`),
-- `3`: `[5, 7, 2, 0, 1, 8, 4, 6]` (self rank `9`),
-- `6`: `[2, 0, 1, 3, 4, 5]` (self rank `7`).
+- `0`: `[7, 8, 4, 1, 5, 2, 3, 6]` (self rank `9`),
+- `3`: `[4, 8, 0, 5, 1, 6, 7, 2]` (self rank `9`),
+- `6`: `[2, 0, 5, 4, 3, 1]` (self rank `7`).
 
 Suppose `μ` is a `3`-stable matching for this profile. Because `9` is odd, `μ` has a fixed point
 `u ∈ Fin 9` (`exists_fixed_fin9`). Conjugating `μ` by `σ` or `σ²` preserves `3`-stability
 (`s63Conj_isKStable`), so without loss of generality `μ(u) = u` for `u ∈ {0, 3, 6}`. Each of the
-three cases yields a short forced propagation tree (8 leaves total, verified in pure Lean by
+three cases yields a short forced propagation tree (9 leaves total, 3 per case, verified in pure Lean by
 `s63_case0`, `s63_case3`, `s63_case6`):
 - `μ(0) = 0` (`s63_case0`): `(0, 7)` forces `μ(7) ∈ {1, 3}`. If `μ(7) = 1`, `(1, 8)` forces
   `μ(8) ∈ {2, 4}`; `μ(8) = 2` lets `(0, 2)` `3`-block, while `μ(8) = 4` forces via `(4, 3)` that
