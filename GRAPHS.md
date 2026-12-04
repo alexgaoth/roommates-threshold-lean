@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-04 04:42 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-04 09:12 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -312,7 +312,7 @@ New in this text (prior-work novelty checked 2026-12-04 04:42 UTC; see `README.m
     (`graphBound_of_threeColorable_sharp_local`, `graphThreshold_le_of_threeColorable_sharp_local`).
     Consequently, **`|A| + |B| ≤ 2k − 1 ⇒ K(G) ≤ k`** (`graphBound_of_threeColorable_sum`,
     `graphThreshold_le_of_threeColorable_sum`, `graphThreshold_le_of_threeColorable_sum_parts`),
-    strictly improving Theorem 39's `2|A| + |B| ≤ 2k` whenever `|A| ≥ 2` and implying the universal
+    strictly improving Theorem 39's `2|A| + |B| ≤ 2k` whenever `|A| ≥ 3`, or `|A| = 2` and `|B|` is odd (and matching Theorem 39 when `|A| = 2` and `|B|` is even), and implying the universal
     3-colorable order bound `K(G) ≤ ⌊|V(G)| / 3⌋ + 1` (`graphThreshold_le_card_div_three_add_one`)
     and `K(K_{a, b, c}) ≤ ⌊(a + b + 2) / 2⌋` (`graphThreshold_completeTripartite_le_sum`).
     Conversely, a unified 1-exception tripartite obstruction proves `K(K_{a, b, c}) ≥ k + 1`
@@ -3014,7 +3014,7 @@ degrades linearly in `|A|` rather than `(|A| + |B|) / 2`. Theorem 40 removes the
 completely: by adding a Stage-0 maximal mutual-top-`k` matching `ν` on `G` and raising Stage 1's
 `A₁`-`B₁` rank cutoff from `k` to `2k`, the local bound on `B` jumps from `2k` to `3k`, giving
 the sharp symmetric bound `|A| + |B| ≤ 2k − 1 ⇒ K(G) ≤ k`—strictly stronger than Theorem 39
-whenever `|A| ≥ 2`—and matching it at **every split `a + b = 2k` (`a, b ≥ 1`)** via a unified
+whenever `|A| ≥ 3`, or `|A| = 2` and `|B|` is odd (matching Theorem 39 when `|A| = 2` and `|B|` is even)—and matching it at **every split `a + b = 2k` (`a, b ≥ 1`)** via a unified
 1-exception tripartite obstruction.
 
 **Theorem 40 (sharp symmetric 3-colorable bound and exact unbalanced complete tripartite
@@ -3095,24 +3095,102 @@ thresholds) [LEAN + HAND].** Let `G` be a finite simple graph with a proper 3-co
   Part 3, order the three color classes so `|C| ≥ |A|, |B|`; then `|A| + |B| ≤ ⌊2|V| / 3⌋`, so
   `⌊(|A| + |B| + 2) / 2⌋ ≤ ⌊|V| / 3⌋ + 1`.
 
-- *Lower bound & exact thresholds (Parts 5–8).* By monotonicity it suffices to prove
-  `K(K_{a, b, 2k − 1}) ≥ k + 1` for every `k ≥ 1` and `a + b = 2k` (`a, b ≥ 1`). The cases
-  `a = 1` or `b = 1` are Theorem 36a (`graphThreshold_completeTripartite_ge_of_apex`). For
-  `2 ≤ a ≤ 2k − 2` (so `k ≥ 2`, `b = 2k − a ≥ 2`), set `pA = a − 1 ≥ 1`, `pB = b − 1 ≥ 1`
-  (`pA + pB = 2k − 2`), and construct a strict profile on `K_{a, b, 2k − 1}` with three cyclic
-  party vertices `b₀ ∈ A`, `b₁ ∈ B`, `b₂ ∈ C`, plus `pA` pads in `A`, `pB` pads in `B`, and
-  `2k − 2` pads in `C` paired bijectively into `2k − 2` mutual-first-choice mate pairs between
-  `(A \ {b₀}) ∪ (B \ {b₁})` and `C \ {b₂}`. Each `b_r` ranks `b_{r+1}` at `1`, `b_{r+2}` at
-  `k + 1`, and itself at `≥ 2k + 1`; every non-mate neighbor ranked in a pad's top `k` is another
-  pad that ranks it `> k`, with **at most one exception**: a single distinguished pad `x₀` may
-  rank `b₀` within its top `k`, provided `b₀` ranks `x₀` at least `k` positions below `b₂`. A
-  unified 1-exception pad/party obstruction lemma (`not_isKStable_of_party_one_exc`, generalizing
-  `not_isKStable_of_party`) proves that no `k`-stable matching exists: letting
-  `U = {x ∈ P : rank(x, μ x) > k}` and `H = {x ∈ P : μ x ≠ mate x ∧ rank(x, μ x) ≤ k}`, `mate`
-  injects `U` into `H` (`|U| ≤ |H|`) while `μ` maps every `h ∈ H` other than `(x₀, b₀)` into `U`,
-  and the extra rank gap `rank(b₀, b₂) + k ≤ rank(b₀, x₀)` closes the exception case `μ(x₀) = b₀`
-  by forcing a blocking pair or a second pad leaving `P`. Parts 6–8 follow immediately from Parts 4
-  and 5. ∎
+- *Lower bound & exact thresholds (Parts 5–8).*
+  1. *Unified 1-exception obstruction lemma (`not_isKStable_of_party_one_exc`).* Suppose a graph `G`
+     and ranking `rank` (`k ≥ 1`) have three distinct party vertices `b₀, b₁, b₂` (indices in
+     `Fin 3`) with `G.Adj b_r b_{r+1}`, `rank(b_r, b_{r+1}) + k ≤ rank(b_r, b_{r+2})`, and
+     `rank(b_r, b_{r+2}) + k ≤ rank(b_r, b_r)`; a set `P` of pads disjoint from `{b₀, b₁, b₂}`
+     containing every non-party neighbor of every `b_r`; a fixed-point-free involution
+     `mate : P → P` with `G.Adj x (mate x)` and `rank(x, mate x) = 1`; `rank(x, x) > k` for all
+     `x ∈ P`; and a distinguished pad `x₀ ∈ P` satisfying `rank(b₀, b₂) + k ≤ rank(b₀, x₀)` such
+     that every `x ∈ P` and neighbor `y ≠ mate x` with `rank(x, y) ≤ k` satisfies either
+     `(x, y) = (x₀, b₀)` or (`y ∈ P` and `rank(y, x) > k`). Then no `k`-stable matching `μ` exists.
+
+     *Proof of lemma.* Suppose `μ` is `k`-stable, and let `U = {x ∈ P : rank(x, μ x) > k}` and
+     `H = {x ∈ P : μ x ≠ mate x ∧ rank(x, μ x) ≤ k}`. For each `x ∈ U`, `μ(x) ≠ mate(x)` (since
+     `rank(x, mate x) = 1 ≤ k`), and `rank(mate x, μ(mate x)) ≤ k` (otherwise `{x, mate x}`
+     `k`-blocks `μ` since both rank each other `1` and their partners `> k`); thus `mate` injects
+     `U` into `H`, giving `|U| ≤ |H|`. Moreover, for any `h ∈ H` with `(h, μ h) ≠ (x₀, b₀)`,
+     `μ(h) ≠ h` (as `rank(h, h) > k`), so `{h, μ h} ∈ E(G)` and the 1-exception hypothesis forces
+     `μ(h) ∈ P` and `rank(μ h, h) > k`, i.e. `μ(h) ∈ U`. In particular, any pad `x ∈ P` with
+     `μ(x) ∉ P` satisfies either `x ∈ U` or `(x, μ x) = (x₀, b₀)`.
+     - *Case 1 (`μ(x₀) ≠ b₀`):* `μ` injects all of `H` into `U`, so `|H| ≤ |U| ≤ |H|` and
+       `μ(H) = U`. No party vertex `b_r` can match a pad `p ∈ P`, since then `p ∈ U = μ(H)` would
+       force `b_r = μ(p) ∈ H ⊆ P`, impossible. Hence `μ` restricts to an involution of the 3-element
+       set `{b₀, b₁, b₂}`, which must fix some `b_r` (`μ(b_r) = b_r`). Then
+       `μ(b_{r+2}) ∈ {b_{r+1}, b_{r+2}}`, so `{b_{r+2}, b_r}` `k`-blocks `μ` because
+       `rank(b_{r+2}, b_r) + k ≤ rank(b_{r+2}, b_{r+1}) ≤ rank(b_{r+2}, b_{r+2})` and
+       `rank(b_r, b_{r+2}) + k ≤ rank(b_r, b_r)`.
+     - *Case 2 (`μ(x₀) = b₀`):* Set `H' = H \ {x₀}` and `U_hit = μ(H')`. Because `x₀ ∉ H'`, `μ`
+       injects `H'` into `U`, so `U_hit ⊆ U` and `|U_hit| = |H'| ≥ |H| − 1 ≥ |U| − 1`, giving
+       `|U \ U_hit| ≤ 1`. Any `b_r` (`r ∈ {1, 2}`) matched to a pad `p ∈ P` cannot have
+       `(p, b_r) = (x₀, b₀)`, so `p ∈ U`, and `p ∉ U_hit` (else `b_r = μ(p) ∈ H' ⊆ P`), so
+       `μ(b_r) ∈ U \ U_hit`. Meanwhile neither `b₁` nor `b₂` can match `b₀ = μ(x₀)`. If
+       `μ(b₁) = b₁`, then `{b₀, b₁}` `k`-blocks `μ` since
+       `rank(b₀, b₁) + k ≤ rank(b₀, b₂) < rank(b₀, b₂) + k ≤ rank(b₀, x₀) = rank(b₀, μ b₀)` and
+       `rank(b₁, b₀) + k ≤ rank(b₁, b₁)`. If `μ(b₂) ∈ {b₁, b₂}` (which also covers `μ(b₁) = b₂`),
+       then `{b₀, b₂}` `k`-blocks `μ` since `rank(b₀, b₂) + k ≤ rank(b₀, x₀) = rank(b₀, μ b₀)` and
+       `rank(b₂, b₀) + k ≤ rank(b₂, b₁) ≤ rank(b₂, b₂)`. Hence **both** `b₁` and `b₂` must match
+       pads (forcing a third pad outside `P`, alongside `x₀`), putting two distinct vertices
+       `μ(b₁), μ(b₂)` into `U \ U_hit` and yielding `2 ≤ |U \ U_hit| ≤ 1`, contradiction.
+
+  2. *Explicit `triRank` construction and verification.* By monotonicity it suffices to prove
+     `K(K_{a, b, 2k − 1}) ≥ k + 1` for `k ≥ 1` and `a + b = 2k` (`a, b ≥ 1`). The cases `a = 1` or
+     `b = 1` are Theorem 36a (`graphThreshold_completeTripartite_ge_of_apex`). For `2 ≤ a ≤ 2k − 2`
+     (so `k ≥ 2`, `b = 2k − a ≥ 2`), set `pA = a − 1 ≥ 1`, `pB = b − 1 ≥ 1`, and
+     `m = pA + pB = 2k − 2`. Label the three parts of `K_{pA + 1, pB + 1, m + 1}` as:
+     - part `0` (`deg = m + pB + 2 = 2k + pB`): `{a*, A_0, …, A_{pA − 1}}`;
+     - part `1` (`deg = m + pA + 2 = 2k + pA`): `{b*, B_0, …, B_{pB − 1}}`;
+     - part `2` (`deg = m + 2 = 2k`): `{c*, C_0, …, C_{m − 1}}`.
+     Set party vertices `b₀ = a*`, `b₁ = b*`, `b₂ = c*`, pads `P = {A_i, B_j, C_t}`, distinguished
+     exception pad `x₀ = B_0`, index map `ι(A_i) = i ∈ {0,…,pA−1}`,
+     `ι(B_j) = pA + j ∈ {pA,…,m−1}`, and mate pairs `A_i ↔ C_i` and `B_j ↔ C_{pA + j}`. Define the
+     cyclic distance `d(u, v) = (v + m − u) mod m ∈ {0,…,m−1}` on `ℤ/mℤ`; then `d(u, v) = 0 ⇔ u = v`,
+     `v ↦ d(u, v)` is bijective for each `u`, and `d(u, v) + d(v, u) = m = 2k − 2` for `u ≠ v`.
+     Define `triRank` (with self-rank `deg + 1`) explicitly by:
+     - `a*` (`deg = 2k + pB ≥ 2k + 1` since `pB ≥ 1`): `b* ↦ 1`; `C_t ↦ 2 + t` (`t < k − 1`),
+       `c* ↦ k + 1`, `C_t ↦ 3 + t` (`k − 1 ≤ t < m`, covering `k + 2 … 2k`);
+       `B_j ↦ m + 3 + j = 2k + 1 + j` (covering `2k + 1 … 2k + pB`).
+     - `b*` (`deg = 2k + pA`): `c* ↦ 1`; `C_t ↦ 2 + t` (`t < k − 1`), `a* ↦ k + 1`, `C_t ↦ 3 + t`
+       (`k − 1 ≤ t < m`, covering `k + 2 … 2k`); `A_i ↦ m + 3 + i = 2k + 1 + i` (covering
+       `2k + 1 … 2k + pA`).
+     - `c*` (`deg = 2k`): `a* ↦ 1`; each `x ∈ {A_i, B_j}` with `u = ι(x) ∈ {0,…,m−1}` gets
+       `2 + u` (`u < k − 1`) or `3 + u` (`k − 1 ≤ u < m`), with `b* ↦ k + 1`.
+     - `C_t` (`deg = 2k`): `x ∈ {A_i, B_j}` gets `1 + d(t, ι(x))` (covering `{1,…,m}` with mate at
+       `1`), `a* ↦ m + 1 = 2k − 1`, `b* ↦ m + 2 = 2k`.
+     - `A_i` (`deg = 2k + pB`): `C_t` with `d = d(i, t)` gets `1 + d` if `d < k − 1` (covering
+       `1 … k − 1`, mate at `1`) and `1 + pB + d` if `k − 1 ≤ d < m` (covering `k + pB … 2k + pB − 2`);
+       `B_j ↦ k + j` (covering `k … k + pB − 1`); `b* ↦ 2k + pB − 1`; `c* ↦ 2k + pB`.
+     - `B_0` (`deg = 2k + pA`): `C_t` with `d = d(pA, t)` gets `1 + d` if `d < k − 1` (covering
+       `1 … k − 1`, mate at `1`) and `2 + d` if `k − 1 ≤ d < m` (covering `k + 1 … 2k − 1`);
+       `a* ↦ k` (the unique exception!); `A_i ↦ m + 2 + i = 2k + i` (covering `2k … 2k + pA − 1`);
+       `c* ↦ 2k + pA`.
+     - `B_j` (`j ≥ 1`, `deg = 2k + pA`): `C_t` with `d = d(pA + j, t)` gets `1 + d` if `d < k − 1`
+       (covering `1 … k − 1`, mate at `1`) and `1 + pA + d` if `k − 1 ≤ d < m` (covering
+       `k + pA … 2k + pA − 2`); `A_i ↦ k + i` (covering `k … k + pA − 1`); `a* ↦ 2k + pA − 1`;
+       `c* ↦ 2k + pA`.
+
+     *Verification of strictness and obstruction hypotheses.* Every vertex's list partitions
+     `{1,…,deg}` into pairwise disjoint integer intervals of the exact right sizes (using bijectivity
+     of `d(u, ·)` and `m = 2k − 2`), so `triRank` is a strict profile. Each party vertex `b_r` has
+     `rank(b_r, b_{r+1}) = 1`, `rank(b_r, b_{r+2}) = k + 1`, and `rank(b_r, b_r) ≥ 2k + 1`; for
+     `b₀ = a*` and `x₀ = B_0`, `deg(a*) = 2k + pB ≥ 2k + 1` ensures
+     `rank(a*, c*) + k = 2k + 1 = rank(a*, B_0)`. Every pad ranks its mate at `1` and itself at
+     `deg + 1 ≥ 2k + 1 > k`. For the 1-exception condition on non-mate pairs `(x, y)` with `x ∈ P`
+     and `rank(x, y) ≤ k`:
+     - *Pad to party:* every pad ranks `b*, c*` at `≥ 2k − 1 > k`, and ranks `a*` at `≥ 2k − 1 > k`
+       except `B_0` which ranks `a*` at `k`, yielding `(x, y) = (B_0, a*) = (x₀, b₀)`.
+     - *`A_i` to `B_j` and vice versa:* `rank(A_i, B_j) = k + j ≤ k ⇔ j = 0`, and `B_0` ranks every
+       `A_i` at `2k + i ≥ 2k > k`. Conversely, for `j ≥ 1`, `rank(B_j, A_i) = k + i ≤ k ⇔ i = 0`,
+       and `A_0` ranks `B_j` (`j ≥ 1`) at `k + j ≥ k + 1 > k`.
+     - *`{A_i, B_j}` to non-mate `C_t`:* if `x` (index `u`) ranks `C_t` (`t ≠ u`) at `≤ k`, then
+       `1 ≤ d(u, t) ≤ k − 2`, so `d(t, u) = (2k − 2) − d(u, t) ≥ k` and
+       `rank(C_t, x) = 1 + d(t, u) ≥ k + 1 > k`.
+     - *`C_t` to non-mate `x ∈ {A_i, B_j}`:* if `rank(C_t, x) = 1 + d(t, u) ≤ k` (`u ≠ t`), then
+       `1 ≤ d(t, u) ≤ k − 1`, so `d(u, t) = (2k − 2) − d(t, u) ≥ k − 1`, placing `C_t` in `x`'s
+       second block with rank `≥ (k − 1) + 2 = k + 1 > k`.
+     Applying `not_isKStable_of_party_one_exc` gives `K(K_{a, b, 2k − 1}) ≥ k + 1`. Parts 6–8 then
+     follow immediately from Parts 4 and 5. ∎
 
 Lean: `RoommatesGraph/ThreeColorableSharp.lean`
 (`Roommates.graphBound_of_threeColorable_sharp_local`,
