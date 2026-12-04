@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (43 modules,
-33,590 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (44 modules,
+35,494 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-04 12:55 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-04 16:20 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -345,7 +345,35 @@ New in this text (prior-work novelty checked 2026-12-04 12:55 UTC; see `README.m
     `graphThreshold_completeTripartite_two_eq_all_sym`); and explicit parity-jump plateau
     `K(K_{2, 2m − 1, 2m − 1}) = K(K_{2, 2m, 2m}) = m + 1 < m + 2 = K(K_{2, 2m, 2m + 1})`
     (`graphThreshold_completeTripartite_two_even_jump`).
-35. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+35. **Theorem 42 (Balanced-orientation universal minimum-degree lower bounds, exact 2-parameter
+    even-diagonal `K(K_{2r, 2m, 2m}) = r + m`, exact `K(K_{2m, 2m, 2m, 2m}) = 3m`, and universal
+    within-1 complete multipartite sandwiches) [LEAN + HAND].** Combining a classical balanced
+    graph orientation (`exists_balanced_orientation`: every finite simple graph `H` admits an
+    asymmetric orientation with `|d^+(v) - d^-(v)| ≤ 1`, hence `d^+(v) ≥ ⌊deg_H(v) / 2⌋`) with a
+    triangle and pad-matching obstruction (`not_graphBound_of_triangle_pad_matching`,
+    `graphThreshold_ge_of_triangle_pad_matching`, `BalancedOrientation.lean`):
+    - **Universal dense minimum-degree lower bounds:** every odd-order graph `G` with
+      `|V| + 3 ≤ 2d` and `δ(G) ≥ d` satisfies `K(G) ≥ ⌊d / 2⌋` (`graphThreshold_ge_of_odd_minDeg`),
+      every nonempty even-order graph `G` with `|V| + 4 ≤ 2d` and `δ(G) ≥ d` satisfies
+      `K(G) ≥ ⌊(d − 1) / 2⌋` (`graphThreshold_ge_of_even_minDeg`), and every nonempty dense
+      `d`-regular graph is pinned to within `1` (`graphThreshold_regular_dense_sandwich`).
+    - **Complete tripartite graphs:** for every `1 ≤ a ≤ b ≤ c` with `a + b` odd and
+      (`2 ∣ c ∨ b < c`), `K(K_{a, b, c}) = ⌊(a + b + 2) / 2⌋`
+      (`graphThreshold_completeTripartite_eq_of_odd_sum`); across the entire two-parameter even
+      diagonal left open by Theorem 41 (`1 ≤ r ≤ m`), `K(K_{2r, 2m, 2m}) = r + m`
+      (`graphThreshold_completeTripartite_even_diag_eq`) with explicit parity-jump plateau
+      `K(K_{2r − 1, 2m, 2m}) = r + m = K(K_{2r, 2m, 2m}) < r + m + 1 = K(K_{2r + 1, 2m, 2m})`
+      for all `1 ≤ r < m` (`graphThreshold_completeTripartite_even_diag_jump`); and **every**
+      complete tripartite graph `1 ≤ a ≤ b ≤ c` satisfies the universal within-1 sandwich
+      `max(2, ⌊(a + b) / 2⌋) ≤ K(K_{a, b, c}) ≤ ⌊(a + b + 2) / 2⌋`
+      (`graphThreshold_completeTripartite_sandwich_all`).
+    - **Balanced complete `r`-partite graphs (`r ≥ 4`):** exact `K(K_{2m, 2m, 2m, 2m}) = 3m` for
+      every `m ≥ 1` (`graphThreshold_completeQuadripartite_even_eq`), universal within-1 sandwich
+      `(r − 1)m − 1 ≤ K(K_{(2m)^r}) ≤ (r − 1)m` for all `r ≥ 3, m ≥ 1`
+      (`graphThreshold_completeMultipartite_balanced_even_sandwich`), and universal within-1
+      sandwich `⌊(r − 1)t / 2⌋ ≤ K(K_{t^r}) ≤ ⌊(r − 1)t / 2⌋ + 1` for all `r ≥ 4` and odd `t ≥ 1`
+      (`graphThreshold_completeMultipartite_balanced_odd_sandwich`).
+36. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -605,7 +633,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (43 modules, 33,590 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (44 modules, 35,494 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -650,6 +678,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 39 | `ThreeColorableBound` | `graphBound_of_threeColorable_local`, `graphThreshold_le_of_threeColorable_local`, `graphBound_of_threeColorable`, `graphThreshold_le_of_threeColorable`, `graphThreshold_le_of_threeColorable_parts`, `graphThreshold_completeTripartite_le_asymmetric`, `graphThreshold_completeTripartite_one_eq`, `graphThreshold_completeTripartite_two_sandwich`, `exists_threeColorable_sharp` |
 | Theorem 40 | `ThreeColorableSharp` | `graphBound_of_threeColorable_sharp_local`, `graphThreshold_le_of_threeColorable_sharp_local`, `graphBound_of_threeColorable_sum`, `graphThreshold_le_of_threeColorable_sum`, `graphThreshold_le_of_threeColorable_sum_parts`, `graphThreshold_le_card_div_three_add_one`, `graphThreshold_completeTripartite_le_sum`, `graphThreshold_completeTripartite_ge_of_sum`, `graphThreshold_completeTripartite_eq_of_large_third`, `graphThreshold_completeTripartite_two_eq`, `graphThreshold_completeTripartite_sym_third_eq`, `exists_threeColorable_sum_sharp` |
 | Theorem 41 | `EvenTripartite` | `graphBound_of_even_completeTripartite`, `graphThreshold_le_of_even_completeTripartite`, `graphThreshold_completeTripartite_le_even`, `graphThreshold_completeTripartite_even_diag_le`, `graphThreshold_completeTripartite_two_even_eq`, `graphThreshold_completeTripartite_two_eq_all`, `graphThreshold_completeTripartite_two_eq_all_sym`, `graphThreshold_completeTripartite_two_even_jump` |
+| Theorem 42 | `BalancedOrientation` | `exists_balanced_orientation`, `not_graphBound_of_triangle_pad_matching`, `graphThreshold_ge_of_triangle_pad_matching`, `graphThreshold_ge_of_odd_minDeg`, `graphThreshold_ge_of_even_minDeg`, `graphThreshold_regular_dense_sandwich`, `graphThreshold_completeMultipartite_ge_odd`, `graphThreshold_completeTripartite_eq_of_odd_sum`, `graphThreshold_completeTripartite_even_diag_eq`, `graphThreshold_completeTripartite_even_diag_jump`, `graphThreshold_completeTripartite_sandwich_all`, `graphThreshold_completeQuadripartite_even_eq`, `graphThreshold_completeMultipartite_balanced_even_sandwich`, `graphThreshold_completeMultipartite_balanced_odd_sandwich` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -3375,3 +3404,149 @@ Lean: `RoommatesGraph/EvenTripartite.lean`
 `Roommates.graphThreshold_completeTripartite_two_eq_all`,
 `Roommates.graphThreshold_completeTripartite_two_eq_all_sym`,
 `Roommates.graphThreshold_completeTripartite_two_even_jump`).
+## 40. Balanced-orientation lower bounds, dense minimum-degree thresholds, and complete multipartite sandwiches (Theorem 42) [LEAN + HAND]
+
+Previous lower-bound proofs in this repository (`TightStable.lean`, `CompleteLower.lean`,
+`Multipartite.lean`, `ApexTripartite.lean`, `ThreeColorableSharp.lean`) built the non-mate
+rank-`≤ k` tournament on the pad set `P` by hand using explicit circulant or modular arithmetic.
+Theorem 42 replaces those ad-hoc constructions with a general **balanced-orientation method** that
+works on *any* graph possessing a triangle and a high-degree pad matching, immediately yielding
+universal minimum-degree lower bounds and resolving both the entire two-parameter even tripartite
+diagonal `K_{2r, 2m, 2m}` (left open by Theorem 41) and all balanced complete `r`-partite graphs
+to within `1` (exact for `K_{2m, 2m, 2m, 2m}`).
+
+### 40.1. Balanced orientation of any finite simple graph (classical helper)
+
+**Lemma 42.1 (`exists_balanced_orientation`, classical).** Every finite simple graph `H = (V, E)`
+admits an asymmetric orientation `dir : V × V → Bool` of its edges (`dir u v = true ⇒ H.Adj u v`,
+`dir u v = true ⇒ dir v u = false`, `H.Adj u v ⇒ dir u v ∨ dir v u`) such that
+`|d^+(v) − d^-(v)| ≤ 1` for every `v ∈ V`, and in particular `d^+(v) ≥ ⌊deg_H(v) / 2⌋`.
+
+*Proof.* Among the finite nonempty set of all valid asymmetric orientations of `H`, choose one
+minimizing the quadratic imbalance potential `Φ(dir) = ∑_{v ∈ V} (d^+(v) − d^-(v))^2`. Suppose for
+contradiction that some vertex `u` has `|d^+(u) − d^-(u)| ≥ 2`; by symmetry assume
+`d^+(u) − d^-(u) ≥ 2` (otherwise reverse the orientation, which preserves `Φ`). Let `R` be the set
+of vertices reachable from `u` along directed edges of `dir`. Since every edge leaving `R` must end
+in `R`, summing `d^+(v) − d^-(v)` over `v ∈ R` counts only arcs entering `R` from `V \ R` with a
+negative sign, so `∑_{v ∈ R} (d^+(v) − d^-(v)) ≤ 0`. Because `d^+(u) − d^-(u) ≥ 2`, there must exist `w ∈ R` with `d^+(w) − d^-(w) ≤ −1`. Reversing
+every arc along a simple (`Nodup`) directed path `u = v_0 → v_1 → … → v_ℓ = w` leaves
+`d^+ − d^-` unchanged on all interior vertices, decreases `a = d^+(u) − d^-(u) ≥ 2` by `2`, and
+increases `b = d^+(w) − d^-(w) ≤ −1` by `2`. The net change in potential is
+`((a − 2)^2 + (b + 2)^2) − (a^2 + b^2) = 4(b − a + 2) ≤ 4(−1 − 2 + 2) = −4 < 0`.
+Thus reversing all arcs along a simple (`Nodup`) directed path from `u` to `w` produces a valid
+asymmetric orientation with strictly smaller potential `Φ`, contradicting minimality. Hence
+`|d^+(v) − d^-(v)| ≤ 1` everywhere, and since `d^+(v) + d^-(v) = deg_H(v)`, we obtain
+`2 d^+(v) ≥ deg_H(v) − 1`, i.e., `d^+(v) ≥ ⌊deg_H(v) / 2⌋`. □
+
+### 40.2. General Triangle + Pad-Matching lower bound
+
+**Proposition 42.2 (`not_graphBound_of_triangle_pad_matching`, `graphThreshold_ge_of_triangle_pad_matching`).**
+Let `G` be a finite simple graph and `k ≥ 1`. Suppose `G` contains a triangle `b : Fin 3 → V(G)`
+with `deg_G(b_r) ≥ 2k` for each `r ∈ Fin 3`, and its complement `P = V(G) \ {b_0, b_1, b_2}`
+admits a perfect matching `mate` inside `G[P]` such that every `x ∈ P` has at least `2k − 1`
+neighbors in `P`. Then `¬ GraphBound G k`, hence `K(G) ≥ k + 1`.
+
+*Proof.* Form the graph `H = G[P] \ mate` obtained by deleting the matching edges from `G[P]`. Every
+`x ∈ P` has `deg_H(x) ≥ (2k − 1) − 1 = 2(k − 1)`. Apply Lemma 42.1 to `H` to obtain an asymmetric
+orientation `dir` with `d_H^+(x) ≥ ⌊deg_H(x) / 2⌋ ≥ k − 1` for every `x ∈ P`. Construct a strict
+`GraphProfile G` using a 4-block rank builder (`exists_fourBlock_ranking`):
+- For each triangle vertex `b_r`: rank `b_{r+1}` at `1`, choose `k − 1` other neighbors arbitrarily
+  for ranks `2, …, k` (possible since `deg_G(b_r) ≥ 2k ≥ k + 1`), rank `b_{r+2}` at `k + 1`, and
+  place the remaining neighbors at ranks `k + 2, …, deg_G(b_r)`. Then
+  `rank(b_r, b_{r+1}) + k = k + 1 = rank(b_r, b_{r+2})` and
+  `rank(b_r, b_{r+2}) + k = 2k + 1 ≤ deg_G(b_r) + 1 = rank(b_r, b_r)`.
+- For each pad vertex `x ∈ P`: rank `mate(x)` at `1`, choose `k − 1` out-neighbors of `x` in `dir`
+  for ranks `2, …, k` (possible since `d_H^+(x) ≥ k − 1`), and place all remaining neighbors of `x`
+  (including every edge to `{b_0, b_1, b_2}` and every in-neighbor in `dir`) at ranks `> k`.
+
+Then whenever `x ∈ P` ranks a non-mate neighbor `y` at `≤ k`, we have `dir x y = true`, hence
+`y ∈ P` and `dir y x = false`, so `y` ranks `x` strictly above `k`. Also `rank(x, x) = deg_G(x) + 1
+≥ 2k > k`. Therefore Lemma O (`not_isKStable_of_party`) rules out every `k`-stable matching. □
+
+### 40.3. Universal dense minimum-degree lower bounds (Theorems 42a–42c)
+
+**Theorem 42a (`graphThreshold_ge_of_odd_minDeg`).** Let `G` be a finite simple graph of odd order
+`n = |V(G)|` with minimum degree `δ(G) ≥ d` satisfying `n + 3 ≤ 2d`. Then `K(G) ≥ ⌊d / 2⌋`.
+
+*Proof.* Since `n` is odd and `2d ≥ n + 3` while `d ≤ n − 1`, we have `n ≥ 5` and `d ≥ 4`. Pick
+any edge `u_0 v_0` in `G`. Because `|N(u_0)| + |N(v_0)| ≥ 2d ≥ n + 3 > n`, `u_0` and `v_0` share
+a common neighbor `w_0`, giving a triangle `B = {u_0, v_0, w_0}`. Let `P = V \ B`; then `|P| = n − 3`
+is even, and every `x ∈ P` has `deg_{G[P]}(x) ≥ d − 3 ≥ (n − 3) / 2 = |P| / 2`. By Dirac's
+perfect-matching lemma (`exists_pm_of_minDeg_half`, `EvenDense4.lean`), `G[P]` has a perfect
+matching `mate`. Applying Proposition 42.2 with `k = ⌊(d − 2) / 2⌋ ≥ 1` (checking `2k ≤ d` and
+`2k − 1 ≤ d − 3`) yields `K(G) ≥ k + 1 = ⌊d / 2⌋`. □
+
+**Theorem 42b (`graphThreshold_ge_of_even_minDeg`).** Let `G` be a nonempty finite simple graph of
+even order `n = |V(G)|` with minimum degree `δ(G) ≥ d` satisfying `n + 4 ≤ 2d`. Then
+`K(G) ≥ ⌊(d − 1) / 2⌋`.
+
+*Proof.* Delete one vertex `v_0 ∈ V(G)`. The induced subgraph `H = G − v_0` has odd order `n − 1`
+and minimum degree `δ(H) ≥ d − 1`, satisfying `(n − 1) + 3 = n + 2 ≤ 2(d − 1)`. Theorem 42a gives
+`K(H) ≥ ⌊(d − 1) / 2⌋`, and subgraph monotonicity (`GraphBound.of_injective`) gives
+`K(G) ≥ K(H)`. (The nonemptiness hypothesis is necessary: on the empty graph, `∀ v, d ≤ deg(v)`
+holds vacuously while `K(∅) = 1`.) □
+
+**Theorem 42c (`graphThreshold_regular_dense_sandwich`).** Combining Theorems 42a–42b with the
+degree upper bound `K(G) ≤ ⌊(d + 2) / 2⌋` pins every nonempty `d`-regular graph with
+`n + 3 ≤ 2d` (odd `n`) or `n + 4 ≤ 2d` (even `n`) to an interval of width at most `1` (or `2` when
+`n` is even and `d` is even, where Theorem 19 / even-dense bounds further sharpen the upper end on
+multipartite and dense families). □
+
+### 40.4. Complete multipartite perfect matchings and exact/within-1 thresholds (Theorems 42d–42j)
+
+**Lemma 42.3 (`exists_multipartite_pm`).** Any finite colored set `S` of even cardinality in which
+every color class has size at most `|S| / 2` admits a proper (color-changing) perfect matching.
+
+*Proof.* By strong induction on `|S|`: pick a color `c_1` of maximum cardinality, match one vertex
+`x` of color `c_1` with any vertex `y ∈ S` of color `c_2 ≠ c_1` (exists since `2 |c_1| ≤ |S|`),
+and delete `{x, y}`. No remaining color `c ∉ {c_1, c_2}` can exceed `(|S| − 2) / 2`: otherwise
+`2 |c| = |S|`, forcing `|c_1| = |c| = |S| / 2`, which partitions all of `S` into colors `c_1` and
+`c`, contradicting `col(y) = c_2 ∉ {c_1, c}`. □
+
+Combining Lemma 42.3 with Proposition 42.2 gives the odd-order complete multipartite lower bound
+`graphThreshold_completeMultipartite_ge_odd`, from which Theorems 42d–42j follow directly:
+
+- **Theorem 42d (`graphThreshold_completeTripartite_eq_of_odd_sum`):** For `1 ≤ a ≤ b ≤ c` with
+  `a + b` odd and `2 ∣ c`, either `c ≥ a + b` (settled by Theorem 40f) or `c ≤ a + b − 1`, in
+  which case `K_{a, b, c}` has odd order `a + b + c`, balanced pad `P` (`2(c − 1) ≤ a + b + c − 3`),
+  and minimum pad-degree `a + b − 2 = 2k − 1` for `k = (a + b − 1) / 2`, giving
+  `K(K_{a, b, c}) = k + 1 = ⌊(a + b + 2) / 2⌋`. If instead `b < c` and `c` is odd, monotonicity from
+  the subgraph `K_{a, b, c − 1}` (which has `b ≤ c − 1` and even `c − 1`) yields the same exact
+  value `⌊(a + b + 2) / 2⌋`.
+- **Theorem 42e (`graphThreshold_completeTripartite_even_diag_eq`):** For every `1 ≤ r ≤ m`,
+  Theorem 41d gives `K(K_{2r, 2m, 2m}) ≤ r + m`, while subgraph monotonicity from
+  `K_{2r − 1, 2m, 2m}` (Theorem 42d) gives `K(K_{2r, 2m, 2m}) ≥ r + m`, resolving the entire
+  two-parameter even diagonal left open by Theorem 41.
+- **Theorem 42f (`graphThreshold_completeTripartite_even_diag_jump`):** For every `1 ≤ r < m`,
+  `K(K_{2r − 1, 2m, 2m}) = r + m = K(K_{2r, 2m, 2m}) < r + m + 1 = K(K_{2r + 1, 2m, 2m})`.
+- **Theorem 42g (`graphThreshold_completeTripartite_sandwich_all`):** Case analysis over the parities
+  of `(a + b, c)` combining Theorems 39, 40e, 40f, 42d, 42e, and `graphThreshold_completeMultipartite_ge_odd`
+  proves `max(2, ⌊(a + b) / 2⌋) ≤ K(K_{a, b, c}) ≤ ⌊(a + b + 2) / 2⌋` for **every** `1 ≤ a ≤ b ≤ c`.
+- **Theorem 42h (`graphThreshold_completeQuadripartite_even_eq`):** For every `m ≥ 1`, Theorem 19
+  gives `K(K_{2m, 2m, 2m, 2m}) ≤ 3m`, while deleting one vertex from part `3` gives the odd-order
+  subgraph `K_{2m, 2m, 2m, 2m − 1}` whose triangle `(0, 1, 2)` leaves a perfectly balanced pad `P`
+  with `2m − 1` vertices in every part (`deg_{G[P]}(x) = 6m − 3 = 2(3m − 1) − 1`), giving
+  `K(K_{2m, 2m, 2m, 2m}) ≥ 3m`.
+- **Theorem 42i (`graphThreshold_completeMultipartite_balanced_even_sandwich`):** For all `r ≥ 3,
+  m ≥ 1`, Theorem 19 gives `K(K_{(2m)^r}) ≤ (r − 1)m`, while Theorem 42e (`r = 3`) and Theorem 42b
+  (`r ≥ 4`, where `2mr + 4 ≤ 4(r − 1)m`) give `K(K_{(2m)^r}) ≥ (r − 1)m − 1`.
+- **Theorem 42j (`graphThreshold_completeMultipartite_balanced_odd_sandwich`):** For all `r ≥ 4` and
+  odd `t ≥ 1`, the degree upper bound gives `K(K_{t^r}) ≤ ⌊(r − 1)t / 2⌋ + 1`, while Theorem 42a
+  (odd `r ≥ 5`), Theorem 42b (even `r ≥ 4` with `(r, t) ≠ (4, 1)`), and the triangle lower bound
+  (`r = 4, t = 1`, `K_4`) give `K(K_{t^r}) ≥ ⌊(r − 1)t / 2⌋`.
+
+Lean: `RoommatesGraph/BalancedOrientation.lean`
+(`Roommates.exists_balanced_orientation`,
+`Roommates.not_graphBound_of_triangle_pad_matching`,
+`Roommates.graphThreshold_ge_of_triangle_pad_matching`,
+`Roommates.graphThreshold_ge_of_odd_minDeg`,
+`Roommates.graphThreshold_ge_of_even_minDeg`,
+`Roommates.graphThreshold_regular_dense_sandwich`,
+`Roommates.graphThreshold_completeMultipartite_ge_odd`,
+`Roommates.graphThreshold_completeTripartite_eq_of_odd_sum`,
+`Roommates.graphThreshold_completeTripartite_even_diag_eq`,
+`Roommates.graphThreshold_completeTripartite_even_diag_jump`,
+`Roommates.graphThreshold_completeTripartite_sandwich_all`,
+`Roommates.graphThreshold_completeQuadripartite_even_eq`,
+`Roommates.graphThreshold_completeMultipartite_balanced_even_sandwich`,
+`Roommates.graphThreshold_completeMultipartite_balanced_odd_sandwich`).
