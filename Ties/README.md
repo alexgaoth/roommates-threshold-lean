@@ -1,9 +1,10 @@
 # Ties: `k`-stable matchings when preference lists have ties
 
-Added on 2026-12-01. One Lean file, `Ties/Main.lean` (18,416 lines, 158 public theorems). It
+Added on 2026-12-01. One Lean file, `Ties/Main.lean` (21,346 lines, 191 public theorems). It
 imports Part 2 (`RoommatesGraph`). Versions: the first had 107 theorems, the second 124, the
-third 142 (all on 2026-12-01), the fourth 158 (2026-12-02). No statement of an earlier version
-changed (the fifth and sixth audits compared the elaborated types of the earlier theorems).
+third 142 (all on 2026-12-01), the fourth 158 (2026-12-02), the fifth 191 (2026-12-04). No
+statement of an earlier version changed (the fifth, sixth and seventh audits compared the
+elaborated types of the earlier theorems).
 
 ## The question
 
@@ -209,6 +210,38 @@ theorem forall_exists_tiesGraphThreshold_midRank_comp_gap (M : ℕ) :
       tiesGraphThreshold .comp G + M ≤ tiesGraphThreshold .midRank G
 ```
 
+**Exact `maxRank` thresholds on two families, a 15-vertex graph, and "5 is sharp" (fifth
+version).** A lower bound for `maxRank` from an odd cycle of high-degree vertices
+(`not_tieGraphBound_maxRank_of_partial_forced_odd_cycle`) gives the exact `maxRank` threshold of
+two families of the earlier versions. So the two differences that are open in the table below
+are exactly 1 on these families.
+
+```lean
+theorem tiesGraphThreshold_maxRank_compSepGraph {k : ℕ} (hk : 2 ≤ k) :
+    tiesGraphThreshold .maxRank (compSepGraph k) = k
+theorem tiesGraphThreshold_compSepGraph_comp_eq_maxRank_add_one {k : ℕ} (hk : 2 ≤ k) :
+    tiesGraphThreshold .comp (compSepGraph k) =
+      tiesGraphThreshold .maxRank (compSepGraph k) + 1
+theorem tiesGraphThreshold_midMaxSepGraph_midRank_eq_maxRank_add_one {k : ℕ} (hk : 3 ≤ k) :
+    tiesGraphThreshold .midRank (midMaxSepGraph k) =
+      tiesGraphThreshold .maxRank (midMaxSepGraph k) + 1
+```
+
+`smallCompSep15Graph` (a triangle with three copies of `K_{2,2}`, 15 vertices) has the exact
+thresholds `dense` 2, `midRank` 2, `comp` 3, `maxRank` 3
+(`tiesGraphThreshold_smallCompSep15Graph_dense`, `…_midRank`, `…_comp`, `…_maxRank`): `comp` is
+above `midRank` on 15 vertices. It is not the smallest such graph: the seventh audit computed
+a graph with 10 vertices where `comp` is 3 and the other values are 2 (not in Lean).
+
+The corollary of the fourth version "for `5 ≤ k` the `comp` threshold of `compSepGraph k` is
+at least 2 above strict lists" cannot have `4 ≤ k`:
+
+```lean
+theorem graphThreshold_compSepGraph_four : Roommates.graphThreshold (compSepGraph 4) = 4
+theorem tiesGraphThreshold_compSepGraph_four_gap_eq_one :
+    tiesGraphThreshold .comp (compSepGraph 4) = Roommates.graphThreshold (compSepGraph 4) + 1
+```
+
 **The order of the conventions: what Lean has.** Each cell answers "is the threshold of the
 row at most the threshold of the column on each graph?". `strict` and `dense` are equal
 (`tiesGraphThreshold_dense_eq`) and at most each other convention
@@ -222,8 +255,12 @@ row at most the threshold of the column on each graph?". `strict` and `dense` ar
 
 Each "no" is a Lean counterexample, so no convention other than `dense` is below another one
 on each graph. Open: is the difference `comp - maxRank` bounded, and is `midRank - maxRank`
-bounded? The Lean examples give a difference of at least 1; computations of the audits give
-exactly 1 on these families for small `k`.
+bounded? In Lean the difference is exactly 1 on the two families above (fifth version).
+Computed, not Lean: on each connected graph with at most 6 vertices `comp ≤ maxRank` and
+`midRank ≤ maxRank` (143 graphs, exact; the seventh audit reproduced it), and the same on
+the 853 connected graphs with 7 vertices (the project's census; the audit reproduced a sample
+of 250). Five maps of profiles that could give a proof of "at most 1" fail on `K_6` and
+`K_7`. No graph with a difference of 2 is known.
 
 From the fifth audit, not Lean:
 - Computed (a formula over all matchings, no certificate): a graph with 49 vertices and a
@@ -248,6 +285,31 @@ theorem strongCompleteThreshold_dense {N : ℕ} (hN : 1 ≤ N) :
 -- also: strongCompleteThreshold_midRank; comp and maxRank by cases
 ```
 
+**Strong `k`-stability: the order of the conventions (fifth version).** For each graph:
+
+```lean
+theorem strongGraphThreshold_comp_le_maxRank_add_one {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) [DecidableRel G.Adj] :
+    strongGraphThreshold .comp G ≤ strongGraphThreshold .maxRank G + 1
+theorem strongGraphThreshold_midRank_le_maxRank_add_one {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) [DecidableRel G.Adj] :
+    strongGraphThreshold .midRank G ≤ strongGraphThreshold .maxRank G + 1
+theorem strongGraphThreshold_comp_le_two_mul_midRank {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) [DecidableRel G.Adj] :
+    strongGraphThreshold .comp G ≤ 2 * strongGraphThreshold .midRank G
+theorem strongStrictGraphThreshold_le_strongGraphThreshold {α : Type*} [Fintype α] [DecidableEq α]
+    (c : TieConvention) (G : SimpleGraph α) [DecidableRel G.Adj] :
+    strongStrictGraphThreshold G ≤ strongGraphThreshold c G
+```
+
+`strongStrictGraphThreshold` is the strong threshold for strict lists (a new definition of
+this version). Some differences are not bounded: on `K_{r+1,r}` each convention is at least
+`r` above strict lists (`strongGraphThreshold_strict_gap_unbounded`), and on `K_{2,r}` five
+differences grow with `r` (`strongGraphThreshold_k2r_unbounded_gaps`). So in the strong
+version `comp - maxRank` and `midRank - maxRank` are at most 1 on each graph; in the version
+of the table above these are the two open cells. Open in the strong version: is
+`midRank ≤ maxRank` on each graph; are `comp - dense` and `comp - midRank` bounded.
+
 **A reduction from weak stability to `k`-stability, for each `k ≥ 2` and each convention.**
 
 ```lean
@@ -271,7 +333,7 @@ lake build Ties
 lake env lean Ties/Audit.lean
 ```
 
-`Ties/Audit.lean` prints the axioms of each of the 158 public theorems. Each one shows only
+`Ties/Audit.lean` prints the axioms of each of the 191 public theorems. Each one shows only
 `propext`, `Classical.choice`, `Quot.sound`. The CI runs the same commands.
 
 ## Limits
@@ -284,12 +346,16 @@ lake env lean Ties/Audit.lean
 - No earlier result found for thresholds of `k`-stability with ties. The search was automatic
   and is not proof that no earlier result exists. If you know earlier work, please open an
   issue.
-- The proofs were written by AI agents (Factory Droid) and audited six times by separate AI
-  sessions with their own programs. `Main.lean` is the file of the sixth audit. The fourth,
-  fifth and sixth audits had 5, 4 and 4 findings, all in the documents and test programs of
-  the project, none in a Lean statement. The project's proofs in words are not in this
+- The proofs were written by AI agents (Factory Droid) and audited eight times by separate AI
+  sessions with their own programs. `Main.lean` is the file of the eighth audit; the seventh
+  and the eighth audit judged the two halves of the fifth version (16 and 17 theorems). The
+  fourth to eighth audits had 5, 4, 4, 6 and 4 findings, all in the documents and test
+  programs of the project, none in a Lean statement. The seventh audit found that 9 of 14
+  computed claims of the project's notes on the two open cells have no saved program: this
+  README gives only the computed claims that the audit reproduced. The project's proofs in words are not in this
   repository, and the audits found errors in them: the Lean file is the proof.
-- SHA-256 of `Main.lean`: fourth version (sixth audit)
+- SHA-256 of `Main.lean`: fifth version (eighth audit)
+  `8ab2816a0390d092f1c531827562395cbee6aa9415dffc54db1ab26b197d8e3b`; fourth version (sixth audit)
   `4c769af162be6aaf67fae145013e99aa35db1d46c162fb1e23a662c907950eac`; third version (fifth
   audit) `747579e858eeb557d9a0da77dabe9b60cd0451a8e94641daa637e592e47f8975`; second version (fourth
   audit) `feab8caf5bfd80ac02541a0e0b40c11f104e6930078158324af72938403468bf`; first version
