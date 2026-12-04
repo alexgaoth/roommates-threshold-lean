@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-02): hand proofs audited; Lean library `RoommatesGraph/` complete (38 modules,
-26,593 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (39 modules,
+28,259 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-02 02:48 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-03 23:29 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -249,8 +249,8 @@ New in this text (prior-work novelty checked 2026-12-02 02:48 UTC; see `README.m
     `K_{2, 2k - 1, 2k - 1}` for every `k ≥ 1`, and establishes an explicit `3 / 4` lower bound on
     the vertex-cover threshold function `V(τ) := max { K(G) : τ(G) ≤ τ }` (`ApexTripartite.lean`):
     (a) for all `k ≥ 1`, `a ≥ 1`, `b ≥ 2k − 1`, `c ≥ 2k − 1`, `K(K_{a, b, c}) ≥ k + 1`
-    (`graphThreshold_completeTripartite_ge_of_apex`); (b) matching against Theorem 27
-    (`HighDegBipartite.lean`) yields the exact formula `K(K_{1, b, b}) = ⌊(b + 3) / 2⌋` for every
+    (`graphThreshold_completeTripartite_ge_of_apex`); (b) matching against Theorem 8
+    (`TwoHighDeg.lean`) yields the exact formula `K(K_{1, b, b}) = ⌊(b + 3) / 2⌋` for every
     `b ≥ 1` (`graphThreshold_completeTripartite_one_balanced_eq`) and
     `K(K_{2, 2k - 1, 2k - 1}) = k + 1` for every `k ≥ 1`
     (`graphThreshold_completeTripartite_two_odd_balanced_eq`); (c) an explicit Lemma O
@@ -260,7 +260,20 @@ New in this text (prior-work novelty checked 2026-12-02 02:48 UTC; see `README.m
     (`graphThreshold_completeSplit_ge_of_clique`) and hence `V(τ) ≥ ⌊(3τ − 4) / 4⌋` for all
     `τ ≥ 4` (with no maximum-degree cap, complementing Theorem 34's `V(τ) ≤ τ`,
     `exists_vertexCover_graphThreshold_ge`).
-30. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+30. **Theorem 37 (Unbounded stability threshold on `2`-degenerate, treewidth-`≤ 2`,
+    `3`-colorable graphs; full attainment of `degreeThreshold Δ`) [LEAN + HAND].** Refutes
+    Conjecture A (`2`-degenerate `⇒ K(G) ≤ 2`) in the strongest possible form
+    (`TwoDegenerateUnbounded.lean`): using a `(k² + 1)`-vertex `2`-degenerate `k`-blocker gadget
+    `B_k` attached `2(k − 1)` times to each vertex of a core triangle (`3 + 6(k − 1)(k² + 1)`
+    vertices for `k ≥ 2`, `3` for `k = 1`, and `4 + 6(k − 1)(k² + 1)` for even order),
+    constructs connected `2`-degenerate, `3`-colorable graphs of treewidth `≤ 2` (explicit
+    bag-size-`≤ 3` tree decomposition, hence `K_4`-minor-free, series-parallel, and planar) with
+    `Δ(G) ≤ 2k` and exact threshold `K(G) = k + 1` for all `k ≥ 1`
+    (`exists_twoDegenerate_treewidth_two_graphThreshold_eq`), of even order for all `k ≥ 2`
+    (`exists_even_twoDegenerate_treewidth_two_graphThreshold_eq`), and attaining
+    `K(G) = degreeThreshold Δ = ⌈(Δ + 1)/2⌉` for every `Δ ≥ 0`
+    (`exists_twoDegenerate_treewidth_two_attains_degreeThreshold`).
+31. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -507,12 +520,16 @@ Observations:
    certified values `K(K_{2,2,2}) = 2`, `K(K_{3,3,3}) = 4`, `K(K_{2,2,2,3}) = 4`, and `K = 3` on
    eight 3- to 5-partite graphs. Open: determine `K(K_{t,t,t})` for odd `t ≥ 5` and
    `K(K_{t,…,t})` for `r ≥ 4`.
-4. Convergence (Fanelli–Moscardelli, Section 5): for which `k` does each sequence of
-   `k`-blocking moves stop, as a function of the graph?
+4. Convergence (Fanelli–Moscardelli, Section 5): strong `k`-convergence on general graphs is
+   settled in Part 5 (`Convergence/StrongChar.lean`, `strongConvBound_iff_highDeg_acyclic`:
+   every strict profile on `G` strongly converges for `k ≥ 1` iff `G[{v : d(v) ≥ 2k}]` is
+   acyclic). Still open (per `Convergence/README.md`): characterizing the graphs on which every
+   strict profile converges *weakly*, and determining the exact worst-case dynamics length on
+   strong-convergence graphs (between `≈ (2/7) n²` and `n²`).
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (38 modules, 26,593 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (39 modules, 28,259 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -552,6 +569,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 34 | `VertexCoverGeneral` | `graphBound_of_vertexCover_internal_deg`, `graphThreshold_le_of_vertexCover_internal_deg`, `graphThreshold_le_of_vertexCover_le`, `graphThreshold_le_of_vertexCover_add_one_maxDeg`, `graphThreshold_le_of_vertexCover_matching`, `graphThreshold_completeMultipartite_le_of_cover_parts`, `graphThreshold_completeTripartite_le_of_two_parts` |
 | Theorem 35 | `HighDegCapSharp` | `graphThreshold_eq_one_of_highDeg_bipartite`, `HighDegCapSharp.graphThreshold_capGraph`, `exists_connected_bipartite_highDeg_graphThreshold_eq`, `exists_connected_even_bipartite_highDeg_graphThreshold_eq` |
 | Theorem 36 | `ApexTripartite` | `graphThreshold_completeTripartite_ge_of_apex`, `graphThreshold_completeTripartite_one_balanced_eq`, `graphThreshold_completeTripartite_two_odd_balanced_eq`, `graphThreshold_completeSplit_ge`, `graphThreshold_completeSplit_ge_of_clique`, `exists_vertexCover_graphThreshold_ge` |
+| Theorem 37 | `TwoDegenerateUnbounded` | `exists_twoDegenerate_treewidth_two_graphThreshold_eq`, `exists_even_twoDegenerate_treewidth_two_graphThreshold_eq`, `exists_twoDegenerate_treewidth_two_attains_degreeThreshold` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
