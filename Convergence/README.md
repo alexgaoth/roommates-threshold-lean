@@ -1,6 +1,6 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; seven files were added on 2026-12-04. Fourteen Lean files (15,811 lines, 208
+Added on 2026-12-03; eight files were added on 2026-12-04. Fifteen Lean files (18,097 lines, 219
 public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports
 `RoommatesGraph.CompleteLower`).
 
@@ -20,6 +20,7 @@ public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lea
 | `WeakGeneral.lean` | Weak convergence on graphs that are not bipartite: a sufficient condition (a corollary of Theorem 3) and two examples |
 | `WeakChar.lean` | Weak convergence: a wider sufficient condition (Theorem 10), an obstruction (Theorem 11), a 6-vertex example (Theorem 12) |
 | `WeakExact.lean` | Theorem 13: for degrees below `3k`, the obstruction of Theorem 11 is the exact condition; Theorem 14: `k = 1` |
+| `WeakEmptyExact.lean` | Theorem 15: the start from the empty matching, for degrees below `3k` (a sufficient condition; exact in one case) |
 
 ## The question
 
@@ -455,6 +456,55 @@ What is known and what is not:
 - A remark, not a Lean statement: a cut-cover odd cycle can be checked in polynomial time when
   it is given, so under the degree bound "each profile converges weakly" is a problem in coNP.
 
+**The start from the empty matching, for degrees below `3k` (`WeakEmptyExact.lean`).**
+`WeakEmptyConvBound G k` asks for a path of `k`-blocking moves to a `k`-stable matching from
+the EMPTY matching only. Theorem 13 does not decide it: `sep6Graph` has a cut-cover odd cycle
+and converges from the empty matching.
+
+```lean
+namespace Roommates.Convergence.WeakEmptyExact
+
+-- `CutCoverHeavyM G k`: a cut-cover odd cycle in which each edge of the matching has an end of
+-- degree at least `2k`. `CutCoverEmptyOddCycle G k`: one with the empty matching.
+theorem weakEmptyConvBound_of_not_cutCoverHeavyM_of_deg_lt_three_mul
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
+    (hdeg : ∀ v, G.degree v < 3 * k)
+    (hncc : ¬ CutCoverHeavyM G k) :
+    WeakEmptyConvBound G k
+
+theorem weakEmptyConvBound_iff_not_cutCoverEmptyOddCycle_of_heavy_eq_oddCycle
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
+    (hk : 1 ≤ k) (hdeg : ∀ v, G.degree v < 3 * k)
+    {m₀ : ℕ} (hm₀ : 3 ≤ m₀) (v₀ : Fin m₀ → α) (hv₀_inj : Function.Injective v₀)
+    (hv₀_ind : ∀ i j : Fin m₀, G.Adj (v₀ i) (v₀ j) →
+      j = ⟨(i.val + 1) % m₀, Nat.mod_lt _ (by omega)⟩ ∨
+      j = ⟨(i.val + m₀ - 1) % m₀, Nat.mod_lt _ (by omega)⟩)
+    (hH_eq : ∀ u : α, 2 * k ≤ G.degree u ↔ ∃ i : Fin m₀, v₀ i = u) :
+    WeakEmptyConvBound G k ↔ ¬ CutCoverEmptyOddCycle G k
+
+theorem not_weakEmptyConvBound_of_cutCoverEmptyOddCycle
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ} (hk : 1 ≤ k)
+    (hcc : CutCoverEmptyOddCycle G k) : ¬ WeakEmptyConvBound G k
+```
+
+In words:
+
+- Theorem 15 (the first statement): when each degree is below `3k` and no cut-cover odd cycle
+  has a matching whose edges each touch a vertex of degree at least `2k`, each strict profile
+  converges weakly from the empty matching. This is one direction only.
+- Theorem 15b (the second statement): when also the vertices of degree at least `2k` are
+  exactly the entries of a list in which only cyclic neighbours can be adjacent (an induced
+  odd cycle is the main case), the exact condition is "no cut-cover odd cycle with the empty
+  matching". `weakEmptyConvBound_sep6Graph_two'` proves the fact on `sep6Graph` again from it.
+- The third statement is Theorem 11 for the empty matching.
+- Both theorems have a form with one threshold for each agent.
+
+Computed by the ninth audit, not in Lean: on each of the 840 connected graphs with at most 7
+vertices and maximum degree at most 5, for `k = 2`, the condition of Theorem 15 is exact. The
+worker's data has 11 graphs with 8 vertices where it is not (a cut-cover odd cycle of that
+kind exists and each profile converges from the empty matching); the audit did not check
+these 11. Theorem 15 decides 31 graphs with at most 7 vertices that Theorem 10 does not.
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -520,6 +570,9 @@ statement:
 - Weak convergence on general graphs: the sufficient condition is a short corollary of
   Theorem 3 of this library (no outside paper with it was found). The two examples: no
   earlier result found.
+- `WeakEmptyExact.lean`: no earlier result found for Theorems 15 and 15b with `k ≥ 2` (the
+  ninth audit: nine groups of papers on paths to stability and on graphs that ensure stable
+  matchings).
 - `WeakExact.lean`: for the reverse direction of Theorem 13 with `k ≥ 2` or with one threshold
   for each agent: no earlier result found, and no short proof from the other files (the
   eighth audit: 42 minutes, 42 queries, 12 citation sweeps, 16 papers read in source; the
@@ -558,7 +611,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 208 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 219 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -613,5 +666,15 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   repaired as that audit asked; a program that removes comments found the code identical
   to the audited file. No audit read the repaired comments. The hypothesis `1 ≤ k` of
   Theorem 13 is redundant (the audit compiled the statement without it).
+- `WeakEmptyExact.lean`: the ninth audit judged its statements. Each holds. Its own tests,
+  with 0 violations: the 840 connected graphs with at most 7 vertices and maximum degree at
+  most 5 for `k = 2`; 200 random cases with one threshold for each agent; two changed
+  statements that fail (the degree bound `≤ 3k`; Theorem 15b without "only cyclic neighbours
+  can be adjacent"). The audit found that two docstrings said less or more than the Lean
+  statements (Theorem 15 needs no hypothesis `1 ≤ k`; Theorem 15b is proved for a wider
+  hypothesis than "an induced odd cycle"). The public file has that comment text repaired;
+  a program that removes comments found the code identical to the audited file. No audit
+  read the repaired comments. Of the public declarations only one small lemma uses
+  `WeakExact.lean`; Theorems 15 and 15b do not depend on Theorem 13.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
