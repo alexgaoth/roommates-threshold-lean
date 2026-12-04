@@ -424,6 +424,27 @@ Also proved in Lean:
   `K(K_{2, b, c}) = ⌊(b + 4) / 2⌋` for all `1 ≤ b ≤ c` with `b` odd or `b < c`
   (`graphThreshold_completeTripartite_two_eq`, resolving Theorem 39's `K_{2, b, c}` sandwich
   everywhere except the even diagonal `b = c = 2m`).
+- `RoommatesGraph/EvenTripartite.lean` (Theorem 41): **even-order complete tripartite bound via a
+  Discrete Intermediate Value Theorem for bipartite Gale–Shapley matchings** and **complete exact
+  classification of `K(K_{2, b, c})` for all `b, c ≥ 1`**. For every even-order complete tripartite
+  graph `G = K_{|A|, |B|, |C|}` (`2 ∣ |V(G)|`) and every `k ≥ 1` with `|A| + |B| ≤ 2k` and
+  `|A| + |C| ≤ 2k` (**no degree cap on part `A`**, whose vertices can have degree up to `4k − 4`
+  when `|A| ≥ 2`), `K(G) ≤ k` (`graphBound_of_even_completeTripartite`,
+  `graphThreshold_le_of_even_completeTripartite`, `graphThreshold_completeTripartite_le_even`). The
+  proof establishes a bipartite one-edge deletion sensitivity lemma (deleting one edge changes the
+  matchedness of at most `2` vertices between any two `1`-stable matchings) and interpolates one
+  non-hot `U_A`–`U_B` edge at a time between the full residual bipartite graph `H_full` and `G_BC`,
+  where every positive imbalance `δ(μ₁) = |U_C \ V(μ₁)| − |U_B \ V(μ₁)|` is even (`≥ 2`).
+  Corollaries: `K(K_{2r, 2m, 2m}) ≤ r + m` for all `1 ≤ r + m`
+  (`graphThreshold_completeTripartite_even_diag_le`, strictly improving Theorem 40's `r + m + 1`
+  across the entire two-parameter even diagonal `1 ≤ r ≤ m` and recovering Theorem 19's
+  `K(K_{2m, 2m, 2m}) = 2m` at `r = m`); exact `K(K_{2, 2m, 2m}) = m + 1` for every `m ≥ 1`
+  (`graphThreshold_completeTripartite_two_even_eq`), closing the unique gap of Theorem 40; complete
+  exact formula `K(K_{2, b, c}) = if b = c ∧ 2 ∣ b then b / 2 + 1 else ⌊(min(b, c) + 4) / 2⌋` for
+  **every** `b, c ≥ 1` (`graphThreshold_completeTripartite_two_eq_all`,
+  `graphThreshold_completeTripartite_two_eq_all_sym`); and explicit parity-jump plateau
+  `K(K_{2, 2m − 1, 2m − 1}) = K(K_{2, 2m, 2m}) = m + 1 < m + 2 = K(K_{2, 2m, 2m + 1})`
+  (`graphThreshold_completeTripartite_two_even_jump`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -440,7 +461,7 @@ their mates gives a contradiction ([GRAPHS.md](GRAPHS.md), Lemma O and Section 4
 | The bound is attained for `Δ ≤ 5` | complete graphs (Fanelli and Moscardelli, Section 5; in Lean: yingchen066); odd cycles for `Δ = 2` (Chen) | follows from `Tight.no_stable` |
 | The bound is attained for every `Δ ≥ 6`; `6k − 3` minimality for Lemma O (`R = ∅`); multi-trap obstruction, explicit `2k`-regular `6k − 9` family (`k ≥ 4`, `f(4) ≤ 15`), & exact `6k − 9` minimality for Theorem 22 (`TrapObstructionMin.lean`) | no earlier public result found | **new** |
 | Monotonicity for subgraphs | for complete graphs only: yingchen066, samuelburbulla, pull request 8616 | **new** for general graphs |
-| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`, general vertex-cover bound `K(G) ≤ max(1, ⌈(|S| + Δ(G[S])) / 2⌉)` (`K(G) ≤ τ(G)`, near-bipartite covers, and complete multipartite / tripartite with an unrestricted part, no `Δ(G)` cap, `VertexCoverGeneral.lean`), and `3 / 4` complete-split / vertex-cover lower bound `V(τ) ≥ ⌊(3τ − 4) / 4⌋` plus exact `K(K_{1,b,b}) = ⌊(b + 3) / 2⌋` & `K(K_{2,2k−1,2k−1}) = k + 1` (`ApexTripartite.lean`); unbounded threshold `K(G) = k + 1` and full degree-threshold attainment `K(G) = degreeThreshold Δ` on connected, `2`-degenerate, treewidth-`≤ 2`, `3`-colorable graphs (both odd and even order, `TwoDegenerateUnbounded.lean`); tightened vertex-cover bounds (`K(G) ≤ τ(G) − 1` for `τ ≥ 3`, exact `V(4) = 3`, pure-Lean `K(S_{6,3}) = 4`, `VertexCoverTight.lean`); asymmetric (`2|A| + |B| ≤ 2k`, exact `K(K_{1,b,c})`, `ThreeColorableBound.lean`) and sharp symmetric (`|A| + |B| ≤ 2k − 1`, universal `K(G) ≤ ⌊|V|/3⌋ + 1`, exact `K(K_{a,b,c})` for `c ≥ 2⌊(a+b)/2⌋ − 1`, `ThreeColorableSharp.lean`) `3`-colorable bounds; multipartite bounds, even-order complete multipartite (`Δ ≤ 2k ⇒ K(G) ≤ k`, exact `K(K_{2m,2m,2m}) = 2m`), even-order joins of arbitrary bipartite graphs (`EvenBipartiteJoin.lean`, incl. `joinGraph` & `4`-colorable cross-complete graphs), & exact odd tripartite `K(K_{3,3,3}) = 4` + `K(K_{a,b,c}) = 4` family (`OddTripartiteThree.lean`); `α(G) ≤ 2` elementary Sumner dichotomy, even-order `α(G) ≤ 2` & co-bipartite bounds without max-degree `K_3 ⊔ K_1` (no minimum-degree hypothesis), & disconnected `α(G) ≤ 2` bound for `k ≥ 3` (`EvenAlphaTwo.lean`); degree-`≥ k` core bounds (`|H| ≤ 2k` with `≤ 1` non-neighbor per vertex in `H`, unconditional `k ≥ 3` core clique) & split-graph bounds (`|C| ≤ 2k, d(I) < k` and `k ≥ 2, |C| ≤ k + 1`) (`CoreClique.lean`); `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; even-order `|V| − 3 ≤ d(v) ≤ 2k ⇒ K(G) ≤ k` (incl. `2`-factor complements, sharp at `K_3 ⊔ K_3`); even-order `|V| − 4 ≤ d(v) ≤ 2k` `K_3 ⊔ K_1 / K_3 ⊔ K_3` dichotomy, claw-free complement bound (incl. `2k`-regular `2k + 4`-vertex claw-free cubic complements), `K_3 ⊔ K_1` cyclic-3-party & no-cross-`M_k` structure (`EvenDense4Struct.lean`), & max-degree obstruction / isolated-claw bounds (`EvenDense4MaxDeg.lean`); bipartite-extension lemmas, large-independent-set vertex cover bound, & even-order `|V| − 5 ≤ d(v) ≤ 2k` bound without max-degree `K_3 ⊔ K_1` (`EvenDense5.lean`); independent high-degree set `{v : d(v) ≥ 2k}` & asymmetric bipartite high-degree / bipartite max-degree / asymmetric complete multipartite bounds (`HighDegBipartite.lean`) ⇒ `K(G) ≤ k`, with exact sharpness via `2k`-vertex blocker gadgets (`HighDegSharp.lean`: `G[{d = 2k}] ≅ C_{2m+1}`, `|{d = 2k}| = 3`, triangle-free `G[{d = 2k}]`, even-order for `k ≥ 2`, all `K = k + 1`) and exact sharpness of Theorem 27's one-sided degree cap (`HighDegCapSharp.lean`: capless `k = 1`, and for all `k ≥ 2` connected odd/even graphs with `Δ ≤ 3k`, `|{d ≥ 2k}| = 4`, `G[{d ≥ 2k}] ≅ C_4`, `K = k + 1`); factor-critical cube-and-conquer soundness; near-perfect shielding & forced blocker; `|U| = 3` pad-to-party constraint, `Q`-propagation, `Q`-reachability zones (`|R_u ∪ S_u| ≤ k − 1`, `Q`-degree `≤ k − 2`), & master order bound `6k − 3 ≤ |V| + 2|R| + |Q|`; even-order `|U| ≥ 4`; odd dense unmatched-set bijection & bounds; `(n = 11, Δ ≤ 8)` and `94/94` `8`-regular `12`-vertex settlements (`certify_n11.py`, `certify_n12_reg8.py`) | no earlier public result found | **new** |
+| `τ(G) ≤ 3 ⇒ K(G) ≤ 2`, general vertex-cover bound `K(G) ≤ max(1, ⌈(|S| + Δ(G[S])) / 2⌉)` (`K(G) ≤ τ(G)`, near-bipartite covers, and complete multipartite / tripartite with an unrestricted part, no `Δ(G)` cap, `VertexCoverGeneral.lean`), and `3 / 4` complete-split / vertex-cover lower bound `V(τ) ≥ ⌊(3τ − 4) / 4⌋` plus exact `K(K_{1,b,b}) = ⌊(b + 3) / 2⌋` & `K(K_{2,2k−1,2k−1}) = k + 1` (`ApexTripartite.lean`); unbounded threshold `K(G) = k + 1` and full degree-threshold attainment `K(G) = degreeThreshold Δ` on connected, `2`-degenerate, treewidth-`≤ 2`, `3`-colorable graphs (both odd and even order, `TwoDegenerateUnbounded.lean`); tightened vertex-cover bounds (`K(G) ≤ τ(G) − 1` for `τ ≥ 3`, exact `V(4) = 3`, pure-Lean `K(S_{6,3}) = 4`, `VertexCoverTight.lean`); asymmetric (`2|A| + |B| ≤ 2k`, exact `K(K_{1,b,c})`, `ThreeColorableBound.lean`) and sharp symmetric (`|A| + |B| ≤ 2k − 1`, universal `K(G) ≤ ⌊|V|/3⌋ + 1`, exact `K(K_{a,b,c})` for `c ≥ 2⌊(a+b)/2⌋ − 1`, `ThreeColorableSharp.lean`) `3`-colorable bounds, & even-order complete tripartite Discrete-IVT bound (`K(K_{2r,2m,2m}) ≤ r + m`, complete exact `K(K_{2,b,c})` for all `b, c ≥ 1`, `EvenTripartite.lean`); multipartite bounds, even-order complete multipartite (`Δ ≤ 2k ⇒ K(G) ≤ k`, exact `K(K_{2m,2m,2m}) = 2m`), even-order joins of arbitrary bipartite graphs (`EvenBipartiteJoin.lean`, incl. `joinGraph` & `4`-colorable cross-complete graphs), & exact odd tripartite `K(K_{3,3,3}) = 4` + `K(K_{a,b,c}) = 4` family (`OddTripartiteThree.lean`); `α(G) ≤ 2` elementary Sumner dichotomy, even-order `α(G) ≤ 2` & co-bipartite bounds without max-degree `K_3 ⊔ K_1` (no minimum-degree hypothesis), & disconnected `α(G) ≤ 2` bound for `k ≥ 3` (`EvenAlphaTwo.lean`); degree-`≥ k` core bounds (`|H| ≤ 2k` with `≤ 1` non-neighbor per vertex in `H`, unconditional `k ≥ 3` core clique) & split-graph bounds (`|C| ≤ 2k, d(I) < k` and `k ≥ 2, |C| ≤ k + 1`) (`CoreClique.lean`); `|{v : d(v) ≥ 2k}| ≤ 2 ⇒ K(G) ≤ k`; cocktail party `K(K_{2k+2} − M) ≤ k`; even-order `|V| − 3 ≤ d(v) ≤ 2k ⇒ K(G) ≤ k` (incl. `2`-factor complements, sharp at `K_3 ⊔ K_3`); even-order `|V| − 4 ≤ d(v) ≤ 2k` `K_3 ⊔ K_1 / K_3 ⊔ K_3` dichotomy, claw-free complement bound (incl. `2k`-regular `2k + 4`-vertex claw-free cubic complements), `K_3 ⊔ K_1` cyclic-3-party & no-cross-`M_k` structure (`EvenDense4Struct.lean`), & max-degree obstruction / isolated-claw bounds (`EvenDense4MaxDeg.lean`); bipartite-extension lemmas, large-independent-set vertex cover bound, & even-order `|V| − 5 ≤ d(v) ≤ 2k` bound without max-degree `K_3 ⊔ K_1` (`EvenDense5.lean`); independent high-degree set `{v : d(v) ≥ 2k}` & asymmetric bipartite high-degree / bipartite max-degree / asymmetric complete multipartite bounds (`HighDegBipartite.lean`) ⇒ `K(G) ≤ k`, with exact sharpness via `2k`-vertex blocker gadgets (`HighDegSharp.lean`: `G[{d = 2k}] ≅ C_{2m+1}`, `|{d = 2k}| = 3`, triangle-free `G[{d = 2k}]`, even-order for `k ≥ 2`, all `K = k + 1`) and exact sharpness of Theorem 27's one-sided degree cap (`HighDegCapSharp.lean`: capless `k = 1`, and for all `k ≥ 2` connected odd/even graphs with `Δ ≤ 3k`, `|{d ≥ 2k}| = 4`, `G[{d ≥ 2k}] ≅ C_4`, `K = k + 1`); factor-critical cube-and-conquer soundness; near-perfect shielding & forced blocker; `|U| = 3` pad-to-party constraint, `Q`-propagation, `Q`-reachability zones (`|R_u ∪ S_u| ≤ k − 1`, `Q`-degree `≤ k − 2`), & master order bound `6k − 3 ≤ |V| + 2|R| + |Q|`; even-order `|U| ≥ 4`; odd dense unmatched-set bijection & bounds; `(n = 11, Δ ≤ 8)` and `94/94` `8`-regular `12`-vertex settlements (`certify_n11.py`, `certify_n12_reg8.py`) | no earlier public result found | **new** |
 
 What Part 2 does not add:
 
@@ -503,19 +524,19 @@ exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail par
 `"complete tripartite"`, `"complete multipartite"`, `"claw-free"`, `"isolated claw"`,
 `"6k - 3"`, `"6k - 9"`, `8`-regular `12`-vertex and `15`-vertex results, multi-trap obstructions,
 `"treewidth"`, `"2-degenerate"`, `"series-parallel"`, `"feedback vertex"`, `"complete split"`,
-`"3-colorable"`, and `"almost stable"` on graph classes); last run on 2026-12-04 at 09:12 UTC
-(covering Theorems 4–40, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`,
+`"3-colorable"`, and `"almost stable"` on graph classes); last run on 2026-12-04 at 12:55 UTC
+(covering Theorems 4–41, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`,
 `EvenDense4MaxDeg.lean`, `HighDegBipartite.lean`, `EvenDense5.lean`, `HighDegSharp.lean`,
 `OddTripartiteThree.lean`, `EvenBipartiteJoin.lean`, `EvenAlphaTwo.lean`, `CoreClique.lean`,
 `VertexCoverGeneral.lean`, `HighDegCapSharp.lean`, `ApexTripartite.lean`,
 `TwoDegenerateUnbounded.lean`, `VertexCoverTight.lean`, `ThreeColorableBound.lean`,
-`ThreeColorableSharp.lean`, and the `94/94` `8`-regular `12`-vertex settlement). Found: forests and
+`ThreeColorableSharp.lean`, `EvenTripartite.lean`, and the `94/94` `8`-regular `12`-vertex settlement). Found: forests and
 even cycles (`K = 1`), odd cycles (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley,
 Abeledo–Isaak), and monotonicity for complete graphs; unrelated `"almost stable"`, coalition-size
 `"k-stable"` (ACM TEAC 2025), and vertex-cover roommates papers study different stability notions
 rather than Fanelli–Moscardelli's rank-gap threshold `K(G)`. All five competing repositories and
 all `formal-conjectures` PRs address only complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on
-monotonicity for general graphs, on Theorems 4–40 (`ObstructionMin.lean`, `VertexCover.lean`,
+monotonicity for general graphs, on Theorems 4–41 (`ObstructionMin.lean`, `VertexCover.lean`,
 `Multipartite.lean`, `TwoHighDeg.lean`, `MaxDegBound.lean`, `Tri3Bound.lean`, `DenseBound.lean`,
 `OddDenseBound.lean`, `EvenMultipartite.lean`, `EvenDense4.lean`, `Tri3QBound.lean`,
 `TrapObstruction.lean`, `SmallTight.lean`, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`,
@@ -523,7 +544,7 @@ monotonicity for general graphs, on Theorems 4–40 (`ObstructionMin.lean`, `Ver
 `OddTripartiteThree.lean`, `EvenBipartiteJoin.lean`, `EvenAlphaTwo.lean`, `CoreClique.lean`,
 `VertexCoverGeneral.lean`, `HighDegCapSharp.lean`, `ApexTripartite.lean`,
 `TwoDegenerateUnbounded.lean`, `VertexCoverTight.lean`, `ThreeColorableBound.lean`,
-`ThreeColorableSharp.lean`), on the `(n = 11, Δ ≤ 8)` settlement, or on
+`ThreeColorableSharp.lean`, `EvenTripartite.lean`), on the `(n = 11, Δ ≤ 8)` settlement, or on
 the `8`-regular `12`-vertex settlement. If you know earlier work, please open an issue.
 
 ## Part 3: complexity (added on 2026-12-01)
@@ -965,6 +986,16 @@ theorem graphThreshold_completeTripartite_eq_of_large_third ...
 theorem graphThreshold_completeTripartite_two_eq ...
 theorem graphThreshold_completeTripartite_sym_third_eq ...
 theorem exists_threeColorable_sum_sharp ...
+
+-- RoommatesGraph/EvenTripartite.lean (Theorem 41: even-order complete tripartite IVT bound & complete K(K_{2,b,c})):
+theorem graphBound_of_even_completeTripartite ...
+theorem graphThreshold_le_of_even_completeTripartite ...
+theorem graphThreshold_completeTripartite_le_even ...
+theorem graphThreshold_completeTripartite_even_diag_le ...
+theorem graphThreshold_completeTripartite_two_even_eq ...
+theorem graphThreshold_completeTripartite_two_eq_all ...
+theorem graphThreshold_completeTripartite_two_eq_all_sym ...
+theorem graphThreshold_completeTripartite_two_even_jump ...
 ```
 
 ## The proof of Part 1 in one page
@@ -1008,7 +1039,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 42 files and 31,605 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 43 files and 33,590 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
