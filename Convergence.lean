@@ -9,3 +9,4 @@ import Convergence.AcyclicHighDegLength
 import Convergence.ExponentialLength
 import Convergence.StrongCharFromSingle
 import Convergence.PolyDecision
+import Convergence.WeakGeneral
