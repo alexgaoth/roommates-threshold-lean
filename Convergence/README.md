@@ -1,6 +1,6 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; thirteen files were added on 2026-12-04. Twenty Lean files (31,302 lines, 336
+Added on 2026-12-03; fourteen files were added on 2026-12-04. Twenty-one Lean files (32,374 lines, 344
 public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports
 `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also imports the formula type of
 `Complexity/NPComplete.lean`.
@@ -27,6 +27,7 @@ public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lea
 | `WeakHardnessDeg4.lean` | For `k = 2`: the reduction with maximum degree 4; each degree below `2k` gives weak convergence |
 | `WeakEmptyHardness.lean` | For `k = 2`: the start from the empty matching is hard too (maximum degree 4; one graph for both starts) |
 | `WeakEmptyHardnessK.lean` | Each `k ≥ 2`: one graph of maximum degree `2k` for both starts; it covers the hard side of the four files above |
+| `WeakEmptyExact2.lean` | The start from the empty matching: which matchings can be reached (a lemma), and a wider obstruction (Theorem 21a); not an exact condition |
 
 ## The question
 
@@ -511,6 +512,96 @@ worker's data has 11 graphs with 8 vertices where it is not (a cut-cover odd cyc
 kind exists and each profile converges from the empty matching); the audit did not check
 these 11. Theorem 15 decides 31 graphs with at most 7 vertices that Theorem 10 does not.
 
+**The start from the empty matching: reachable matchings, and a wider obstruction
+(`WeakEmptyExact2.lean`).** Two additions to `WeakEmptyExact.lean`. Neither is an exact condition
+for `WeakEmptyConvBound`.
+
+```lean
+namespace Roommates.Convergence.WeakEmptyExact2
+
+-- `IsActiveEdge G rank k e` (`SingleInstance.lean`): the two ends of `e` are adjacent and
+-- `rank u v + k u ≤ G.degree u + 1` holds for each end `u` with the other end `v`.
+theorem vecKReachable_empty_iff_all_active
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : GraphProfile G) {k : α → ℕ} {μ : Matching α} :
+    VecKReachable G p.rank k (emptyMatching α) μ ↔
+      ∀ x : α, μ.val x ≠ x → IsActiveEdge G p.rank k s(x, μ.val x)
+
+theorem weakConvergesFromEmpty_iff_exists_active_stable
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : GraphProfile G) {k : ℕ} :
+    WeakConvergesFromEmpty G p.rank k ↔
+      ∃ μ : Matching α,
+        (∀ x : α, μ.val x ≠ x → IsActiveEdge G p.rank (fun _ => k) s(x, μ.val x)) ∧
+        IsKStable G p.rank k μ
+
+-- `VecCutCoverEmptyChain G k`: the definition is in the file; see the text below.
+theorem not_vecWeakEmptyConvBound_of_vecCutCoverEmptyChain
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : α → ℕ} (hk : ∀ x, 1 ≤ k x)
+    (hcc : VecCutCoverEmptyChain G k) : ¬ VecWeakEmptyConvBound G k
+
+theorem vecCutCoverEmptyChain_of_vecCutCoverEmptyOddCycle
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : α → ℕ}
+    (hdeg : ∀ v, G.degree v < 3 * k v)
+    (h : VecCutCoverEmptyOddCycle G k) : VecCutCoverEmptyChain G k
+
+theorem vecCutCoverHeavyM_of_vecCutCoverEmptyChain
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : α → ℕ}
+    (h : VecCutCoverEmptyChain G k) : VecCutCoverHeavyM G k
+```
+
+In words:
+
+- The lemma (the first two statements): an edge is *active* when its two ends `k`-block the
+  empty matching. A matching can be reached from the empty matching by `k`-blocking moves
+  exactly when each of its edges is active. So one profile converges weakly from the empty
+  matching exactly when it has a `k`-stable matching with active edges only. There is no
+  degree bound, and the first form has one threshold for each agent.
+- Theorem 21a (the third statement; each `k ≥ 1`, no degree bound): the *chain condition*
+  `VecCutCoverEmptyChain G k` gives a strict profile with no path of `k`-blocking moves from
+  the empty matching to a `k`-stable matching. The condition: an induced odd cycle `C` of
+  vertices of degree at least `2k`; an acceptable matching `M` away from `C` in which each
+  matched vertex has degree at least `k` and each edge has an end of degree at least `2k`
+  (a heavy end); and a relation `kill` on adjacent vertices with five properties. (K1) A
+  vertex of degree at least `k` kills at most `k − 1` neighbours. (K2) No edge of `C` or `M`
+  is killed. (K3) Each edge between `C` and a vertex of degree at least `k` that is not on
+  `C` and not matched by `M` is killed from one end at least. (K4) Each edge from a light end of `M` to a neighbour of
+  degree at least `k` that is not a heavy end of `M` is killed from one end at least. (K5)
+  Each heavy end `h` of `M` has at least `k − 1` neighbours, other than its partner, that
+  `h` does not kill and that are safe (the exact meaning of "safe" is the last clause of the
+  definition).
+- The two inclusions: with each degree below `3k`, a cut-cover odd cycle with the empty
+  matching gives the chain condition; the chain condition gives a cut-cover odd cycle with a
+  heavy matching. So the chain condition lies between the two conditions of
+  `WeakEmptyExact.lean`.
+
+What this is, and what it is not (the judgments of the fifteenth audit):
+
+- The lemma is a short corollary inside this library: `WeakChar.lean` already has the
+  backward direction for one `k` (`kReachable_from_empty_of_all_active`) and uses the forward
+  direction inside a proof. The file states both as one equivalence.
+- For Theorem 21a the audit found no short derivation from the public files (the argument
+  with an alternating chain of heavy and light vertices is not in them). With the empty
+  matching as `M` it does not replace Theorem 11, which allows more cuts at a cycle vertex
+  of degree `3k` or more.
+- Computed, not in Lean, for `k = 2` and maximum degree at most 5. Of the 840 connected
+  graphs with at most 7 vertices, 47 lie between the two older conditions; the chain
+  condition holds on 46 of them (the audit's own census). The 47th is `K_6`, which does not
+  converge from the empty matching (the audit refers to `weakEmptyConvergenceThreshold_top`
+  of `WeakThresholds.lean`): so the chain condition is NOT necessary. With at most 8
+  vertices: 287 graphs lie between the two older conditions; 276 do not converge from the
+  empty matching and 11 do (the worker's exact computation; the audit confirmed the 11 with
+  its own SAT encoding); the chain condition holds on 274 of the 276 and on none of the 11.
+  With 9 vertices: on 1,158 of 1,214 and on none of 82 (the worker's computation; for these
+  the audit compared only the conditions with its own solver, 0 differences on 1,296
+  graphs).
+- Strictness of the two inclusions is computed, not in Lean (`K_5`, and `K_6` with the 11
+  graphs above).
+- The audited file had a third part for `k = 2` only (two more cases, 2,000 lines). The
+  audit advised to cut it: it is not exact either (a graph with 30 vertices), and one of
+  its cases adds only `K_6` among the graphs with at most 9 vertices. The public file is
+  the cut file of the audit.
+- An exact condition for the start from the empty matching, and the complexity of the
+  chain condition, are not in this file.
+
 **To decide weak convergence is hard (`WeakHardness.lean`).** For each 3-CNF formula `φ`
 with at least one variable the file builds a graph `hardGraph φ` and proves:
 
@@ -878,6 +969,9 @@ statement:
   (the tenth audit: 50 queries and 6 documents read in source; papers on paths to stability,
   on graphs that ensure stable matchings, on hedonic games, and on induced odd cycles and
   matching cuts in graphs of bounded degree).
+- `WeakEmptyExact2.lean`: no earlier result found for the chain obstruction (the fifteenth
+  audit: 12 more queries). Its lemma is a short corollary of `WeakChar.lean` (see its
+  section).
 - `WeakEmptyExact.lean`: no earlier result found for Theorems 15 and 15b with `k ≥ 2` (the
   ninth audit: nine groups of papers on paths to stability and on graphs that ensure stable
   matchings).
@@ -911,7 +1005,8 @@ statement is new.
   Theorem 13 is not exact there). Open here. The same question for the start from the
   empty matching is open too.
 - For the start from the empty matching: membership in coNP (no exact condition for the
-  empty start is known; Theorem 15 is one direction). Open here.
+  empty start is known; Theorem 15 is one direction, and the chain condition of
+  `WeakEmptyExact2.lean` is a wider obstruction that is not exact). Open here.
 - The hardness statements when `k` is a part of the input written in binary (the graphs
   grow with `k`). Not treated.
 
@@ -923,7 +1018,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 336 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 344 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -1071,5 +1166,24 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   that the audit gives for both (a program that removes comments found the code identical
   to the audited file; no audit read the file after that change); names in a document;
   notes. A second run of three of its test programs gave the same results.
+- `WeakEmptyExact2.lean`: the fifteenth audit judged a file of 3,069 lines with three parts.
+  Each statement holds and uses the public definitions; no statement is empty. It rated
+  the lemma and Theorem 21a worth a place and the third part (`k = 2` only) not; it cut
+  the file after Theorem 21a (the first 1,067 lines and the line that closes the
+  namespace), compiled the cut file and ran its axiom check on it. Its own tests: a
+  program written from the Lean definitions; the census on the 840 graphs with at most 7
+  vertices (see the section); a complete search over the moves from the empty matching
+  on 20 graphs with one of the conditions (no 2-stable matching can be reached on 20 of
+  20); on the 11 graphs with 8 vertices that converge: its own SAT encoding (no bad
+  profile exists, 11 of 11) and 2,000 random profiles each (each converged; a sample).
+  It found that the worker's test tool differs from the Lean definitions in two clauses
+  of the part that was cut (two graphs separate them; on the 1,583 graphs of the data
+  the answers agree). 6 findings: the header said that Theorem 11 needs a degree bound
+  (false), said "strictly" for inclusions whose strictness is computed only, and did not
+  say that the conditions are not exact; one docstring: the public file has the exact
+  text that the audit gives for both passages (a program that removes comments found the
+  code identical to the cut file of the audit; no audit read the file after that
+  change); a wrong number and missing hypotheses in documents; the judgment on the third
+  part. Not checked by the audit: the worker's search on the graphs with 9 vertices.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
