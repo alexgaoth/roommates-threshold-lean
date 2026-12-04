@@ -631,8 +631,9 @@ Observations:
    (`max(2, ⌊(a + b) / 2⌋) ≤ K(K_{a,b,c}) ≤ ⌊(a + b + 2) / 2⌋`), proves exact
    `K(K_{2m,2m,2m,2m}) = 3m`, and sandwiches every balanced complete `r`-partite graph
    `K_{(2m)^r}` (`r ≥ 3`) and `K_{t^r}` (`r ≥ 4`, odd `t`) within `1`. Open: close the remaining
-   `1`-unit gaps — odd `K(K_{t,t,t})` for `t ≥ 5`, even-sum `K(K_{a,b,c})` with `b < c < a + b − 1`
-   (or odd `a, b` with `b = c`), balanced even `K_{(2m)^r}` for `r ≥ 5`, and balanced odd
+   `1`-unit gaps — odd `K(K_{t,t,t})` for `t ≥ 5`, odd-sum diagonal `K_{2r,2m+1,2m+1}` for
+   `2 ≤ r ≤ m`, even-sum `K(K_{a,b,c})` with `b < c < a + b − 1` (other than `K_{3,3,4} = 4`)
+   or odd `3 ≤ a < b = c`, balanced even `K_{(2m)^r}` for `r ≥ 5`, and balanced odd
    `K_{t^r}` for `r ≥ 4`.
 4. Convergence (Fanelli–Moscardelli, Section 5): strong `k`-convergence on general graphs is
    settled in Part 5 (`Convergence/StrongChar.lean`, `strongConvBound_iff_highDeg_acyclic`:
