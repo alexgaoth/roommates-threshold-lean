@@ -15,3 +15,4 @@ import Convergence.WeakExact
 import Convergence.WeakEmptyExact
 import Convergence.WeakHardness
 import Convergence.WeakHardnessK
+import Convergence.WeakHardnessDeg4
