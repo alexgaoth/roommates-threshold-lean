@@ -401,6 +401,29 @@ Also proved in Lean:
   (`graphThreshold_completeTripartite_one_eq`, generalizing Theorem 36's `b = c`), and within-`1`
   sandwich `⌊(min(b, c) + 3) / 2⌋ ≤ K(K_{2, b, c}) ≤ ⌊(min(b, c) + 5) / 2⌋` for all `b, c ≥ 1`
   (`graphThreshold_completeTripartite_two_sandwich`).
+- `RoommatesGraph/ThreeColorableSharp.lean` (Theorem 40): **sharp symmetric `3`-colorable
+  stability threshold bound** and **exact `K(K_{a, b, c})` for all `c ≥ 2⌊(a + b)/2⌋ − 1`**
+  (with **no degree cap on `G`** and **no size cap on `C`**). By preceding Theorem 39's two-stage
+  Gale–Shapley cascade with a maximal mutual-top-`k` matching `ν` on `G` and raising Stage 1's
+  `A₁`-`B₁` rank cutoff from `k` to `2k`, every proper `3`-coloring `(A, B, C)` with
+  `d_A(y) + |A| + |B| ≤ 3k` on `B` and `d_G(z) ≤ 2k − 1` on `C` (`k ≥ 1`) satisfies `K(G) ≤ k`
+  (`graphBound_of_threeColorable_sharp_local`, `graphThreshold_le_of_threeColorable_sharp_local`).
+  Consequently, **`|A| + |B| ≤ 2k − 1 ⇒ K(G) ≤ k`** (`graphBound_of_threeColorable_sum`,
+  `graphThreshold_le_of_threeColorable_sum`, `graphThreshold_le_of_threeColorable_sum_parts`),
+  strictly stronger than Theorem 39's `2|A| + |B| ≤ 2k` whenever `|A| ≥ 2`, yielding the universal
+  `3`-colorable order bound `K(G) ≤ ⌊|V(G)| / 3⌋ + 1` (`graphThreshold_le_card_div_three_add_one`)
+  and `K(K_{a, b, c}) ≤ ⌊(a + b + 2) / 2⌋` (`graphThreshold_completeTripartite_le_sum`). Conversely,
+  a unified 1-exception tripartite obstruction proves `K(K_{a, b, c}) ≥ k + 1` whenever `k ≥ 1`,
+  `a, b ≥ 1`, `a + b ≥ 2k`, and `c ≥ 2k − 1` (`graphThreshold_completeTripartite_ge_of_sum`),
+  establishing exact pointwise sharpness of `|A| + |B| ≤ 2k − 1` for **every `k ≥ 1` and every split
+  `a + b = 2k` (`a, b ≥ 1`)** via `K_{a, b, 2k − 1}` (`exists_threeColorable_sum_sharp`), the
+  exact threshold `K(K_{a, b, c}) = ⌊(a + b + 2) / 2⌋` for all `a, b ≥ 1` and
+  `c ≥ 2⌊(a + b) / 2⌋ − 1` (`graphThreshold_completeTripartite_eq_of_large_third`), exact
+  `K(K_{t, t, c}) = t + 1` for all `t ≥ 1, c ≥ 2t − 1`
+  (`graphThreshold_completeTripartite_sym_third_eq`), and exact
+  `K(K_{2, b, c}) = ⌊(b + 4) / 2⌋` for all `1 ≤ b ≤ c` with `b` odd or `b < c`
+  (`graphThreshold_completeTripartite_two_eq`, resolving Theorem 39's `K_{2, b, c}` sandwich
+  everywhere except the even diagonal `b = c = 2m`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -920,6 +943,20 @@ theorem graphThreshold_completeTripartite_le_asymmetric ...
 theorem graphThreshold_completeTripartite_one_eq ...
 theorem graphThreshold_completeTripartite_two_sandwich ...
 theorem exists_threeColorable_sharp ...
+
+-- RoommatesGraph/ThreeColorableSharp.lean (Theorem 40: sharp symmetric 3-colorable bound & exact K(K_{a,b,c})):
+theorem graphBound_of_threeColorable_sharp_local ...
+theorem graphThreshold_le_of_threeColorable_sharp_local ...
+theorem graphBound_of_threeColorable_sum ...
+theorem graphThreshold_le_of_threeColorable_sum ...
+theorem graphThreshold_le_of_threeColorable_sum_parts ...
+theorem graphThreshold_le_card_div_three_add_one ...
+theorem graphThreshold_completeTripartite_le_sum ...
+theorem graphThreshold_completeTripartite_ge_of_sum ...
+theorem graphThreshold_completeTripartite_eq_of_large_third ...
+theorem graphThreshold_completeTripartite_two_eq ...
+theorem graphThreshold_completeTripartite_sym_third_eq ...
+theorem exists_threeColorable_sum_sharp ...
 ```
 
 ## The proof of Part 1 in one page
@@ -963,7 +1000,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 41 files and 30,005 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 42 files and 31,605 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
