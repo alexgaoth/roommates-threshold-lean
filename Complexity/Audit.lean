@@ -134,3 +134,25 @@ Run: `lake env lean Complexity/Audit.lean`. -/
 #print axioms Roommates.Complexity.Parameterized.card_vcCore_le
 #print axioms Roommates.Complexity.Parameterized.exists_isKStable_iff_vcCore
 #print axioms Roommates.Complexity.Parameterized.padBank_sum_deg_ge
+
+-- Complete lists at a fixed distance below the threshold (`Complexity/FixedWindow.lean`).
+#check @Roommates.Complexity.FixedWindow.exists_isKStable_of_large_uncovered
+#check @Roommates.Complexity.FixedWindow.exists_isKStable_of_empty_mutualTopK
+#check @Roommates.Complexity.FixedWindow.no_instance_mutualTopK_sandwich
+#check @Roommates.Complexity.FixedWindow.mutualTopK_excess_lower_bound
+#check @Roommates.Complexity.FixedWindow.exists_no_isKStable_empty_Gk_seven
+
+#print axioms Roommates.Complexity.FixedWindow.card_filter_rank_le
+#print axioms Roommates.Complexity.FixedWindow.card_filter_rank_Icc
+#print axioms Roommates.Complexity.FixedWindow.card_filter_rank_gt_ne
+#print axioms Roommates.Complexity.FixedWindow.exists_perfect_matching_of_dirac
+#print axioms Roommates.Complexity.FixedWindow.exists_greedy_indep_matching
+#print axioms Roommates.Complexity.FixedWindow.exists_isKStable_of_large_uncovered
+#print axioms Roommates.Complexity.FixedWindow.exists_isKStable_of_empty_mutualTopK
+#print axioms Roommates.Complexity.FixedWindow.no_instance_mutualTopK_sandwich
+#print axioms Roommates.Complexity.FixedWindow.mutualTopK_excess_lower_bound
+#print axioms Roommates.Complexity.FixedWindow.exists_no_isKStable_fixed_offset
+#print axioms Roommates.Complexity.FixedWindow.exists_no_isKStable_t1_odd
+#print axioms Roommates.Complexity.FixedWindow.exists_no_isKStable_t1_even
+#print axioms Roommates.Complexity.FixedWindow.exists_no_isKStable_fixed_t
+#print axioms Roommates.Complexity.FixedWindow.exists_no_isKStable_empty_Gk_seven
