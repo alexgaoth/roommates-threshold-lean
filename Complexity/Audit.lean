@@ -121,3 +121,16 @@ Run: `lake env lean Complexity/Audit.lean`. -/
 #print axioms Roommates.Complexity.DegreeBoundaryGap.deg2k_boundary_inapprox_gap
 #print axioms Roommates.Complexity.DegreeBoundaryGap.deg2k_boundary_unsat_exact_ceiling
 #print axioms Roommates.Complexity.DegreeBoundaryGap.exists_isKStable_deg2k_range_iff
+
+-- A core for a small vertex cover (`Complexity/Parameterized.lean`).
+#check @Roommates.Complexity.Parameterized.vc_always_yes_of_le_k
+#check @Roommates.Complexity.Parameterized.vcCore_disjoint_S
+#check @Roommates.Complexity.Parameterized.card_vcCore_le
+#check @Roommates.Complexity.Parameterized.exists_isKStable_iff_vcCore
+#check @Roommates.Complexity.Parameterized.padBank_sum_deg_ge
+
+#print axioms Roommates.Complexity.Parameterized.vc_always_yes_of_le_k
+#print axioms Roommates.Complexity.Parameterized.vcCore_disjoint_S
+#print axioms Roommates.Complexity.Parameterized.card_vcCore_le
+#print axioms Roommates.Complexity.Parameterized.exists_isKStable_iff_vcCore
+#print axioms Roommates.Complexity.Parameterized.padBank_sum_deg_ge

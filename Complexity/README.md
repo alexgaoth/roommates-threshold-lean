@@ -5,7 +5,8 @@ Added on 2026-12-01 (`NPComplete.lean`, `NPCompleteBounded.lean`); a second set 
 `RoommatesGraph/Defs.lean` and `RoommatesEven/Upstream.lean`. The second set imports Parts 1
 and 2 (`RoommatesGraph.Main`, `RoommatesGraph.HighDegSharp`, `RoommatesEven.Main`). A third set
 was added on 2026-12-03 (`DegreeRestrictions.lean`, `DegreeGap.lean`, `CompleteWindow.lean`,
-`DegreeBoundaryGap.lean`); it imports Part 2 and the second set.
+`DegreeBoundaryGap.lean`); it imports Part 2 and the second set. `Parameterized.lean` was added
+on 2026-12-04; it imports only Part 2.
 
 ## The problem
 
@@ -241,6 +242,61 @@ lemmas of other authors and of Part 1, with credits in the module comment) and
 `padBank_card_ge_two_mul`, which is a limit of one proof method and not a statement on the
 complexity of the problem.
 
+## A core for a small vertex cover (`Parameterized.lean`)
+
+Added on 2026-12-04. 5 statements in the audit file. The problem is NP-complete for each fixed
+`k ≥ 2` (above). This file shows what a small vertex cover gives.
+
+Let `S` be a vertex cover of `G` with `τ` vertices. `vcCore G p k S` takes, for each `s` in `S`,
+the first `τ` neighbours of `s` outside `S` in the list of `s`, and the first `τ + 1` neighbours
+`u` of `s` outside `S` that gain at least `k` positions when they leave the single state for `s`.
+
+```lean
+namespace Roommates.Complexity.Parameterized
+
+theorem card_vcCore_le (G : SimpleGraph α) [DecidableRel G.Adj] (p : GraphProfile G)
+    (k : ℕ) (S : Finset α) :
+    (vcCore G p k S).card ≤ 2 * S.card ^ 2 + S.card
+
+theorem exists_isKStable_iff_vcCore {G : SimpleGraph α} [DecidableRel G.Adj]
+    (p : GraphProfile G) {k : ℕ} (hk : 1 ≤ k)
+    (S : Finset α) (hI : ∀ u ∉ S, ∀ v ∉ S, ¬ G.Adj u v) :
+    let C := S ∪ vcCore G p k S
+    (∃ μ : Matching α, IsKStable G p.rank k μ) ↔
+    (∃ μ : Matching α,
+      (∀ x, x ∉ C → μ.1 x = x) ∧
+      (∀ x, μ.1 x = x ∨ G.Adj x (μ.1 x)) ∧
+      (∀ i ∈ C, ∀ j ∈ C, ¬ IsKBlockingPair G p.rank k μ i j))
+
+theorem vc_always_yes_of_le_k {G : SimpleGraph α} [DecidableRel G.Adj]
+    (p : GraphProfile G) {k : ℕ} (hk : 1 ≤ k)
+    (S : Finset α) (hI : ∀ u ∉ S, ∀ v ∉ S, ¬ G.Adj u v) (hcard : S.card ≤ k) :
+    ∃ μ : Matching α, IsKStable G p.rank k μ
+```
+
+In words: a `k`-stable matching exists exactly when some matching that uses only the at most
+`2τ² + 2τ` vertices of `C = S ∪ vcCore` has no `k`-blocking pair inside `C`. The bound does not
+depend on `k` or on the degrees. `vc_always_yes_of_le_k` (the answer is yes when `τ ≤ k`) is a
+corollary of Part 2 (`RoommatesGraph/VertexCoverGeneral.lean`).
+
+What this is not:
+
+- It is not a kernel in the sense of parameterized complexity. The right side is a condition on
+  the ORIGINAL instance (its ranks and degrees), not a smaller instance of the same problem.
+  The audit has an instance (17 vertices, `τ = 5`, `k = 2`) where the instance induced on `C`,
+  with the lists shortened, has the other answer.
+- "The problem is fixed-parameter tractable in `τ`" is a remark, not a Lean statement. It needs
+  steps outside Lean: a vertex cover, the computation of `C` (the definitions here are
+  `noncomputable`), and a search over the matchings on `C`.
+- The constant is not the best one: a Lean probe of the audit shows that `τ` in place of
+  `τ + 1` is sufficient (`2τ²` vertices outside the cover). That version is not in this file.
+
+The file also has `padBank_sum_deg_ge`: in a graph with a perfect matching of mutual first
+choices, minimum degree at least `k` and one more hypothesis on the ranks, the degree sum is
+at least `(2k − 1)|V|`. With Euler's formula (not in Lean) no planar graph has this structure
+for `k ≥ 4`. This is a limit of one proof method (the pad banks of the reductions above), not a
+statement on the complexity of the problem on planar graphs.
+
 ## What is not proved in Lean
 
 The Lean theorems are the two directions of each reduction. To conclude "NP-complete" you also
@@ -264,7 +320,7 @@ lake build Complexity
 lake env lean Complexity/Audit.lean
 ```
 
-`Complexity/Audit.lean` prints the axioms of 47 statements. Each one shows only `propext`,
+`Complexity/Audit.lean` prints the axioms of 52 statements. Each one shows only `propext`,
 `Classical.choice`, `Quot.sound`. The CI runs the same commands.
 
 ## Earlier work
@@ -289,6 +345,14 @@ graphs of maximum degree `2k` and for the gap on these graphs (151 automatic que
 fourth audit on 2026-12-02; it also tested that the statement does not follow from
 `DegreeBoundary.lean` by a subdivision of the triangles). The window statement is a short
 corollary of the second set, as said above.
+
+For `Parameterized.lean`: no earlier result found for `k ≥ 2` (the seventh audit, 31 minutes of
+search, sources read). For `k = 1` the idea "keep the best neighbours of each cover vertex" is
+in Adil, Gupta, Roy, Saurabh and Zehavi (*Parameterized algorithms for stable matching with
+ties and incomplete lists*, Theor. Comput. Sci. 723 (2018)), who give a kernel for a stable
+roommates problem with ties by the size of a maximum matching. For `k ≥ 2` their deletion of
+vertices does not work (it changes rank gaps), so the statement here keeps the original
+ranks.
 
 ## Limits
 
@@ -315,6 +379,11 @@ corollary of the second set, as said above.
   `DegreeBoundary.lean` keeps `private` (the matching of the earlier proof). Its comments say
   "degree `2k`": the theorem of the second set is "maximum degree at most `2k`", with
   equality for each formula that has a clause.
+- `Parameterized.lean` had the seventh audit: each statement holds (6,040 instances with both
+  answers and 8,352 exhaustive instances, 0 failures; changed statements that fail); it found
+  that the comments said "kernel", which is more than the statement gives. The public file
+  has the comment text repaired as that audit asked; a program that removes comments found
+  the code identical to the audited file. No audit read the repaired comments.
   In both cases the Lean code is the same as in the audited file.
 - The audit of the second set rebuilt both reductions from the Lean definitions and tested
   them on small formulas with a SAT solver. It also checked that, on unsatisfiable formulas,
