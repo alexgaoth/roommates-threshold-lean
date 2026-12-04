@@ -1,6 +1,6 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; three files were added on 2026-12-04. Ten Lean files (8,968 lines, 149
+Added on 2026-12-03; four files were added on 2026-12-04. Eleven Lean files (9,448 lines, 162
 public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports
 `RoommatesGraph.CompleteLower`).
 
@@ -16,6 +16,7 @@ public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lea
 | `AcyclicHighDegLength.lean` | At most `n²` moves on the graphs of Theorem 1 (close to the paper's own proofs) |
 | `ExponentialLength.lean` | One convergent instance with exponentially many moves (known for `k = 1`) |
 | `StrongCharFromSingle.lean` | Theorem 1 proved again, from Theorem 5 |
+| `PolyDecision.lean` | A computable function that decides Theorem 5, with a bound on its tally of steps |
 
 ## The question
 
@@ -252,6 +253,29 @@ theorem strongConvBound_iff_highDeg_acyclic_of_singleInstance
       (G.induce {v : α | 2 * k ≤ G.degree v}).IsAcyclic
 ```
 
+**A decision function for Theorem 5 (`PolyDecision.lean`).** For graphs on `Fin n`: a
+computable Boolean function (no `Classical.choice` in it) that removes, round after round, each
+active edge with no jump to an edge that is left. It answers `true` exactly when the instance
+converges.
+
+```lean
+theorem decideStrongConvergesWithSteps_spec
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (p : GraphProfile G)
+    {k : Fin n → ℕ} (hk : ∀ v, 1 ≤ k v) :
+    let res := decideStrongConvergesWithSteps G p.rank k
+    (res.1 = true ↔ VecStrongConverges G p.rank k) ∧
+    res.2 ≤ 2 * n ^ 2 + (activeEdgeList G p.rank k).length ^ 3 ∧
+    res.2 ≤ 2 * n ^ 2 + n ^ 6
+```
+
+What the second component is: a number that the function adds up itself, `2n²` plus the
+square of the number of edges that are left in each round. It is an upper bound for the jump
+tests of the function; it is not a count of all operations (list operations and calls of
+`rank` are not in it). Lean has no cost model, so "the function runs in polynomial time" is a
+remark and not a Lean statement. A graph on another finite type needs a computable numbering
+of its vertices before the function can run. The older `checkStrongConverges` of
+`SingleInstance.lean` is correct too, and is exponential as written.
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -326,8 +350,6 @@ statement is new.
 
 ## Not in this version
 
-- A decision function for Theorem 5 with a counted number of steps. A Lean file exists and
-  its statements passed the fifth audit; it waits for a repair of its comment text.
 - The largest number of moves on each tree; the exact largest number of moves on the graphs
   of Theorem 1 (between about `(2/7)n²` and `n²`); the graphs on which each profile
   converges weakly. These are open here.
@@ -340,7 +362,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 149 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 162 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -363,5 +385,9 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   removed). The third
   and the fourth audit judged their statements and read the earlier work in source; the
   fifth audit checked the repaired comment text and the corollary file.
+- `PolyDecision.lean`: the fifth audit judged its statements and found that its comments said
+  more than Lean proves ("exact count", "polynomial time"). The public file has the
+  comment text repaired as that audit asked; a program that removes comments found the code
+  identical to the audited file. No audit read the repaired comments.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

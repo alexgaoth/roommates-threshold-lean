@@ -172,3 +172,18 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.StrongCharFromSingle.vecStrongConvBound_iff_highDeg_acyclic_of_singleInstance
 #print axioms Roommates.Convergence.StrongCharFromSingle.vecStrongEmptyConvBound_iff_highDeg_acyclic_of_singleInstance
 #print axioms Roommates.Convergence.StrongCharFromSingle.strongConvBound_iff_highDeg_acyclic_of_singleInstance
+
+-- `Convergence/PolyDecision.lean`
+#print axioms Roommates.Convergence.PolyDecision.degList_eq_degree
+#print axioms Roommates.Convergence.PolyDecision.degArray_getElem
+#print axioms Roommates.Convergence.PolyDecision.isActivePairWithDegs_eq_true_iff
+#print axioms Roommates.Convergence.PolyDecision.mem_activeEdgeList_iff
+#print axioms Roommates.Convergence.PolyDecision.activeEdgeList_length_le
+#print axioms Roommates.Convergence.PolyDecision.pairJumpBool_eq_true_iff
+#print axioms Roommates.Convergence.PolyDecision.peelWithSteps_steps_le
+#print axioms Roommates.Convergence.PolyDecision.decideStrongConverges_steps_le
+#print axioms Roommates.Convergence.PolyDecision.decideStrongConverges_steps_le_poly
+#print axioms Roommates.Convergence.PolyDecision.decideStrongConverges_iff_activeJumpAcyclic
+#print axioms Roommates.Convergence.PolyDecision.decideStrongConverges_iff_vecStrongConverges
+#print axioms Roommates.Convergence.PolyDecision.decideStrongConverges_iff_strongConverges
+#print axioms Roommates.Convergence.PolyDecision.decideStrongConvergesWithSteps_spec
