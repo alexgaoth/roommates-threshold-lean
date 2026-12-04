@@ -6,7 +6,8 @@ Added on 2026-12-01 (`NPComplete.lean`, `NPCompleteBounded.lean`); a second set 
 and 2 (`RoommatesGraph.Main`, `RoommatesGraph.HighDegSharp`, `RoommatesEven.Main`). A third set
 was added on 2026-12-03 (`DegreeRestrictions.lean`, `DegreeGap.lean`, `CompleteWindow.lean`,
 `DegreeBoundaryGap.lean`); it imports Part 2 and the second set. `Parameterized.lean` was added
-on 2026-12-04; it imports only Part 2.
+on 2026-12-04; it imports only Part 2. `FixedWindow.lean` was added on the same day; it imports
+`CompleteWindow.lean` and Part 2.
 
 ## The problem
 
@@ -234,7 +235,8 @@ In words: for each fixed `d ≥ 2`, the reduction reaches `k = (N - 1) / 2 - T` 
 `T^d ≤ N < (T + 1)^d`, a distance of about `N^(1/d)` below the value `(N - 1) / 2` at which
 the answer is always yes. Its limits: it reaches only the sizes `N` in `{T^d, T^d + 1}` with
 `T = (27m' - 1) / 2` (for `d = 2`: 169, 1601, 4489, …), not each `N`; and the case of a fixed
-distance (`k = (N - 1) / 2 - t` for a constant `t ≥ 1`) is open.
+distance (`k = (N - 1) / 2 - t` for a constant `t ≥ 1`) is open (the section on
+`FixedWindow.lean` below limits the instances with the answer "no" there).
 
 The file also has two sufficient conditions for complete lists
 (`exists_isKStable_of_mutualTopK_cover`, `exists_isKStable_of_bottomAvoid`; both are close to
@@ -297,6 +299,81 @@ at least `(2k − 1)|V|`. With Euler's formula (not in Lean) no planar graph has
 for `k ≥ 4`. This is a limit of one proof method (the pad banks of the reductions above), not a
 statement on the complexity of the problem on planar graphs.
 
+## Complete lists at a fixed distance below the threshold (`FixedWindow.lean`)
+
+Added on 2026-12-04. 14 statements in the audit file. The subject is complete lists on
+`N = 2k + 1 + b` agents with a fixed `b ≥ 2`. This is `k = ⌊(N − 1)/2⌋ − t` with `b = 2t` for
+odd `N` and `b = 2t + 1` for even `N`. For `t = 0` each instance has a `k`-stable matching
+(Parts 1 and 2). For a fixed `t ≥ 1` instances with the answer "no" exist, and the complexity
+of the decision problem is open. This file does not decide it. It limits the instances that
+can have the answer "no" when `k` is large.
+
+`G_k` is the graph of the pairs of agents that rank each other in their first `k` positions.
+Take a maximal matching `μ₀` of `G_k`. `W` is the set of agents that `μ₀` leaves single.
+
+```lean
+namespace Roommates.Complexity.FixedWindow
+
+def fixedWindowThreshold (b δ : ℕ) : ℕ :=
+  let C := 2 * δ * b + 1
+  let F := 2 * δ * b + 2 * δ * C * (b + 1) + C + C * (b + 1)
+  2 * δ * (F + b + 1) + 1
+
+theorem exists_isKStable_of_large_uncovered {k b δ : ℕ}
+    (hb : 2 ≤ b) (hδ : 2 ≤ δ) (hk : fixedWindowThreshold b δ ≤ k)
+    (p : CompleteProfile (2 * k + 1 + b))
+    (μ₀ : Matching (Fin (2 * k + 1 + b)))
+    (hgood : ∀ x : Fin (2 * k + 1 + b), μ₀.val x ≠ x → p.partnerRank x (μ₀.val x) ≤ k)
+    (hmax : ∀ x y : Fin (2 * k + 1 + b), x ≠ y → μ₀.val x = x → μ₀.val y = y →
+      ¬ (p.partnerRank x y ≤ k ∧ p.partnerRank y x ≤ k))
+    (hWsize : δ * k ≤ (δ - 1) * (Finset.univ.filter fun x : Fin (2 * k + 1 + b) => μ₀.val x = x).card) :
+    ∃ μ : Matching (Fin (2 * k + 1 + b)), IsKStable ⊤ p.partnerRank k μ
+
+theorem no_instance_mutualTopK_sandwich {k b δ : ℕ}
+    (hb : 2 ≤ b) (hδ : 2 ≤ δ) (hk : fixedWindowThreshold b δ ≤ k)
+    (p : CompleteProfile (2 * k + 1 + b))
+    (hno : ¬ ∃ μ : Matching (Fin (2 * k + 1 + b)), IsKStable ⊤ p.partnerRank k μ)
+    (μ₀ : Matching (Fin (2 * k + 1 + b)))
+    (hgood : ∀ x : Fin (2 * k + 1 + b), μ₀.val x ≠ x → p.partnerRank x (μ₀.val x) ≤ k)
+    (hmax : ∀ x y : Fin (2 * k + 1 + b), x ≠ y → μ₀.val x = x → μ₀.val y = y →
+      ¬ (p.partnerRank x y ≤ k ∧ p.partnerRank y x ≤ k)) :
+    3 ≤ (Finset.univ.filter fun x : Fin (2 * k + 1 + b) => μ₀.val x = x).card ∧
+    (δ - 1) * (Finset.univ.filter fun x : Fin (2 * k + 1 + b) => μ₀.val x = x).card < δ * k
+
+theorem exists_no_isKStable_empty_Gk_seven :
+    ∃ p : CompleteProfile 7,
+      (∀ x y : Fin 7, x ≠ y → ¬ (p.partnerRank x y ≤ 2 ∧ p.partnerRank y x ≤ 2)) ∧
+      (¬ ∃ μ : Matching (Fin 7), IsKStable ⊤ p.partnerRank 2 μ)
+```
+
+In words: let `k ≥ fixedWindowThreshold b δ`. An instance in which one maximal matching of
+`G_k` leaves at least `δk / (δ − 1)` agents single has a `k`-stable matching. An instance with
+no mutual top-`k` pair is the case `δ = 2` (`exists_isKStable_of_empty_mutualTopK`). So in each
+instance with the answer "no", each maximal matching of `G_k` leaves at least 3 and fewer than
+`δk / (δ − 1)` agents single. The lower limit 3 is from `CompleteWindow.lean`. The threshold is
+a polynomial in `b` and `δ`. Its smallest value is `fixedWindowThreshold 2 2 = 621`
+(`N = 1245`).
+
+What this is not:
+
+- It is not a statement on the complexity of the problem for a fixed `t`. That stays open.
+- The threshold is not the least possible one. Some lower limit on `k` is necessary:
+  `exists_no_isKStable_empty_Gk_seven` is a profile on 7 agents (`k = 2`, `b = 2`) with no
+  mutual top-2 pair and no 2-stable matching.
+- The four statements `exists_no_isKStable_fixed_offset`, `exists_no_isKStable_t1_odd`,
+  `exists_no_isKStable_t1_even` and `exists_no_isKStable_fixed_t` (an instance with the answer
+  "no" exists for each `k ≥ 1` and `b ≥ 2`) are corollaries of Part 2
+  (`RoommatesGraph/CompleteLower.lean`, the construction of Y. Chen), in 1 to 9 lines each.
+- `exists_perfect_matching_of_dirac` is a call of `Roommates.exists_pm_of_minDeg_half` of
+  Part 2. It is the elementary lemma on minimum degree and perfect matchings, which is weaker
+  than Dirac's theorem.
+
+The file also has `mutualTopK_excess_lower_bound`, a counting inequality for each set `M` of
+agents with complement `W`: `|M|·|W|` is at most the number of ordered mutual top-`k` pairs in
+`M`, plus two times the number of top-`k` choices from `M` into `W`, plus `|M|·b`. A test
+program of the worker found equality on the profile of Chen's construction for `b = 2, …, 6`;
+the program is not in this repository.
+
 ## What is not proved in Lean
 
 The Lean theorems are the two directions of each reduction. To conclude "NP-complete" you also
@@ -320,7 +397,7 @@ lake build Complexity
 lake env lean Complexity/Audit.lean
 ```
 
-`Complexity/Audit.lean` prints the axioms of 52 statements. Each one shows only `propext`,
+`Complexity/Audit.lean` prints the axioms of 66 statements. Each one shows only `propext`,
 `Classical.choice`, `Quot.sound`. The CI runs the same commands.
 
 ## Earlier work
@@ -354,6 +431,13 @@ roommates problem with ties by the size of a maximum matching. For `k ≥ 2` the
 vertices does not work (it changes rank gaps), so the statement here keeps the original
 ranks.
 
+For `FixedWindow.lean`: no earlier result found for the two existence statements at `b ≥ 2`.
+This search was short (the eighth audit: about 5 minutes, the repositories and preprints of
+November 2026 on the threshold, and 5 queries). The four statements on instances with the
+answer "no" are short corollaries of Part 2, as said above. The cyclic profile on 7 agents is
+a computed witness for `K(7) ≥ 3` in the repository `Heman10x-NGU/solved-conjectures-H`; this
+file proves in Lean that it has no 2-stable matching and no mutual top-2 pair.
+
 ## Limits
 
 - No person has refereed the reductions, and no person of the field has read this folder. The
@@ -385,6 +469,15 @@ ranks.
   has the comment text repaired as that audit asked; a program that removes comments found
   the code identical to the audited file. No audit read the repaired comments.
   In both cases the Lean code is the same as in the audited file.
+- `FixedWindow.lean` had the eighth audit (each statement holds; 7 findings: 658 lines that
+  proved public theorems again, and wording) and, after the repair, the tenth audit (the
+  four own statements and the 7-agent example keep their proofs; the corollaries call the
+  public theorems; 3 notes). The public file differs from the file of the tenth audit in
+  seven places of comment text, which that audit asked to change; a program that removes
+  comments found the code identical. No audit read these seven changes. The tenth audit
+  also proposed to move two private declarations to another section; this is not done.
+  A test program of the worker ran the construction of the proof on three profiles at the
+  threshold (`N = 1245`, `N = 2318`); the program is not in this repository.
 - The audit of the second set rebuilt both reductions from the Lean definitions and tested
   them on small formulas with a SAT solver. It also checked that, on unsatisfiable formulas,
   each sufficient condition of Part 2 for a `k`-stable matching at maximum degree `2k` is
