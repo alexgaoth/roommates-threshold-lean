@@ -129,3 +129,46 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.SingleInstance.strongConverges_iff_activeJumpAcyclic
 #print axioms Roommates.Convergence.SingleInstance.strongConverges_iff_strongConvergesFromEmpty
 #print axioms Roommates.Convergence.SingleInstance.checkStrongConverges_iff_vecStrongConverges
+
+-- `Convergence/AcyclicHighDegLength.lean`
+#print axioms Roommates.Convergence.AcyclicHighDegLength.slots_le_vcap
+#print axioms Roommates.Convergence.AcyclicHighDegLength.slots_step_le
+#print axioms Roommates.Convergence.AcyclicHighDegLength.dynW_le_master
+#print axioms Roommates.Convergence.AcyclicHighDegLength.vecStrongConvergesIn_of_highDeg_acyclic_master
+#print axioms Roommates.Convergence.AcyclicHighDegLength.vecStrongConvergesIn_of_highDeg_acyclic_edges
+#print axioms Roommates.Convergence.AcyclicHighDegLength.uniform_master_bound_le_two_mul_card
+#print axioms Roommates.Convergence.AcyclicHighDegLength.strongConvergesIn_of_highDeg_acyclic_quad
+#print axioms Roommates.Convergence.AcyclicHighDegLength.strongConvergesIn_of_highDeg_acyclic_sq
+
+-- `Convergence/ExponentialLength.lean`
+#print axioms Roommates.Convergence.ExponentialLength.rankOfPrio_le_degree
+#print axioms Roommates.Convergence.ExponentialLength.activeJumpAcyclic_of_prio
+#print axioms Roommates.Convergence.ExponentialLength.strongConverges_of_prio
+#print axioms Roommates.Convergence.ExponentialLength.rawLadderPrio_symm
+#print axioms Roommates.Convergence.ExponentialLength.rawLadderPrio_self
+#print axioms Roommates.Convergence.ExponentialLength.ladderGraph_bipartite
+#print axioms Roommates.Convergence.ExponentialLength.rawLadderPrio_inj_right
+#print axioms Roommates.Convergence.ExponentialLength.ladderProfile_activeJumpAcyclic
+#print axioms Roommates.Convergence.ExponentialLength.ladderProfile_strongConverges
+#print axioms Roommates.Convergence.ExponentialLength.expLen_eq
+#print axioms Roommates.Convergence.ExponentialLength.dynamics_append
+#print axioms Roommates.Convergence.ExponentialLength.dynamics_single
+#print axioms Roommates.Convergence.ExponentialLength.exists_exp_dynamics_bipartite_ladder
+#print axioms Roommates.Convergence.ExponentialLength.padGraph_bipartite
+#print axioms Roommates.Convergence.ExponentialLength.padGraph_degree_leaf
+#print axioms Roommates.Convergence.ExponentialLength.padGraph_degree_orig
+#print axioms Roommates.Convergence.ExponentialLength.padProfile_activeJumpAcyclic
+#print axioms Roommates.Convergence.ExponentialLength.liftMatching_empty
+#print axioms Roommates.Convergence.ExponentialLength.liftMatching_acceptable
+#print axioms Roommates.Convergence.ExponentialLength.liftMatching_kBlockingStep
+#print axioms Roommates.Convergence.ExponentialLength.card_padVert_le
+#print axioms Roommates.Convergence.ExponentialLength.ladderGraph_degree_le_four
+#print axioms Roommates.Convergence.ExponentialLength.exists_exp_dynamics_for_any_k
+
+-- `Convergence/StrongCharFromSingle.lean`
+#print axioms Roommates.Convergence.StrongCharFromSingle.activeJumpAcyclic_of_highDeg_acyclic
+#print axioms Roommates.Convergence.StrongCharFromSingle.vecStrongConverges_of_highDeg_acyclic_of_singleInstance
+#print axioms Roommates.Convergence.StrongCharFromSingle.exists_not_activeJumpAcyclic_of_not_highDeg_acyclic
+#print axioms Roommates.Convergence.StrongCharFromSingle.vecStrongConvBound_iff_highDeg_acyclic_of_singleInstance
+#print axioms Roommates.Convergence.StrongCharFromSingle.vecStrongEmptyConvBound_iff_highDeg_acyclic_of_singleInstance
+#print axioms Roommates.Convergence.StrongCharFromSingle.strongConvBound_iff_highDeg_acyclic_of_singleInstance

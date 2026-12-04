@@ -5,3 +5,6 @@ import Convergence.BipartiteWeak
 import Convergence.NonMonotone
 import Convergence.WeakThresholds
 import Convergence.SingleInstance
+import Convergence.AcyclicHighDegLength
+import Convergence.ExponentialLength
+import Convergence.StrongCharFromSingle
