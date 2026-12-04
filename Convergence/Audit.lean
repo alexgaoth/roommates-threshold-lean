@@ -305,3 +305,37 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakHardnessK.satisfiable_of_cutCoverOddCycle_hardGraphK
 #print axioms Roommates.Convergence.WeakHardnessK.cutCoverOddCycle_hardGraphK_iff
 #print axioms Roommates.Convergence.WeakHardnessK.not_weakConvBound_hardGraphK_iff
+
+-- `Convergence/WeakHardnessDeg4.lean`
+#print axioms Roommates.Convergence.WeakHardnessDeg4.weakConvBound_of_degree_lt_two_mul
+#print axioms Roommates.Convergence.WeakHardnessDeg4.not_cutCoverOddCycle_of_degree_lt_two_mul
+#print axioms Roommates.Convergence.WeakHardnessDeg4.card_hardVert4_eq
+#print axioms Roommates.Convergence.WeakHardnessDeg4.card_hardGraph4_le
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hard4AdjDir_irrefl
+#print axioms Roommates.Convergence.WeakHardnessDeg4.mem_hard4Nbrs_iff
+#print axioms Roommates.Convergence.WeakHardnessDeg4.neighborFinset_hardGraph4
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hard4Degree_eq
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hard4Degree_clauseV
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hard4Degree_inV
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hard4Degree_outV
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hard4Degree_linkV
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hard4Degree_backV
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hard4Degree_brS0
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hard4Degree_occV
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hard4Degree_drain
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hard4Degree_leaf
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hardGraph4_degree_le_four
+#print axioms Roommates.Convergence.WeakHardnessDeg4.hardGraph4_degree_lt_six
+#print axioms Roommates.Convergence.WeakHardnessDeg4.four_le_degree4_iff
+#print axioms Roommates.Convergence.WeakHardnessDeg4.two_le_degree4_iff
+#print axioms Roommates.Convergence.WeakHardnessDeg4.onCycle4_isHeavy4
+#print axioms Roommates.Convergence.WeakHardnessDeg4.adj_cycNext4
+#print axioms Roommates.Convergence.WeakHardnessDeg4.onCycle4_adj_imp_cycNext4
+#print axioms Roommates.Convergence.WeakHardnessDeg4.assignCycleList4_length_props
+#print axioms Roommates.Convergence.WeakHardnessDeg4.mem_assignCycleList4_iff
+#print axioms Roommates.Convergence.WeakHardnessDeg4.assignCycleList4_nodup
+#print axioms Roommates.Convergence.WeakHardnessDeg4.assignCycleList4_cycNext4
+#print axioms Roommates.Convergence.WeakHardnessDeg4.cutCoverOddCycle_hardGraph4_of_satisfiable
+#print axioms Roommates.Convergence.WeakHardnessDeg4.satisfiable_of_cutCoverOddCycle_hardGraph4
+#print axioms Roommates.Convergence.WeakHardnessDeg4.cutCoverOddCycle_hardGraph4_iff
+#print axioms Roommates.Convergence.WeakHardnessDeg4.not_weakConvBound_hardGraph4_iff

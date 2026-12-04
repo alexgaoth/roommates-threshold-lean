@@ -1,6 +1,6 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; ten files were added on 2026-12-04. Seventeen Lean files (23,010 lines, 268
+Added on 2026-12-03; eleven files were added on 2026-12-04. Eighteen Lean files (25,513 lines, 300
 public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports
 `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also imports the formula type of
 `Complexity/NPComplete.lean`.
@@ -24,6 +24,7 @@ public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lea
 | `WeakEmptyExact.lean` | Theorem 15: the start from the empty matching, for degrees below `3k` (a sufficient condition; exact in one case) |
 | `WeakHardness.lean` | A reduction from 3-SAT: to decide weak convergence of each profile is coNP-hard for `k = 2` and maximum degree 5 |
 | `WeakHardnessK.lean` | The same reduction for each `k ≥ 2`, with maximum degree `2k + 1` |
+| `WeakHardnessDeg4.lean` | For `k = 2`: the reduction with maximum degree 4; each degree below `2k` gives weak convergence |
 
 ## The question
 
@@ -607,7 +608,55 @@ What this gives, and what stays outside Lean:
   `k = 1` for a formula with one clause.
 - The degree: with each degree below `2k`, each profile converges weakly (no vertex of degree
   `2k` exists, so the condition of Theorem 10 holds). The file has maximum degree `2k + 1`.
-  Maximum degree exactly `2k` is open here (see "Not in this version").
+  Maximum degree exactly `2k` is in Lean for `k = 2` only (`WeakHardnessDeg4.lean`, below);
+  for `k ≥ 3` it is open here (see "Not in this version").
+- Nothing on the start from the empty matching.
+
+**Maximum degree 4 at `k = 2` (`WeakHardnessDeg4.lean`).** A tightening of `WeakHardness.lean`:
+the same reduction with a graph of maximum degree 4, and the easy side of the degree
+threshold.
+
+```lean
+namespace Roommates.Convergence.WeakHardnessDeg4
+
+theorem weakConvBound_of_degree_lt_two_mul {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) [DecidableRel G.Adj] {k : ℕ}
+    (hdeg : ∀ v, G.degree v < 2 * k) :
+    WeakConvBound G k
+
+theorem card_hardVert4_eq (φ : Formula) (hvars : 0 < φ.numVars) :
+    Fintype.card (HardVert4 φ) = 13 * φ.numVars + 25 * φ.clauses.length + 3
+
+theorem hardGraph4_degree_le_four (φ : Formula) (hvars : 0 < φ.numVars) (v : HardVert4 φ) :
+    (hardGraph4 φ hvars).degree v ≤ 4
+
+theorem cutCoverOddCycle_hardGraph4_iff (φ : Formula) (hvars : 0 < φ.numVars) :
+    CutCoverOddCycle (hardGraph4 φ hvars) 2 ↔ φ.Satisfiable
+
+theorem not_weakConvBound_hardGraph4_iff (φ : Formula) (hvars : 0 < φ.numVars) :
+    ¬ WeakConvBound (hardGraph4 φ hvars) 2 ↔ φ.Satisfiable
+```
+
+In words: with each degree below `2k`, each strict profile converges weakly (each `k`). For
+`k = 2` and each 3-CNF formula with at least one variable, the graph `hardGraph4 φ` has
+`13n + 25m + 3` vertices and each degree at most 4, and some strict profile on it does not
+converge weakly exactly when the formula is satisfiable. So for `k = 2`, with the standard
+facts that are not in Lean (see `WeakHardness.lean` above): with maximum degree at most 3 the
+answer to "does each profile converge weakly?" is always yes; with maximum degree at most 4
+the question is coNP-hard.
+
+What this is, and what it is not:
+
+- It is not a result of a new kind. The graph is `hardGraph` with each block of 4 vertices at
+  a literal occurrence (one of them has degree 5) replaced by a block of 8 vertices of
+  degree at most 4. The twelfth audit wrote a derivation of the degree-4 statement from the
+  degree-5 statement by this local replacement (by hand, about 25 lines; its program checked
+  it on 15 formulas and on 100 random graphs). That derivation is not in Lean. The Lean file
+  proves the reduction again for the new graph (about 1,600 lines parallel to
+  `WeakHardness.lean`).
+- The first statement is a 10-line corollary of Theorem 10. For `k ≥ 1`, Theorem 1 gives more
+  on these graphs: strong convergence (no vertex of degree `2k` exists).
+- Only `k = 2`. For `k ≥ 3`, maximum degree `2k` is open here.
 - Nothing on the start from the empty matching.
 
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
@@ -675,6 +724,11 @@ statement:
 - Weak convergence on general graphs: the sufficient condition is a short corollary of
   Theorem 3 of this library (no outside paper with it was found). The two examples: no
   earlier result found.
+- `WeakHardnessDeg4.lean`: no earlier result found for the hardness at maximum degree 4 (the
+  twelfth audit: 8 more queries). Inside this repository it is a short corollary of
+  `WeakHardness.lean` by hand (see its section). For other graph problems a threshold of
+  the same kind (maximum degree 3 easy, maximum degree 4 hard) is known: the audit names
+  the matching cut problem (Chvátal 1984) and bipartizing matchings (Lima and co-authors).
 - `WeakHardnessK.lean`: no earlier result found for the hardness for a general `k`, and no
   short derivation of the statements for `k ≥ 3` from the `k = 2` file (the eleventh audit:
   14 more queries and one more paper, after the 50 queries of the tenth audit; padding the
@@ -716,10 +770,11 @@ statement is new.
   graph with a vertex of degree `3k` or more (`sharpGraph 2` shows that the condition of
   Theorem 13 is not exact there). Open here. The same question for the start from the
   empty matching is open too.
-- The hardness of weak convergence at maximum degree exactly `2k`. A changed construction
-  with maximum degree `2k` passed the tests of the eleventh audit (33 of 33 cases for
-  `k = 2, 3, 4`: a cut-cover odd cycle exists exactly for the satisfiable formulas). It has
-  a proof sketch and no complete proof. Open here.
+- The hardness of weak convergence at maximum degree exactly `2k` for `k ≥ 3` (for `k = 2` it
+  is in `WeakHardnessDeg4.lean`). A changed construction with maximum degree `2k` passed the
+  tests of the eleventh audit (33 of 33 cases for `k = 2, 3, 4`: a cut-cover odd cycle
+  exists exactly for the satisfiable formulas). For `k ≥ 3` it has a proof sketch and no
+  complete proof. Open here.
 
 ## Check it
 
@@ -729,7 +784,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 268 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 300 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -826,5 +881,21 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   facts that are not in Lean; the others are in documents. The public file has that
   comment text changed; a program that removes comments found the code identical to the
   audited file. No audit read the changed comments.
+- `WeakHardnessDeg4.lean`: the twelfth audit judged its statements. Each holds, and each uses
+  the public definitions. Its own tests: the graph built from the Lean definition by its
+  own program for 15 formulas (15 of 15 agree on the vertex count, maximum degree 4 and
+  "a cut-cover odd cycle exists" against satisfiability; the largest graph has 242
+  vertices); 9 changed graphs, of which 6 change the answer; for 5 satisfiable formulas the
+  profile of Theorem 11 and a complete search over the moves from its matching (up to
+  24,476 matchings): no 2-stable matching can be reached; for one unsatisfiable formula (66
+  vertices) 100 random profiles with random start matchings each reached one (a sample,
+  not a proof); the easy side on each graph with at most 6 vertices and maximum degree at
+  most 3 (103 graphs, 2,060 random profiles, each acceptable matching as a start). Its
+  judgment on the worth of the file: marginal as a result of its own (a short corollary by
+  hand, see the section); useful as the degree-4 form of the `k = 2` reduction. 5 findings:
+  the first is this judgment; one names three comment passages (the public file has them
+  changed; a program that removes comments found the code identical to the audited file;
+  no audit read the changed comments); the others are in documents. A second run of two
+  of its test programs gave the same results.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
