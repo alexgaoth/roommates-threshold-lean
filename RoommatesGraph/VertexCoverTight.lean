@@ -14,14 +14,20 @@ With **no maximum-degree cap on `G`**, we sharpen Theorem 34's vertex-cover boun
 degree-plus-cover sum (`d_{G[S]}(u) + |S| ≤ 2k + 2` together with `|S| ≤ 2k - 1`), saving `1`
 unit of threshold across all `τ(G) ≥ 3` and proving exact `V(4) = 3`.
 
-The key extra ingredient beyond Theorem 34 (`VertexCoverGeneral.lean`) is an *isolated-vertex
-preference tie-breaking* / two-tier Gale–Shapley argument on the bipartite graph `G[S', V \ S]`
-between `S' = {s ∈ S | ν_S s = s}` and the independent set `I = V \ S` (after taking a maximal
-mutual-top-`k` matching `ν_S` inside `S`). In particular, vertices of `S'` that remain unmatched
-cannot force more than `|S'| - 2` `I`-neighbors to match into `S'` ahead of them unless they
-saturate the cover slack, giving `rank_s(μ s) ≤ d_{G[S]}(s) + |S| - 2` in the critical case.
+The key extra ingredient beyond Theorem 34 (`VertexCoverGeneral.lean`) is a two-stage
+maximal-matching plus Gale–Shapley rematching argument over **all of `G`**: first take a maximal
+mutual-top-`k` matching `ν` on all of `G`, and let `S' = {s ∈ S | ν s = s}` and
+`I' = {v ∈ V \ S | ν v = v}`. Because `I = V \ S` is independent, `|I ∩ V(ν)| ≤ |S ∩ V(ν)|`, so
+any `1`-stable matching `μ_B` on `G[T, I']` (`T ⊆ S'`) gives every `s ∈ T` rank at most
+`d_{G[S]}(s) + |S ∩ V(ν)| + |T|`. Taking `T = S'` yields `μ_0 = ν ∪ μ_{B0}` with every `s ∈ S'`
+having rank `≤ d_{G[S]}(s) + |S| ≤ 2k + 2`. If `μ_0` is not `k`-stable, any `k`-blocking edge
+`{a, b}` lies inside `S'` (forcing `2 ≤ |S'| ≤ 2k - 1`, hence `k ≥ 2`, and
+`rank_a(b), rank_b(a) ≤ k + 2`). Pairing `(a, b)` and replacing `μ_{B0}` by a `1`-stable matching
+`μ_{B1}` on `G[S' \ {a, b}, I']` drops every remaining `s ∈ S' \ {a, b}` to rank
+`≤ d_{G[S]}(s) + |S| - 2 ≤ 2k` (and every `x ∈ I'` has `d_G(x) + 1 ≤ |S| + 1 ≤ 2k`), while
+maximality of `ν` on all of `G` rules out every `k`-blocking edge involving `{a, b}` or inside `T`.
 
-We also give a pure kernel-checked (`3`-fold symmetric, `8`-leaf refutation tree)
+We also give a pure kernel-checked (`3`-fold symmetric, `9`-leaf refutation tree: `3` leaves per case)
 exact proof of `K(S_{6, 3}) = 4`, sharpening Theorem 36e's lower bound `⌊(3·6 - 4)/4⌋ = 3` at
 `t = 6` and giving `V(6) ≥ 4`.
 
