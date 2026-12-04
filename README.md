@@ -449,15 +449,16 @@ Also proved in Lean:
   minimum-degree lower bounds**, **exact two-parameter even-diagonal `K(K_{2r, 2m, 2m}) = r + m`**,
   **exact `K(K_{2m, 2m, 2m, 2m}) = 3m`**, and **universal within-1 complete multipartite sandwiches**.
   Combining a classical balanced graph orientation (`exists_balanced_orientation`: every finite simple
-  graph admits an asymmetric orientation with `|d^+(v) − d^-(v)| ≤ 1`) with Lemma O
+  graph admits an asymmetric orientation with `d^+(v) ≥ ⌊deg_H(v) / 2⌋`, derived internally from
+  `|d^+(v) − d^-(v)| ≤ 1`) with Lemma O
   (`not_graphBound_of_triangle_pad_matching`, `graphThreshold_ge_of_triangle_pad_matching`), any
   graph with a triangle of degree `≥ 2k` whose complement admits a perfect matching of induced
   minimum degree `≥ 2k − 1` satisfies `K(G) ≥ k + 1`. Consequences:
   - **Universal dense minimum-degree lower bounds:** `K(G) ≥ ⌊d / 2⌋` for every odd-order graph with
     `|V| + 3 ≤ 2d` and `δ(G) ≥ d` (`graphThreshold_ge_of_odd_minDeg`), `K(G) ≥ ⌊(d − 1) / 2⌋` for
     every nonempty even-order graph with `|V| + 4 ≤ 2d` and `δ(G) ≥ d`
-    (`graphThreshold_ge_of_even_minDeg`), and a within-1 sandwich for dense `d`-regular graphs
-    (`graphThreshold_regular_dense_sandwich`).
+    (`graphThreshold_ge_of_even_minDeg`), and a dense `d`-regular sandwich of width at most `1`
+    (or `2` when both `|V|` and `d` are even; `graphThreshold_regular_dense_sandwich`).
   - **Complete tripartite graphs:** exact `K(K_{a, b, c}) = ⌊(a + b + 2) / 2⌋` for every
     `1 ≤ a ≤ b ≤ c` with `a + b` odd and `2 ∣ c ∨ b < c`
     (`graphThreshold_completeTripartite_eq_of_odd_sum`); exact `K(K_{2r, 2m, 2m}) = r + m` for every
@@ -1082,7 +1083,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 44 files and 35,494 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 44 files and 35,497 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits

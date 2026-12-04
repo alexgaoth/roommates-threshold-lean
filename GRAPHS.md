@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
 Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (44 modules,
-35,494 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+35,497 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -349,14 +349,16 @@ New in this text (prior-work novelty checked 2026-12-04 16:20 UTC; see `README.m
     even-diagonal `K(K_{2r, 2m, 2m}) = r + m`, exact `K(K_{2m, 2m, 2m, 2m}) = 3m`, and universal
     within-1 complete multipartite sandwiches) [LEAN + HAND].** Combining a classical balanced
     graph orientation (`exists_balanced_orientation`: every finite simple graph `H` admits an
-    asymmetric orientation with `|d^+(v) - d^-(v)| ≤ 1`, hence `d^+(v) ≥ ⌊deg_H(v) / 2⌋`) with a
-    triangle and pad-matching obstruction (`not_graphBound_of_triangle_pad_matching`,
-    `graphThreshold_ge_of_triangle_pad_matching`, `BalancedOrientation.lean`):
+    asymmetric orientation with `d^+(v) ≥ ⌊deg_H(v) / 2⌋`, derived internally from
+    `|d^+(v) - d^-(v)| ≤ 1`) with a triangle and pad-matching obstruction
+    (`not_graphBound_of_triangle_pad_matching`, `graphThreshold_ge_of_triangle_pad_matching`,
+    `BalancedOrientation.lean`):
     - **Universal dense minimum-degree lower bounds:** every odd-order graph `G` with
       `|V| + 3 ≤ 2d` and `δ(G) ≥ d` satisfies `K(G) ≥ ⌊d / 2⌋` (`graphThreshold_ge_of_odd_minDeg`),
       every nonempty even-order graph `G` with `|V| + 4 ≤ 2d` and `δ(G) ≥ d` satisfies
       `K(G) ≥ ⌊(d − 1) / 2⌋` (`graphThreshold_ge_of_even_minDeg`), and every nonempty dense
-      `d`-regular graph is pinned to within `1` (`graphThreshold_regular_dense_sandwich`).
+      `d`-regular graph is pinned to within `1` (or within `2` when both `|V|` and `d` are even;
+      `graphThreshold_regular_dense_sandwich`).
     - **Complete tripartite graphs:** for every `1 ≤ a ≤ b ≤ c` with `a + b` odd and
       (`2 ∣ c ∨ b < c`), `K(K_{a, b, c}) = ⌊(a + b + 2) / 2⌋`
       (`graphThreshold_completeTripartite_eq_of_odd_sum`); across the entire two-parameter even
@@ -618,12 +620,20 @@ Observations:
    `t ≥ 3` (Theorem 7); **`K(K_{t,t,t}) = t` for all even `t ≥ 2` (in particular
    `K(K_{4,4,4}) = 4`)** and `K(G) ≤ ⌈Δ/2⌉` (equivalently `Δ(G) ≤ 2k ⇒ K(G) ≤ k`, so `K(G) ≤ Δ/2`
    whenever `Δ` is even) for all even-order complete multipartite graphs (Theorem 19); plus exact
-   certified values `K(K_{2,2,2}) = 2`, `K(K_{3,3,3}) = 4`, `K(K_{2,2,2,3}) = 4`, and `K = 3` on
-   eight 3- to 5-partite graphs; plus complete exact determinations of `K(K_{1,b,c})` (Theorem 39),
-   `K(K_{a,b,c}) = ⌊(a + b + 2) / 2⌋` for all `c ≥ 2⌊(a + b) / 2⌋ − 1` (Theorem 40), and
-   `K(K_{2,b,c})` for all `b, c ≥ 1` alongside `K(K_{2r,2m,2m}) ≤ r + m` (Theorem 41). Open:
-   determine `K(K_{a,b,c})` for general near-balanced `3 ≤ a ≤ b ≤ c < 2⌊(a + b) / 2⌋ − 1`
-   (in particular `K(K_{t,t,t})` for odd `t ≥ 5`) and `K(K_{t,…,t})` for `r ≥ 4`.
+   certified values `K(K_{2,2,2}) = 2`, `K(K_{3,3,3}) = 4` (also pure Lean, Theorem 30),
+   `K(K_{2,2,2,3}) = 4`, and `K = 3` on eight 3- to 5-partite graphs; plus complete exact
+   determinations of `K(K_{1,b,c})` (Theorem 39), `K(K_{a,b,c}) = ⌊(a + b + 2) / 2⌋` for all
+   `c ≥ 2⌊(a + b) / 2⌋ − 1` (Theorem 40), and `K(K_{2,b,c})` for all `b, c ≥ 1` alongside
+   `K(K_{2r,2m,2m}) ≤ r + m` (Theorem 41). Theorem 42 (Section 40) now resolves the entire
+   two-parameter even diagonal `K(K_{2r,2m,2m}) = r + m` (`1 ≤ r ≤ m`), establishes exact
+   `K(K_{a,b,c}) = ⌊(a + b + 2) / 2⌋` whenever `a + b` is odd and (`2 ∣ c` or `b < c`), sandwiches
+   **every** complete tripartite graph within `1`
+   (`max(2, ⌊(a + b) / 2⌋) ≤ K(K_{a,b,c}) ≤ ⌊(a + b + 2) / 2⌋`), proves exact
+   `K(K_{2m,2m,2m,2m}) = 3m`, and sandwiches every balanced complete `r`-partite graph
+   `K_{(2m)^r}` (`r ≥ 3`) and `K_{t^r}` (`r ≥ 4`, odd `t`) within `1`. Open: close the remaining
+   `1`-unit gaps — odd `K(K_{t,t,t})` for `t ≥ 5`, even-sum `K(K_{a,b,c})` with `b < c < a + b − 1`
+   (or odd `a, b` with `b = c`), balanced even `K_{(2m)^r}` for `r ≥ 5`, and balanced odd
+   `K_{t^r}` for `r ≥ 4`.
 4. Convergence (Fanelli–Moscardelli, Section 5): strong `k`-convergence on general graphs is
    settled in Part 5 (`Convergence/StrongChar.lean`, `strongConvBound_iff_highDeg_acyclic`:
    every strict profile on `G` strongly converges for `k ≥ 1` iff `G[{v : d(v) ≥ 2k}]` is
@@ -633,7 +643,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (44 modules, 35,494 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (44 modules, 35,497 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -3420,7 +3430,9 @@ to within `1` (exact for `K_{2m, 2m, 2m, 2m}`).
 **Lemma 42.1 (`exists_balanced_orientation`, classical).** Every finite simple graph `H = (V, E)`
 admits an asymmetric orientation `dir : V × V → Bool` of its edges (`dir u v = true ⇒ H.Adj u v`,
 `dir u v = true ⇒ dir v u = false`, `H.Adj u v ⇒ dir u v ∨ dir v u`) such that
-`|d^+(v) − d^-(v)| ≤ 1` for every `v ∈ V`, and in particular `d^+(v) ≥ ⌊deg_H(v) / 2⌋`.
+`d^+(v) ≥ ⌊deg_H(v) / 2⌋` for every `v ∈ V` (the proof below internally establishes the stronger
+imbalance bound `|d^+(v) − d^-(v)| ≤ 1`, and the exported Lean lemma exposes
+`H.degree v / 2 ≤ d^+(v)`).
 
 *Proof.* Among the finite nonempty set of all valid asymmetric orientations of `H`, choose one
 minimizing the quadratic imbalance potential `Φ(dir) = ∑_{v ∈ V} (d^+(v) − d^-(v))^2`. Suppose for
