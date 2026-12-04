@@ -8,3 +8,4 @@ import Convergence.SingleInstance
 import Convergence.AcyclicHighDegLength
 import Convergence.ExponentialLength
 import Convergence.StrongCharFromSingle
+import Convergence.PolyDecision
