@@ -958,7 +958,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 41 files and 30,004 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 41 files and 30,005 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits

@@ -563,7 +563,8 @@ For all `a, b, c : ℕ` (with `c` completely unrestricted!) and `k ≥ 1`,
 if `2 * a + b ≤ 2 * k`, then `graphThreshold (K_{a, b, c}) ≤ k`. -/
 theorem graphThreshold_completeTripartite_le_asymmetric {a b c k : ℕ} (hk : 1 ≤ k)
     (hsz : 2 * a + b ≤ 2 * k) :
-    graphThreshold (completeMultipartite (triParts a b c)) ≤ k := by
+    graphThreshold (completeMultipartite (fun i : Fin 3 ↦
+      match i.val with | 0 => a | 1 => b | _ => c)) ≤ k := by
   let parts := triParts a b c
   let V := (i : Fin 3) × Fin (parts i)
   let A : Finset V := Finset.univ.filter fun v ↦ v.1 = 0

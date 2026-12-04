@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
 Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (41 modules,
-30,004 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+30,005 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -559,7 +559,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (41 modules, 30,004 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (41 modules, 30,005 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
