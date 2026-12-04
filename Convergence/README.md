@@ -1,6 +1,6 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; four files were added on 2026-12-04. Eleven Lean files (9,448 lines, 162
+Added on 2026-12-03; five files were added on 2026-12-04. Twelve Lean files (11,160 lines, 180
 public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports
 `RoommatesGraph.CompleteLower`).
 
@@ -17,6 +17,7 @@ public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lea
 | `ExponentialLength.lean` | One convergent instance with exponentially many moves (known for `k = 1`) |
 | `StrongCharFromSingle.lean` | Theorem 1 proved again, from Theorem 5 |
 | `PolyDecision.lean` | A computable function that decides Theorem 5, with a bound on its tally of steps |
+| `WeakGeneral.lean` | Weak convergence on graphs that are not bipartite: a sufficient condition (a corollary of Theorem 3) and two examples |
 
 ## The question
 
@@ -276,6 +277,43 @@ remark and not a Lean statement. A graph on another finite type needs a computab
 of its vertices before the function can run. The older `checkStrongConverges` of
 `SingleInstance.lean` is correct too, and is exponential as written.
 
+**Weak convergence on general graphs (`WeakGeneral.lean`).** A sufficient condition and two
+examples. The condition is not a characterization.
+
+```lean
+-- If the vertices of degree at least `k + 1` span a bipartite graph, each strict profile
+-- converges weakly for `k`.
+theorem weakConvBound_of_multiActive_bipartite {G : SimpleGraph α} [DecidableRel G.Adj]
+    {k : ℕ} (hk : 1 ≤ k)
+    (hbip : (G.induce {v : α | k + 1 ≤ G.degree v}).IsBipartite) :
+    WeakConvBound G k
+
+-- The degree `k + 1` cannot be `k + 2`.
+theorem sharpGraph_summary {k : ℕ} (hk : 2 ≤ k) :
+    ((sharpGraph k).induce {v : SharpVert k | k + 2 ≤ (sharpGraph k).degree v}).IsBipartite ∧
+    ((sharpGraph k).induce {v : SharpVert k | 2 * k ≤ (sharpGraph k).degree v}).IsBipartite ∧
+    ¬ WeakEmptyConvBound (sharpGraph k) k ∧
+    WeakConvBound (sharpGraph k) (k + 1)
+
+-- Six vertices: a 2-stable matching always exists, and some profile has no path to one.
+theorem sunTriangleGraph_thresholds :
+    graphThreshold sunTriangleGraph = 2 ∧
+    weakEmptyConvergenceThreshold sunTriangleGraph = 3 ∧
+    weakConvergenceThreshold sunTriangleGraph = 3 ∧
+    StrongChar.strongConvergenceThreshold sunTriangleGraph = 3
+```
+
+The first statement is a short corollary of Theorem 3: with strict lists a vertex of degree at
+most `k` has at most one edge that can take part in a `k`-blocking move, so these edges form a
+bipartite graph, and Theorem 3 applies to it. The sixth audit wrote this short proof in Lean.
+The statement needs strict lists (the audit has an instance with one tie where it fails);
+Theorem 3 does not. The condition is not necessary: on the graphs with at most 6 vertices the
+audit counted 100 pairs `(G, k)` where each profile converges weakly and the condition fails.
+The second statement shows only that `k + 1` cannot be `k + 2`. For the third: the audit
+checked each graph with at most 5 vertices; 6 is the least number of vertices for "existence
+threshold below the weak threshold from the empty matching" (`K_7` was the example of
+`WeakThresholds.lean`).
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -338,6 +376,9 @@ statement:
   bounds for stabilization in acyclic preference-based systems*, SSS 2007; Hoefer, *Local
   matching dynamics in social networks*, ICALP 2011 and Inf. Comput. 222 (2013)). For
   `k ≥ 2`: no earlier result found.
+- Weak convergence on general graphs: the sufficient condition is a short corollary of
+  Theorem 3 of this library (no outside paper with it was found). The two examples: no
+  earlier result found.
 - Thresholds: `weakConvergenceThreshold_top` for `N ≥ 5` and the values on cycles are short
   corollaries of the paper's Theorems 1 and 2, of Roth and Vande Vate, and of the odd-cycle
   instance with no stable matching. For `weakEmptyConvergenceThreshold_top` and the strict
@@ -351,8 +392,11 @@ statement is new.
 ## Not in this version
 
 - The largest number of moves on each tree; the exact largest number of moves on the graphs
-  of Theorem 1 (between about `(2/7)n²` and `n²`); the graphs on which each profile
-  converges weakly. These are open here.
+  of Theorem 1 (between about `(2/7)n²` and `n²`). These are open here.
+- A condition that is necessary and sufficient for weak convergence of each profile. The
+  data of the sixth audit (graphs with at most 6 vertices) show two mechanisms: the forest
+  condition of Theorem 1, and a count of the edges that leave a triangle of high-degree
+  vertices. Open here.
 
 ## Check it
 
@@ -362,7 +406,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 162 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 180 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -389,5 +433,12 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   more than Lean proves ("exact count", "polynomial time"). The public file has the
   comment text repaired as that audit asked; a program that removes comments found the code
   identical to the audited file. No audit read the repaired comments.
+- `WeakGeneral.lean`: the sixth audit judged its statements (each holds) and found the first
+  one to be a short corollary of Theorem 3, with comments that said more ("strictly
+  generalizes", "two-sided theory"). The public file has the comment text repaired as that
+  audit asked (and one working label is removed from its title); the code is identical to
+  the audited file. About 350 of its lines repeat the
+  argument of Theorem 3 where a call of Theorem 3 is sufficient. No audit read the
+  repaired comments.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

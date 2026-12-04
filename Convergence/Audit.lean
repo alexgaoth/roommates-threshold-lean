@@ -187,3 +187,23 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.PolyDecision.decideStrongConverges_iff_vecStrongConverges
 #print axioms Roommates.Convergence.PolyDecision.decideStrongConverges_iff_strongConverges
 #print axioms Roommates.Convergence.PolyDecision.decideStrongConvergesWithSteps_spec
+
+-- `Convergence/WeakGeneral.lean`
+#print axioms Roommates.Convergence.WeakGeneral.active_neighbor_unique_of_deg_le
+#print axioms Roommates.Convergence.WeakGeneral.exists_active_two_coloring
+#print axioms Roommates.Convergence.WeakGeneral.vecWeakConverges_of_active_two_coloring
+#print axioms Roommates.Convergence.WeakGeneral.vecWeakConverges_of_multiActive_bipartite
+#print axioms Roommates.Convergence.WeakGeneral.weakConvBound_of_multiActive_bipartite
+#print axioms Roommates.Convergence.WeakGeneral.weakEmptyConvBound_of_multiActive_bipartite
+#print axioms Roommates.Convergence.WeakGeneral.exists_multiActive_bipartite
+#print axioms Roommates.Convergence.WeakGeneral.weakConvergenceThreshold_le_bipThreshold
+#print axioms Roommates.Convergence.WeakGeneral.weakConvergenceThreshold_le_min
+#print axioms Roommates.Convergence.WeakGeneral.sharpGraph_cutoff_plus_two_bipartite
+#print axioms Roommates.Convergence.WeakGeneral.sharpGraph_highDeg_bipartite
+#print axioms Roommates.Convergence.WeakGeneral.not_weakEmptyConvBound_sharpGraph
+#print axioms Roommates.Convergence.WeakGeneral.not_weakConvBound_sharpGraph
+#print axioms Roommates.Convergence.WeakGeneral.sharpGraph_summary
+#print axioms Roommates.Convergence.WeakGeneral.graphBound_sunTriangleGraph_two
+#print axioms Roommates.Convergence.WeakGeneral.not_weakEmptyConvBound_sunTriangleGraph_two
+#print axioms Roommates.Convergence.WeakGeneral.sunTriangleGraph_thresholds
+#print axioms Roommates.Convergence.WeakGeneral.exists_six_vertex_separation
