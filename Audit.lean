@@ -241,6 +241,18 @@ import RoommatesGraph
 #check @Roommates.graphThreshold_completeTripartite_one_eq
 #check @Roommates.graphThreshold_completeTripartite_two_sandwich
 #check @Roommates.exists_threeColorable_sharp
+#check @Roommates.graphBound_of_threeColorable_sharp_local
+#check @Roommates.graphThreshold_le_of_threeColorable_sharp_local
+#check @Roommates.graphBound_of_threeColorable_sum
+#check @Roommates.graphThreshold_le_of_threeColorable_sum
+#check @Roommates.graphThreshold_le_of_threeColorable_sum_parts
+#check @Roommates.graphThreshold_le_card_div_three_add_one
+#check @Roommates.graphThreshold_completeTripartite_le_sum
+#check @Roommates.graphThreshold_completeTripartite_ge_of_sum
+#check @Roommates.graphThreshold_completeTripartite_eq_of_large_third
+#check @Roommates.graphThreshold_completeTripartite_two_eq
+#check @Roommates.graphThreshold_completeTripartite_sym_third_eq
+#check @Roommates.exists_threeColorable_sum_sharp
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -458,3 +470,15 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_completeTripartite_one_eq
 #print axioms Roommates.graphThreshold_completeTripartite_two_sandwich
 #print axioms Roommates.exists_threeColorable_sharp
+#print axioms Roommates.graphBound_of_threeColorable_sharp_local
+#print axioms Roommates.graphThreshold_le_of_threeColorable_sharp_local
+#print axioms Roommates.graphBound_of_threeColorable_sum
+#print axioms Roommates.graphThreshold_le_of_threeColorable_sum
+#print axioms Roommates.graphThreshold_le_of_threeColorable_sum_parts
+#print axioms Roommates.graphThreshold_le_card_div_three_add_one
+#print axioms Roommates.graphThreshold_completeTripartite_le_sum
+#print axioms Roommates.graphThreshold_completeTripartite_ge_of_sum
+#print axioms Roommates.graphThreshold_completeTripartite_eq_of_large_third
+#print axioms Roommates.graphThreshold_completeTripartite_two_eq
+#print axioms Roommates.graphThreshold_completeTripartite_sym_third_eq
+#print axioms Roommates.exists_threeColorable_sum_sharp
