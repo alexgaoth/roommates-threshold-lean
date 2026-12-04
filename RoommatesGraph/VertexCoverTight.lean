@@ -21,7 +21,7 @@ mutual-top-`k` matching `ν_S` inside `S`). In particular, vertices of `S'` that
 cannot force more than `|S'| - 2` `I`-neighbors to match into `S'` ahead of them unless they
 saturate the cover slack, giving `rank_s(μ s) ≤ d_{G[S]}(s) + |S| - 2` in the critical case.
 
-We also give a pure-Lean (`3`-fold symmetric, `8`-leaf refutation tree, zero `native_decide`)
+We also give a pure kernel-checked (`3`-fold symmetric, `8`-leaf refutation tree)
 exact proof of `K(S_{6, 3}) = 4`, sharpening Theorem 36e's lower bound `⌊(3·6 - 4)/4⌋ = 3` at
 `t = 6` and giving `V(6) ≥ 4`.
 
@@ -43,7 +43,7 @@ Pure end statements proved in this file (all in `namespace Roommates`):
   tightened unrestricted-part complete multipartite bound (`S_sz ≤ 2 * k - 1` and
   `2 * S_sz - a j ≤ 2 * k + 2` for all `j ≠ i₀` implies `K(K_{a_0, …, a_{r-1}}) ≤ k`).
 * `Roommates.graphThreshold_completeSplit_six_three`:
-  exact `K(S_{6, 3}) = 4` (pure Lean, zero `native_decide`).
+  exact `K(S_{6, 3}) = 4` (pure kernel-checked proof).
 * `Roommates.exists_vertexCover_six_graphThreshold_eq_four`:
   witness with `|S| = 6` and `K(G) = 4` (`V(6) ≥ 4`).
 -/
@@ -930,7 +930,7 @@ private theorem s63_not_graphBound_three : ¬ GraphBound s63Graph 3 := by
     exact s63_case6 h2 (by change s63Rot.symm (s63Rot.symm (μ.val (s63Rot (s63Rot 6)))) = 6; change s63Rot.symm (s63Rot.symm (μ.val 8)) = 6; rw [hu']; decide)
 
 /-- **Theorem 38g (exact threshold of the complete split graph `S_{6, 3}`).**
-`graphThreshold (completeSplit 6 3) = 4` (pure Lean proof with no `native_decide`),
+`graphThreshold (completeSplit 6 3) = 4` (pure kernel-checked proof),
 strictly sharpening Theorem 36e's lower bound `⌊(3·6 - 4)/4⌋ = 3` at `t = 6`. -/
 theorem graphThreshold_completeSplit_six_three :
     graphThreshold (completeSplit 6 3) = 4 := by
