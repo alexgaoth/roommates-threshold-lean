@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (42 modules,
-31,605 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (43 modules,
+33,590 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-04 09:12 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-04 12:55 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -326,7 +326,26 @@ New in this text (prior-work novelty checked 2026-12-04 09:12 UTC; see `README.m
     `K(K_{2, b, c}) = ⌊(b + 4) / 2⌋` for all `1 ≤ b ≤ c` with `b` odd or `b < c`
     (`graphThreshold_completeTripartite_two_eq`, resolving Theorem 39's `K_{2, b, c}` sandwich
     everywhere except the even diagonal `b = c = 2m`).
-34. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+34. **Theorem 41 (Even-order complete tripartite bound via Discrete IVT and complete exact
+    `K(K_{2, b, c})` classification) [LEAN + HAND].** Introducing a bipartite one-edge deletion
+    sensitivity lemma (deleting one edge changes the matchedness status of at most `2` vertices
+    between any two `1`-stable matchings) and a Discrete Intermediate Value Theorem interpolating
+    one non-hot `U_A`–`U_B` edge at a time between `H_full` and `G_BC` (`EvenTripartite.lean`):
+    every even-order complete tripartite graph `K_{|A|, |B|, |C|}` (`2 ∣ |V(G)|`) with `k ≥ 1`,
+    `|A| + |B| ≤ 2k`, and `|A| + |C| ≤ 2k` (**no degree cap on part `A`**, which may have degree up
+    to `4k − 4` when `|A| ≥ 2`) satisfies `K(G) ≤ k` (`graphBound_of_even_completeTripartite`,
+    `graphThreshold_le_of_even_completeTripartite`, `graphThreshold_completeTripartite_le_even`).
+    Corollaries: `K(K_{2r, 2m, 2m}) ≤ r + m` for all `1 ≤ r + m`
+    (`graphThreshold_completeTripartite_even_diag_le`, strictly improving Theorem 40's `r + m + 1`
+    across the entire two-parameter even diagonal `1 ≤ r ≤ m` and recovering Theorem 19's
+    `K(K_{2m, 2m, 2m}) = 2m` at `r = m`); exact `K(K_{2, 2m, 2m}) = m + 1` for every `m ≥ 1`
+    (`graphThreshold_completeTripartite_two_even_eq`), closing the sole remaining gap of Theorem 40;
+    complete exact formula `K(K_{2, b, c}) = if b = c ∧ 2 ∣ b then b / 2 + 1 else ⌊(min(b, c) + 4) / 2⌋`
+    for **every** `b, c ≥ 1` (`graphThreshold_completeTripartite_two_eq_all`,
+    `graphThreshold_completeTripartite_two_eq_all_sym`); and explicit parity-jump plateau
+    `K(K_{2, 2m − 1, 2m − 1}) = K(K_{2, 2m, 2m}) = m + 1 < m + 2 = K(K_{2, 2m, 2m + 1})`
+    (`graphThreshold_completeTripartite_two_even_jump`).
+35. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -572,8 +591,11 @@ Observations:
    `K(K_{4,4,4}) = 4`)** and `K(G) ≤ ⌈Δ/2⌉` (equivalently `Δ(G) ≤ 2k ⇒ K(G) ≤ k`, so `K(G) ≤ Δ/2`
    whenever `Δ` is even) for all even-order complete multipartite graphs (Theorem 19); plus exact
    certified values `K(K_{2,2,2}) = 2`, `K(K_{3,3,3}) = 4`, `K(K_{2,2,2,3}) = 4`, and `K = 3` on
-   eight 3- to 5-partite graphs. Open: determine `K(K_{t,t,t})` for odd `t ≥ 5` and
-   `K(K_{t,…,t})` for `r ≥ 4`.
+   eight 3- to 5-partite graphs; plus complete exact determinations of `K(K_{1,b,c})` (Theorem 39),
+   `K(K_{a,b,c}) = ⌊(a + b + 2) / 2⌋` for all `c ≥ 2⌊(a + b) / 2⌋ − 1` (Theorem 40), and
+   `K(K_{2,b,c})` for all `b, c ≥ 1` alongside `K(K_{2r,2m,2m}) ≤ r + m` (Theorem 41). Open:
+   determine `K(K_{a,b,c})` for general near-balanced `3 ≤ a ≤ b ≤ c < 2⌊(a + b) / 2⌋ − 1`
+   (in particular `K(K_{t,t,t})` for odd `t ≥ 5`) and `K(K_{t,…,t})` for `r ≥ 4`.
 4. Convergence (Fanelli–Moscardelli, Section 5): strong `k`-convergence on general graphs is
    settled in Part 5 (`Convergence/StrongChar.lean`, `strongConvBound_iff_highDeg_acyclic`:
    every strict profile on `G` strongly converges for `k ≥ 1` iff `G[{v : d(v) ≥ 2k}]` is
@@ -583,7 +605,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (42 modules, 31,605 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (43 modules, 33,590 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -627,6 +649,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 38 | `VertexCoverTight` | `graphBound_of_vertexCover_tight`, `graphThreshold_le_of_vertexCover_tight`, `graphThreshold_le_vertexCover_sub_one`, `graphThreshold_le_of_vertexCover_internal_deg_tight`, `graphThreshold_le_three_of_vertexCover_le_four`, `exists_vertexCover_four_graphThreshold_eq_three`, `graphThreshold_completeMultipartite_le_of_cover_parts_tight`, `graphThreshold_completeSplit_six_three`, `exists_vertexCover_six_graphThreshold_eq_four` |
 | Theorem 39 | `ThreeColorableBound` | `graphBound_of_threeColorable_local`, `graphThreshold_le_of_threeColorable_local`, `graphBound_of_threeColorable`, `graphThreshold_le_of_threeColorable`, `graphThreshold_le_of_threeColorable_parts`, `graphThreshold_completeTripartite_le_asymmetric`, `graphThreshold_completeTripartite_one_eq`, `graphThreshold_completeTripartite_two_sandwich`, `exists_threeColorable_sharp` |
 | Theorem 40 | `ThreeColorableSharp` | `graphBound_of_threeColorable_sharp_local`, `graphThreshold_le_of_threeColorable_sharp_local`, `graphBound_of_threeColorable_sum`, `graphThreshold_le_of_threeColorable_sum`, `graphThreshold_le_of_threeColorable_sum_parts`, `graphThreshold_le_card_div_three_add_one`, `graphThreshold_completeTripartite_le_sum`, `graphThreshold_completeTripartite_ge_of_sum`, `graphThreshold_completeTripartite_eq_of_large_third`, `graphThreshold_completeTripartite_two_eq`, `graphThreshold_completeTripartite_sym_third_eq`, `exists_threeColorable_sum_sharp` |
+| Theorem 41 | `EvenTripartite` | `graphBound_of_even_completeTripartite`, `graphThreshold_le_of_even_completeTripartite`, `graphThreshold_completeTripartite_le_even`, `graphThreshold_completeTripartite_even_diag_le`, `graphThreshold_completeTripartite_two_even_eq`, `graphThreshold_completeTripartite_two_eq_all`, `graphThreshold_completeTripartite_two_eq_all_sym`, `graphThreshold_completeTripartite_two_even_jump` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -3206,11 +3229,149 @@ Lean: `RoommatesGraph/ThreeColorableSharp.lean`
 `Roommates.graphThreshold_completeTripartite_sym_third_eq`,
 `Roommates.exists_threeColorable_sum_sharp`).
 
+## 39. Even-order complete tripartite bound via Discrete IVT and complete `K(K_{2, b, c})` classification (Theorem 41) [LEAN + HAND]
 
+Theorem 40 determined `K(K_{a, b, c}) = ⌊(a + b + 2) / 2⌋` for all `c ≥ 2⌊(a + b) / 2⌋ − 1`,
+leaving open the near-balanced regime `a ≤ b ≤ c < 2⌊(a + b) / 2⌋ − 1` — in particular the
+even-diagonal family `K_{2, 2m, 2m}` (`m ≥ 1`), where Theorem 40 yields only `m + 1 ≤ K ≤ m + 2`.
+Theorem 41 settles the entire even-order regime `2 ∣ (a + b + c)` with `a + b ≤ 2k`, `a + c ≤ 2k`
+(with **no degree cap on part `A`**), closing `K(K_{2, b, c})` completely for all `b, c ≥ 1` and
+strictly improving Theorem 40 across the two-parameter even diagonal `K_{2r, 2m, 2m}` (`1 ≤ r ≤ m`).
 
+**Theorem 41 (even-order complete tripartite bound and complete `K(K_{2, b, c})` classification).**
+Let `G` be a finite simple graph on `V` with `2 ∣ |V|`, let `k ≥ 1`, and let `V = A ⊔ B ⊔ C` be a
+partition into pairwise disjoint independent sets that are pairwise complete to one another (so
+`G ≅ K_{|A|, |B|, |C|}`).
 
+1. *(General graph and complete tripartite upper bound)* If `|A| + |B| ≤ 2k` and `|A| + |C| ≤ 2k`,
+   then `GraphBound G k` and `K(G) ≤ k`. Consequently, for all `a, b, c : ℕ` with `2 ∣ (a + b + c)`,
+   `k ≥ 1`, `a + b ≤ 2k`, and `a + c ≤ 2k`, `K(K_{a, b, c}) ≤ k`.
+2. *(Two-parameter even diagonal)* For all `r, m : ℕ` with `1 ≤ r + m`,
+   `K(K_{2r, 2m, 2m}) ≤ r + m` (strictly improving Theorem 40's `r + m + 1` for all `1 ≤ r ≤ m`,
+   and recovering Theorem 19's `K(K_{2m, 2m, 2m}) = 2m` at `r = m`).
+3. *(Exact even diagonal `a = 2`)* For every `m ≥ 1`, `K(K_{2, 2m, 2m}) = m + 1`.
+4. *(Complete classification of `K(K_{2, b, c})`)* For all `b, c ≥ 1`,
+   `K(K_{2, b, c}) = if b = c ∧ 2 ∣ b then b / 2 + 1 else ⌊(min(b, c) + 4) / 2⌋`.
+5. *(Explicit parity-jump plateau)* For every `m ≥ 1`,
+   `K(K_{2, 2m − 1, 2m − 1}) = K(K_{2, 2m, 2m}) = m + 1 < m + 2 = K(K_{2, 2m, 2m + 1})`.
 
+*Proof.*
 
+**Step 1 (Bipartite one-edge deletion sensitivity).** Let `H' ≤ H ≤ G` be bipartite graphs sharing
+a proper `2`-coloring `col : V → Bool` such that every edge of `H` other than one deleted edge
+`{a₀, w₀}` lies in `H'`. Let `μ` be `1`-stable on `(H, p|_H)` and `μ'` be `1`-stable on
+`(H', p|_{H'})`, and let `D = {v ∈ V : (μ(v) ≠ v ∧ μ'(v) = v) ∨ (μ(v) = v ∧ μ'(v) ≠ v)}` be the
+set of vertices whose matchedness status differs between `μ` and `μ'`. We prove `|D| ≤ 2`.
 
+- *One-stability step:* if `K ≤ G`, `ν` is `1`-stable on `(K, p|_K)`, `K.Adj u v`, and `u` strictly
+  prefers `v` over `ν(u)` (either `ν(u) = u` or `p.rank u v < p.rank u (ν(u))`), then `ν(v) ≠ v`
+  and `p.rank v (ν(v)) < p.rank v u` (otherwise `{u, v}` `1`-blocks `ν` on `K`).
+- *Deterministic backward walk:* for any `x ∈ V`, define `backWalk(x, 0) = x` and
+  `backWalk(x, n + 1) = μ'(backWalk(x, n))` if `n` is even, `μ(backWalk(x, n))` if `n` is odd.
+  Say `Reaches(x, v)` holds if there exists `j ≥ 0` with `backWalk(x, j) = v` and both
+  `μ(backWalk(x, t)) ≠ backWalk(x, t)` and `μ'(backWalk(x, t)) ≠ backWalk(x, t)` for all `t < j`.
+  For any fixed `x`, at most one `v ∈ D` satisfies `Reaches(x, v)`: if `v₁, v₂ ∈ D` have witnesses
+  `j₁, j₂`, then `j₁ < j₂` is impossible because `v₁ = backWalk(x, j₁)` is unmatched in either `μ`
+  or `μ'` while `j₂`'s witness requires `backWalk(x, t)` to be matched in both for all `t < j₂`;
+  symmetrically `¬(j₂ < j₁)`, so `j₁ = j₂` and `v₁ = v₂`.
+- *Forward walk from `v₀ ∈ D` with `μ(v₀) ≠ v₀, μ'(v₀) = v₀` (`fwdDrop`):* define `x_0 = v₀`,
+  `x_{2i+1} = μ(x_{2i})`, `x_{2i+2} = μ'(x_{2i+1})`. By induction on `n`, as long as no earlier
+  `μ`-edge `{x_{2i}, x_{2i+1}}` (`i < n`) equals `{a₀, w₀}`, every `x_{2i} x_{2i+1}` lies in `H'`
+  and alternating applications of the one-stability step on `μ'` and `μ` yield: `μ(x_{2n}) ≠ x_{2n}`,
+  `H'.Adj x_{2i} x_{2i+1}`, `H'.Adj x_{2i+1} x_{2i+2}`, `p.rank(x_{2i+1}, x_{2i+2}) < p.rank(x_{2i+1}, x_{2i})`,
+  `p.rank(x_{2i+2}, x_{2i+3}) < p.rank(x_{2i+2}, x_{2i+1})`, and `μ'(x_t) ≠ x_t` for all
+  `1 ≤ t ≤ 2n`. All edges along the walk lie in `H`, so `col(x_t)` alternates with `t mod 2`.
+  Hence `x_a = x_b` (`0 ≤ a ≤ b ≤ 2n`) forces `a ≡ b (mod 2)`; applying the same involution
+  (`μ` or `μ'`) repeatedly decreases `(a, b)` until `a = 0`, where `b > 0` contradicts `μ'(x_0) = x_0`
+  vs `μ'(x_b) ≠ x_b`. Thus `x_0, …, x_{2n}` are pairwise distinct. By finiteness of `V`, there is a
+  minimal `m` with `{x_{2m}, x_{2m+1}} = {a₀, w₀}`. Then `x_{2m} ∈ {a₀, w₀}`,
+  `backWalk(x_{2m}, 2m - t) = x_t` for all `0 ≤ t ≤ 2m` (in particular `backWalk(x_{2m}, 2m) = v₀`),
+  and every `x_t` with `1 ≤ t ≤ 2m` is matched in both `μ` and `μ'`. Thus `Reaches(a₀, v₀) ∨ Reaches(w₀, v₀)`.
+- *Forward walk from `v₀ ∈ D` with `μ(v₀) = v₀, μ'(v₀) ≠ v₀` (`fwdGain`):* symmetrically define
+  `y_0 = v₀`, `y_{2i+1} = μ'(y_{2i})`, `y_{2i+2} = μ(y_{2i+1})`. The first step `H'.Adj y_0 y_1`
+  lies in `H`, giving `μ(y_1) ≠ y_1` and `p.rank(y_1, y_2) < p.rank(y_1, y_0)`. While no earlier
+  `μ`-edge `{y_{2i+1}, y_{2i+2}}` equals `{a₀, w₀}`, alternating one-stability steps keep
+  `y_0, …, y_{2n+1}` distinct (by `col` parity and `μ(y_0) = y_0` vs `μ(y_t) ≠ y_t` for `t ≥ 1`).
+  At the minimal `m` with `{y_{2m+1}, y_{2m+2}} = {a₀, w₀}`, `y_{2m+1} ∈ {a₀, w₀}`,
+  `backWalk(y_{2m+1}, 2m + 1) = v₀`, and `backWalk(y_{2m+1}, j) = y_{2m+1-j}` is matched in both
+  `μ` and `μ'` for all `j < 2m + 1`, giving `Reaches(a₀, v₀) ∨ Reaches(w₀, v₀)`.
+- Combining uniqueness at `a₀` and `w₀` yields `|D| ≤ 1 + 1 = 2`. For any disjoint `U_B, U_C ⊆ V`
+  and imbalance `δ(ν) := |{z ∈ U_C : ν(z) = z}| − |{y ∈ U_B : ν(y) = y}| ∈ ℤ`,
+  `δ(μ) − δ(μ') ≤ |{z ∈ U_C : μ(z) = z ∧ μ'(z) ≠ z}| + |{y ∈ U_B : μ(y) ≠ y ∧ μ'(y) = y}| ≤ |D| ≤ 2`.
 
+**Step 2 (Even parity of positive imbalance).** Let `U_A, U_B, U_C` be pairwise disjoint with
+`2 ∣ (|U_A| + |U_B| + |U_C|)`, and let `H ≤ G` be bipartite between `U_A` and `U_B ∪ U_C` containing
+all `U_A`–`U_C` edges. If `μ₁` is `1`-stable on `(H, p|_H)` and `δ(μ₁) > 0`, then `U_C` has an
+unmatched vertex `z₀`. Since `H.Adj a z₀` for every `a ∈ U_A`, `1`-stability forces every `a ∈ U_A`
+to be matched in `μ₁`. Because `μ₁` matches `U_A` bijectively onto `(U_B ∪ U_C) ∩ V(μ₁)`,
+`|{y ∈ U_B : μ₁(y) = y}| + |{z ∈ U_C : μ₁(z) = z}| = |U_B| + |U_C| − |U_A| ≡ |U_A| + |U_B| + |U_C| ≡ 0 (mod 2)`.
+Hence `δ(μ₁)` is even and positive, so `δ(μ₁) ≥ 2`.
 
+**Step 3 (Discrete Intermediate Value Theorem and Stage 1+2 gluing).** Given a strict profile `p`
+on `G`, note `deg_G(y) = |A| + |C| ≤ 2k` for all `y ∈ B` and `deg_G(z) = |A| + |B| ≤ 2k` for all
+`z ∈ C`. Let `μ₀` be a maximal mutual-top-`k` matching of `(G, p)` (`exists_max_good_matching`),
+and let `U_A, U_B, U_C` be the `μ₀`-unmatched subsets of `A, B, C`. Since `|V(μ₀)|` and `|V|` are
+even, `2 ∣ (|U_A| + |U_B| + |U_C|)`.
+
+For any `S ⊆ U_A × U_B`, define the bipartite subgraph `H_S ≤ G` between `U_A` and `U_B ∪ U_C`
+containing: all `U_A`–`U_C` edges, all hot `U_A`–`U_B` edges (`p.rank y a ≤ k`), and all pairs in
+`S`. Let `μ_full` be a `1`-stable matching of `H_{U_A × U_B}` (which is the complete bipartite graph
+between `U_A` and `U_B ∪ U_C`, symmetric in `B` and `C`). By swapping `B` and `C` if necessary, we
+may assume `δ(μ_full) ≥ 0`.
+
+We show by strong induction on `|S|` that starting from any `S ⊆ U_A × U_B` admitting a `1`-stable
+matching `μ` of `H_S` with `δ(μ) ≥ 0`, either `H_∅ = G_BC` has a `1`-stable matching with `δ ≥ 0`,
+or some `S' ⊆ S` has a `1`-stable matching with `δ = 0`:
+- If `δ(μ) = 0`, take `S' = S`. If `S = ∅`, then `H_∅` already has `δ(μ) ≥ 0`.
+- Otherwise `S ≠ ∅` and `δ(μ) > 0`, so Step 2 gives `δ(μ) ≥ 2`. Pick `e ∈ S`, set `S₁ = S \ {e}`,
+  and let `μ₁` be a `1`-stable matching of `H_{S₁}` (by Gale–Shapley, `graphBound_one_of_bipartite`).
+  By Step 1, `δ(μ) − δ(μ₁) ≤ 2`, so `δ(μ₁) ≥ 0`, and the induction hypothesis applies to `S₁`.
+
+In either outcome we obtain a subgraph `H = H_{S*}` and a `1`-stable matching `μ₁` on `(H, p|_H)`
+with `B₂ = {y ∈ U_B : μ₁(y) = y}` and `C₂ = {z ∈ U_C : μ₁(z) = z}` satisfying `|B₂| ≤ |C₂|`, where
+either `|B₂| = |C₂|` (balanced) or `S* = ∅` (so every `U_A`–`U_B` edge of `H` satisfies
+`p.rank y a ≤ k`). Let `μ₂` be a `1`-stable matching on the complete bipartite subgraph
+`G₂ = G[B₂, C₂]`, and form the disjoint union `μ = μ₀ ∪ μ₁ ∪ μ₂`. Because `G₂` is complete bipartite
+with `|B₂| ≤ |C₂|`, `1`-stability forces `μ₂` to match every `y ∈ B₂` (and every `z ∈ C₂` as well
+when `|B₂| = |C₂|`). Thus every `y ∈ U_B` is matched in `μ`.
+
+We verify that no edge `{u, v}` of `G` `k`-blocks `μ`:
+- *Either endpoint matched in `μ₀`:* its partner has rank `≤ k`, so it cannot gain `k` (all neighbor
+  ranks are `≥ 1`). Thus `u, v ∈ U_A ∪ U_B ∪ U_C`, and by maximality of `μ₀`,
+  `¬(p.rank u v ≤ k ∧ p.rank v u ≤ k)`.
+- *`u = a ∈ U_A`, `v = w ∈ U_B ∪ U_C`:*
+  - If `H.Adj a w`: since `μ(a) = μ₁(a)` and `p.rank w (μ(w)) ≤ p.rank w (μ₁(w))` (being matched in
+    `μ₂` only improves `w`'s rank over being unmatched in `μ₁`), `{a, w}` `k`-blocking `μ` (`k ≥ 1`)
+    would `1`-block `μ₁` on `H`, contradiction.
+  - If `¬ H.Adj a w`: then `w ∈ U_B` (all `U_A`–`U_C` edges lie in `H`) and `p.rank w a > k` (all
+    hot edges lie in `H`). Since `w ∈ U_B` is matched in `μ` and `deg_G(w) ≤ 2k`, gaining `k` forces
+    `p.rank w a ≤ deg_G(w) − k ≤ k`, contradiction.
+- *`u = y ∈ U_B`, `v = z ∈ U_C`:* since `y ∈ U_B` is matched in `μ` and `deg_G(y) ≤ 2k`, gaining `k`
+  forces `p.rank y z ≤ k`.
+  - If `z` is matched in `μ`: similarly `p.rank z y ≤ deg_G(z) − k ≤ k`, contradicting maximality
+    of `μ₀`.
+  - If `z` is unmatched in `μ`: then `z ∈ C₂` is unmatched in `μ₂`, which rules out the balanced
+    case `|B₂| = |C₂|`, so we are in the `S* = ∅` (`G_BC`) case. If `y ∈ B₂`, then `G₂.Adj y z`,
+    `μ₂(z) = z`, and `y` gains `k ≥ 1` over `μ(y) = μ₂(y)`, so `{y, z}` `1`-blocks `μ₂` on `G₂`,
+    contradiction. If `y ∉ B₂`, then `y` is matched in `μ₁` to some `a ∈ U_A` along an edge of
+    `H_∅ = G_BC`, so `p.rank y (μ(y)) = p.rank y a ≤ k`, making it impossible for `y` to gain `k`.
+
+Hence `μ` is `k`-stable, proving Part 1.
+
+**Step 4 (Corollaries, Parts 2–5).**
+- *Part 2:* set `(a, b, c, k) = (2r, 2m, 2m, r + m)` in Part 1 (`2 ∣ (2r + 4m)` and
+  `2r + 2m = 2(r + m)`).
+- *Part 3:* `K(K_{2, 2m, 2m}) ≤ m + 1` by Part 2 with `r = 1`, and `K(K_{2, 2m, 2m}) ≥ m + 1` by
+  Theorem 40 (`graphThreshold_completeTripartite_ge_of_sum` with `a = 2, b = 2m, c = 2m, k = m`).
+- *Parts 4–5:* combine Part 3 (`b = c` even) with Theorem 40's exact formula
+  `graphThreshold_completeTripartite_two_eq` (`b` odd or `b < c`) and `b ↔ c` symmetry. ∎
+
+Lean: `RoommatesGraph/EvenTripartite.lean`
+(`Roommates.graphBound_of_even_completeTripartite`,
+`Roommates.graphThreshold_le_of_even_completeTripartite`,
+`Roommates.graphThreshold_completeTripartite_le_even`,
+`Roommates.graphThreshold_completeTripartite_even_diag_le`,
+`Roommates.graphThreshold_completeTripartite_two_even_eq`,
+`Roommates.graphThreshold_completeTripartite_two_eq_all`,
+`Roommates.graphThreshold_completeTripartite_two_eq_all_sym`,
+`Roommates.graphThreshold_completeTripartite_two_even_jump`).

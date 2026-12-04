@@ -253,6 +253,14 @@ import RoommatesGraph
 #check @Roommates.graphThreshold_completeTripartite_two_eq
 #check @Roommates.graphThreshold_completeTripartite_sym_third_eq
 #check @Roommates.exists_threeColorable_sum_sharp
+#check @Roommates.graphBound_of_even_completeTripartite
+#check @Roommates.graphThreshold_le_of_even_completeTripartite
+#check @Roommates.graphThreshold_completeTripartite_le_even
+#check @Roommates.graphThreshold_completeTripartite_even_diag_le
+#check @Roommates.graphThreshold_completeTripartite_two_even_eq
+#check @Roommates.graphThreshold_completeTripartite_two_eq_all
+#check @Roommates.graphThreshold_completeTripartite_two_eq_all_sym
+#check @Roommates.graphThreshold_completeTripartite_two_even_jump
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -482,3 +490,11 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_completeTripartite_two_eq
 #print axioms Roommates.graphThreshold_completeTripartite_sym_third_eq
 #print axioms Roommates.exists_threeColorable_sum_sharp
+#print axioms Roommates.graphBound_of_even_completeTripartite
+#print axioms Roommates.graphThreshold_le_of_even_completeTripartite
+#print axioms Roommates.graphThreshold_completeTripartite_le_even
+#print axioms Roommates.graphThreshold_completeTripartite_even_diag_le
+#print axioms Roommates.graphThreshold_completeTripartite_two_even_eq
+#print axioms Roommates.graphThreshold_completeTripartite_two_eq_all
+#print axioms Roommates.graphThreshold_completeTripartite_two_eq_all_sym
+#print axioms Roommates.graphThreshold_completeTripartite_two_even_jump
