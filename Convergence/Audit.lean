@@ -357,3 +357,25 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakEmptyHardness.weakEmptyConvBound_emptyHardGraph4_iff
 #print axioms Roommates.Convergence.WeakEmptyHardness.not_weakConvBound_emptyHardGraph4_iff
 #print axioms Roommates.Convergence.WeakEmptyHardness.weakConvBound_emptyHardGraph4_iff
+
+-- `Convergence/WeakEmptyHardnessK.lean`
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.card_emptyVertK_eq
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.card_emptyVertK_le
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.card_clauseAdjK_right
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.card_clauseAdjK_left
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.card_clauseAdjK_cutToC
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.card_clauseAdjK_cutToR
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.emptyHardGraphK_degree_le
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.emptyHardGraphK_degree_backV
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.emptyHardGraphK_degree_lt_three_mul
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.two_mul_le_degreeK_iff
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.k_le_degreeK_iff
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.cutCoverEmptyOddCycle_emptyHardGraphK_of_satisfiable
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.satisfiable_of_cutCoverOddCycle_emptyHardGraphK
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.cutCoverEmptyOddCycle_emptyHardGraphK_iff
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.cutCoverHeavyM_emptyHardGraphK_iff
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.cutCoverOddCycle_emptyHardGraphK_iff
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.not_weakEmptyConvBound_emptyHardGraphK_iff
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.weakEmptyConvBound_emptyHardGraphK_iff
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.not_weakConvBound_emptyHardGraphK_iff
+#print axioms Roommates.Convergence.WeakEmptyHardnessK.weakConvBound_emptyHardGraphK_iff
