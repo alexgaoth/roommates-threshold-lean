@@ -563,11 +563,11 @@ In words:
   (a heavy end); and a relation `kill` on adjacent vertices with five properties. (K1) A
   vertex of degree at least `k` kills at most `k − 1` neighbours. (K2) No edge of `C` or `M`
   is killed. (K3) Each edge between `C` and a vertex of degree at least `k` that is not on
-  `C` and not matched by `M` is killed from one end at least. (K4) Each edge from a light end of `M` to a neighbour of
-  degree at least `k` that is not a heavy end of `M` is killed from one end at least. (K5)
-  Each heavy end `h` of `M` has at least `k − 1` neighbours, other than its partner, that
-  `h` does not kill and that are safe (the exact meaning of "safe" is the last clause of the
-  definition).
+  `C` and not matched by `M` is killed from one end at least. (K4) Each edge from a light
+  end of `M` to a neighbour of degree at least `k` that is not a heavy end of `M` is killed
+  from one end at least. (K5) Each heavy end `h` of `M` has at least `k − 1` neighbours,
+  other than its partner, that `h` does not kill and that are safe (the exact meaning of
+  "safe" is the last clause of the definition).
 - The two inclusions: with each degree below `3k`, a cut-cover odd cycle with the empty
   matching gives the chain condition; the chain condition gives a cut-cover odd cycle with a
   heavy matching. So the chain condition lies between the two conditions of
