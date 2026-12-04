@@ -156,3 +156,18 @@ Run: `lake env lean Complexity/Audit.lean`. -/
 #print axioms Roommates.Complexity.FixedWindow.exists_no_isKStable_t1_even
 #print axioms Roommates.Complexity.FixedWindow.exists_no_isKStable_fixed_t
 #print axioms Roommates.Complexity.FixedWindow.exists_no_isKStable_empty_Gk_seven
+
+-- A second family on `2k + 3` agents and the regular case (`Complexity/FixedWindowExtremal.lean`).
+#check @Roommates.Complexity.FixedWindowExtremal.kRegular_hasIndep_iff_completeBipartite
+#check @Roommates.Complexity.FixedWindowExtremal.kRegular_delete_two_hasPerfectMatching
+#check @Roommates.Complexity.FixedWindowExtremal.exists_isKStable_of_kRegular_not_completeBipartite
+#check @Roommates.Complexity.FixedWindowExtremal.bipartiteChenProfile_kRegular_Kkk
+#check @Roommates.Complexity.FixedWindowExtremal.bipartiteChenProfile_no_isKStable
+#check @Roommates.Complexity.FixedWindowExtremal.kRegular_t1_uniqueness_dichotomy
+
+#print axioms Roommates.Complexity.FixedWindowExtremal.kRegular_hasIndep_iff_completeBipartite
+#print axioms Roommates.Complexity.FixedWindowExtremal.kRegular_delete_two_hasPerfectMatching
+#print axioms Roommates.Complexity.FixedWindowExtremal.exists_isKStable_of_kRegular_not_completeBipartite
+#print axioms Roommates.Complexity.FixedWindowExtremal.bipartiteChenProfile_kRegular_Kkk
+#print axioms Roommates.Complexity.FixedWindowExtremal.bipartiteChenProfile_no_isKStable
+#print axioms Roommates.Complexity.FixedWindowExtremal.kRegular_t1_uniqueness_dichotomy

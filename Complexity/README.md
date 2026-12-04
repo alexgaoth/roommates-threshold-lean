@@ -7,7 +7,8 @@ and 2 (`RoommatesGraph.Main`, `RoommatesGraph.HighDegSharp`, `RoommatesEven.Main
 was added on 2026-12-03 (`DegreeRestrictions.lean`, `DegreeGap.lean`, `CompleteWindow.lean`,
 `DegreeBoundaryGap.lean`); it imports Part 2 and the second set. `Parameterized.lean` was added
 on 2026-12-04; it imports only Part 2. `FixedWindow.lean` was added on the same day; it imports
-`CompleteWindow.lean` and Part 2.
+`CompleteWindow.lean` and Part 2. `FixedWindowExtremal.lean` was added on the same day; it
+imports `FixedWindow.lean` and Mathlib's Tutte theorem.
 
 ## The problem
 
@@ -374,6 +375,73 @@ agents with complement `W`: `|M|·|W|` is at most the number of ordered mutual t
 program of the worker found equality on the profile of Chen's construction for `b = 2, …, 6`;
 the program is not in this repository.
 
+## A second family on `2k + 3` agents, and the regular case (`FixedWindowExtremal.lean`)
+
+Added on 2026-12-04. 6 statements in the audit file. Complete lists on `2k + 3` agents: this is
+the first case below the threshold (`t = 1`, `b = 2` in the section above). The file does not
+decide the complexity there. It has one new family of profiles with no `k`-stable matching and
+one theorem on a special class of profiles.
+
+`mutualTopKOn p k M` is the mutual top-`k` graph on a set `M` of agents.
+
+```lean
+namespace Roommates.Complexity.FixedWindowExtremal
+
+def IsCompleteBipartiteKK {V : Type*} [Fintype V] (G : SimpleGraph V) (k : ℕ) : Prop :=
+  ∃ A B : Finset V, Disjoint A B ∧ A.card = k ∧ B.card = k ∧
+    ∀ u v, G.Adj u v ↔ (u ∈ A ∧ v ∈ B) ∨ (u ∈ B ∧ v ∈ A)
+
+def mutualTopKOn {N : ℕ} (p : CompleteProfile N) (k : ℕ) (M : Finset (Fin N)) :
+    SimpleGraph {x : Fin N // x ∈ M} where
+  Adj u v := u ≠ v ∧ p.partnerRank u.val v.val ≤ k ∧ p.partnerRank v.val u.val ≤ k
+  -- (the proofs of `symm` and `loopless` are in the file)
+
+theorem exists_isKStable_of_kRegular_not_completeBipartite {k : ℕ} (hk : 6 ≤ k)
+    (p : CompleteProfile (2 * k + 3))
+    (M : Finset (Fin (2 * k + 3))) (hMcard : M.card = 2 * k)
+    (hreg : ∀ u : {x : Fin (2 * k + 3) // x ∈ M},
+      (Finset.univ.filter ((mutualTopKOn p k M).Adj u)).card = k)
+    (hnotKkk : ¬ IsCompleteBipartiteKK (mutualTopKOn p k M) k) :
+    ∃ μ : Matching (Fin (2 * k + 3)), IsKStable ⊤ p.partnerRank k μ
+
+theorem bipartiteChenProfile_no_isKStable {k : ℕ} (hk : 1 ≤ k) :
+    ¬ ∃ μ : Matching (Fin (2 * k + 3)),
+      IsKStable ⊤ (bipartiteChenProfile k hk).partnerRank k μ
+
+theorem kRegular_t1_uniqueness_dichotomy {k : ℕ} (hk : 6 ≤ k)
+    (G : SimpleGraph (Fin (2 * k))) [DecidableRel G.Adj]
+    (hreg : ∀ v : Fin (2 * k), (Finset.univ.filter (G.Adj v)).card = k) :
+    (∃ (p : CompleteProfile (2 * k + 3)) (M : Finset (Fin (2 * k + 3))),
+      M.card = 2 * k ∧
+      Nonempty (G ≃g mutualTopKOn p k M) ∧
+      ¬ ∃ μ : Matching (Fin (2 * k + 3)), IsKStable ⊤ p.partnerRank k μ) ↔
+    IsCompleteBipartiteKK G k
+```
+
+In words:
+
+- `bipartiteChenProfile k` is an explicit profile on `2k + 3` agents with no `k`-stable
+  matching, for each `k ≥ 1`. On its `2k` core agents the mutual top-`k` graph is `K_{k,k}`
+  (`bipartiteChenProfile_kRegular_Kkk`). The construction of Y. Chen in Part 2 has `k` disjoint
+  edges there, so this is a different family.
+- Take a profile on `2k + 3` agents, `k ≥ 6`, and a set `M` of `2k` agents on which the mutual
+  top-`k` graph is `k`-regular. If that graph is not `K_{k,k}`, the profile has a `k`-stable
+  matching. So among the `k`-regular graphs on `2k` vertices only `K_{k,k}` occurs in a
+  profile with no `k`-stable matching (`kRegular_t1_uniqueness_dichotomy`).
+
+What this is not:
+
+- The regularity hypothesis is strong: it holds only if no agent of `M` has one of the three
+  other agents among its first `k` choices, and each top-`k` choice inside `M` is returned.
+  Chen's profile does not satisfy it for `k ≥ 2`. The theorem says nothing on the other
+  profiles, and nothing on the complexity of the problem on `2k + 3` agents.
+- The bound `k ≥ 6` comes from a counting step of the proof. A SAT check of the audit found no
+  counterexample for `k = 3`, for `k = 4`, and on 20 graphs for `k = 5`; this is not in Lean.
+- `kRegular_hasIndep_iff_completeBipartite` and `kRegular_delete_two_hasPerfectMatching` (a
+  `k`-regular graph on `2k` vertices is `K_{k,k}`, or each two vertices can be deleted and a
+  perfect matching stays) are an elementary corollary of Tutte's theorem. They are lemmas
+  here, not new results.
+
 ## What is not proved in Lean
 
 The Lean theorems are the two directions of each reduction. To conclude "NP-complete" you also
@@ -397,7 +465,7 @@ lake build Complexity
 lake env lean Complexity/Audit.lean
 ```
 
-`Complexity/Audit.lean` prints the axioms of 66 statements. Each one shows only `propext`,
+`Complexity/Audit.lean` prints the axioms of 72 statements. Each one shows only `propext`,
 `Classical.choice`, `Quot.sound`. The CI runs the same commands.
 
 ## Earlier work
@@ -437,6 +505,14 @@ November 2026 on the threshold, and 5 queries). The four statements on instances
 answer "no" are short corollaries of Part 2, as said above. The cyclic profile on 7 agents is
 a computed witness for `K(7) ≥ 3` in the repository `Heman10x-NGU/solved-conjectures-H`; this
 file proves in Lean that it has no 2-stable matching and no mutual top-2 pair.
+
+For `FixedWindowExtremal.lean`: no earlier result found for the family with `K_{k,k}` and for
+the theorem on the regular case (the eleventh audit: the five repositories of November 2026
+on the threshold, the public files of this repository, and the earlier papers on rank-gap
+stability; it also tried to prove the theorem from the public lemmas and needed about 230
+lines of Lean). The lemma on `k`-regular graphs is not in the sources that the audit read in
+this form; it follows from Tutte's theorem (Lovász and Plummer, *Matching Theory*, 1986,
+Theorem 5.2.5) by a count of 6 to 8 lines.
 
 ## Limits
 
@@ -478,6 +554,12 @@ file proves in Lean that it has no 2-stable matching and no mutual top-2 pair.
   also proposed to move two private declarations to another section; this is not done.
   A test program of the worker ran the construction of the proof on three profiles at the
   threshold (`N = 1245`, `N = 2318`); the program is not in this repository.
+- `FixedWindowExtremal.lean` had the eleventh audit: each statement holds (the lemma on each
+  `k`-regular graph for `k ≤ 4`; the profile for `k = 1, …, 6` by a SAT solver and by
+  exhaustive search for `k ≤ 3`; random and chosen profiles for the main theorem; changed
+  inputs that fail); 5 findings, all in documents and notes. The public file has comment
+  text changed in three places, as that audit asked; a program that removes comments found
+  the code identical to the audited file. No audit read these three changes.
 - The audit of the second set rebuilt both reductions from the Lean definitions and tested
   them on small formulas with a SAT solver. It also checked that, on unsatisfiable formulas,
   each sufficient condition of Part 2 for a `k`-stable matching at maximum degree `2k` is

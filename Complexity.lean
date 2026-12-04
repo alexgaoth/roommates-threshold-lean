@@ -8,3 +8,4 @@ import Complexity.CompleteWindow
 import Complexity.DegreeBoundaryGap
 import Complexity.Parameterized
 import Complexity.FixedWindow
+import Complexity.FixedWindowExtremal
