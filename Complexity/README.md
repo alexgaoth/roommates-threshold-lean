@@ -8,7 +8,8 @@ was added on 2026-12-03 (`DegreeRestrictions.lean`, `DegreeGap.lean`, `CompleteW
 `DegreeBoundaryGap.lean`); it imports Part 2 and the second set. `Parameterized.lean` was added
 on 2026-12-04; it imports only Part 2. `FixedWindow.lean` was added on the same day; it imports
 `CompleteWindow.lean` and Part 2. `FixedWindowExtremal.lean` was added on the same day; it
-imports `FixedWindow.lean` and Mathlib's Tutte theorem.
+imports `FixedWindow.lean` and Mathlib's Tutte theorem. `FixedWindowStructure.lean` was added on
+the same day; it imports `FixedWindowExtremal.lean`.
 
 ## The problem
 
@@ -442,6 +443,108 @@ What this is not:
   perfect matching stays) are an elementary corollary of Tutte's theorem. They are lemmas
   here, not new results.
 
+## Profiles on `2k + 3` agents with no `k`-stable matching: structure (`FixedWindowStructure.lean`)
+
+Added on 2026-12-04. 30 statements in the audit file. Complete lists on `2k + 3` agents, the
+first case below the threshold. The file does not decide the complexity there (see "What is
+not proved in Lean"). It proves what a profile with no `k`-stable matching must look like.
+
+`mutualTopKGraph p k` (`G_k`) joins two agents that rank each other in their first `k` places. A
+matching of `G_k` is a matching `μ₀` with `IsMutualTopKMatching p k μ₀`.
+
+```lean
+namespace Roommates.Complexity.FixedWindowStructure
+
+def mutualTopKGraph {N : ℕ} (p : CompleteProfile N) (k : ℕ) : SimpleGraph (Fin N) where
+  Adj u v := u ≠ v ∧ p.partnerRank u v ≤ k ∧ p.partnerRank v u ≤ k
+  -- (the proofs of `symm` and `loopless` are in the file)
+
+def uncoveredSet {N : ℕ} (μ : Matching (Fin N)) : Finset (Fin N) :=
+  Finset.univ.filter fun x : Fin N => μ.val x = x
+
+def IsMutualTopKMatching {N : ℕ} (p : CompleteProfile N) (k : ℕ) (μ : Matching (Fin N)) : Prop :=
+  ∀ x : Fin N, μ.val x ≠ x → p.partnerRank x (μ.val x) ≤ k
+
+def IsDirectedCycle3 {N : ℕ} (p : CompleteProfile N) (k : ℕ) (c₀ c₁ c₂ : Fin N) : Prop :=
+  c₀ ≠ c₁ ∧ c₁ ≠ c₂ ∧ c₂ ≠ c₀ ∧
+  (p.partnerRank c₀ c₁ + k ≤ p.partnerRank c₀ c₂ ∧
+    p.partnerRank c₀ c₁ ≤ 3 ∧ k + 1 ≤ p.partnerRank c₀ c₂ ∧ p.partnerRank c₀ c₂ ≤ k + 3) ∧
+  (p.partnerRank c₁ c₂ + k ≤ p.partnerRank c₁ c₀ ∧
+    p.partnerRank c₁ c₂ ≤ 3 ∧ k + 1 ≤ p.partnerRank c₁ c₀ ∧ p.partnerRank c₁ c₀ ≤ k + 3) ∧
+  (p.partnerRank c₂ c₀ + k ≤ p.partnerRank c₂ c₁ ∧
+    p.partnerRank c₂ c₀ ≤ 3 ∧ k + 1 ≤ p.partnerRank c₂ c₁ ∧ p.partnerRank c₂ c₁ ≤ k + 3)
+
+theorem uncovered_triple_directed_cycle {k : ℕ} (hk : 1 ≤ k)
+    (p : CompleteProfile (2 * k + 3))
+    (hno : ¬ ∃ μ : Matching (Fin (2 * k + 3)), IsKStable ⊤ p.partnerRank k μ)
+    (μ₀ : Matching (Fin (2 * k + 3))) (hgood : IsMutualTopKMatching p k μ₀)
+    {a b c : Fin (2 * k + 3)} (hab : a ≠ b) (hbc : b ≠ c) (hca : c ≠ a)
+    (hW : uncoveredSet μ₀ = {a, b, c}) :
+    (IsDirectedCycle3 p k a b c ∨ IsDirectedCycle3 p k a c b) ∧
+    (∀ x ∈ uncoveredSet μ₀, ∀ y ∈ uncoveredSet μ₀, ¬ (mutualTopKGraph p k).Adj x y)
+
+theorem edge_bound_t1 {k : ℕ} (hk : 3 ≤ k)
+    (p : CompleteProfile (2 * k + 3))
+    (hno : ¬ ∃ μ : Matching (Fin (2 * k + 3)), IsKStable ⊤ p.partnerRank k μ) :
+    (mutualTopKGraph p k).edgeFinset.card ≤ k * k
+
+-- `deficiencyFinset p`: the agents that some matching of `G_k` with exactly three single
+-- agents leaves single. `mutualTopKOn p k M` is `G_k` on a set `M` of agents (section above).
+theorem extremal_core_kRegular_t1 {k : ℕ} (hk : 4 ≤ k)
+    (p : CompleteProfile (2 * k + 3))
+    (hno : ¬ ∃ μ : Matching (Fin (2 * k + 3)), IsKStable ⊤ p.partnerRank k μ)
+    (heq : (mutualTopKGraph p k).edgeFinset.card = k * k) :
+    ∃ W : Finset (Fin (2 * k + 3)),
+      W.card = 3 ∧
+      deficiencyFinset p = W ∧
+      (∀ c ∈ W, ∀ z : Fin (2 * k + 3), ¬ (mutualTopKGraph p k).Adj c z) ∧
+      (Finset.univ \ W).card = 2 * k ∧
+      (∀ u : {x : Fin (2 * k + 3) // x ∈ Finset.univ \ W},
+        (Finset.univ.filter ((mutualTopKOn p k (Finset.univ \ W)).Adj u)).card = k)
+```
+
+In words, for a profile on `2k + 3` agents with no `k`-stable matching:
+
+- Each matching of `G_k` leaves at least 3 agents single, and an odd number
+  (`uncoveredSet_card_ge_three`, `k ≥ 1`). This follows at once from the public
+  `exists_isKStable_of_mutualTopK_cover` of `CompleteWindow.lean`.
+- If a matching of `G_k` leaves exactly three agents single, no two of them are adjacent in
+  `G_k`, and they form a directed 3-cycle (in one of the two directions): each ranks the next
+  one in its first 3 places and
+  the third one between places `k + 1` and `k + 3`, at least `k` places lower
+  (`uncovered_triple_directed_cycle`, `k ≥ 1`).
+- `G_k` has at most `k²` edges (`edge_bound_t1`, `k ≥ 3`).
+- With exactly `k²` edges (`k ≥ 4`): three agents are isolated in `G_k`, and `G_k` is
+  `k`-regular on the other `2k` agents (`extremal_core_kRegular_t1`). For `k ≥ 6` the graph on
+  the `2k` agents is then `K_{k,k}` (`extremal_uniqueness_t1`). `bipartiteChenProfile` of the
+  section above reaches `k²` edges for each `k ≥ 1` (`bipartiteChenProfile_edge_card`).
+- When the largest matching of `G_k` has `k` edges and `k ≥ 3`: the set of agents that some
+  such matching leaves single has at most 6 elements (`card_deficiency_le_six`), each of
+  them has degree at most 2 in `G_k`, and the file has more statements on its three
+  "replacement classes".
+
+What is known, and what is a short corollary:
+
+- Sections 8 and 9 of the file formalize KNOWN results on graphs as helper lemmas: the cut of
+  Berge (1958) from Mathlib's Tutte theorem, and the edge bound for graphs on `2k + 3`
+  vertices with maximum degree `k` and no matching of `k` edges (Chvátal and Hanson 1976;
+  Balachandran and Khare 2009).
+- `uncoveredSet_card_ge_three` is a short corollary of a public lemma (see above).
+  `extremal_uniqueness_t1` is a short corollary of `extremal_core_kRegular_t1` and the public
+  theorem on the regular case in `FixedWindowExtremal.lean`.
+
+What this is not:
+
+- Not a decision procedure: the statements are necessary conditions. The complexity of the
+  decision problem on `2k + 3` agents is open here.
+- The thresholds on `k` come from the proofs. Computed, not in Lean: the edge bound holds for
+  `k = 2` too (for `k = 1` it is immediate by hand); at `k = 2` the equality statement fails
+  (3 of the 4 graphs with 4 edges have no isolated triple). The equality statement for
+  `k = 3`, and `K_{k,k}` for `k = 4, 5`, are not proved.
+- The edge bound is a statement on profiles, not on graphs alone: for an even `k`, two copies
+  of `K_{k+1}` and one more vertex are a graph on `2k + 3` vertices with maximum degree `k`,
+  a largest matching of `k` edges, and `k² + k` edges.
+
 ## What is not proved in Lean
 
 The Lean theorems are the two directions of each reduction. To conclude "NP-complete" you also
@@ -465,7 +568,7 @@ lake build Complexity
 lake env lean Complexity/Audit.lean
 ```
 
-`Complexity/Audit.lean` prints the axioms of 72 statements. Each one shows only `propext`,
+`Complexity/Audit.lean` prints the axioms of 102 statements. Each one shows only `propext`,
 `Classical.choice`, `Quot.sound`. The CI runs the same commands.
 
 ## Earlier work
@@ -514,6 +617,15 @@ lines of Lean). The lemma on `k`-regular graphs is not in the sources that the a
 this form; it follows from Tutte's theorem (Lovász and Plummer, *Matching Theory*, 1986,
 Theorem 5.2.5) by a count of 6 to 8 lines.
 
+For `FixedWindowStructure.lean`: no earlier result found for the directed 3-cycle of the three
+single agents, for the edge bound `k²`, and for the regular core in the case of equality
+(the twelfth audit: the five repositories of November 2026 on the threshold, the paper of
+Fanelli and Moscardelli, MathOverflow question 149459, the public files of this repository).
+The graph lemma of its sections 8 and 9 is known: it is the case `Δ = k`, `ν = k − 1` of V.
+Chvátal and D. Hanson, *Degrees and matchings*, J. Combin. Theory Ser. B 20 (1976), and of N.
+Balachandran and N. Khare, *Graphs with restricted valency and matching number*, Discrete
+Math. 309 (2009); the cut is the formula of C. Berge (1958).
+
 ## Limits
 
 - No person has refereed the reductions, and no person of the field has read this folder. The
@@ -554,6 +666,17 @@ Theorem 5.2.5) by a count of 6 to 8 lines.
   also proposed to move two private declarations to another section; this is not done.
   A test program of the worker ran the construction of the proof on three profiles at the
   threshold (`N = 1245`, `N = 2318`); the program is not in this repository.
+- `FixedWindowStructure.lean` had two audits. The twelfth judged the statements: each holds
+  (its own SAT tests for `k = 1, 2, 3, 4`; the graph lemma on each graph for `k = 1, 2`;
+  200 profiles with no `k`-stable matching for the directed 3-cycle; hypotheses removed
+  one at a time). It found that the header said more than Lean proves, that one theorem
+  name was wrong for its content, and that one hypothesis was stronger than needed. The
+  file was repaired (a name, one hypothesis, comments). The thirteenth audit compared the
+  code of the two versions (only these two code changes) and read each sentence of the
+  new header against the Lean statements; it asked for other text in three header lines.
+  The public file has the exact text that this audit gives for these lines; a program
+  that removes comments found the code identical to the audited file. No audit read the
+  file after that change.
 - `FixedWindowExtremal.lean` had the eleventh audit: each statement holds (the lemma on each
   `k`-regular graph for `k ≤ 4`; the profile for `k = 1, …, 6` by a SAT solver and by
   exhaustive search for `k ≤ 3`; random and chosen profiles for the main theorem; changed

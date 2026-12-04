@@ -171,3 +171,66 @@ Run: `lake env lean Complexity/Audit.lean`. -/
 #print axioms Roommates.Complexity.FixedWindowExtremal.bipartiteChenProfile_kRegular_Kkk
 #print axioms Roommates.Complexity.FixedWindowExtremal.bipartiteChenProfile_no_isKStable
 #print axioms Roommates.Complexity.FixedWindowExtremal.kRegular_t1_uniqueness_dichotomy
+
+-- Profiles on `2k + 3` agents with no `k`-stable matching: structure (`Complexity/FixedWindowStructure.lean`).
+#check @Roommates.Complexity.FixedWindowStructure.mutualTopKGraph_deg_le
+#check @Roommates.Complexity.FixedWindowStructure.IsDirectedCycle3.rotate
+#check @Roommates.Complexity.FixedWindowStructure.card_covered_even
+#check @Roommates.Complexity.FixedWindowStructure.uncoveredSet_card_ge_three
+#check @Roommates.Complexity.FixedWindowStructure.IsDirectedCycle3.not_adj
+#check @Roommates.Complexity.FixedWindowStructure.uncovered_triple_directed_cycle
+#check @Roommates.Complexity.FixedWindowStructure.inReplacement_directed_cycle
+#check @Roommates.Complexity.FixedWindowStructure.card_replacement_le_three
+#check @Roommates.Complexity.FixedWindowStructure.replacement_disjoint
+#check @Roommates.Complexity.FixedWindowStructure.deg_le_two_of_uncovered_triple
+#check @Roommates.Complexity.FixedWindowStructure.deg_le_two_of_inDeficiency
+#check @Roommates.Complexity.FixedWindowStructure.no_common_neighbor_of_uncovered_triple
+#check @Roommates.Complexity.FixedWindowStructure.alternating_path_swap
+#check @Roommates.Complexity.FixedWindowStructure.inDeficiency_iff_mem_replacement
+#check @Roommates.Complexity.FixedWindowStructure.joint_replacement_pair
+#check @Roommates.Complexity.FixedWindowStructure.joint_replacement_triple
+#check @Roommates.Complexity.FixedWindowStructure.card_replacement_pair_sum_le_four
+#check @Roommates.Complexity.FixedWindowStructure.card_deficiency_le_six
+#check @Roommates.Complexity.FixedWindowStructure.no_edge_between_replacements
+#check @Roommates.Complexity.FixedWindowStructure.no_common_neighbor_between_replacements
+#check @Roommates.Complexity.FixedWindowStructure.adj_in_replacement_isolated_triangle
+#check @Roommates.Complexity.FixedWindowStructure.edge_bound_of_uncovered_triple
+#check @Roommates.Complexity.FixedWindowStructure.equality_structure_of_uncovered_triple
+#check @Roommates.Complexity.FixedWindowStructure.exists_tutte_berge_cut_of_no_size_k_matching
+#check @Roommates.Complexity.FixedWindowStructure.edge_bound_of_maxDeg_le_no_size_k_matching
+#check @Roommates.Complexity.FixedWindowStructure.isMutualTopKMatching_iff_isAcceptable
+#check @Roommates.Complexity.FixedWindowStructure.edge_bound_t1
+#check @Roommates.Complexity.FixedWindowStructure.extremal_core_kRegular_t1
+#check @Roommates.Complexity.FixedWindowStructure.extremal_uniqueness_t1
+#check @Roommates.Complexity.FixedWindowStructure.bipartiteChenProfile_edge_card
+
+#print axioms Roommates.Complexity.FixedWindowStructure.mutualTopKGraph_deg_le
+#print axioms Roommates.Complexity.FixedWindowStructure.IsDirectedCycle3.rotate
+#print axioms Roommates.Complexity.FixedWindowStructure.card_covered_even
+#print axioms Roommates.Complexity.FixedWindowStructure.uncoveredSet_card_ge_three
+#print axioms Roommates.Complexity.FixedWindowStructure.IsDirectedCycle3.not_adj
+#print axioms Roommates.Complexity.FixedWindowStructure.uncovered_triple_directed_cycle
+#print axioms Roommates.Complexity.FixedWindowStructure.inReplacement_directed_cycle
+#print axioms Roommates.Complexity.FixedWindowStructure.card_replacement_le_three
+#print axioms Roommates.Complexity.FixedWindowStructure.replacement_disjoint
+#print axioms Roommates.Complexity.FixedWindowStructure.deg_le_two_of_uncovered_triple
+#print axioms Roommates.Complexity.FixedWindowStructure.deg_le_two_of_inDeficiency
+#print axioms Roommates.Complexity.FixedWindowStructure.no_common_neighbor_of_uncovered_triple
+#print axioms Roommates.Complexity.FixedWindowStructure.alternating_path_swap
+#print axioms Roommates.Complexity.FixedWindowStructure.inDeficiency_iff_mem_replacement
+#print axioms Roommates.Complexity.FixedWindowStructure.joint_replacement_pair
+#print axioms Roommates.Complexity.FixedWindowStructure.joint_replacement_triple
+#print axioms Roommates.Complexity.FixedWindowStructure.card_replacement_pair_sum_le_four
+#print axioms Roommates.Complexity.FixedWindowStructure.card_deficiency_le_six
+#print axioms Roommates.Complexity.FixedWindowStructure.no_edge_between_replacements
+#print axioms Roommates.Complexity.FixedWindowStructure.no_common_neighbor_between_replacements
+#print axioms Roommates.Complexity.FixedWindowStructure.adj_in_replacement_isolated_triangle
+#print axioms Roommates.Complexity.FixedWindowStructure.edge_bound_of_uncovered_triple
+#print axioms Roommates.Complexity.FixedWindowStructure.equality_structure_of_uncovered_triple
+#print axioms Roommates.Complexity.FixedWindowStructure.exists_tutte_berge_cut_of_no_size_k_matching
+#print axioms Roommates.Complexity.FixedWindowStructure.edge_bound_of_maxDeg_le_no_size_k_matching
+#print axioms Roommates.Complexity.FixedWindowStructure.isMutualTopKMatching_iff_isAcceptable
+#print axioms Roommates.Complexity.FixedWindowStructure.edge_bound_t1
+#print axioms Roommates.Complexity.FixedWindowStructure.extremal_core_kRegular_t1
+#print axioms Roommates.Complexity.FixedWindowStructure.extremal_uniqueness_t1
+#print axioms Roommates.Complexity.FixedWindowStructure.bipartiteChenProfile_edge_card

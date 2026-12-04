@@ -530,7 +530,7 @@ with complete lists, with incomplete lists, and with incomplete lists of maximum
 `2k` (added on 2026-12-02; with maximum degree at most `2k - 1` a `k`-stable matching always
 exists, by Part 2). For complete lists the reduction also holds when `k` grows with `N`:
 `k = ⌊cN⌋` for each rational `c < 1/2`, while `k = (N - 1) / 2` is always sufficient. Lean has
-the reductions from 3-SAT (library `Complexity/`, 72 audited statements). At maximum degree `2k`
+the reductions from 3-SAT (library `Complexity/`, 102 audited statements). At maximum degree `2k`
 the reduction also holds on triangle-free graphs with a proper 3-colouring, while each
 bipartite graph has a `k`-stable matching (added on 2026-12-03). For a vertex cover of size `τ`,
 a core of at most `2τ² + 2τ` vertices decides the instance (added on 2026-12-04; not a kernel
@@ -538,7 +538,10 @@ in the formal sense). For complete lists on `N = 2k + 1 + b` agents with a fixed
 a large `k`, an instance has a `k`-stable matching when a maximal matching of the mutual
 top-`k` graph leaves many agents single (added on 2026-12-04; the complexity for a fixed `b`
 stays open). On `2k + 3` agents a second family of profiles with no `k`-stable matching is
-in Lean (the mutual top-`k` graph of its core is `K_{k,k}`; added on 2026-12-04).
+in Lean (the mutual top-`k` graph of its core is `K_{k,k}`; added on 2026-12-04). For each
+profile on `2k + 3` agents with no `k`-stable matching, the mutual top-`k` graph has at most
+`k²` edges (`k ≥ 3`), and three agents that a matching of that graph leaves single form a
+directed 3-cycle (added on 2026-12-04; the complexity on `2k + 3` agents stays open).
 Three standard facts are not formalized: 3-SAT is NP-complete, the reduction runs in polynomial
 time, and the problem is in NP. For `k = 1` the problem is the stable roommates problem, which
 is polynomial (Irving 1985). No earlier result found; no person of the field has read it. The
