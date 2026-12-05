@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, five on 2026-12-05. Twenty-six
-Lean files (45,579 lines, 549 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
+Lean files (45,579 lines, 551 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
 `Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`;
@@ -1468,7 +1468,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 549 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 551 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
