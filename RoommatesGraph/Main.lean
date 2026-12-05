@@ -38,6 +38,7 @@ import RoommatesGraph.BalancedOrientation
 import RoommatesGraph.RelaxedOrientation
 import RoommatesGraph.VertexCoverSubTwo
 import RoommatesGraph.HighGirthThreshold
+import RoommatesGraph.MatchingNumber
 
 /-!
 # End statements: the degree bound is attained for every maximum degree

@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-05): hand proofs audited; Lean library `RoommatesGraph/` complete (47 modules,
-45,838 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-05): hand proofs audited; Lean library `RoommatesGraph/` complete (48 modules,
+47,788 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-05 08:45 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-05 11:05 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -476,7 +476,12 @@ New in this text (prior-work novelty checked 2026-12-05 08:45 UTC; see `README.m
       `{G : K(G) ≤ k}` admits neither a finite forbidden-subgraph characterization
       (`no_finite_forbidden_subgraph_characterization`) nor a finite forbidden-induced-subgraph
       characterization (`no_finite_forbidden_induced_subgraph_characterization`).
-39. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+39. **Theorem 46 (Complete exact matching-number extremal theorem `max { K(G) : ν(G) ≤ m } = if m ≤ 2 then m + 1 else m` and Master High-Degree + Residual-Matching Bound) [LEAN + HAND].** With **no maximum-degree cap** and **no vertex-order cap** (`MatchingNumber.lean`):
+    - **Master High-Degree + Residual-Matching Bound:** for every `k ≥ 1` and every `X ⊆ V(G)` containing all vertices of degree `≥ 2k`, if `|X| + ν(G − X) ≤ k + 1`, then `K(G) ≤ k` (`graphBound_of_highDeg_residualMatching_le_add_one`, `graphThreshold_le_of_highDeg_residualMatching`, `graphThreshold_le_of_highDegVerts_residualMatching`).
+    - **Tutte–Berge formula (classical helper derived from Mathlib's `SimpleGraph.tutte`) & connected-component decomposition:** `matchingNumber_le_barrier`, `exists_tutteBerge_barrier`, and `graphBound_of_connectedComponents`.
+    - **Complete exact matching-number extremal theorem (all `m ≥ 0`):** `K(G) ≤ if ν(G) ≤ 2 then ν(G) + 1 else ν(G)` (`graphBound_of_matchingNumber_le`, `graphThreshold_le_matchingNumber`, `graphThreshold_eq_one_of_matchingNumber_eq_zero`, `graphThreshold_le_of_matchingNumber`), attained universally for every `m ≥ 0` by `K_{2m+1}` (`exists_matchingNumber_graphThreshold_eq`), closing `max { K(G) : ν(G) ≤ m } = 1, 2, 3, 3, 4, 5, …` with zero gap.
+    - **Exact small-matching-number dichotomies & connected sharpenings:** for `ν(G) ≤ 1`, `K(G) = 2 ↔ ¬ G.CliqueFree 3` (`graphThreshold_eq_one_of_matchingNumber_le_one_of_cliqueFree`, `graphThreshold_eq_two_iff_of_matchingNumber_le_one`) and `K(G) = 1` for every connected `G` with `|V| ≥ 4` (`graphThreshold_eq_one_of_connected_matchingNumber_le_one`); for `ν(G) ≤ 2`, `K(G) = 3 ↔ ¬ G.CliqueFree 5` (`graphThreshold_le_two_of_matchingNumber_le_two_of_cliqueFree`, `graphThreshold_eq_three_iff_of_matchingNumber_le_two`) and `K(G) ≤ 2` for every connected `G` with `|V| ≥ 6` (`graphThreshold_le_two_of_connected_matchingNumber_le_two`).
+40. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -756,7 +761,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (47 modules, 45,838 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (48 modules, 47,788 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -805,6 +810,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 43 | `RelaxedOrientation` | `exists_relaxed_orientation_of_cut`, `not_isKStable_of_party_relaxed`, `not_graphBound_of_triangle_pad_matching_cut`, `graphThreshold_ge_of_triangle_pad_matching_cut`, `graphThreshold_ge_of_odd_minDeg_relaxed`, `graphThreshold_ge_of_even_minDeg_relaxed`, `graphThreshold_regular_even_width_one`, `graphThreshold_completeMultipartite_even_eq`, `graphThreshold_cocktailParty_eq`, `graphThreshold_completeTripartite_ge_of_surplus`, `graphThreshold_completeTripartite_eq_except_seven_lines`, `graphThreshold_completeTripartite_eq_of_spread_ge_four`, `graphThreshold_completeTripartite_four_eq`, `graphThreshold_completeTripartite_three_eq_of_ne`, `graphThreshold_completeTripartite_odd_sum_diag_eq`, `graphThreshold_completeTripartite_even_sum_odd_diag_eq` |
 | Theorem 44 | `VertexCoverSubTwo` | `graphBound_of_vertexCover_le_add_two`, `graphThreshold_le_vertexCover_sub_two`, `graphThreshold_le_three_of_vertexCover_le_five`, `graphThreshold_le_four_of_vertexCover_le_six`, `graphThreshold_le_five_of_vertexCover_le_seven`, `graphThreshold_completeMultipartite_le_of_cover_sub_two`, `graphThreshold_completeSplit_ge_relaxed`, `graphThreshold_completeSplit_ge_of_clique_relaxed`, `exists_vertexCover_graphThreshold_ge_relaxed`, `exists_vertexCover_five_graphThreshold_eq_three`, `exists_vertexCover_seven_graphThreshold_eq_five`, `graphThreshold_completeSplit_eq_of_indep_le_four`, `graphThreshold_completeSplit_five_eq`, `graphThreshold_completeSplit_six_eq`, `graphThreshold_completeSplit_seven_eq` |
 | Theorem 45 | `HighGirthThreshold` | `not_isKStable_of_oddCycle_relaxed`, `not_graphBound_of_oddCycle_pad_matching_cut`, `graphThreshold_ge_of_oddCycle_pad_matching_cut`, `exists_connected_triangleFree_regular_threshold_eq`, `exists_connected_triangleFree_attains_degreeThreshold`, `exists_connected_regular_bipartite_matching_of_girth_ge`, `exists_connected_regular_highGirth_threeColorable_threshold_eq`, `exists_connected_highGirth_threeColorable_attains_degreeThreshold`, `exists_minimal_forbidden_subgraph_girth_ge`, `no_finite_forbidden_subgraph_characterization`, `no_finite_forbidden_induced_subgraph_characterization` |
+| Theorem 46 | `MatchingNumber` | `graphBound_of_highDeg_residualMatching_le_add_one`, `graphThreshold_le_of_highDeg_residualMatching`, `graphThreshold_le_of_highDegVerts_residualMatching`, `graphBound_of_connectedComponents`, `graphBound_of_matchingNumber_le`, `graphThreshold_le_matchingNumber`, `graphThreshold_eq_one_of_matchingNumber_eq_zero`, `graphThreshold_le_of_matchingNumber`, `graphThreshold_eq_one_of_matchingNumber_le_one_of_cliqueFree`, `graphThreshold_eq_two_iff_of_matchingNumber_le_one`, `graphThreshold_le_two_of_matchingNumber_le_two_of_cliqueFree`, `graphThreshold_eq_three_iff_of_matchingNumber_le_two`, `graphThreshold_eq_one_of_connected_matchingNumber_le_one`, `graphThreshold_le_two_of_connected_matchingNumber_le_two`, `exists_matchingNumber_graphThreshold_eq` (+ audited classical Tutte–Berge & matching-number helpers) |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -4374,3 +4380,220 @@ Lean: `RoommatesGraph/HighGirthThreshold.lean`
 `Roommates.exists_minimal_forbidden_subgraph_girth_ge`,
 `Roommates.no_finite_forbidden_subgraph_characterization`,
 `Roommates.no_finite_forbidden_induced_subgraph_characterization`).
+
+## 44. Matching-number stability threshold bounds and high-degree + residual-matching theorem (Theorem 46) [LEAN + HAND]
+
+Theorem 44 bounded `K(G)` by vertex cover (`K(G) ≤ τ(G) − 2` for `τ(G) ≥ 5`), leaving open the exact
+extremal threshold as a function of the **matching number** `ν(G)` (the maximum number of edges in a
+matching of `G`), which satisfies `ν(G) ≤ τ(G) ≤ 2ν(G)` and can be half as large as `τ(G)` (for
+example, `K_{2m+1}` has `τ = 2m` and `ν = m`). Theorem 46 solves the matching-number extremal problem
+**completely for every `m ≥ 0` with zero gap**, with **no maximum-degree cap** and **no
+vertex-order cap**, by combining a new two-stage high-degree + residual-matching stability theorem
+with the Tutte–Berge formula (derived here in Lean directly from Mathlib's `SimpleGraph.tutte`).
+
+### 44.1 Master High-Degree + Residual-Matching Bound
+
+**Theorem 46.1 (`MatchingNumber.lean`: `graphBound_of_highDeg_residualMatching_le_add_one`,
+`graphThreshold_le_of_highDeg_residualMatching`,
+`graphThreshold_le_of_highDegVerts_residualMatching`).**
+Let `k ≥ 1`, let `G` be a finite simple graph on `α`, and let `X ⊆ V(G)` be any vertex subset
+containing all vertices of degree `≥ 2k` (i.e., `∀ v ∉ X, d_G(v) ≤ 2k − 1`). If
+`|X| + ν(G − X) ≤ k + 1`, then `GraphBound G k` holds (hence `K(G) ≤ k`). In particular, letting
+`H = {v ∈ V(G) : d_G(v) ≥ 2k}`, if `|H| + ν(G − H) ≤ k + 1`, then `K(G) ≤ k`.
+
+*Proof.* Fix a strict profile `p` on `G`, and let `ν₀` be a maximal mutual-top-`k` matching on `G`
+(`exists_max_mutual_top_k`): every `x` moved by `ν₀` satisfies `p.rank x (ν₀ x) ≤ k`, and no two
+adjacent `ν₀`-fixed vertices `u, v` satisfy both `p.rank u v ≤ k` and `p.rank v u ≤ k`. Define
+`T = {x ∈ X : ν₀ x = x}` and `R = {x ∉ X : ν₀ x = x}`, and partition the `ν₀`-moved vertices of `G`
+into three disjoint sets:
+- `X_m = {x ∈ X : ν₀ x ≠ x}` (so `|X_m| + |T| = |X|`),
+- `R_cross = {x ∉ X : ν₀ x ∈ X}` (mapped injectively into `X_m` by `ν₀`, hence `|R_cross| ≤ |X_m|`),
+- `R_int = {x ∉ X : ν₀ x ≠ x ∧ ν₀ x ∉ X}`. Restricting `ν₀` to `G − X` yields an acceptable matching
+  whose moved vertices are precisely `R_int`, so by `Matching.two_mul_edgeCount` and
+  `edgeCount_le_matchingNumber`, `|R_int| ≤ 2ν(G − X)`.
+
+**Bipartite rank-bound lemma (`rank_bound_on_T'_MN`).** For any subset `T' ⊆ T`, let `μ_B` be a
+`1`-stable matching on the bipartite subgraph `G[T', R]` under the restricted profile `p|_{G[T', R]}`
+(`exists_bipartite_oneStable_MN`, via `Bipartite.lean`), and let `μ` be any acceptable matching on
+`G` agreeing with `μ_B` on `T'`. For every `u ∈ T'`, every neighbor `w ∈ N_G(u)` strictly preferred
+by `u` to `μ(u)` (`p.rank u w < p.rank u (μ u)`) belongs to one of four pairwise disjoint sets:
+1. `X \ {u}` (size `≤ |X| − 1`),
+2. `R_cross` (size `≤ |X_m|`),
+3. `R_int` (size `≤ 2ν(G − X)`),
+4. `R_pref = {r ∈ R : G.Adj u r ∧ p.rank u r < p.rank u (μ u)}`. For each `r ∈ R_pref`, `1`-stability
+   of `μ_B` on `G[T', R]` forces `r` to be matched by `μ_B` to a vertex `μ_B(r) ∈ T' \ {u}` (since
+   `p.rank u r < p.rank u (μ_B u)` implies `μ_B(r) ≠ u`), so `μ_B` injects `R_pref` into `T' \ {u}`
+   and `|R_pref| ≤ |T'| − 1`.
+
+Since `p.rank u (μ u) = 1 + |{w ∈ N_G(u) : p.rank u w < p.rank u (μ u)}|` and
+`|X_m| + |T'| + |T \ T'| = |X|`, summing yields
+`p.rank u (μ u) ≤ 1 + (|X| − 1) + |X_m| + 2ν(G − X) + (|T'| − 1) = 2(|X| + ν(G − X)) − 1 − |T \ T'|`.
+By hypothesis `|X| + ν(G − X) ≤ k + 1`, so
+`p.rank u (μ u) ≤ 2k + 1 − |T \ T'|`.
+
+Note also two general observations for any acceptable matching `μ` agreeing with `ν₀` on `ν₀`-moved
+vertices:
+- No `ν₀`-moved vertex `x` can participate in a `k`-blocking pair (`p.rank x (μ x) = p.rank x (ν₀ x) ≤ k`,
+  while any neighbor `y` has `p.rank x y ≥ 1`, so `p.rank x y + k ≥ k + 1 > p.rank x (μ x)`).
+- Every `r ∈ R` satisfies `d_G(r) ≤ 2k − 1`, hence `p.rank r (μ r) ≤ d_G(r) + 1 ≤ 2k`.
+- Consequently, if **every** `ν₀`-fixed vertex `x` satisfies `p.rank x (μ x) ≤ 2k`, then `μ` is
+  `k`-stable: any `k`-blocking pair `{i, j}` would have both endpoints `ν₀`-fixed and satisfy
+  `p.rank i j ≤ 2k − k = k` and `p.rank j i ≤ 2k − k = k`, contradicting maximality of `ν₀`.
+
+*Stage 1 (`T' = T`, `|T \ T'| = 0`).* Run Gale–Shapley on `G[T, R]` to obtain `μ_B`, and set
+`μ₁ = ν₀ ∪ μ_B`. Every `u ∈ T` has `p.rank u (μ₁ u) ≤ 2k + 1` and every `r ∈ R` has
+`p.rank r (μ₁ r) ≤ 2k`. If `μ₁` is `k`-stable, we are done. Otherwise, let `{u₁, u₂}` be a
+`k`-blocking pair of `μ₁`. Neither `u₁` nor `u₂` is moved by `ν₀`; `{u₁, u₂}` cannot cross between
+`T` and `R` (by `1`-stability of `μ_B` and `k ≥ 1`); and `{u₁, u₂}` cannot lie in `R` (since both
+endpoints would have rank `≤ 2k`, forcing mutual top-`k` and contradicting maximality of `ν₀`).
+Therefore `u₁, u₂ ∈ T` are distinct adjacent vertices, and `k`-blocking gives
+`p.rank u₁ u₂ ≤ (2k + 1) − k = k + 1 ≤ 2k` and `p.rank u₂ u₁ ≤ k + 1 ≤ 2k` (since `k ≥ 1`).
+
+*Stage 2 (`T' = T \ {u₁, u₂}`, `|T \ T'| = 2`).* Run Gale–Shapley on `G[T', R]` to obtain `μ_{B2}`,
+and form the disjoint union `μ₂ = ν₀ ∪ {(u₁, u₂)} ∪ μ_{B2}`. Every `ν₀`-fixed vertex `x` now satisfies
+`p.rank x (μ₂ x) ≤ 2k`:
+- if `x ∈ {u₁, u₂}`, then `p.rank x (μ₂ x) ≤ k + 1 ≤ 2k`;
+- if `x ∈ T'`, then the rank-bound lemma with `|T \ T'| = 2` gives
+  `p.rank x (μ₂ x) ≤ 2k + 1 − 2 = 2k − 1 ≤ 2k`;
+- if `x ∈ R`, then `p.rank x (μ₂ x) ≤ d_G(x) + 1 ≤ 2k`.
+
+By the third observation above, `μ₂` is `k`-stable. □
+
+### 44.2 Tutte–Berge Formula and Connected-Component Decomposition
+
+**Classical helper (`MatchingNumber.lean`: `matchingNumber_le_barrier`, `exists_tutteBerge_barrier`;
+Berge 1958, derived from Mathlib's `SimpleGraph.tutte`, Tutte 1947).**
+For every finite simple graph `G` on `α`,
+`ν(G) = min_{X ⊆ V(G)} (|X| + ∑_{C ∈ comp(G − X)} ⌊|C| / 2⌋)`.
+
+*Proof.* For the upper bound (`matchingNumber_le_barrier`), any acceptable matching `μ` on `G` has
+every matched pair either incident to `X` (contributing at most `|X|` edges) or contained inside a
+single connected component `C` of `G − X` (contributing at most `⌊|C| / 2⌋` edges), so
+`edgeCount μ ≤ |X| + ∑_{C ∈ comp(G − X)} ⌊|C| / 2⌋`. For attainment (`exists_tutteBerge_barrier`),
+let `m = ν(G)`. If `|V(G)| ≤ 2m + 1`, then `X = ∅` already satisfies
+`2 ∑_{C ∈ comp(G)} ⌊|C| / 2⌋ ≤ |V(G)| ≤ 2m + 1`, giving `∑_C ⌊|C| / 2⌋ ≤ m`. Otherwise
+`2(m + 1) ≤ |V(G)|`; set `d = |V(G)| − 2(m + 1)` and form the join graph `G' = G ∨ K_d` on
+`α ⊕ Fin d`, which has even order `|V(G)| + d = 2(|V(G)| − (m + 1))`. If `G'` admitted a perfect
+matching `M`, restricting `M` to edges inside `α` would yield an acceptable matching `μ_G` of `G`
+whose moved vertices `S_G` satisfy `|S_G| = 2 · edgeCount μ_G ≤ 2m`, while its fixed vertices `S_C`
+must each be matched by `M` to a distinct vertex of `Fin d`, giving `|S_C| ≤ d` and hence
+`|V(G)| = |S_C| + |S_G| ≤ d + 2m = |V(G)| − 2`, contradiction. By Mathlib's `SimpleGraph.tutte`,
+`G'` therefore admits a Tutte violator `U ⊆ α ⊕ Fin d` with `|oddComp(G' − U)| > |U|`. Because
+`|V(G')|` is even, parity `|oddComp(G' − U)| ≡ |U| (mod 2)` forces `|oddComp(G' − U)| ≥ |U| + 2 ≥ 2`.
+If any universal vertex `.inr i₀` lay outside `U`, then `G' − U` would be connected and have at
+most `1` odd component, contradiction. Thus `Fin d ⊆ U`. Setting `X = {a ∈ α : .inl a ∈ U}`, we
+have `|U| = |X| + d`, `G' − U ≅ G − X`, and `|oddComp(G − X)| ≥ |X| + d + 2 = |X| + |V(G)| − 2m`.
+Combining this with the identity `2 ∑_{C ∈ comp(G − X)} ⌊|C| / 2⌋ + |oddComp(G − X)| = |V(G)| − |X|`
+gives `|X| + ∑_{C ∈ comp(G − X)} ⌊|C| / 2⌋ ≤ m`. Combined with `matchingNumber_le_barrier`, equality
+holds. □
+
+**Theorem 46.2 (`MatchingNumber.lean`: `graphBound_of_connectedComponents`).**
+If `GraphBound (G.induce C.supp) k` holds for every connected component `C` of `G`, then
+`GraphBound G k`.
+
+*Proof.* Every vertex `v ∈ C.supp` keeps its exact `G`-neighborhood inside `C.supp`, so any strict
+profile `p` on `G` restricts directly to a strict profile `p_C` on `G[C.supp]` with identical ranks
+and degrees. Assembling the `k`-stable component matchings `μ_C` yields an acceptable matching `μ` on
+`G` with no `k`-blocking pair (any edge lies inside a single component). □
+
+### 44.3 Complete Exact Matching-Number Threshold Theory
+
+**Theorems 46.3–46.6 (`MatchingNumber.lean`: `graphBound_of_matchingNumber_le`,
+`graphThreshold_le_matchingNumber`, `graphThreshold_eq_one_of_matchingNumber_eq_zero`,
+`graphThreshold_le_of_matchingNumber`,
+`graphThreshold_eq_one_of_matchingNumber_le_one_of_cliqueFree`,
+`graphThreshold_eq_two_iff_of_matchingNumber_le_one`,
+`graphThreshold_le_two_of_matchingNumber_le_two_of_cliqueFree`,
+`graphThreshold_eq_three_iff_of_matchingNumber_le_two`,
+`graphThreshold_eq_one_of_connected_matchingNumber_le_one`,
+`graphThreshold_le_two_of_connected_matchingNumber_le_two`,
+`exists_matchingNumber_graphThreshold_eq`).**
+Let `G` be a finite simple graph with matching number `ν(G)` (**no maximum-degree cap** and **no
+vertex-order cap**).
+
+1. *(Unified sharp matching-number bound, `graphBound_of_matchingNumber_le`,
+   `graphThreshold_le_matchingNumber`, `graphThreshold_eq_one_of_matchingNumber_eq_zero`,
+   `graphThreshold_le_of_matchingNumber`.)*
+   - For every `k ≥ 3`, `ν(G) ≤ k ⇒ GraphBound G k` (so `ν(G) ≥ 3 ⇒ K(G) ≤ ν(G)`).
+   - If `ν(G) = 0`, then `K(G) = 1`.
+   - For every finite simple graph `G`,
+     `K(G) ≤ if ν(G) ≤ 2 then ν(G) + 1 else ν(G)`.
+2. *(Exact small-matching-number clique dichotomies,
+   `graphThreshold_eq_one_of_matchingNumber_le_one_of_cliqueFree`,
+   `graphThreshold_eq_two_iff_of_matchingNumber_le_one`,
+   `graphThreshold_le_two_of_matchingNumber_le_two_of_cliqueFree`,
+   `graphThreshold_eq_three_iff_of_matchingNumber_le_two`.)*
+   - If `ν(G) ≤ 1`, then `K(G) = 2 ↔ ¬ G.CliqueFree 3` (equivalently, `K(G) = 1` iff `G` is
+     triangle-free).
+   - If `ν(G) ≤ 2`, then `K(G) = 3 ↔ ¬ G.CliqueFree 5` (equivalently, `K(G) ≤ 2` iff `G` is
+     `K_5`-free).
+3. *(Connected large-order sharpenings,
+   `graphThreshold_eq_one_of_connected_matchingNumber_le_one`,
+   `graphThreshold_le_two_of_connected_matchingNumber_le_two`.)*
+   - Every connected graph with `ν(G) ≤ 1` and `|V(G)| ≥ 4` satisfies `K(G) = 1`.
+   - Every connected graph with `ν(G) ≤ 2` and `|V(G)| ≥ 6` satisfies `K(G) ≤ 2`.
+4. *(Universal exact sharpness across all `m ≥ 0`, `exists_matchingNumber_graphThreshold_eq`.)*
+   For every `m : ℕ`, the complete graph `K_{2m+1}` has `ν(K_{2m+1}) = m` and
+   `K(K_{2m+1}) = if m ≤ 2 then m + 1 else m`. Consequently, for **every** `m ≥ 0`,
+   `max { K(G) : ν(G) ≤ m } = if m ≤ 2 then m + 1 else m` (`1, 2, 3, 3, 4, 5, …`).
+
+*Proof.* Take a Tutte–Berge barrier `X ⊆ V(G)` satisfying
+`|X| + ∑_{C ∈ comp(G − X)} ⌊|C| / 2⌋ = ν(G)`.
+
+**Nonempty-barrier reduction (`graphBound_of_nonempty_barrier`).** Suppose `k ≥ 1`, `X ≠ ∅`, and
+`|X| + ∑_{C ∈ comp(G − X)} ⌊|C| / 2⌋ ≤ k`. For every `v ∉ X`, let `C` be the connected component of
+`G − X` containing `v`. Then `⌊|C| / 2⌋ ≤ k − |X|`, so `|C| ≤ 2(k − |X|) + 1`. Since every neighbor
+of `v` in `G` lies in `X ∪ (C \ {v})`,
+`d_G(v) ≤ |X| + (|C| − 1) ≤ |X| + 2(k − |X|) = 2k − |X| ≤ 2k − 1` (using `|X| ≥ 1`).
+Moreover, applying `matchingNumber_le_barrier` with empty barrier to `G − X` gives
+`|X| + ν(G − X) ≤ |X| + ∑_{C ∈ comp(G − X)} ⌊|C| / 2⌋ ≤ k ≤ k + 1`.
+Therefore Theorem 46.1 immediately implies `GraphBound G k`!
+
+**Empty-barrier analysis (`X = ∅`).** When `X = ∅`, every connected component `C` of `G` satisfies
+`⌊|C| / 2⌋ ≤ ν(G)`, hence `|C| ≤ 2ν(G) + 1` (`card_comp_le_of_empty_barrier`).
+- **(Part 1, `ν(G) ≤ k`, `k ≥ 3`):** Each component `C` has `|C| ≤ 2k + 1`. If `|C| ≥ 7`, Corollary 4
+  (`graphBound_of_card`) gives `GraphBound (G[C]) ⌊(|C| − 1) / 2⌋`, hence `GraphBound (G[C]) k`; if
+  `|C| ≤ 6`, then every `v ∈ C` has `d_{G[C]}(v) ≤ |C| − 1 ≤ 5 ≤ 2k − 1`, giving `GraphBound (G[C]) k`
+  by Theorem 1. Theorem 46.2 assembles `GraphBound G k`.
+- **(Part 1, `ν(G) = 0`):** `G` is edgeless (`matchingNumber_eq_zero_iff`), so `d_G(v) = 0` and
+  `K(G) = 1`.
+- **(Part 1, `ν(G) ∈ {1, 2}`):** If `X ≠ ∅`, the nonempty-barrier reduction gives `K(G) ≤ ν(G) ≤ ν(G) + 1`.
+  If `X = ∅`, every component `C` has `|C| ≤ 2ν(G) + 1`, so `d_{G[C]}(v) ≤ 2ν(G) < 2(ν(G) + 1)`,
+  giving `K(G) ≤ ν(G) + 1` via Theorem 1 and Theorem 46.2.
+- **(Part 2, `ν(G) ≤ 1`):** If `G` contains `K_3`, monotonicity (`CompleteLower.lean`) gives
+  `2 = K(K_3) ≤ K(G) ≤ 2`. Conversely, if `G.CliqueFree 3` and `X = ∅`, every component `C` has
+  `|C| ≤ 3`. If `|C| ≤ 2`, `d_{G[C]}(v) ≤ 1` gives `GraphBound (G[C]) 1`. If `|C| = 3`, `K_3`-freeness
+  provides two distinct non-adjacent vertices `u, v ∈ C`; coloring `{u, v}` with `true` and the third
+  vertex with `false` properly `2`-colors `G[C]`, giving `GraphBound (G[C]) 1` (`Bipartite.lean`).
+  Theorem 46.2 gives `K(G) = 1`.
+- **(Part 2, `ν(G) ≤ 2`):** If `G` contains `K_5`, monotonicity gives `3 = K(K_5) ≤ K(G) ≤ 3`.
+  Conversely, if `G.CliqueFree 5` and `X = ∅`, every component `C` has `|C| ≤ 5`. If `|C| ≤ 4`,
+  `d_{G[C]}(v) ≤ 3 = 2 · 2 − 1` gives `GraphBound (G[C]) 2`. If `|C| = 5`, `K_5`-freeness provides
+  distinct non-adjacent `u, v ∈ C`; setting `S = C \ {u, v}` (`|S| = 3`) gives `ν(G[C] − S) = 0` and
+  `d_{G[C]}(w) ≤ |S| = 3 = 2 · 2 − 1` for `w ∈ {u, v}`, so Theorem 46.1 (`|S| + 0 = 3 = 2 + 1`) gives
+  `GraphBound (G[C]) 2`. Theorem 46.2 gives `K(G) ≤ 2`.
+- **(Part 3, connected `G`):** If `G` is connected with `ν(G) ≤ m` and `|V(G)| ≥ 2m + 2`
+  (`m ∈ {1, 2}`), then `X = ∅` is impossible since the single component `C` satisfies
+  `|V(G)| = |C| ≤ 2m + 1`. Thus `X ≠ ∅`, and the nonempty-barrier reduction gives `K(G) ≤ m`.
+- **(Part 4, universal sharpness):** By `matchingNumber_top`, `ν(K_{2m+1}) = (2m + 1) / 2 = m`, and
+  by `graphThreshold_top_eq` (`CompleteLower.lean` + Part 1),
+  `K(K_{2m+1}) = if 2m + 1 ≤ 6 then (2m + 2) / 2 else 2m / 2 = if m ≤ 2 then m + 1 else m`. □
+
+Lean: `RoommatesGraph/MatchingNumber.lean` (`Roommates.graphBound_of_highDeg_residualMatching_le_add_one`,
+`Roommates.graphThreshold_le_of_highDeg_residualMatching`,
+`Roommates.graphThreshold_le_of_highDegVerts_residualMatching`,
+`Roommates.graphBound_of_connectedComponents`, `Roommates.graphBound_of_matchingNumber_le`,
+`Roommates.graphThreshold_le_matchingNumber`,
+`Roommates.graphThreshold_eq_one_of_matchingNumber_eq_zero`,
+`Roommates.graphThreshold_le_of_matchingNumber`,
+`Roommates.graphThreshold_eq_one_of_matchingNumber_le_one_of_cliqueFree`,
+`Roommates.graphThreshold_eq_two_iff_of_matchingNumber_le_one`,
+`Roommates.graphThreshold_le_two_of_matchingNumber_le_two_of_cliqueFree`,
+`Roommates.graphThreshold_eq_three_iff_of_matchingNumber_le_two`,
+`Roommates.graphThreshold_eq_one_of_connected_matchingNumber_le_one`,
+`Roommates.graphThreshold_le_two_of_connected_matchingNumber_le_two`,
+`Roommates.exists_matchingNumber_graphThreshold_eq`; plus audited matching-number & classical
+Tutte–Berge helpers `Matching.two_mul_edgeCount`, `edgeCount_le_matchingNumber`,
+`exists_acceptable_edgeCount_eq_matchingNumber`, `matchingNumber_le_iff`, `matchingNumber_mono`,
+`matchingNumber_le_half_card`, `matchingNumber_top`, `matchingNumber_le_of_vertexCover`,
+`matchingNumber_eq_zero_iff`, `matchingNumber_le_barrier`, `exists_tutteBerge_barrier`).
