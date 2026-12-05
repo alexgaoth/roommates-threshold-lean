@@ -3971,26 +3971,63 @@ Now split on the structure of `ν` and the mutual-top-`2k` graph `H` on `S'`:
       - **Subcase C2a (`Y := S' \ {y_0, y_1, y_2}` is nonempty).** Match `y_2` to its best neighbor
         in `I'` (obtaining `μ_{y_2}` with `rank_{y_2}(μ_{y_2}(y_2)) ≤ (k + 1) + |MI| + 1 = 2k + 4 − |S'| ≤ 2k`
         since `|S'| = 3 + |Y| ≥ 4`), then run Gale–Shapley `μ_Y` between `Y` and
-        `J = I' \ {μ_{y_2}(y_2)}`. Every `y ∈ Y` achieves `rank_y(μ_Y(y)) ≤ 2k`: since `H` has no
-        edge incident to `Y` while every `y_r` ranks `y` at `≤ 2k`, `y` ranks `{y_0, y_1, y_2}`
-        strictly above `2k`, leaving at most `(|S| − 4) + |MI| + 1 + (|Y| − 1) = 2k − 1` possible
-        neighbors ahead of `μ_Y(y)`. Adding `(y_0, y_1)` (ranks `1` and `k + 1 ≤ 2k`) makes
-        `ν ∪ {(y_0, y_1)} ∪ μ_{y_2} ∪ μ_Y` satisfy rank `≤ 2k` outside `V(ν)`, hence `k`-stable.
+        `J = I' \ {μ_{y_2}(y_2)}`. Every `y ∈ Y` achieves `rank_y(μ_Y(y)) ≤ 2k`: indeed, suppose
+        for contradiction that `rank_y(μ_Y(y)) ≥ 2k + 1`; then `deg_G(y) ≥ 2k`, so
+        `L_y = {w ∈ N_G(y) : rank_y(w) ≤ 2k}` has exact size `2k`. Since `H` has no edge incident
+        to `Y` while every `y_r` ranks `y` at `≤ 2k`, `L_y` avoids `{y_0, y_1, y_2, y}`, giving
+        `|L_y ∩ S| ≤ |S| − 4 = k − 2`. Meanwhile every `w ∈ L_y \ S` lies in `MI`, equals
+        `μ_{y_2}(y_2)`, or lies in `J` strictly ahead of `μ_Y(y)` (hence is matched by `μ_Y` into
+        `Y \ {y}`), giving `|L_y \ S| ≤ |MI| + 1 + (|Y| − 1)`. Because
+        `|MI| + |Y| = |MS| + (|S'| − 3) = |S| − 3 = k − 1`, summing yields
+        `2k = |L_y| ≤ (|S| − 4) + |MI| + 1 + (|Y| − 1) = 2k − 3`, a contradiction. Adding
+        `(y_0, y_1)` (ranks `1` and `k + 1 ≤ 2k`) makes `ν ∪ {(y_0, y_1)} ∪ μ_{y_2} ∪ μ_Y`
+        satisfy rank `≤ 2k` outside `V(ν)`, hence `k`-stable.
 
       - **Subcase C2b (`Y = ∅`, so `S' = {y_0, y_1, y_2}`, `|MS| = |MI| = k − 1`, and
         `W := S ∪ MI` has exact order `2k + 1`).** For every `v ∈ MS` with `z = ν(v) ∈ MI`, `z` has
         degree `≤ |S| = k + 2` and is adjacent to all three `{y_0, y_1, y_2}` (from `y_r`'s top-`2k`
-        saturation), so by pigeonhole some `r ∈ Fin 3` has `rank_z(y_r) ≤ k`. Deleting the edge
-        `(v, z)` from `ν`, pairing `(y_r, z)` and `(y_{r + 1}, y_{r + 2})`, and matching `v` to its
-        best neighbor in `I'` yields a `k`-stable matching unless `v` blocks with `y_{r + 1}` or
-        `y_{r + 2}`, which again forces exact rank saturation of `v`: `v` is adjacent to all `2k`
-        vertices of `W \ {v}` at ranks `≤ 2k`. Thus **every** `u ∈ S` has `W \ {u}` as its exact
-        top-`2k` neighborhood, while `MI` has no neighbors outside `S`. Because `|W| = 2k + 1 ≥ 7`
-        (as `k ≥ 3`), Corollary 4 (`graphBound_of_card`) produces a `k`-stable matching `μ_W` on the
-        induced profile `(G[W], p_W)`. Extending `μ_W` by leaving `V \ W = I'` single gives a
-        `k`-stable matching on `G`: pairs inside `W` are preserved (with exact top-`2k` ranks on
-        `S` and exact ranks on `MI`), `I'` is independent, and for any `u ∈ S, z ∈ I'`, `u` ranks
-        `z` at `≥ 2k + 1` while `rank_u(μ_W(u)) ≤ 2k + 1`, so `u` cannot improve by `k`. □
+        saturation), so by pigeonhole some `r ∈ Fin 3` has `rank_z(y_r) ≤ k`. We deduce exact
+        top-`2k` saturation of `v` via a two-stage swap:
+        - *Stage 1:* Delete `(v, z)` from `ν`, pair `(y_r, z)` and `(y_{r + 1}, y_{r + 2})`, and
+          match `v` to its best neighbor in `I'` (`μ_v`), forming
+          `μ* = (ν \ {(v, z)}) ∪ {(y_r, z), (y_{r + 1}, y_{r + 2})} ∪ μ_v`. Every neighbor of `v`
+          ranked strictly ahead of `μ_v(v)` lies in `(S \ {v}) ∪ MI` (size `2k`), so
+          `rank_v(μ_v(v)) ≤ 2k + 1`. In `μ*`, `z` (rank `≤ k`), `y_{r + 1}` (rank `1`), and every
+          `w ∈ V(ν) \ {v, z}` (rank `≤ k`) cannot block; `y_{r + 2}` (rank `k + 1`) can only
+          improve by `k` to its rank-`1` neighbor `y_r`, which is matched to `z` at rank `≤ 2k`
+          while `rank_{y_r}(y_{r + 2}) = k + 1`, so `y_{r + 2}` cannot block either; and no
+          `a ∈ I'` can block with `y_r` (by maximality of `ν` and `rank_a(μ*(a)) ≤ k + 3 ≤ 2k`) or
+          with `v` (by Gale–Shapley optimality of `μ_v`). Hence the unique possible `k`-blocking
+          pair of `μ*` is `(v, y_r)`, forcing `rank_{y_r}(v) ≤ k` and
+          `rank_v(y_r) + k ≤ rank_v(μ_v(v)) ≤ 2k + 1`.
+        - *Stage 2:* Form `μ** = (ν \ {(v, z)}) ∪ {(y_{r + 1}, y_{r + 2}), (y_r, v)}`, leaving `z`
+          single. Now `y_r` (rank `≤ k`), `y_{r + 1}` (rank `1`), `y_{r + 2}` (whose unique
+          rank-`1` neighbor `y_r` is at rank `≤ k`), and every `w ∈ V(ν) \ {v, z}` (rank `≤ k`)
+          cannot block. Because `V \ S` is independent, any `k`-blocking pair of `μ**` must be
+          `(v, w)` with `w ∉ S`, forcing `rank_v(y_r) ≥ rank_v(w) + k ≥ k + 1`. Combining with
+          Stage 1 gives `rank_v(y_r) = k + 1` and exact rank saturation `rank_v(μ_v(v)) = 2k + 1`
+          (and `rank_v(z) = 1`), so `v` is adjacent to all `2k` vertices of `W \ {v}` at ranks
+          `≤ 2k`.
+
+        Thus **every** `u ∈ S` has `W \ {u}` as its exact top-`2k` neighborhood (so every neighbor
+        `w ∉ W` of `u` has `rank_u(w) ≥ 2k + 1`), while `MI` has no neighbors outside `S`. Because
+        `|W| = 2k + 1 ≥ 7` (`k ≥ 3`), Corollary 4 (`card_ge_of_no_stable`) produces a `k`-stable
+        matching on the induced profile `(G[W], p_W)`. Choose a `k`-stable matching `μ_0` on `G[W]`
+        **maximizing the number of matched vertices**. Then no two unmatched vertices of `μ_0` are
+        adjacent in `G[W]` (adding such a pair strictly improves both endpoints and preserves
+        `k`-stability); since `S` is a clique in `G[W]`, at most one vertex `v ∈ S` is unmatched
+        in `μ_0`. Let `μ_lift` extend `μ_0` by leaving `V \ W = I'` single:
+        - If no `v ∈ S` is unmatched in `μ_0`, or if the unique unmatched `v ∈ S` has
+          `deg_G(v) = 2k` (no neighbors outside `W`), then `μ_lift` itself is `k`-stable on `G`:
+          every `u ∈ W` has the exact same rank in `G` under `μ_lift` as in `G[W]` under `μ_0`,
+          `I'` is independent, and every `u ∈ S` adjacent to some `w ∉ W` is matched in `W` at
+          rank `≤ 2k < 2k + 1 ≤ rank_u(w)`.
+        - If the unique unmatched `v ∈ S` has `deg_G(v) > 2k`, then `v` has a unique neighbor
+          `w_best` at rank `2k + 1`, which must lie in `I' = V \ W`. Setting
+          `μ = μ_lift ∪ {(v, w_best)}` gives `rank_v(μ(v)) = 2k + 1 = rank_{G[W], v}(μ_0(v))`, so
+          every `u ∈ W` preserves its exact `G[W]`-rank (ruling out blockers inside `W`) while
+          every `u ∈ S` satisfies `rank_u(μ(u)) ≤ 2k + 1 ≤ rank_u(w)` for every `w ∉ W` adjacent
+          to `u` (ruling out blockers touching `I'`). Hence `μ` is `k`-stable on `G`. □
 
 Immediate consequences (with no degree cap on `G`):
 - **Theorem 44b (`graphThreshold_le_vertexCover_sub_two`):** `|S| ≥ 5 ⇒ K(G) ≤ |S| − 2`.
@@ -4011,18 +4048,22 @@ graph `S_{p + 3, p}` (clique `K_{p + 3}` joined to an independent set of size `p
 `b_0, b_1, b_2` inside the clique (each of degree `2p + 2 ≥ 2k`, so each has donation capacity
 `2p + 2 − 2k` and is adjacent to every pad). Pair the remaining `p` clique vertices `Y` bijectively
 with the `p` independent-set vertices `Z` as the perfect pad matching `M`, and let
-`H = G[Y ∪ Z] − M`. For any `S ⊆ Y ∪ Z` with `a = |S ∩ Y|` and `b = |S ∩ Z|` (`s = a + b`):
-- Every `y ∈ Y` has `deg_H(y) = 2p − 2`, every `z ∈ Z` has `deg_H(z) = p − 1`, and internal edges of
-  `H[S]` number `a(a − 1)/2 + ab − m_S` where `m_S` is the number of `M`-edges inside `S`.
-- Counting via the complement `T = (Y ∪ Z) \ S` (`a' = p − a, b' = p − b`) gives
-  `touchEdges(H, S) ≥ a(2p − 2) + b(p − 1) − a(a − 1)/2 − ab` and also
-  `touchEdges(H, S) ≥ p(3p − 3)/2 − a'(a' − 1)/2 − a' b'` (dropping `-m_S` / adding `+m_T` in the
-  appropriate branch, and keeping exact `m_S ≤ min(a, b)` when needed).
-- Adding the party donations `3 · min(2p + 2 − 2k, a + b)` yields
-  `touchEdges(H, S) + 3 · min(2p + 2 − 2k, a + b) ≥ (k − 1)(a + b)` for all `0 ≤ a, b ≤ p` whenever
-  `4k ≤ 3p + 4` (splitting cleanly on `a + b ≤ 2p + 2 − 2k` vs `a + b ≥ 2p + 2 − 2k`, where
-  `8 · (RHS − LHS)` reduces to a nonnegative quadratic in `(a', b')` minimized along `a' = 0` or
-  `b' = p`).
+`H = G[Y ∪ Z] − M`. For any `S ⊆ Y ∪ Z` of size `s = |S|`, let `T = (Y ∪ Z) \ S` have
+`y' = |T ∩ Y| ≤ p`, `z' = |T ∩ Z|`, `q = y' + z' = 2p − s`, and `m_T` equal to the number of
+`M`-edges inside `T`:
+- Since `|M| = p`, pigeonhole gives `y' + z' ≤ p + m_T`. Also `|E(H)| = 3p(p − 1)/2` and
+  `|E(H[T])| = y'(y' − 1)/2 + y' z' − m_T`, so
+  `2 · touchEdges(H, S) = 3p(p − 1) − y'(y' − 1) − 2 y' z' + 2 m_T`.
+- *Case `s ≤ p`:* Substituting `m_T ≥ y' + z' − p = p − s` and `z' = 2p − s − y'` with
+  `d = p − y' ≥ 0` yields
+  `2 · touchEdges(H, S) − 2s(p − 1) ≥ d(d − 1) + 2d(p − s) ≥ 0`,
+  so `touchEdges(H, S) ≥ s(p − 1) ≥ s(k − 1)` already holds without party donations.
+- *Case `s > p`:* For `p = 1`, `k = 1` and the RHS is `0`. For `p ≥ 2`, `q = 2p − s < p` and
+  `4k ≥ 3p + 1` implies `2k ≥ p + 2`, so `min(2p + 2 − 2k, s) = 2p + 2 − 2k`. Dropping
+  `+ 2 m_T ≥ 0` and noting `y'(y' − 1) + 2 y' z' = q(q − 1) − (q − y')(q − y' − 1) ≤ q(q − 1)`
+  gives `2 · touchEdges(H, S) ≥ 3p(p − 1) − q(q − 1)`. Therefore
+  `2 · (LHS − RHS) ≥ 3p(p − 1) − q(q − 1) + 6(2p + 2 − 2k) − 2(2p − q)(k − 1) = (p + 3)(3p + 4 − 4k) + q(2k − 1 − q) ≥ 0`,
+  since `4k ≤ 3p + 4` and `q < p ≤ 2k − 2 < 2k − 1`.
 
 Applying Theorem 43.2 (`graphThreshold_ge_of_triangle_pad_matching_cut`) gives
 `K(S_{p + 3, p}) ≥ k + 1 = ⌊(3p + 4) / 4⌋ + 1`. □
