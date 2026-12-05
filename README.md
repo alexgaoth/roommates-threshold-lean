@@ -693,7 +693,7 @@ theorem Roommates.Ties.tiesCompleteThreshold_comp {N : ℕ} (hN : 1 ≤ N) :
 
 The source paper studies the dynamics in which a `k`-blocking pair leaves its partners and
 matches; an instance is `k`-convergent when no sequence of such moves visits one matching two
-times. Library `Convergence/` (412 audited statements) has, in Lean: each strict profile on a
+times. Library `Convergence/` (456 audited statements) has, in Lean: each strict profile on a
 graph `G` converges for `k` exactly when the vertices of degree at least `2k` span a forest
 (the paper's Theorems 1 and 4 are special cases; also with one threshold for each agent); on a
 forest each dynamics has at most `|A| · |B| ≤ ⌊n²/4⌋` moves, and paths attain `⌊n²/4⌋` (the
@@ -723,7 +723,11 @@ each bipartite graph always give yes (added on 2026-12-05); for ONE profile and 
 start, a reduction from 3-SAT with incomplete lists and with complete lists: from each
 matching a sequence of `k`-blocking moves reaches a `k`-stable matching exactly when the
 formula is satisfiable, for each `k ≥ 2` (added on 2026-12-05; no upper bound and no
-degree bound). No earlier result found for
+degree bound); a second reduction with incomplete lists, where a `k`-stable matching
+always exists and the profile converges weakly from each start exactly when the
+formula is NOT satisfiable; and the disjoint sum of the two, one profile for a pair of
+formulas that converges weakly from each start exactly when the first is satisfiable
+and the second is not (added on 2026-12-05). No earlier result found for
 these statements, except where the text names one; no person of the field has read them. The
 statements, the earlier work and the limits are in
 [Convergence/README.md](Convergence/README.md).

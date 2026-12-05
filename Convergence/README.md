@@ -1,11 +1,12 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; fourteen files were added on 2026-12-04, two on 2026-12-05. Twenty-three
-Lean files (37,390 lines, 412 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
+Added on 2026-12-03; fourteen files were added on 2026-12-04, four on 2026-12-05. Twenty-five
+Lean files (41,633 lines, 456 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
 `Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`;
-`WeakProfileEachStart.lean` uses the instance of `Complexity/NPComplete.lean`.
+`WeakProfileEachStart.lean` uses the instance of `Complexity/NPComplete.lean`;
+`WeakProfileCoNP.lean` uses its formula type; `WeakProfileSum.lean` imports these two files.
 
 | File | Content |
 |---|---|
@@ -32,6 +33,8 @@ imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean
 | `WeakEmptyExact2.lean` | The start from the empty matching: which matchings can be reached (a lemma), and a wider obstruction (Theorem 21a); not an exact condition |
 | `WeakProfileDeg2k.lean` | ONE profile from the empty matching: a reduction from 3-SAT at maximum degree `2k` (no triangle, 3 colours); each degree below `2k` and each bipartite graph give yes |
 | `WeakProfileEachStart.lean` | ONE profile from EACH start: a reduction from 3-SAT (incomplete lists with no degree bound, and complete lists); the instance of `WeakProfileDeg2k.lean` has a start that reaches no `k`-stable matching |
+| `WeakProfileCoNP.lean` | ONE profile from EACH start, the other direction: a reduction from 3-SAT where a `k`-stable matching always exists and the empty start always converges, and each start converges exactly when the formula is NOT satisfiable (incomplete lists) |
+| `WeakProfileSum.lean` | The disjoint sum of two profiles converges weakly exactly when both do; with the two files above, one profile for a pair of formulas: "the first is satisfiable and the second is not" |
 
 ## The question
 
@@ -1082,7 +1085,7 @@ What this is, and what it is not (the judgments of the eighteenth audit):
   degree `2k` is open.
 - On this family the answer is the same as "a `k`-stable matching exists". So the file says
   nothing on instances that are known to have a `k`-stable matching, and it gives no
-  coNP-hardness.
+  coNP-hardness. For both see `WeakProfileCoNP.lean` (the next section).
 - The audit found no short derivation from public theorems. The public instances have
   traps: the first statement, and (computed by the audit, not in Lean) the instance
   `profileInc` of `NPComplete.lean` for a satisfiable formula with two clauses (`k = 2, 3`:
@@ -1099,6 +1102,121 @@ What this is, and what it is not (the judgments of the eighteenth audit):
   1989).
 - In the comments of the file, `RoommatesEven.Upstream.CompleteProfile` is the structure
   `Roommates.CompleteProfile` of the module `RoommatesEven/Upstream.lean`.
+
+**One profile from each start: the other direction, and both together (`WeakProfileCoNP.lean`,
+`WeakProfileSum.lean`).** On the family of `WeakProfileEachStart.lean` (above) the question
+"from each start" has the same answer as "a `k`-stable matching exists". The family of
+`WeakProfileCoNP.lean` always has a `k`-stable matching, and the answer still depends on the
+formula.
+
+```lean
+namespace Roommates.Convergence.WeakProfileCoNP
+
+-- `Formula` is the 3-CNF type of `Complexity/NPComplete.lean`. `normFormula φ` is `φ`, or the
+-- formula with the one clause `(x₀ ∨ x₀ ∨ x₀)` when `φ` has no clause. `conpNormGraph φ hk`,
+-- `conpNormProfile φ hk` are the instance of `normFormula φ` (defined in the file).
+theorem weakConvergesFromEmpty_conp (φ : Formula) {k : ℕ} (hk : 1 ≤ k) :
+    WeakConvergesFromEmpty (conpNormGraph φ hk) (conpNormProfile φ hk).rank k
+
+theorem weakConverges_conp_iff (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    WeakConverges (conpNormGraph φ (Nat.le_trans (by decide : 1 ≤ 2) hk))
+      (conpNormProfile φ (Nat.le_trans (by decide : 1 ≤ 2) hk)).rank k ↔
+      ¬ φ.Satisfiable
+
+theorem exists_profile_weakConverges_iff_not_sat (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V) (_ : DecidableRel G.Adj)
+      (p : GraphProfile G),
+      Fintype.card V ≤ 3 * φ.numVars + 8 * φ.clauses.length + 4 * k + 16 ∧
+      WeakConvergesFromEmpty G p.rank k ∧
+      (∃ μ : Matching V, IsKStable G p.rank k μ) ∧
+      (WeakConverges G p.rank k ↔ ¬ φ.Satisfiable)
+```
+
+```lean
+namespace Roommates.Convergence.WeakProfileSum
+
+-- `sumGraph G₁ G₂` on `α ⊕ β` has the edges of `G₁` and of `G₂` and no edge between the
+-- parts; in `sumProfile p₁ p₂` each vertex keeps its list.
+theorem weakConverges_sum_iff [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
+    {G₁ : SimpleGraph α} {G₂ : SimpleGraph β}
+    [DecidableRel G₁.Adj] [DecidableRel G₂.Adj]
+    (p₁ : GraphProfile G₁) (p₂ : GraphProfile G₂) (k : ℕ) :
+    WeakConverges (sumGraph G₁ G₂) (sumProfile p₁ p₂).rank k ↔
+      WeakConverges G₁ p₁.rank k ∧ WeakConverges G₂ p₂.rank k
+
+-- `dpGraph φ ψ` is the sum of `cleanGraphInc φ` (`WeakProfileEachStart.lean`) and
+-- `conpNormGraph ψ`; `dpProfile φ ψ` is the sum of the two profiles.
+theorem weakConverges_dp_iff (φ ψ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    WeakConverges (dpGraph φ ψ (Nat.le_trans (by decide : 1 ≤ 2) hk))
+      (dpProfile φ ψ (Nat.le_trans (by decide : 1 ≤ 2) hk)).rank k ↔
+      φ.Satisfiable ∧ ¬ ψ.Satisfiable
+
+theorem weakConvergesFromEmpty_dp_iff (φ ψ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    WeakConvergesFromEmpty (dpGraph φ ψ (Nat.le_trans (by decide : 1 ≤ 2) hk))
+      (dpProfile φ ψ (Nat.le_trans (by decide : 1 ≤ 2) hk)).rank k ↔
+      φ.Satisfiable
+```
+
+In words:
+
+- The instance of `WeakProfileCoNP.lean`, for a formula with `n` variables and `m ≥ 1` clauses
+  (`3n + 8m + 4k + 5` vertices, `card_CoNPV_eq`; incomplete lists): four vertices `r₀ … r₃`; a
+  3-cycle `c₀ c₁ c₂`; `4k − 2` pads; three vertices `x, t, f` for each variable; eight vertices
+  for each clause (`e`, a chain `d, d1, d2, d3`, and one vertex `L` for each of its three
+  literals). A formula with no clause is replaced by one with one clause (`normFormula`), so
+  the end statements are for each formula of the type.
+- `weakConvergesFromEmpty_conp`: from the empty matching a `k`-stable matching is reached, for
+  each formula and each `k ≥ 1`. So a `k`-stable matching always exists
+  (`exists_isKStable_conp`).
+- `weakConverges_conp_iff`: for each `k ≥ 2`, a `k`-stable matching is reached from EACH
+  acceptable matching exactly when the formula is NOT satisfiable.
+- The proof. Satisfiable: a start matches each `x` with `t` or `f` by a satisfying
+  assignment, each pad with its first choice, and in each clause the chain from `e` to the
+  vertex `L` of one true literal. No move removes one of these edges. Then `c₀` cannot leave
+  the 3-cycle through a vertex `e`, the seven vertices `c₀, c₁, c₂, r₀, …, r₃` are matched
+  among themselves in each reachable matching, and one of two odd cycles has a single
+  vertex in a `k`-blocking pair. Not satisfiable, from an arbitrary start: the pads move
+  until no pad can move again; the matching gives a value to each variable (`x` is matched
+  to `t`, or not), and some clause is false for these values; the four vertices free each
+  literal vertex of that clause that is matched to a vertex `L` (they cannot free one that
+  is matched to its `x`); the chain of that clause opens step by step until its `e` is
+  single; `c₀` leaves the 3-cycle through that `e`; the rest is a bipartite graph, where the
+  public theorem of `BipartiteWeak.lean` gives a path to a `k`-stable matching.
+- `weakConverges_sum_iff`: for two graphs with strict profiles and each `k`, the disjoint sum
+  converges weakly from each start exactly when both parts do (a matching of the sum is a
+  pair of matchings, and a move is a move in one part). The file has the same statement
+  for the empty start and for "a `k`-stable matching exists".
+- `weakConverges_dp_iff`: the sum of the instance of `WeakProfileEachStart.lean` for `φ` and
+  the instance of this section for `ψ` converges weakly from each start exactly when `φ` is
+  satisfiable and `ψ` is not (at most `4n₁ + 12m₁ + 3n₂ + 8m₂ + 8k + 18` vertices). From the
+  empty matching it converges exactly when `φ` is satisfiable.
+
+What this gives, with facts that are not in Lean (3-SAT is NP-hard; for a fixed `k`, or `k`
+written in unary, the instances can be computed in polynomial time; for the last item: the
+problem "the first formula is satisfiable and the second is not" is complete for the class
+DP, Papadimitriou and Yannakakis 1984):
+
+- For each fixed `k ≥ 2` and incomplete lists: "does this profile converge weakly from each
+  start?" is coNP-hard, also on instances that have a `k`-stable matching and converge from
+  the empty matching.
+- With `WeakProfileEachStart.lean`: the question is NP-hard and coNP-hard.
+- With `WeakProfileSum.lean`: the question is DP-hard.
+
+What this is, and what it is not (the judgments of the nineteenth audit):
+
+- No upper bound. Whether the question is in `Π₂ᵖ`, or harder, is open (a path can be long).
+- Incomplete lists only. The sum of two profiles is never complete, and no complete form
+  of the instance of `WeakProfileCoNP.lean` is given.
+- No degree bound: each pad of `conpNormGraph` has degree `N − (2k − 1)`.
+- `WeakProfileCoNP.lean`: the audit found no short derivation from public theorems. The file
+  does not import `WeakProfileEachStart.lean`.
+- `WeakProfileSum.lean`: the audit rates the sum lemma as routine and `weakConverges_dp_iff` as
+  a three-line corollary of it and of the two reductions. A disjoint union of an NP-hard
+  and a coNP-hard instance is a standard way to DP-hardness.
+- The hypothesis `2 ≤ k` is needed for the satisfiable direction (`not_weakConverges_of_sat`).
+  For `k = 1` the question is polynomial (see the section above); the audit's program finds
+  that for `k = 1` the start of the proof reaches a stable matching in 9 moves on its
+  smallest instance.
 
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
@@ -1186,6 +1304,16 @@ statement:
   (the tenth audit: 50 queries and 6 documents read in source; papers on paths to stability,
   on graphs that ensure stable matchings, on hedonic games, and on induced odd cycles and
   matching cuts in graphs of bounded degree).
+- `WeakProfileCoNP.lean`, `WeakProfileSum.lean`: no earlier result found for coNP-hardness,
+  DP-hardness or a harder class for weak convergence of one profile from each start with
+  `k ≥ 2` (the nineteenth audit: 24 more queries in 2 minutes and 3 sources read). The
+  closest work that the audit names is on other models and other questions: F. Brandt,
+  M. Bullinger and A. Wilczynski ("Reaching individually stable coalition structures",
+  arXiv:2211.09571; hedonic games, from a GIVEN partition: "some sequence of deviations
+  reaches a stable partition" is NP-hard and "each sequence ends" is coNP-hard);
+  Fabrikant, Jaggard and Schapira (below; weakly acyclic games with moves of one player);
+  Hoefer and Wagner (below). The class DP and its complete problem: C. H. Papadimitriou
+  and M. Yannakakis, J. Comput. System Sci. 28 (1984), 244–259.
 - `WeakProfileEachStart.lean`: no earlier result found for the complexity of weak convergence
   of one profile from each start with `k ≥ 2` (the eighteenth audit: 18 more queries in 2
   minutes and 3 sources read, after the 39 queries of the two audits before it). The case
@@ -1241,10 +1369,11 @@ statement is new.
   `WeakEmptyExact2.lean` is a wider obstruction that is not exact). Open here.
 - The hardness statements when `k` is a part of the input written in binary (the graphs
   grow with `k`). Not treated.
-- For ONE profile and each start (`WeakProfileEachStart.lean`): an upper bound (NP, `Π₂ᵖ` or
-  harder); the question at bounded degree (is it hard at maximum degree `2k`?); the
-  question on instances that have a `k`-stable matching (is it coNP-hard too?). For ONE
-  profile and a given start that is not the empty matching: an upper bound. Open here.
+- For ONE profile and each start (`WeakProfileEachStart.lean`, `WeakProfileCoNP.lean`,
+  `WeakProfileSum.lean`): an upper bound (`Π₂ᵖ` or harder; the question is DP-hard); the
+  question at bounded degree (is it hard at maximum degree `2k`?); coNP-hardness and
+  DP-hardness for complete lists. For ONE profile and a given start that is not the
+  empty matching: an upper bound. Open here.
 
 ## Check it
 
@@ -1254,7 +1383,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 412 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 456 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -1466,5 +1595,36 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   worker's file had one more line, an import that it did not use; the audit judged the
   file without that line. Not tested by the audit: complete lists for `k = 3`; `k ≥ 4`. A
   second run of its three test programs gave the same counts.
+- `WeakProfileCoNP.lean`, `WeakProfileSum.lean`: the nineteenth audit judged their statements.
+  Each holds, and each uses the public definitions. The instance of a formula with no
+  clause, without `normFormula`, has no `k`-stable matching (a SAT solver, 16 vertices,
+  `k = 2`); the end statements use `normFormula`. Its own tests (programs written from the
+  Lean definitions): 9 formulas for `k = 2, 3` (18 cases): the vertex count; the lists have
+  no repeat and are symmetric; from the empty matching a sequence of `k`-blocking moves
+  to a `k`-stable matching, replayed move by move (11 to 119 moves); in each satisfiable
+  case a complete search from the start of the proof (80 to 1,984 matchings can be
+  reached, none is `k`-stable; for one formula from the start of each of its two
+  satisfying assignments); in the 8 unsatisfiable cases, from each of 320 starts (2,560
+  in all) a sequence to a `k`-stable matching was found and replayed (at most 347 moves);
+  on the two smallest satisfiable instances with each pad matched to its first choice, a
+  complete backward search (18,074 matchings: 17,594 reach one of the 8 `k`-stable ones
+  and 480 do not; 19,834 matchings: 19,018 reach one of the 6 and 816 do not); four
+  changed instances, each changes an answer as expected; the sum statements by a
+  complete check of 13 pairs of small instances for `k = 1, 2, 3` (up to 19,600
+  matchings), and one edge between the parts makes them false; two cases of the sum of
+  the two reductions (34 and 42 vertices). 4 findings, none in a proof: the header of
+  `WeakProfileCoNP.lean` named the instance without `normFormula` (the public file has the
+  exact text that the audit gives for the header and for one docstring, and the section
+  numbers that it asks for; a program that removes comments found the code identical to
+  the audited file. After that, two private helper lemmas got the explicit binder
+  `{α : Type*}`, because the public build does not allow a type variable with no binder;
+  this is the one change of code, 3 lines. No audit read the file after these changes);
+  the worker's own test
+  tools and documents describe an older form of the instance (pads adjacent to each
+  other pad), so they are not evidence for this file; errors in the worker's documents;
+  the section numbers. `WeakProfileSum.lean` is the audited file, byte for byte. Not
+  checked by the audit: a complete search for an unsatisfiable formula (1,123,144
+  matchings in the smallest case with the pads fixed); `k ≥ 4`. A second run of its six
+  test programs gave the same counts.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
