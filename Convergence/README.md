@@ -1,12 +1,13 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; fourteen files were added on 2026-12-04, four on 2026-12-05. Twenty-five
-Lean files (41,633 lines, 456 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
+Added on 2026-12-03; fourteen files were added on 2026-12-04, five on 2026-12-05. Twenty-six
+Lean files (45,579 lines, 549 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
 `Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`;
 `WeakProfileEachStart.lean` uses the instance of `Complexity/NPComplete.lean`;
-`WeakProfileCoNP.lean` uses its formula type; `WeakProfileSum.lean` imports these two files.
+`WeakProfileCoNP.lean` uses its formula type; `WeakProfileSum.lean` imports these two files;
+`WeakProfileDegNP.lean` uses the instance of `Complexity/NPComplete.lean`.
 
 | File | Content |
 |---|---|
@@ -35,6 +36,7 @@ imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean
 | `WeakProfileEachStart.lean` | ONE profile from EACH start: a reduction from 3-SAT (incomplete lists with no degree bound, and complete lists); the instance of `WeakProfileDeg2k.lean` has a start that reaches no `k`-stable matching |
 | `WeakProfileCoNP.lean` | ONE profile from EACH start, the other direction: a reduction from 3-SAT where a `k`-stable matching always exists and the empty start always converges, and each start converges exactly when the formula is NOT satisfiable (incomplete lists) |
 | `WeakProfileSum.lean` | The disjoint sum of two profiles converges weakly exactly when both do; with the two files above, one profile for a pair of formulas: "the first is satisfiable and the second is not" |
+| `WeakProfileDegNP.lean` | ONE profile from EACH start at a bounded degree: a reduction from 3-SAT at maximum degree `4k + 3` (11 for `k = 2`; incomplete lists) |
 
 ## The question
 
@@ -1082,7 +1084,7 @@ What this is, and what it is not (the judgments of the eighteenth audit):
 - No degree bound. In `cleanGraphInc`, `r₀` and each pad are adjacent to each other vertex
   (degree `N − 1`), and `r₁` to each vertex but `r₃`. "Incomplete lists" here says only that
   some pairs are not acceptable. Whether the question for each start is hard at maximum
-  degree `2k` is open.
+  degree `2k` is open; for maximum degree `4k + 3` see `WeakProfileDegNP.lean` (below).
 - On this family the answer is the same as "a `k`-stable matching exists". So the file says
   nothing on instances that are known to have a `k`-stable matching, and it gives no
   coNP-hardness. For both see `WeakProfileCoNP.lean` (the next section).
@@ -1218,6 +1220,80 @@ What this is, and what it is not (the judgments of the nineteenth audit):
   that for `k = 1` the start of the proof reaches a stable matching in 9 moves on its
   smallest instance.
 
+**One profile from each start at a bounded degree (`WeakProfileDegNP.lean`).** The instance of
+`WeakProfileEachStart.lean` has vertices of degree `N − 1`. This file has an instance of
+maximum degree `4k + 3` for the same question.
+
+```lean
+namespace Roommates.Convergence.WeakProfileDegNP
+
+-- `Formula`, `VarV φ`, `ClauseV φ` are the 3-CNF type and the gadget vertices of
+-- `Complexity/NPComplete.lean`. The vertex type `DegNPV φ k`, the graph `degNPGraph` and the
+-- profile `degNPProfile` are defined in the file.
+theorem card_DegNPV_eq (φ : Formula) {k : ℕ} (hk : 1 ≤ k) :
+    Fintype.card (DegNPV φ k) =
+      (4 * k - 1) * 5 * (Fintype.card (VarV φ) + Fintype.card (ClauseV φ))
+
+theorem degNPGraph_degree_le (φ : Formula) {k : ℕ} (hk : 1 ≤ k) (x : DegNPV φ k) :
+    ((degNPGraph φ hk).neighborFinset x).card ≤ 4 * k + 3
+
+theorem weakConverges_degNP_iff (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    WeakConverges (degNPGraph φ (by omega : 1 ≤ k)) (degNPProfile φ (by omega : 1 ≤ k)).rank k ↔
+    φ.Satisfiable
+```
+
+In words:
+
+- The instance. Let `R` be the number of gadget vertices of the instance of
+  `Complexity/NPComplete.lean` (`R = |VarV φ| + |ClauseV φ|`). Each gadget vertex gets its
+  own group of four vertices `r₀, r₁, r₂, r₃` (a 4-cycle with the chord `r₀ r₂`, as in
+  `WeakProfileEachStart.lean`), and the `R` groups are joined in a ring (`r₀` of a group is
+  adjacent to `r₁` of the next one). Each of these `5R` vertices gets its own `4k − 2` pads,
+  a complete bipartite graph `K_{2k−1,2k−1}`. That is `(4k − 1) · 5 · R` vertices.
+- `degNPGraph_degree_le`: each vertex has degree at most `4k + 3` (`degNPGraph_k2_degree_le`: at
+  most 11 for `k = 2`). The audit's program finds the value `4k + 3` at a clause vertex when
+  the formula has a clause, and the minimum degree `2k − 1`.
+- `weakConverges_degNP_iff`: for each `k ≥ 2`, a `k`-stable matching is reached from EACH
+  acceptable matching exactly when the formula is satisfiable.
+- The proof. "Only if" (`exists_isKStable_degNP_sound`, for each `k ≥ 1`): in a `k`-stable
+  matching the pads of each vertex are matched among themselves, no gadget vertex is
+  matched to a vertex of its group, and the rank of a gadget vertex for a gadget vertex is
+  its rank in the public instance plus `k`; so the matching gives a `k`-stable matching of
+  the public instance, and the formula is satisfiable (the public `validRank_sound`). "If"
+  has four stages from an arbitrary start: (1) in each set of pads, moves until the pads
+  are matched among themselves (the public theorem of `BipartiteWeak.lean`); (2) each group
+  of four reaches one of two states, one group becomes active from a single gadget
+  vertex, and the active state goes round the ring from group to group; (3) each group
+  frees its gadget vertex; (4) the `k`-stable matching of a satisfying assignment is built
+  edge by edge (the public `validRank_complete`), and each group closes.
+
+What this gives, with two facts that are not in Lean (3-SAT is NP-hard; for a fixed `k`, or
+`k` written in unary, the instance can be computed in polynomial time): for each fixed
+`k ≥ 2`, "does this profile converge weakly from each start?" is NP-hard on graphs of
+maximum degree `4k + 3`.
+
+What this is, and what it is not (the judgments of the twentieth audit):
+
+- The file also has "the empty start converges exactly when the formula is satisfiable"
+  and "a `k`-stable matching exists exactly when the formula is satisfiable" for this
+  instance. Both are WEAKER than public statements at maximum degree `2k`
+  (`WeakProfileDeg2k.lean`; `Complexity/DegreeBoundary.lean`). Only the statement for each
+  start is not already in this library at a bounded degree.
+- Open: maximum degree `2k` to `4k + 2`. Below `2k` each profile converges weakly from each
+  start (the public `weakConvBound_of_degree_lt_two_mul` of `WeakHardnessDeg4.lean`). The
+  value `4k + 3` comes from one clause vertex of the public instance (5 gadget neighbours,
+  2 vertices of its group, `4(k − 1)` pads).
+- No upper bound. No coNP-hardness at a bounded degree: on this family the answer is the
+  same as "a `k`-stable matching exists". Incomplete lists (a bounded degree excludes
+  complete lists).
+- The audit found no short derivation from public theorems (the public instance of
+  maximum degree `2k` has a start that reaches no `k`-stable matching,
+  `not_weakConverges_activeDeg2k`). The file does not import `WeakProfileEachStart.lean`.
+- The hypothesis `2 ≤ k` is needed in stage 4 only. For `k = 1` the audit's program finds
+  that the instance of the satisfiable formula `(x ∨ x ∨ x)` has no stable matching (a SAT
+  solver, 240 vertices).
+- The file has 93 public theorems; about 53 of them are helper lemmas on lists and ranks.
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -1304,6 +1380,14 @@ statement:
   (the tenth audit: 50 queries and 6 documents read in source; papers on paths to stability,
   on graphs that ensure stable matchings, on hedonic games, and on induced odd cycles and
   matching cuts in graphs of bounded degree).
+- `WeakProfileDegNP.lean`: no earlier result found for the hardness of weak convergence of
+  one profile from each start with `k ≥ 2` on graphs of bounded degree (the twentieth
+  audit: 22 more queries in 2 minutes and 4 sources read). The closest work that the
+  audit names is on other questions: Á. Cseh, R. W. Irving and D. F. Manlove, "The stable
+  roommates problem with short lists" (arXiv:1605.04609; `k = 1`, lists of bounded
+  length, no moves); P. Biró, D. F. Manlove and E. J. McDermid, "Almost stable matchings
+  in the roommates problem with bounded preference lists" (Theoret. Comput. Sci. 432
+  (2012), 10–20; the least number of blocking pairs, no moves).
 - `WeakProfileCoNP.lean`, `WeakProfileSum.lean`: no earlier result found for coNP-hardness,
   DP-hardness or a harder class for weak convergence of one profile from each start with
   `k ≥ 2` (the nineteenth audit: 24 more queries in 2 minutes and 3 sources read). The
@@ -1370,10 +1454,11 @@ statement is new.
 - The hardness statements when `k` is a part of the input written in binary (the graphs
   grow with `k`). Not treated.
 - For ONE profile and each start (`WeakProfileEachStart.lean`, `WeakProfileCoNP.lean`,
-  `WeakProfileSum.lean`): an upper bound (`Π₂ᵖ` or harder; the question is DP-hard); the
-  question at bounded degree (is it hard at maximum degree `2k`?); coNP-hardness and
-  DP-hardness for complete lists. For ONE profile and a given start that is not the
-  empty matching: an upper bound. Open here.
+  `WeakProfileSum.lean`, `WeakProfileDegNP.lean`): an upper bound (`Π₂ᵖ` or harder; the
+  question is DP-hard); the question at maximum degree `2k` to `4k + 2` (NP-hard at
+  `4k + 3`, always yes below `2k`); coNP-hardness and DP-hardness at a bounded degree and
+  for complete lists. For ONE profile and a given start that is not the empty matching:
+  an upper bound. Open here.
 
 ## Check it
 
@@ -1383,7 +1468,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 456 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 549 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -1626,5 +1711,31 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   checked by the audit: a complete search for an unsatisfiable formula (1,123,144
   matchings in the smallest case with the pads fixed); `k ≥ 4`. A second run of its six
   test programs gave the same counts.
+- `WeakProfileDegNP.lean`: the twentieth audit judged its statements. Each holds, and each
+  uses the public definitions; the degree statement is on the graph of the end
+  statements; the audit read the five sections and found no gap and no hypothesis that
+  cannot hold. Its own tests (programs written from the Lean definitions): 8 formulas
+  for `k = 2, 3` (140 to 2,640 vertices): the vertex count; the lists have no repeat and
+  are symmetric; degrees 3 to 11 (`k = 2`) and 5 to 15 (`k = 3`) when the formula has a
+  clause; in the 4 unsatisfiable cases a SAT solver finds no `k`-stable matching; in the
+  10 satisfiable cases with a vertex, from each of 200 starts (2,000 in all: the empty
+  matching, maximal and random matchings, pads matched to their vertices, gadget
+  vertices with wrong partners, groups matched round the ring) a sequence of
+  `k`-blocking moves to a `k`-stable matching was found by the four stages and replayed
+  move by move (44 to 1,627 moves); three changed instances (one group removed from
+  the ring; one pad removed; one chord removed), each breaks a step of the argument or
+  changes an answer. A complete search over all matchings is not possible at these
+  sizes. 4 findings, none in a proof: the header and four comments named NP-hardness
+  with no word on the facts that are not in Lean, did not say that two of the three end
+  statements are weaker than public ones, and one section comment said `k ≥ 2` where
+  Lean has `k ≥ 1` (the public file has the text that the audit gives for seven
+  passages, with one phrase changed after the audit: "is new at bounded degree" became
+  "is not already in this library at bounded degree"; a program that removes comments
+  found the code identical to the audited file; no audit read the file after that
+  change); the worker's own test tool differs from the Lean file in two places, so it
+  is not evidence for this file; the worker's documents; the number of public helper
+  lemmas, and one helper lemma of 8 lines that repeats one of `Complexity/NPComplete.lean`.
+  Not tested by the audit: `k ≥ 4`. A second run of its two test programs gave the same
+  counts.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
