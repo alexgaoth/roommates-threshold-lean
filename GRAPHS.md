@@ -4206,7 +4206,8 @@ Because `|Bbad| + |Bself| + |Bgood| = (2s + 1) − |Bint|` is odd, strict inequa
 
 Now `H`, `I₁ = μ(HP)`, and `I₂ = μ(Bgood)` are three pairwise disjoint subsets of `W`:
 `I₁ ⊆ W \ H` (for `x ∈ HP`, the low-rank condition gives `k < rank(μ(x), x)`), `I₂ ⊆ W \ H` (by
-definition of `Bgood`, and `μ(b r)` cannot equal `mate(μ(b r))`), and `I₁ ∩ I₂ = ∅` by injectivity
+definition of `Bgood`, and `μ(μ(b r)) = b r` is a party vertex while `mate(μ(b r))` is a pad, so
+`μ(μ(b r)) ≠ mate(μ(b r))`), and `I₁ ∩ I₂ = ∅` by injectivity
 of `μ` (no `x ∈ HP` equals any `b r`). Hence
 `2|H| + 1 = |H| + |HP| + |Bbad| + 1 ≤ |H| + |HP| + |Bgood| = |H| + |I₁| + |I₂| ≤ |W| ≤ 2|H|`,
 contradiction.
