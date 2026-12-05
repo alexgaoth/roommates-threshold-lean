@@ -1,10 +1,11 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; fourteen files were added on 2026-12-04, one on 2026-12-05. Twenty-two Lean
-files (34,326 lines, 358 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
+Added on 2026-12-03; fourteen files were added on 2026-12-04, two on 2026-12-05. Twenty-three
+Lean files (37,390 lines, 412 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
-`Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`.
+`Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`;
+`WeakProfileEachStart.lean` uses the instance of `Complexity/NPComplete.lean`.
 
 | File | Content |
 |---|---|
@@ -30,6 +31,7 @@ imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean
 | `WeakEmptyHardnessK.lean` | Each `k ≥ 2`: one graph of maximum degree `2k` for both starts; it covers the hard side of the four files above |
 | `WeakEmptyExact2.lean` | The start from the empty matching: which matchings can be reached (a lemma), and a wider obstruction (Theorem 21a); not an exact condition |
 | `WeakProfileDeg2k.lean` | ONE profile from the empty matching: a reduction from 3-SAT at maximum degree `2k` (no triangle, 3 colours); each degree below `2k` and each bipartite graph give yes |
+| `WeakProfileEachStart.lean` | ONE profile from EACH start: a reduction from 3-SAT (incomplete lists with no degree bound, and complete lists); the instance of `WeakProfileDeg2k.lean` has a start that reaches no `k`-stable matching |
 
 ## The question
 
@@ -985,8 +987,118 @@ What this is, and what it is not (the judgments of the seventeenth audit):
   exists (known: Diamantoudi, Miyagawa and Xue 2004; the decision is by Irving 1985 and, for
   incomplete lists, Gusfield and Irving 1989). That is not in this file.
 - Not in this file: a start that is not the empty matching (there membership in NP is open:
-  a path can be long); weak convergence of one profile from EACH start; complete lists;
-  `k` as a part of the input in binary.
+  a path can be long); weak convergence of one profile from EACH start and complete lists
+  (for both see `WeakProfileEachStart.lean`, below); `k` as a part of the input in binary.
+
+**One profile from each start (`WeakProfileEachStart.lean`).** `WeakConverges G p.rank k` says:
+from EACH acceptable matching, some sequence of `k`-blocking moves reaches a `k`-stable
+matching. `WeakProfileDeg2k.lean` (above) is on the empty start only.
+
+```lean
+namespace Roommates.Convergence.WeakProfileEachStart
+
+-- The instance of `WeakProfileDeg2k.lean` (above; `Formula` of
+-- `Complexity/DegreeRestrictions.lean`) does not work for this question:
+theorem not_weakConverges_activeDeg2k (φ : Formula) {k : ℕ} (hk : 2 ≤ k)
+    (hm : 0 < φ.clauses.length) :
+    ¬ WeakConverges (activeDeg2kGraph φ k) (activeDeg2kProfile φ hk).rank k
+
+-- From here on `Formula` is the 3-CNF type of `Complexity/NPComplete.lean` and `V φ k` is the
+-- vertex type of its instance. `CleanV φ k = Fin 4 ⊕ V φ k`; the graph `cleanGraphInc`, the
+-- profiles `cleanProfileInc`, `cleanProfileComp` and `cleanCompleteProfile` are defined in
+-- the file.
+theorem card_CleanV_eq (φ : Formula) (k : ℕ) (hk : 1 ≤ k) :
+    Fintype.card (CleanV φ k) = 4 * φ.numVars + 12 * φ.clauses.length + 4 * k + 2
+
+theorem weakConverges_cleanInc_iff (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    WeakConverges (cleanGraphInc φ (k := k) (by omega)) (cleanProfileInc φ (k := k) (by omega)).rank k ↔
+      φ.Satisfiable
+
+theorem weakConverges_cleanComp_iff (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    WeakConverges (⊤ : SimpleGraph (CleanV φ k)) (cleanProfileComp φ (by omega)).rank k ↔
+      φ.Satisfiable
+
+theorem weakConverges_cleanCompleteProfile_iff (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    WeakConverges (⊤ : SimpleGraph (Fin (Fintype.card (CleanV φ k))))
+      (cleanCompleteProfile φ (by omega)).partnerRank k ↔ φ.Satisfiable
+
+theorem cleanInc_all_equiv (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    (WeakConverges (cleanGraphInc φ (k := k) (by omega)) (cleanProfileInc φ (k := k) (by omega)).rank k ↔
+      φ.Satisfiable) ∧
+    (WeakConvergesFromEmpty (cleanGraphInc φ (k := k) (by omega)) (cleanProfileInc φ (k := k) (by omega)).rank k ↔
+      φ.Satisfiable) ∧
+    ((∃ μ : Matching (CleanV φ k),
+        IsKStable (cleanGraphInc φ (k := k) (by omega)) (cleanProfileInc φ (k := k) (by omega)).rank k μ) ↔
+      φ.Satisfiable)
+```
+
+In words:
+
+- The first statement: on the instance of `WeakProfileDeg2k.lean`, for each `k ≥ 2` and each
+  formula with a clause, some start reaches no `k`-stable matching, satisfiable or not. The
+  start matches the pairs `a₀ b₀`, `a₁ b₁`, `a₂ b₂` of each literal occurrence. Each is a pair
+  of mutual first choices, and such an edge is never left. Then no edge leaves the 5-cycle
+  of the first clause, one of its 5 vertices is single in each reachable matching, and
+  that vertex `k`-blocks with a neighbour on the cycle. So the reduction for the empty
+  start is not a reduction for each start.
+- The new instance: the instance of `Complexity/NPComplete.lean` (variable and clause
+  gadgets and `4k − 2` pad vertices) with four more vertices `r₀, r₁, r₂, r₃` (a 4-cycle with
+  the chord `r₀ r₂`) and changed lists. The old list of a gadget vertex ends with `2k` pads.
+  Its new list is: `r₀`, then `k − 1` of these pads, then the old list up to these pads, then
+  `r₁`, then the other `k + 1` pads. The instance has `4n + 12m + 4k + 2` vertices (`n`
+  variables, `m` clauses).
+- The end statements: for each `k ≥ 2` and each 3-CNF formula `φ`, this profile converges
+  weakly from EACH start exactly when `φ` is satisfiable. Three forms: incomplete lists
+  (`cleanGraphInc`), the complete graph on `CleanV φ k`, and the type `CompleteProfile` of
+  Part 1 on `Fin N`. On these profiles the three questions "from each start", "from the
+  empty matching" and "a `k`-stable matching exists" have the same answer
+  (`cleanInc_all_equiv`; `cleanCompleteProfile_all_equiv` for complete lists).
+- The proof. "Only if" is short: the empty matching is one start, and a `k`-stable matching
+  of the instance gives a satisfying assignment (the public `validRank_sound`). "If" has
+  four stages from an arbitrary start: (1) moves of pads until each pad has a pad as
+  partner and no pad can move again; (2) moves of the four vertices until `r₀` and `r₁` are
+  single and `r₂ r₃` is matched (or a `k`-stable matching is reached before that); (3) while
+  a gadget vertex is matched: `r₀` takes it, and four more moves of the four vertices make
+  that vertex and its old partner single; (4) the `k`-stable matching of a satisfying
+  assignment is built edge by edge, then `r₀ r₁`.
+
+What this gives, with two facts that are not in Lean (3-SAT is NP-hard; for a fixed `k`, or
+`k` written in unary, the instance can be computed in polynomial time):
+
+- For each fixed `k ≥ 2`: "does this profile converge weakly from each start?" is NP-hard,
+  with incomplete lists and with complete lists.
+- A remark of the eighteenth audit, not a statement of the file: with the lemma of
+  `WeakEmptyExact2.lean` and a third fact that is not in Lean (a `k`-stable matching with
+  active edges only is a certificate that can be checked in polynomial time), the
+  question for the empty start is NP-complete on complete lists too.
+
+What this is, and what it is not (the judgments of the eighteenth audit):
+
+- "NP-hard", not "NP-complete": no upper bound is shown. The question has the form "for
+  each start a path exists". Whether it is in NP, in `Π₂ᵖ` or harder is open.
+- No degree bound. In `cleanGraphInc`, `r₀` and each pad are adjacent to each other vertex
+  (degree `N − 1`), and `r₁` to each vertex but `r₃`. "Incomplete lists" here says only that
+  some pairs are not acceptable. Whether the question for each start is hard at maximum
+  degree `2k` is open.
+- On this family the answer is the same as "a `k`-stable matching exists". So the file says
+  nothing on instances that are known to have a `k`-stable matching, and it gives no
+  coNP-hardness.
+- The audit found no short derivation from public theorems. The public instances have
+  traps: the first statement, and (computed by the audit, not in Lean) the instance
+  `profileInc` of `NPComplete.lean` for a satisfiable formula with two clauses (`k = 2, 3`:
+  616 matchings can be reached from one start, none is `k`-stable).
+- A note of the audit: stages 1 to 3 do not use the formula. So a general statement seems
+  possible (for an arbitrary profile, the same four vertices and pads give a profile that
+  converges weakly from each start exactly when the first one has a suitable `k`-stable
+  matching). That statement is NOT proved, by hand or in Lean; the file has the special
+  case only.
+- The hypothesis `2 ≤ k` is needed in stage 4 only (the public `validRank_complete`). For
+  `k = 1` the question is polynomial: from each acceptable matching a path to a stable
+  matching exists exactly when a stable matching exists (known: Diamantoudi, Miyagawa and
+  Xue 2004; the decision is by Irving 1985 and, for incomplete lists, Gusfield and Irving
+  1989).
+- In the comments of the file, `RoommatesEven.Upstream.CompleteProfile` is the structure
+  `Roommates.CompleteProfile` of the module `RoommatesEven/Upstream.lean`.
 
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
@@ -1074,6 +1186,13 @@ statement:
   (the tenth audit: 50 queries and 6 documents read in source; papers on paths to stability,
   on graphs that ensure stable matchings, on hedonic games, and on induced odd cycles and
   matching cuts in graphs of bounded degree).
+- `WeakProfileEachStart.lean`: no earlier result found for the complexity of weak convergence
+  of one profile from each start with `k ≥ 2` (the eighteenth audit: 18 more queries in 2
+  minutes and 3 sources read, after the 39 queries of the two audits before it). The case
+  `k = 1` is known (see the section). The closest work that the audit names is on other
+  models: Hoefer and Wagner (below; `k = 1`, a path from a given matching); for weakly
+  acyclic games with moves of one player, K. R. Apt and S. Simon (arXiv:1206.0130) and
+  A. Fabrikant, A. D. Jaggard and M. Schapira (arXiv:1108.2092).
 - `WeakProfileDeg2k.lean`: no earlier result found for the complexity of weak convergence of
   one profile from the empty matching with `k ≥ 2` (the seventeenth audit, with the search
   of the audit before it: 39 queries, 5 sources read; papers on paths to stability, on
@@ -1122,8 +1241,10 @@ statement is new.
   `WeakEmptyExact2.lean` is a wider obstruction that is not exact). Open here.
 - The hardness statements when `k` is a part of the input written in binary (the graphs
   grow with `k`). Not treated.
-- For ONE profile: weak convergence from a start that is not the empty matching, and from
-  each start; complete lists. Open here.
+- For ONE profile and each start (`WeakProfileEachStart.lean`): an upper bound (NP, `Π₂ᵖ` or
+  harder); the question at bounded degree (is it hard at maximum degree `2k`?); the
+  question on instances that have a `k`-stable matching (is it coNP-hard too?). For ONE
+  profile and a given start that is not the empty matching: an upper bound. Open here.
 
 ## Check it
 
@@ -1133,7 +1254,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 358 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 412 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -1321,5 +1442,29 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   its docstring says. Not checked by the audit: `k ≥ 5`, formulas with 9 or more clauses.
   The audit counts 13 public theorems; the file has 14 (one `rfl` lemma has the attribute
   `simp`); its axiom check was on each of the 377 theorem declarations of the file.
+- `WeakProfileEachStart.lean`: the eighteenth audit judged its statements. Each holds, and
+  each uses the public definitions; the statements hold for each formula of the type (no
+  clause; a variable with no occurrence); `2 ≤ k` is used in stage 4 only. Its own tests
+  (programs written from the Lean definitions): 7 formulas, incomplete lists for
+  `k = 2, 3` and complete lists for `k = 2` (18 cases, 10 to 62 vertices): the lists have
+  no repeat and are symmetric in 18 of 18; in the 5 unsatisfiable cases a SAT solver finds
+  no `k`-stable matching; in the 13 satisfiable cases, from each of 320 starts (4,160 in
+  all: the empty matching, starts that are traps for the older instances, starts with
+  edges to the four vertices and to pads, maximal and random matchings) a sequence of
+  `k`-blocking moves to a `k`-stable matching was found and replayed move by move (at most
+  102 moves); on the smallest instance (10 vertices, `k = 2`) a complete check: each of the
+  8,732 acceptable matchings (incomplete lists) and each of the 9,496 matchings (complete
+  lists) reaches the `k`-stable matching; four changed instances (no four vertices; no
+  chord; the `k − 1` pads not moved; `r₀` not first), each has a `k`-stable matching and a
+  start that reaches none; the first statement by a complete search (6 cases, `k = 2, 3`:
+  14,641 matchings can be reached from the start, none is `k`-stable). 4 findings, none in
+  a proof: the header and five docstrings said more than Lean proves or used working
+  names (the public file has the exact text that the audit gives for seven passages; a
+  program that removes comments found the code identical to the audited file; no audit
+  read the file after that change); errors in the worker's documents and in one of its
+  test tools; theorem numbers in the documents; the note on a general statement. The
+  worker's file had one more line, an import that it did not use; the audit judged the
+  file without that line. Not tested by the audit: complete lists for `k = 3`; `k ≥ 4`. A
+  second run of its three test programs gave the same counts.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

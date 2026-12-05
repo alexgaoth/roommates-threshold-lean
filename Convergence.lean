@@ -20,3 +20,4 @@ import Convergence.WeakEmptyHardness
 import Convergence.WeakEmptyHardnessK
 import Convergence.WeakEmptyExact2
 import Convergence.WeakProfileDeg2k
+import Convergence.WeakProfileEachStart
