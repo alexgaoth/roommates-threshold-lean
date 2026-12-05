@@ -25,3 +25,5 @@ import Convergence.WeakProfileCoNP
 import Convergence.WeakProfileSum
 import Convergence.WeakProfileDegNP
 import Convergence.WeakProfilePi2
+import Convergence.WeakProfileDegCoNP
+import Convergence.WeakProfileDegDP
