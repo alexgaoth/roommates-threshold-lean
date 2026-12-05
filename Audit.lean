@@ -317,6 +317,32 @@ import RoommatesGraph
 #check @Roommates.exists_minimal_forbidden_subgraph_girth_ge
 #check @Roommates.no_finite_forbidden_subgraph_characterization
 #check @Roommates.no_finite_forbidden_induced_subgraph_characterization
+#check @Roommates.Matching.two_mul_edgeCount
+#check @Roommates.edgeCount_le_matchingNumber
+#check @Roommates.exists_acceptable_edgeCount_eq_matchingNumber
+#check @Roommates.matchingNumber_le_iff
+#check @Roommates.matchingNumber_mono
+#check @Roommates.matchingNumber_le_half_card
+#check @Roommates.matchingNumber_top
+#check @Roommates.matchingNumber_le_of_vertexCover
+#check @Roommates.matchingNumber_eq_zero_iff
+#check @Roommates.graphBound_of_highDeg_residualMatching_le_add_one
+#check @Roommates.graphThreshold_le_of_highDeg_residualMatching
+#check @Roommates.graphThreshold_le_of_highDegVerts_residualMatching
+#check @Roommates.matchingNumber_le_barrier
+#check @Roommates.exists_tutteBerge_barrier
+#check @Roommates.graphBound_of_connectedComponents
+#check @Roommates.graphBound_of_matchingNumber_le
+#check @Roommates.graphThreshold_le_matchingNumber
+#check @Roommates.graphThreshold_eq_one_of_matchingNumber_eq_zero
+#check @Roommates.graphThreshold_le_of_matchingNumber
+#check @Roommates.graphThreshold_eq_one_of_matchingNumber_le_one_of_cliqueFree
+#check @Roommates.graphThreshold_eq_two_iff_of_matchingNumber_le_one
+#check @Roommates.graphThreshold_le_two_of_matchingNumber_le_two_of_cliqueFree
+#check @Roommates.graphThreshold_eq_three_iff_of_matchingNumber_le_two
+#check @Roommates.graphThreshold_eq_one_of_connected_matchingNumber_le_one
+#check @Roommates.graphThreshold_le_two_of_connected_matchingNumber_le_two
+#check @Roommates.exists_matchingNumber_graphThreshold_eq
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -610,3 +636,29 @@ import RoommatesGraph
 #print axioms Roommates.exists_minimal_forbidden_subgraph_girth_ge
 #print axioms Roommates.no_finite_forbidden_subgraph_characterization
 #print axioms Roommates.no_finite_forbidden_induced_subgraph_characterization
+#print axioms Roommates.Matching.two_mul_edgeCount
+#print axioms Roommates.edgeCount_le_matchingNumber
+#print axioms Roommates.exists_acceptable_edgeCount_eq_matchingNumber
+#print axioms Roommates.matchingNumber_le_iff
+#print axioms Roommates.matchingNumber_mono
+#print axioms Roommates.matchingNumber_le_half_card
+#print axioms Roommates.matchingNumber_top
+#print axioms Roommates.matchingNumber_le_of_vertexCover
+#print axioms Roommates.matchingNumber_eq_zero_iff
+#print axioms Roommates.graphBound_of_highDeg_residualMatching_le_add_one
+#print axioms Roommates.graphThreshold_le_of_highDeg_residualMatching
+#print axioms Roommates.graphThreshold_le_of_highDegVerts_residualMatching
+#print axioms Roommates.matchingNumber_le_barrier
+#print axioms Roommates.exists_tutteBerge_barrier
+#print axioms Roommates.graphBound_of_connectedComponents
+#print axioms Roommates.graphBound_of_matchingNumber_le
+#print axioms Roommates.graphThreshold_le_matchingNumber
+#print axioms Roommates.graphThreshold_eq_one_of_matchingNumber_eq_zero
+#print axioms Roommates.graphThreshold_le_of_matchingNumber
+#print axioms Roommates.graphThreshold_eq_one_of_matchingNumber_le_one_of_cliqueFree
+#print axioms Roommates.graphThreshold_eq_two_iff_of_matchingNumber_le_one
+#print axioms Roommates.graphThreshold_le_two_of_matchingNumber_le_two_of_cliqueFree
+#print axioms Roommates.graphThreshold_eq_three_iff_of_matchingNumber_le_two
+#print axioms Roommates.graphThreshold_eq_one_of_connected_matchingNumber_le_one
+#print axioms Roommates.graphThreshold_le_two_of_connected_matchingNumber_le_two
+#print axioms Roommates.exists_matchingNumber_graphThreshold_eq
