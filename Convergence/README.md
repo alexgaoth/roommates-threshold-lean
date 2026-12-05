@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; fourteen files were added on 2026-12-04, eight on 2026-12-05. Twenty-nine
-Lean files (55,029 lines, 617 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
+Added on 2026-12-03; fourteen files were added on 2026-12-04, nine on 2026-12-05. Thirty
+Lean files (57,055 lines, 635 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
 `Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`;
@@ -10,7 +10,8 @@ imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean
 `WeakProfileDegNP.lean` uses the instance of `Complexity/NPComplete.lean`;
 `WeakProfilePi2.lean` imports `WeakProfileEachStart.lean`; `WeakProfileDegCoNP.lean` imports
 `WeakProfileDegNP.lean` and `Complexity/DegreeRestrictions.lean`; `WeakProfileDegDP.lean`
-imports `WeakProfileSum.lean`, `WeakProfileDegNP.lean` and `WeakProfileDegCoNP.lean`.
+imports `WeakProfileSum.lean`, `WeakProfileDegNP.lean` and `WeakProfileDegCoNP.lean`;
+`WeakProfileCoNPComp.lean` imports `WeakProfileCoNP.lean` and `Complexity/NPComplete.lean`.
 
 | File | Content |
 |---|---|
@@ -43,6 +44,7 @@ imports `WeakProfileSum.lean`, `WeakProfileDegNP.lean` and `WeakProfileDegCoNP.l
 | `WeakProfilePi2.lean` | ONE profile from EACH start, formulas with two groups of variables: each start converges exactly when for EACH value of the first group SOME value of the second makes the formula true (a problem that is complete for `Π₂ᵖ`; incomplete lists, no degree bound) |
 | `WeakProfileDegCoNP.lean` | ONE profile from EACH start at a bounded degree, the other direction: at maximum degree `3k + 2` (8 for `k = 2`) a `k`-stable matching always exists, the empty start always converges, and each start converges exactly when the formula is NOT satisfiable |
 | `WeakProfileDegDP.lean` | The disjoint sum of the two bounded-degree instances: at maximum degree `4k + 3`, one profile for a pair of formulas: "the first is satisfiable and the second is not" |
+| `WeakProfileCoNPComp.lean` | From incomplete lists to complete lists by one fixed order behind each list: weak convergence is kept under two conditions; with it, for COMPLETE lists, one profile from EACH start converges exactly when the formula is NOT satisfiable |
 
 ## The question
 
@@ -1215,7 +1217,8 @@ What this is, and what it is not (the judgments of the nineteenth audit):
 
 - No upper bound. Whether the question is in `Π₂ᵖ`, or harder, is open (a path can be long).
 - Incomplete lists only. The sum of two profiles is never complete, and no complete form
-  of the instance of `WeakProfileCoNP.lean` is given.
+  of the instance of `WeakProfileCoNP.lean` is given (for a complete form see
+  `WeakProfileCoNPComp.lean`, below).
 - No degree bound: each pad of `conpNormGraph` has degree `N − (2k − 1)`. For maximum degree
   `3k + 2` see `WeakProfileDegCoNP.lean` (below).
 - `WeakProfileCoNP.lean`: the audit found no short derivation from public theorems. The file
@@ -1528,6 +1531,110 @@ What this is, and what it is not (the judgments of the twenty-first audit):
   smallest instance.
 - The first file has 22 public theorems and 132 private ones.
 
+**From incomplete lists to complete lists; "not satisfiable" for complete lists
+(`WeakProfileCoNPComp.lean`).** Section 1 is a lemma for ANY instance with incomplete lists.
+Sections 2 to 4 use it for the instance of `WeakProfileCoNP.lean`.
+
+```lean
+namespace Roommates.Convergence.WeakProfileCoNPComp
+
+-- `listGraph`, `listRank`: the graph and the ranks of a family of lists
+-- (`Complexity/NPComplete.lean`). `masterCompleteProfile` is the profile of the lists below.
+def masterCompletePref (pref : α → List α) (master : List α) (x : α) : List α :=
+  pref x ++ master.filter (fun z => decide (z ≠ x ∧ z ∉ pref x))
+
+theorem weakConverges_masterComplete_of_inc [Fintype α]
+    {pref : α → List α} {master : List α}
+    (hnodup_p : ∀ x, (pref x).Nodup) (hirrefl : ∀ x, x ∉ pref x)
+    (hsymm : ∀ x y, y ∈ pref x → x ∈ pref y)
+    (hnodup_m : master.Nodup) (hmem : ∀ z, z ∈ master)
+    {k : ℕ} (hk : 1 ≤ k)
+    (hwc : WeakConverges (listGraph pref hirrefl hsymm) (listRank pref) k)
+    (hno_single : ∀ ν : Matching α, IsKStable (listGraph pref hirrefl hsymm) (listRank pref) k ν →
+      ∀ a b, (listGraph pref hirrefl hsymm).Adj a b → ν.val b = b →
+        listRank pref a (ν.val a) < listRank pref a b + k)
+    (hindep : ∀ ν : Matching α, IsKStable (listGraph pref hirrefl hsymm) (listRank pref) k ν →
+      ∀ a b, (listGraph pref hirrefl hsymm).Adj a b → ν.val a = a → ν.val b = b → False) :
+    WeakConverges (⊤ : SimpleGraph α)
+      (masterCompleteProfile pref master hnodup_p hirrefl hnodup_m hmem).rank k
+
+-- `CompleteProfile N`: complete lists on `Fin N` (`Complexity/NPComplete.lean`), as in
+-- `WeakProfileEachStart.lean`. `conpCompleteProfile φ` is defined in the file.
+theorem weakConverges_conpCompleteProfile_iff (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    WeakConverges (⊤ : SimpleGraph (Fin (Fintype.card (CoNPV (normFormula φ) k))))
+      (conpCompleteProfile φ (Nat.le_trans (by decide : 1 ≤ 2) hk)).partnerRank k ↔
+      ¬ φ.Satisfiable
+
+theorem exists_completeProfile_weakConverges_iff_not_sat (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    ∃ (N : ℕ) (p : CompleteProfile N),
+      N ≤ 3 * φ.numVars + 8 * φ.clauses.length + (4 * k + 16) ∧
+      WeakConvergesFromEmpty (⊤ : SimpleGraph (Fin N)) p.partnerRank k ∧
+      (WeakConverges (⊤ : SimpleGraph (Fin N)) p.partnerRank k ↔ ¬ φ.Satisfiable)
+```
+
+In words:
+
+- `masterCompletePref pref master x`: the list of `x`, and behind it each other agent that
+  is not in the list, in the order of `master` (ONE order for all agents).
+  `masterCompleteProfile` is the profile of these lists on the complete graph.
+- `weakConverges_masterComplete_of_inc` (`k ≥ 1`): let the instance with the lists `pref`
+  converge weakly from each start, and let each of its `k`-stable matchings `ν` have two
+  properties: (H1, `hno_single`) no agent `a` would gain `k` ranks by a move to a neighbour
+  `b` that is single in `ν`; (H2, `hindep`) no two neighbours are both single in `ν`. Then
+  the instance with the complete lists converges weakly from each start. The same for a
+  path from the empty matching (`weakConvergesFromEmpty_masterComplete_of_inc`), and under
+  (H1) and (H2) a `k`-stable matching exists in one instance exactly when one exists in
+  the other (`exists_isKStable_masterComplete_iff_inc`).
+- `isKStable_restrG_of_top` (no condition): a `k`-stable matching of the complete instance,
+  with the pairs that are not edges of the graph removed, is `k`-stable in the incomplete
+  instance.
+- The proof of the lemma: remove from the start the pairs that are not edges; the path of
+  the incomplete instance from that matching is also a path of the complete instance;
+  at its end only single agents can still move, and a potential on the set of single
+  agents (in the order of `master`) goes down until a `k`-stable matching.
+- `conpCompleteProfile φ`: the lists of `WeakProfileCoNP.lean` made complete, as a
+  `CompleteProfile N` with `N ≤ 3·numVars + 8·clauses + 4k + 16`.
+  `weakConvergesFromEmpty_conpCompleteProfile`, `exists_isKStable_conpCompleteProfile`: for
+  each formula and each `k ≥ 1`, a `k`-stable matching is reached from the empty matching.
+  `weakConverges_conpCompleteProfile_iff`: for each `k ≥ 2`, a `k`-stable matching is reached
+  from EACH matching exactly when the formula is NOT satisfiable. "If" is the lemma with
+  the public statement for incomplete lists. "Only if" (`not_weakConverges_conpComp_of_sat`)
+  is proved again on the complete graph: the closed set of matchings of the public proof
+  stays closed, because a pair that is not an edge of the graph can gain `k` ranks for
+  both only when both agents have no partner among their neighbours.
+
+What this gives, with two facts that are not in Lean (UNSAT is coNP-complete; for a fixed
+`k`, or `k` written in unary, the instance can be computed in polynomial time): for each
+fixed `k ≥ 2`, "does this profile converge weakly from each start?" is coNP-hard for
+COMPLETE lists, also on instances that have a `k`-stable matching. With the NP-hardness
+for complete lists of `WeakProfileEachStart.lean`: NP-hard and coNP-hard for complete
+lists.
+
+What this is, and what it is not (the judgments of the twenty-second audit):
+
+- The lemma has ONE direction. The audit's program finds an instance with 6 agents and
+  `k = 2` where (H1) and (H2) hold and the complete instance converges weakly from each
+  start, and the incomplete one does not (5 of its 43 matchings reach no `2`-stable
+  matching).
+- (H1) is needed: an instance with 5 agents and `k = 2` converges weakly, has (H2) and not
+  (H1), and its complete form does not converge (5 of 26 matchings reach no `2`-stable
+  matching). (H2) was not needed in the audit's tests (1,983 of 1,983 small instances
+  with (H1) and without (H2) keep weak convergence); the Lean statement has it as a
+  hypothesis.
+- The audit rates the lemma as another argument than the one of `WeakProfileEachStart.lean`
+  (which goes through its own four stages again for complete lists), and estimates that
+  the public complete-list statement of that file would follow from the lemma in about
+  15 lines; that derivation is not in the file. By the audit's reading (H1) and (H2) hold
+  for the instance of `WeakProfilePi2.lean`; a statement for complete lists there is not
+  in Lean.
+- About 740 of the 2,026 lines repeat public arguments: the transport to `CompleteProfile`
+  of `WeakProfileEachStart.lean` (about 170 lines) and two private lemmas of
+  `WeakProfileCoNP.lean` (about 570 lines), which a file cannot import.
+- No upper bound. No DP-hardness and no `Π₂ᵖ`-hardness for complete lists.
+- The hypothesis `2 ≤ k` is needed for the satisfiable direction: for `k = 1` the audit's
+  program finds that the start of the proof reaches a stable matching in 23 moves on the
+  smallest instance. `N` is odd for some formulas; no statement needs an even `N`.
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -1626,6 +1733,15 @@ statement:
   the abstract says PSPACE-complete for most of the problems that the paper treats).
   Their reduction uses weights and sets of markets as strategies; the audit found no
   way from it to one-to-one matching with ordinal lists.
+- `WeakProfileCoNPComp.lean`: no earlier result found for a lemma that keeps weak
+  convergence when incomplete lists are made complete, or for coNP-hardness of weak
+  convergence of one profile from each start on complete lists (the twenty-second
+  audit: 12 more queries). To make lists complete with one fixed order is a usual
+  step in hardness proofs for stable matching; the audit names, for lists that come
+  from one order: R. W. Irving, D. F. Manlove and S. Scott, "The stable marriage problem
+  with master preference lists" (Discrete Appl. Math., 2008), and R. Bredereck,
+  K. Heeger, D. Knop and R. Niedermeier, "Multidimensional stable roommates with master
+  list" (arXiv:2009.14191); both are on `k = 1` and on other questions.
 - `WeakProfileDegCoNP.lean`, `WeakProfileDegDP.lean`: no earlier result found for
   coNP-hardness or DP-hardness of weak convergence of one profile from each start with
   `k ≥ 2` on graphs of bounded degree (the twenty-first audit: 14 more queries in 1
@@ -1710,9 +1826,9 @@ statement is new.
   a path exists, which is not known); the question at maximum degree `2k` to `3k + 1`
   (always yes below `2k`; coNP-hard at `3k + 2`; NP-hard and DP-hard at `4k + 3`);
   NP-hardness and DP-hardness at maximum degree `3k + 2` to `4k + 2`; `Π₂ᵖ`-hardness at a
-  bounded degree; coNP-hardness, DP-hardness and `Π₂ᵖ`-hardness for complete lists. For
-  ONE profile and a given start that is not the empty matching: an upper bound. Open
-  here.
+  bounded degree; DP-hardness and `Π₂ᵖ`-hardness for complete lists (NP-hard and
+  coNP-hard there: `WeakProfileEachStart.lean`, `WeakProfileCoNPComp.lean`). For ONE
+  profile and a given start that is not the empty matching: an upper bound. Open here.
 
 ## Check it
 
@@ -1722,7 +1838,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 617 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 635 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -2040,5 +2156,29 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   that removes comments found the code identical to the audited file); the worker's
   documents were out of date. Not tested by the audit: `k ≥ 4`. A second run of its test
   programs, with the Lean lists printed again, gave the same counts.
+- `WeakProfileCoNPComp.lean`: the twenty-second audit judged its statements. Each holds
+  and uses the public definitions (`CompleteProfile` and `partnerRank` are the ones of
+  the public complete-list statements). Its own tests (a program written from the Lean
+  definitions): the lists of the Lean file (`#eval`) equal the lists of that program,
+  and of the worker's test program, on each of 404 agents (6 formulas, `k = 2, 3`, `N`
+  from 24 to 55, even and odd). For 8 satisfiable cases: a SAT solver finds a
+  `k`-stable matching and none in the closed set of the proof; a path from the empty
+  matching was found and replayed (47 to 385 moves); from the start of the Lean proof
+  a COMPLETE search on the complete graph for the smaller cases (764 to 3,384
+  matchings, each in the closed set, none `k`-stable), and 200 random walks of 500
+  moves for the larger ones. For 4 unsatisfiable cases: from each of 120 starts (480
+  in all; 62 % to 79 % of the pairs of a start are not edges of the incomplete graph)
+  a path to a `k`-stable matching was found and replayed. Two changed instances: the
+  order `master` reversed changes no answer (the lemma holds for each order); the
+  agents that are not neighbours put at the FRONT of a list change an answer. The
+  lemma alone: 195 of 195 random small instances with weak convergence, (H1) and (H2)
+  have a complete form that converges weakly (complete searches). 4 findings, none in
+  a proof: the worker's log and its test program disagree in three places (the
+  worker's program is not evidence; the audit's own program is); one docstring was on
+  the wrong declaration and five comments had loose wording (the public file is the
+  audit's own repaired file, which the audit compiled; a program that removes
+  comments found the code identical to the audited file); the notes on (H1), (H2) and
+  the converse above; the worker's documents were out of date, and the repeated
+  lines. A second run of the audit's test programs gave the same counts.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

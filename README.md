@@ -715,7 +715,7 @@ theorem Roommates.Ties.tiesCompleteThreshold_comp {N : ℕ} (hN : 1 ≤ N) :
 
 The source paper studies the dynamics in which a `k`-blocking pair leaves its partners and
 matches; an instance is `k`-convergent when no sequence of such moves visits one matching two
-times. Library `Convergence/` (617 audited statements) has, in Lean: each strict profile on a
+times. Library `Convergence/` (635 audited statements) has, in Lean: each strict profile on a
 graph `G` converges for `k` exactly when the vertices of degree at least `2k` span a forest
 (the paper's Theorems 1 and 4 are special cases; also with one threshold for each agent); on a
 forest each dynamics has at most `|A| · |B| ≤ ⌊n²/4⌋` moves, and paths attain `⌊n²/4⌋` (the
@@ -758,7 +758,10 @@ each `k ≥ 2` (added on 2026-12-05; that problem is complete for the class `Π�
 that is not formalized; no upper bound); and at a bounded degree the other two
 reductions: the answer "NOT satisfiable" on graphs of maximum degree `3k + 2` (8 for
 `k = 2`), where a `k`-stable matching always exists, and the pair "the first is
-satisfiable and the second is not" at maximum degree `4k + 3` (added on 2026-12-05).
+satisfiable and the second is not" at maximum degree `4k + 3` (added on 2026-12-05);
+and a lemma that keeps weak convergence when incomplete lists are made complete by
+one fixed order (under two conditions), with the answer "NOT satisfiable" for
+COMPLETE lists as its use (added on 2026-12-05).
 No earlier result found for
 these statements, except where the text names one; no person of the field has read them. The
 statements, the earlier work and the limits are in
