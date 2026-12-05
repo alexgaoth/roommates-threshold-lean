@@ -1425,9 +1425,11 @@ What this is, and what it is not (the judgments of the audit of this file):
 
 **One profile from each start at a bounded degree: "not satisfiable", and the pair
 (`WeakProfileDegCoNP.lean`, `WeakProfileDegDP.lean`).** The instance of `WeakProfileCoNP.lean` has
-pads of degree `N − (2k − 1)`. The first file has an instance of maximum degree `3k + 2` with
-the same three properties. The second file is the disjoint sum of that instance and the
-instance of `WeakProfileDegNP.lean`.
+pads of degree `N − (2k − 1)`. The first file has an instance of maximum degree `3k + 2` for
+the same three statements: a `k`-stable matching always exists, the empty start always
+converges, and each start converges exactly when the formula is not satisfiable. The
+second file is the disjoint sum of that instance and the instance of
+`WeakProfileDegNP.lean`.
 
 ```lean
 namespace Roommates.Convergence.WeakProfileDegCoNP
