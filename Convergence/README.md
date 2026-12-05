@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; fourteen files were added on 2026-12-04, ten on 2026-12-05. Thirty-one
-Lean files (57,700 lines, 648 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
+Added on 2026-12-03; fourteen files were added on 2026-12-04, eleven on 2026-12-05. Thirty-two
+Lean files (63,934 lines, 683 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
 `Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`;
@@ -12,7 +12,8 @@ imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean
 `WeakProfileDegNP.lean` and `Complexity/DegreeRestrictions.lean`; `WeakProfileDegDP.lean`
 imports `WeakProfileSum.lean`, `WeakProfileDegNP.lean` and `WeakProfileDegCoNP.lean`;
 `WeakProfileCoNPComp.lean` imports `WeakProfileCoNP.lean` and `Complexity/NPComplete.lean`;
-`WeakProfilePi2Comp.lean` imports `WeakProfilePi2.lean` and `WeakProfileCoNPComp.lean`.
+`WeakProfilePi2Comp.lean` imports `WeakProfilePi2.lean` and `WeakProfileCoNPComp.lean`;
+`ShortestPathExp.lean` imports `Defs.lean` and the list tools of `Complexity/NPComplete.lean`.
 
 | File | Content |
 |---|---|
@@ -47,6 +48,7 @@ imports `WeakProfileSum.lean`, `WeakProfileDegNP.lean` and `WeakProfileDegCoNP.l
 | `WeakProfileDegDP.lean` | The disjoint sum of the two bounded-degree instances: at maximum degree `4k + 3`, one profile for a pair of formulas: "the first is satisfiable and the second is not" |
 | `WeakProfileCoNPComp.lean` | From incomplete lists to complete lists by one fixed order behind each list: weak convergence is kept under two conditions; with it, for COMPLETE lists, one profile from EACH start converges exactly when the formula is NOT satisfiable |
 | `WeakProfilePi2Comp.lean` | For COMPLETE lists: each start converges exactly when for EACH value of the first group of variables SOME value of the second makes the formula true (a corollary of `WeakProfilePi2.lean` and `WeakProfileCoNPComp.lean`) |
+| `ShortestPathExp.lean` | The SHORTEST path can be exponentially long: for each `k ≥ 2`, complete lists on `14m + 4k + 5` agents and a start from which a `k`-stable matching is reached, and each sequence of `k`-blocking moves that reaches one has at least `4 · 2^m` moves |
 
 ## The question
 
@@ -243,7 +245,9 @@ forests only. The forest value `⌊n²/4⌋` does not hold on the larger class: 
 a family with more moves (a ratio toward `2/7`), and `Ω(n³)` moves with thresholds for each
 agent. These two lower bounds are computed; they are not in Lean.
 
-One convergent instance can need exponentially many moves:
+One convergent instance can need exponentially many moves (this is on the LONGEST
+sequence; for instances where each sequence to a `k`-stable matching is long see
+`ShortestPathExp.lean`, below):
 
 ```lean
 theorem exists_exp_dynamics_bipartite_ladder (m : ℕ) :
@@ -1701,6 +1705,67 @@ What this is, and what it is not (the judgments of the audit of this file):
   `k = 1` the audit's program finds no stable matching at all on the complete instance
   of `(x ∨ x ∨ x)`.
 
+**The shortest path to a `k`-stable matching can be exponentially long
+(`ShortestPathExp.lean`).** For `k = 1`, when a stable matching exists, each matching has a
+path of polynomial length to one (Diamantoudi, Miyagawa and Xue 2004; for marriage Roth and
+Vande Vate 1990). For each `k ≥ 2` that fails, also for complete lists:
+
+```lean
+namespace Roommates.Convergence.ShortestPathExp
+
+-- `CompleteProfile N`: complete lists on `Fin N`; `IsKDynamics … σ`: the matchings `σ 0, …, σ h`
+-- are a sequence of `h` `k`-blocking moves (`Convergence/Defs.lean`).
+theorem exists_completeProfile_exp_shortest_path (m k : ℕ) (hm : 1 ≤ m) (hk : 2 ≤ k) :
+    ∃ (p : CompleteProfile (14 * m + 4 * k + 5)) (μ₀ : Matching (Fin (14 * m + 4 * k + 5))),
+      (∃ μ', KReachable ⊤ p.partnerRank k μ₀ μ' ∧ IsKStable ⊤ p.partnerRank k μ') ∧
+      (∀ (h : ℕ) (σ : Fin (h + 1) → Matching (Fin (14 * m + 4 * k + 5))),
+        IsKDynamics ⊤ p.partnerRank k σ → σ 0 = μ₀ →
+          IsKStable ⊤ p.partnerRank k (σ (Fin.last h)) → 4 * 2 ^ m ≤ h)
+```
+
+In words:
+
+- For each `m ≥ 1` and `k ≥ 2`: complete lists on `N = 14m + 4k + 5` agents and a matching
+  `μ₀` such that (a) some `k`-stable matching is reached from `μ₀`, and (b) each sequence of
+  `k`-blocking moves from `μ₀` that ends in a `k`-stable matching has at least `4 · 2^m`
+  moves. For a fixed `k` that is exponential in `N`.
+- The instance (`ExpV`, `expPref`, `expStart`; the statements on this vertex type are
+  `exists_kStable_reachable_succ` and `exp_le_length_of_dynamics_to_kStable_succ`): `m`
+  gadgets of 9 or 14 agents that work as the bits of a counter (a 6-cycle with two
+  states, three agents of a wire to the next gadget, and from the second gadget on an
+  entry agent and four agents with a 3-cycle), a top gadget of 7 agents, one more agent,
+  and `4k + 2` padding agents in pairs that are each other's first choice. In the start
+  exactly one agent is single, and the set of the proof keeps this: a move matches the
+  single agent and makes one other agent single, so the place of the single agent works
+  as a program counter.
+- The proof of (b). A set of matchings is given by a local state for each gadget, with
+  one single agent. A potential `Phi` is 0 at the start, grows by at most 1 with each
+  move inside the set, and has the value `4 · 2^m` at the only state from which the top
+  gadget lets the path go on to its end. A move that leaves the set in another way
+  leads into one of three regions from which no `k`-stable matching is reached
+  (`Dead_not_reach_kStable`), and no matching of the set is `k`-stable.
+- The proof of (a) is an explicit path (the counter counts up, the top gadget changes its
+  state, and a second pass reaches the end).
+
+What this is, and what it is not (the judgments of the audit of this file):
+
+- A lower bound. The exact least number of moves is not in Lean. Computed by complete
+  searches, not in Lean: `26 · 2^(m−1) + 8m − 10` moves for `k = 2` and `m = 1, …, 12` (24, 58,
+  118, 230, 446, …, 53,334), and the same values for `k = 3, 4, 5, 10` with small `m`.
+- ONE start. For `m ≥ 2` a search finds matchings of this instance from which no `k`-stable
+  matching is reached (25 of the 108 matchings reached for `m = 2`); the file does not
+  prove that, and it says nothing on profiles that converge weakly from each start.
+  So it does not decide whether "does this profile converge weakly from each start?" is
+  in `Π₂ᵖ`; it shows that a path is not a short certificate for "from THIS start a
+  `k`-stable matching is reached".
+- Nothing for `k = 1` (the lists need `k ≥ 2`; a search finds no stable matching at all for
+  `k = 1` on these lists, `m ≤ 4`). Nothing for `m = 0`. No statement on the complexity of
+  a decision problem.
+- Not a corollary of `ExponentialLength.lean`: by the audit's search each matching of that
+  instance has a path of at most `m + 1` moves to a stable matching (`m ≤ 5`).
+- The file has 35 public theorems; 5 are the statements above and the count, 30 are
+  helper lemmas (lists, ranks, 11 lemmas on levels) that could be private.
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -1799,6 +1864,16 @@ statement:
   the abstract says PSPACE-complete for most of the problems that the paper treats).
   Their reduction uses weights and sets of markets as strategies; the audit found no
   way from it to one-to-one matching with ordinal lists.
+- `ShortestPathExp.lean`: no earlier result found for exponentially long SHORTEST paths
+  to a stable matching in a model with ordinal lists and moves of pairs that can see
+  each agent (an audit before the Lean file: 18 queries and 8 texts read). The closest
+  work that the audits name: M. Hoefer and L. Wagner, "Locally stable marriage with
+  strict preferences" (ICALP 2013, arXiv:1207.1265), Theorem 5: for LOCALLY stable
+  matching, where a pair can block only when the two agents are close in a network,
+  each sequence to a locally stable matching can have exponential length; A. Fabrikant,
+  C. Papadimitriou and K. Talwar (STOC 2004) for congestion games; V. S. Mirrokni and
+  A. Skopalik (2009, named above) for games in a short form. For `k = 1` and no
+  network the path is short (Diamantoudi, Miyagawa and Xue 2004).
 - `WeakProfilePi2Comp.lean`: the earlier work is the one named for `WeakProfilePi2.lean`
   and `WeakProfileCoNPComp.lean` (the audit of this file made no search of its own).
 - `WeakProfileCoNPComp.lean`: no earlier result found for a lemma that keeps weak
@@ -1890,8 +1965,10 @@ statement is new.
 - For ONE profile and each start (`WeakProfileEachStart.lean`, `WeakProfileCoNP.lean`,
   `WeakProfileSum.lean`, `WeakProfileDegNP.lean`, `WeakProfilePi2.lean`,
   `WeakProfileDegCoNP.lean`, `WeakProfileDegDP.lean`): an upper bound (the question is
-  `Π₂ᵖ`-hard and in PSPACE; it is in `Π₂ᵖ` if a path of polynomial length exists whenever
-  a path exists, which is not known); the question at maximum degree `2k` to `3k + 1`
+  `Π₂ᵖ`-hard and in PSPACE; it is in `Π₂ᵖ` if, for each profile that converges weakly from
+  each start, each start has a path of polynomial length, which is not known:
+  `ShortestPathExp.lean` has starts with only long paths, on profiles that do not
+  converge weakly from each start); the question at maximum degree `2k` to `3k + 1`
   (always yes below `2k`; coNP-hard at `3k + 2`; NP-hard and DP-hard at `4k + 3`);
   NP-hardness and DP-hardness at maximum degree `3k + 2` to `4k + 2`; `Π₂ᵖ`-hardness at a
   bounded degree; DP-hardness for complete lists (NP-hard, coNP-hard and `Π₂ᵖ`-hard
@@ -1907,7 +1984,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 648 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 683 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -2267,5 +2344,24 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   comments found the code identical to the audited file); the repeated private facts;
   the worker's searches paired the pads, which the start of the Lean proof does not.
   A second run of the audit's test programs gave the same counts.
+- `ShortestPathExp.lean`: two audits. The first one was before the Lean file: its own
+  search on the lists of the worker's program confirmed the least number of moves for
+  `k = 2`, `m = 1, …, 10` and for `k = 3, 4, 5, 10` with small `m`, and it found that the
+  hand proof of that time was a sketch with gaps. The second one judged the Lean
+  file. The end statement uses the public definitions only and is not true for an
+  empty reason (part (a) gives a sequence that part (b) is about; the public
+  `Defs.lean` turns a reachable matching into such a sequence). The lists and the
+  start of the Lean file (`#eval`) equal the worker's program on 13 of 13 instances
+  (`m = 1, …, 5`, `k = 2, 3, 4`); a search on the Lean lists gives 24, 58, 118, 230, 446
+  moves for `m = 1, …, 5`; the conditions of the Lean proof (the set, the three regions,
+  the potential), written again as a program, hold on each of 6,832 matchings
+  reached; the path of the Lean proof was replayed move by move on the 13 instances.
+  6 findings, none in a proof: the header named two theorems that the file does not
+  have and stated "does not converge weakly for `m ≥ 2`" as if it were proved; five
+  docstrings named things that the file does not have; draft labels; a document of
+  the worker; the 30 public helper lemmas (the public file is the audit's own
+  repaired file, which the audit compiled; a program that removes comments found the
+  code identical to the audited file). Not checked: `m ≥ 6` on the Lean lists. A
+  second run of the audit's test programs gave the same counts.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

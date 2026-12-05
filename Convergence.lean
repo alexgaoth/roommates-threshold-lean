@@ -29,3 +29,4 @@ import Convergence.WeakProfileDegCoNP
 import Convergence.WeakProfileDegDP
 import Convergence.WeakProfileCoNPComp
 import Convergence.WeakProfilePi2Comp
+import Convergence.ShortestPathExp
