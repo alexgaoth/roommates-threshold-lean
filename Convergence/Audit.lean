@@ -461,3 +461,51 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakProfileEachStart.weakConverges_cleanCompleteProfile_2_iff
 #print axioms Roommates.Convergence.WeakProfileEachStart.cleanInc_all_equiv
 #print axioms Roommates.Convergence.WeakProfileEachStart.cleanCompleteProfile_all_equiv
+
+-- `Convergence/WeakProfileCoNP.lean`
+#print axioms Roommates.Convergence.WeakProfileCoNP.normFormula_clauses_pos
+#print axioms Roommates.Convergence.WeakProfileCoNP.normFormula_satisfiable
+#print axioms Roommates.Convergence.WeakProfileCoNP.card_CoNPV_eq
+#print axioms Roommates.Convergence.WeakProfileCoNP.card_CoNPV_norm_le
+#print axioms Roommates.Convergence.WeakProfileCoNP.conpProfile_rank
+#print axioms Roommates.Convergence.WeakProfileCoNP.not_weakConverges_of_sat
+#print axioms Roommates.Convergence.WeakProfileCoNP.weakConverges_of_not_sat
+#print axioms Roommates.Convergence.WeakProfileCoNP.weakConvergesFromEmpty_conp
+#print axioms Roommates.Convergence.WeakProfileCoNP.exists_isKStable_conp
+#print axioms Roommates.Convergence.WeakProfileCoNP.weakConverges_conp_iff
+#print axioms Roommates.Convergence.WeakProfileCoNP.weakConverges_conp_2_iff
+#print axioms Roommates.Convergence.WeakProfileCoNP.exists_profile_weakConverges_iff_not_sat
+
+-- `Convergence/WeakProfileSum.lean`
+#print axioms Roommates.Convergence.WeakProfileSum.sumGraph_adj_inl_inl
+#print axioms Roommates.Convergence.WeakProfileSum.sumGraph_adj_inr_inr
+#print axioms Roommates.Convergence.WeakProfileSum.sumGraph_adj_inl_inr
+#print axioms Roommates.Convergence.WeakProfileSum.sumGraph_adj_inr_inl
+#print axioms Roommates.Convergence.WeakProfileSum.sumGraph_degree_inl
+#print axioms Roommates.Convergence.WeakProfileSum.sumGraph_degree_inr
+#print axioms Roommates.Convergence.WeakProfileSum.sumProfile_rank
+#print axioms Roommates.Convergence.WeakProfileSum.sumMatching_apply_inl
+#print axioms Roommates.Convergence.WeakProfileSum.sumMatching_apply_inr
+#print axioms Roommates.Convergence.WeakProfileSum.sumMatching_empty
+#print axioms Roommates.Convergence.WeakProfileSum.sumMatching_isAcceptable_iff
+#print axioms Roommates.Convergence.WeakProfileSum.exists_sumMatching_of_isAcceptable
+#print axioms Roommates.Convergence.WeakProfileSum.isKBlockingPair_sumMatching_inl
+#print axioms Roommates.Convergence.WeakProfileSum.isKBlockingPair_sumMatching_inr
+#print axioms Roommates.Convergence.WeakProfileSum.isKStable_sumMatching_iff
+#print axioms Roommates.Convergence.WeakProfileSum.blockingMove_sumMatching_inl
+#print axioms Roommates.Convergence.WeakProfileSum.blockingMove_sumMatching_inr
+#print axioms Roommates.Convergence.WeakProfileSum.kBlockingStep_sumMatching_left
+#print axioms Roommates.Convergence.WeakProfileSum.kBlockingStep_sumMatching_right
+#print axioms Roommates.Convergence.WeakProfileSum.kReachable_sumMatching_left
+#print axioms Roommates.Convergence.WeakProfileSum.kReachable_sumMatching_right
+#print axioms Roommates.Convergence.WeakProfileSum.kBlockingStep_isAcceptable_right
+#print axioms Roommates.Convergence.WeakProfileSum.kReachable_isAcceptable_right
+#print axioms Roommates.Convergence.WeakProfileSum.kReachable_sumMatching_iff
+#print axioms Roommates.Convergence.WeakProfileSum.weakConverges_sum_iff
+#print axioms Roommates.Convergence.WeakProfileSum.weakConvergesFromEmpty_sum_iff
+#print axioms Roommates.Convergence.WeakProfileSum.exists_isKStable_sum_iff
+#print axioms Roommates.Convergence.WeakProfileSum.card_DPV_le
+#print axioms Roommates.Convergence.WeakProfileSum.weakConverges_dp_iff
+#print axioms Roommates.Convergence.WeakProfileSum.weakConverges_dp_2_iff
+#print axioms Roommates.Convergence.WeakProfileSum.weakConvergesFromEmpty_dp_iff
+#print axioms Roommates.Convergence.WeakProfileSum.exists_profile_weakConverges_iff_sat_and_not_sat
