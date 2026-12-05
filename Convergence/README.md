@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; fourteen files were added on 2026-12-04, thirteen on 2026-12-05. Thirty-four
-Lean files (72,483 lines, 732 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
+Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05. Forty-one
+Lean files (94,594 lines, 1,101 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
 `Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`;
@@ -16,7 +16,9 @@ imports `WeakProfileSum.lean`, `WeakProfileDegNP.lean` and `WeakProfileDegCoNP.l
 `ShortestPathExp.lean` imports `Defs.lean` and the list tools of `Complexity/NPComplete.lean`;
 `WeakProfileDegPi2.lean` imports `WeakProfileDegNP.lean` and `WeakProfilePi2.lean`;
 `WeakProfileEachDeg.lean` imports `BipartiteWeak.lean`, `WeakProfileDegNP.lean`,
-`WeakProfileDegCoNP.lean` and `Complexity/DegreeRestrictions.lean`.
+`WeakProfileDegCoNP.lean` and `Complexity/DegreeRestrictions.lean`; the seven files
+`ReachQBF….lean` are a chain (`ReachQBFDefs.lean` imports `WeakProfilePi2.lean` for one check
+of its formula type; each other one imports the one before it).
 
 | File | Content |
 |---|---|
@@ -54,6 +56,13 @@ imports `WeakProfileSum.lean`, `WeakProfileDegNP.lean` and `WeakProfileDegCoNP.l
 | `ShortestPathExp.lean` | The SHORTEST path can be exponentially long: for each `k ≥ 2`, complete lists on `14m + 4k + 5` agents and a start from which a `k`-stable matching is reached, and each sequence of `k`-blocking moves that reaches one has at least `4 · 2^m` moves |
 | `WeakProfileDegPi2.lean` | ONE profile from EACH start at a bounded degree, two groups of variables: at maximum degree `4k + 3` (11 for `k = 2`) each start converges exactly when for EACH value of the first group SOME value of the second makes the formula true |
 | `WeakProfileEachDeg.lean` | ONE profile from EACH start at maximum degree `2k` (4 for `k = 2`): a `k`-stable matching always exists, the empty start always converges, and each start converges exactly when the formula is NOT satisfiable, for each `k ≥ 2`; below maximum degree `2k` each profile converges from each start (`WeakHardnessDeg4.lean`) |
+| `ReachQBFDefs.lean` | ONE profile from a GIVEN start, file 1 of 7: quantified Boolean formulas (`QBF`, `QBF.eval`), the instance (`QBFV`, `qbfGraph`, `qbfProfile`, `qbfStart`) and its count |
+| `ReachQBF.lean` | file 2: lists and ranks; if the formula is true, a `k`-stable matching is reached from the start (`reach_qbf_complete`) |
+| `ReachQBFSoundInv.lean` | file 3: a set `Inv` of matchings given by local states; it holds at the start and has exactly one single agent |
+| `ReachQBFSound.lean` | file 4: a matching of `Inv` with no `k`-blocking pair gives a true formula; no move makes two agents single; the moves at a variable, at a port and in the return phase stay in `Inv` |
+| `ReachQBFSoundAct.lean` | file 5: the moves in the forward phase of each module and at the root stay in `Inv` |
+| `ReachQBFSoundEnd.lean` | file 6: each move stays in `Inv` (`inv_step`); if a `k`-stable matching is reached from the start, the formula is true (`reach_qbf_sound'`) |
+| `ReachQBFIff.lean` | file 7: with incomplete lists and each `k ≥ 2`, a `k`-stable matching is reached from the given start exactly when the quantified formula is true (`reach_qbf_iff`) |
 
 ## The question
 
@@ -1769,7 +1778,7 @@ What this is, and what it is not (the judgments of the audit of this file):
   `k`-stable matching is reached".
 - Nothing for `k = 1` (the lists need `k ≥ 2`; a search finds no stable matching at all for
   `k = 1` on these lists, `m ≤ 4`). Nothing for `m = 0`. No statement on the complexity of
-  a decision problem.
+  a decision problem (for the question "from THIS start" see `ReachQBFIff.lean`, below).
 - Not a corollary of `ExponentialLength.lean`: by the audit's search each matching of that
   instance has a path of at most `m + 1` moves to a stable matching (`m ≤ 5`).
 - The file has 35 public theorems; 5 are the statements above and the count, 30 are
@@ -1916,6 +1925,119 @@ What this is, and what it is not (the judgments of the twenty-fifth audit):
   NP-hardness, DP-hardness and `Π₂ᵖ`-hardness at maximum degree `2k` to `4k + 2`.
 - Incomplete lists. 10 of the 18 public theorems are helper lemmas.
 
+**ONE profile from a GIVEN start: quantified formulas (`ReachQBFDefs.lean` to `ReachQBFIff.lean`).**
+`ShortestPathExp.lean` has a start whose shortest path to a `k`-stable matching is
+exponentially long. These seven files have, for each quantified Boolean formula, a profile
+and a start from which a `k`-stable matching is reached exactly when the formula is true.
+
+```lean
+namespace Roommates.Convergence.ReachQBF
+
+/-- Quantifier kind in a prenex prefix. -/
+inductive Quant where
+  | all
+  | ex
+  deriving DecidableEq, Repr
+
+/-- A quantified Boolean formula in prenex CNF: a list of quantifiers `qprefix` and a list of
+clauses, each a list of literals `(var, polarity)`. -/
+structure QBF where
+  qprefix : List Quant
+  clauses : List (List (Fin qprefix.length × Bool))
+
+/-- Evaluate a single clause under a Boolean assignment. -/
+def evalClause {n : ℕ} (a : Fin n → Bool) (cl : List (Fin n × Bool)) : Bool :=
+  cl.any fun lit => a lit.1 == lit.2
+
+/-- Evaluate a CNF matrix under a Boolean assignment. -/
+def evalMatrix {n : ℕ} (a : Fin n → Bool) (cls : List (List (Fin n × Bool))) : Bool :=
+  cls.all (evalClause a)
+
+/-- Recursive evaluation over a quantifier prefix `qs`. -/
+def evalPrefix : (qs : List Quant) → ((Fin qs.length → Bool) → Bool) → Bool
+  | [], f => f (fun i => Fin.elim0 i)
+  | .all :: qs, f =>
+      evalPrefix qs (fun a => f (Fin.cases false a)) &&
+      evalPrefix qs (fun a => f (Fin.cases true a))
+  | .ex :: qs, f =>
+      evalPrefix qs (fun a => f (Fin.cases false a)) ||
+      evalPrefix qs (fun a => f (Fin.cases true a))
+
+/-- Truth value of a quantified CNF formula `Φ : QBF`. -/
+def QBF.eval (Φ : QBF) : Bool :=
+  evalPrefix Φ.qprefix (fun a => evalMatrix a Φ.clauses)
+
+-- `QBF.size Φ` is the number of variables + clauses + literals + 1. The vertex type `QBFV Φ k`,
+-- the graph `qbfGraph`, the profile `qbfProfile` and the start `qbfStart` are defined in
+-- `ReachQBFDefs.lean`.
+theorem card_QBFV_le (Φ : QBF) (k : ℕ) :
+    Fintype.card (QBFV Φ k) ≤ 104 * Φ.size + 4 * k
+
+theorem qbfStart_isAcceptable (Φ : QBF) {k : ℕ} (hk : 2 ≤ k) :
+    IsAcceptable (qbfGraph Φ hk) (qbfStart Φ k)
+
+-- `ReachQBFIff.lean`:
+theorem reach_qbf_iff (Φ : QBF) {k : ℕ} (hk : 2 ≤ k) :
+    (∃ μ', KReachable (qbfGraph Φ hk) (qbfProfile Φ hk).rank k (qbfStart Φ k) μ' ∧
+           IsKStable (qbfGraph Φ hk) (qbfProfile Φ hk).rank k μ') ↔ Φ.eval = true
+```
+
+In words:
+
+- The formula: a prefix of quantifiers (the first one is the outer one) and a list of
+  clauses. `eval` is its truth value (an empty clause is false; no clause is true). The
+  first file has checks of `eval` on families of formulas and against the formula type of
+  `WeakProfilePi2.lean` (`qbf_eval_qFormulaToQBF`).
+- The instance is a machine with ONE single agent. The formula becomes a program
+  (`compileProg`): for `∃x` a choice between two values; for `∀x` a module that runs its
+  body with `x = 0`, changes `x`, and runs the body again with `x = 1`; a clause is a
+  choice of one of its literals, which a port reads. A variable is an even cycle with two
+  matchings (its two values); a port reads it or changes it. The place of the single
+  agent is the program counter; a module has a forward phase and a return phase. A move
+  that does not follow the program leads into a cycle of 4 agents (`SinkV`) in which the
+  single agent turns with no end. `4(k − 1)` padding agents, in pairs that are each
+  other's first choice, make the gaps of `k` ranks. In the start `qbfStart` each module
+  and each variable is at rest and the first agent of the root is single.
+- `card_QBFV_le`: at most `104 · size + 4k` agents. The construction is computable and does
+  not use `eval`.
+- `reach_qbf_iff`: for each `k ≥ 2`, a `k`-stable matching is reached from `qbfStart` exactly
+  when the formula is true (`reach_qbf_2_iff` for `k = 2`).
+- The proof. "True ⇒ reached" (`reach_qbf_complete`, `ReachQBF.lean`): an explicit path by
+  recursion on the program (`mod_exec_and_unwind`), which reads the values of the `∃`
+  variables from `eval`; the end matching has no `k`-blocking pair (`root_fin_stable`).
+  "Reached ⇒ true" (`reach_qbf_sound'`): a set `Inv` of matchings, given by a table of
+  local states for each module, each variable and the root, with exactly one single
+  agent (`inv_unique_single`); the start is in it (`inv_start`); no move makes two agents
+  single (`inv_no_double_divorce`); each move stays in it (`inv_step`, with one lemma for
+  each kind of place of the single agent); and a matching of the set with no
+  `k`-blocking pair is the end of a run of the program that is correct for the formula
+  (`inv_stable`, `modSound_compileProg_eval`).
+
+What this gives, with facts that are not in Lean (the truth of quantified Boolean formulas
+of this form is complete for PSPACE: Stockmeyer and Meyer 1973; the instance is built in
+polynomial time for a fixed `k`): for each fixed `k ≥ 2`, the question "from THIS matching,
+can `k`-blocking moves reach a `k`-stable matching?" is PSPACE-hard. It is in PSPACE by a
+search in polynomial space (Savitch 1970; not in Lean), so with these facts it is complete
+for PSPACE. For `k = 1` the question is polynomial (a path exists exactly when a stable
+matching exists: Diamantoudi, Miyagawa and Xue 2004; Irving 1985).
+
+What this is, and what it is not (the judgments of the two audits of these files):
+
+- ONE start. The files say nothing on "from EACH start" (`WeakConverges`): that question
+  stays `Π₂ᵖ`-hard and in PSPACE.
+- Incomplete lists. No bound on the degree: an agent that is not a padding agent has
+  degree at most `4k + 2`, and the `4(k − 1)` padding agents are shared, so their degree
+  grows with the formula (the audits' programs).
+- `2 ≤ k` is needed: at `k = 1` there is no padding agent and both directions fail on the
+  audit's instances. `k` is fixed: the number of agents grows with `k`, so `k` written in
+  binary is not covered.
+- The audits found no short derivation from public theorems (`ShortestPathExp.lean` is one
+  fixed counter with no formula). The files use 31 public constants.
+- The existential form `exists_profile_start_reach_kStable_iff_qbf` alone does not say that
+  the instance is computed from the formula; `reach_qbf_iff` names the instance.
+- 369 theorems are public in the seven files: 7 end statements, 84 lemmas that another of
+  the seven files uses, and 278 that only their own file uses and that could be private.
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -2014,6 +2136,23 @@ statement:
   the abstract says PSPACE-complete for most of the problems that the paper treats).
   Their reduction uses weights and sets of markets as strategies; the audit found no
   way from it to one-to-one matching with ordinal lists.
+- `ReachQBFDefs.lean` to `ReachQBFIff.lean`: no earlier result found for PSPACE-hardness of
+  "can this matching reach a stable matching" in a model of stable matching or roommates
+  with ordinal lists (two audits: 40 and 15 queries; 5 papers read in full). The closest
+  work that the audits name, each in another model: V. S. Mirrokni and A. Skopalik (EC
+  2009, arXiv:0902.0382): for games in a short form, among them many-to-one two-sided
+  markets with cardinal utilities and moves of ONE player, "is this state in a sink
+  equilibrium" and "is there a sink equilibrium that is not a pure Nash equilibrium"
+  are PSPACE-hard; A. Fabrikant, C. Papadimitriou and K. Talwar (STOC 2004): in
+  congestion games, to find a Nash equilibrium that is reached from a given state is
+  PSPACE-complete (there some equilibrium is always reached); M. Hoefer and L. Wagner
+  (ICALP 2013, arXiv:1207.1265): for LOCALLY stable matching (`k = 1`; a pair can block
+  only when the two agents are close in a network), "a locally stable matching is
+  reached from this matching" is NP-hard, and each path can be exponentially long;
+  M. Hoefer (ICALP 2011): starts from which no locally stable matching is reached, with
+  no hardness of that question; H. Ackermann, P. W. Goldberg, V. S. Mirrokni, H. Röglin
+  and B. Vöcking (EC 2008): in classical two-sided markets a short path to a stable
+  matching exists from each matching.
 - `WeakProfileEachDeg.lean`: no earlier result found for a change of the each-start question
   at maximum degree `2k` (12 queries and 2 sources of the audit of this file). Fanelli
   and Moscardelli 2025 has no statement on the maximum degree, as far as the audit could
@@ -2136,7 +2275,8 @@ statement is new.
   maximum degree `2k` to `4k + 2`; DP-hardness for complete lists (NP-hard,
   coNP-hard and `Π₂ᵖ`-hard there: `WeakProfileEachStart.lean`,
   `WeakProfileCoNPComp.lean`, `WeakProfilePi2Comp.lean`). For ONE profile and a given
-  start that is not the empty matching: an upper bound. Open here.
+  start (PSPACE-hard with incomplete lists: `ReachQBFIff.lean`): the same statement for
+  complete lists, for a bounded degree, and for `k` written in binary. Open here.
 
 ## Check it
 
@@ -2146,7 +2286,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 732 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 1,101 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -2571,5 +2711,36 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   the audit's test programs gave the same counts, and the same tests at `k = 4, 5` on 4
   formulas passed (lists equal on 16,354 vertices; 6 of 6 complete searches with 4
   matchings; 136 of 136 starts).
+- `ReachQBFDefs.lean` to `ReachQBFIff.lean`: two audits judged the seven files at the same
+  time, with separate tasks. Both: each file compiles against the public library with
+  the strict options and no output; each of the 2,636 theorems of the seven modules
+  (with the generated ones) uses only the three standard axioms; the definitions of
+  the moves and of stability are the public ones. The first (statements and instances;
+  a program written from the Lean definitions before it read the worker's tools):
+  `eval` equals its own evaluator on 68 formulas; the construction is computable and
+  does not use `eval`; the lists of the Lean files (`#eval`) equal the lists of that
+  program on each of 8,564 vertices (18 formulas, `k = 2, 3`); by a COMPLETE search of
+  the set reached from the start, for 46 formulas with at most 3 variables (`k = 2, 3`,
+  and `k = 4` for 6 of them), "a `k`-stable matching is reached" equals the truth in 98
+  of 98 cases (reached sets of 6 to 3,364 matchings, least distance up to 1,081
+  moves); for 6 false formulas a second search with another order gives the same
+  closed set; the start is never `k`-stable; four changed instances (a rank in a port;
+  an edge of the root; a `∀` module that tests one value; a padding agent removed),
+  each changes an answer; at `k = 1` both directions fail. 4 notes, no error. The
+  second (definitions and proofs; earlier work; wording): the definitions of `eval`, of
+  the program, of a correct run (`ModSound`) and of the set `Inv` read line by line: a
+  correct run cannot exist for a false formula; `Inv` holds at the start and has
+  exactly one single agent; no hypothesis is impossible; `2 ≤ k` is used; the two gaps
+  that an audit of the first proof by hand had found (ports outside the active
+  modules; the states of active and returning modules) are in the Lean set; a program
+  of the Lean set holds on 6,846 reached matchings; not a short corollary. 5 notes,
+  none in a proof: comment wording, and the 278 helper lemmas (code, not changed). The
+  public files are the audited files with the 12 comment edits of the second audit (a
+  program that removes comments found the code of each file identical). NOT read line
+  by line by an audit: the about 18,000 lines of proof steps, which the Lean kernel
+  checks. A second run of the first audit's ten checks gave the same counts, and one
+  more test on 120 random formulas with 3 to 5 variables (`k = 2`, and `k = 3, 5` for 24
+  of them) agrees with the truth in 168 of 168 complete searches (up to 13,960
+  matchings reached; least distance up to 3,193 moves).
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
