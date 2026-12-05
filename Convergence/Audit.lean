@@ -6,6 +6,8 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 
 -- `Convergence/Defs.lean`
 #print axioms Roommates.Convergence.blockingMoveFun_involutive
+#print axioms Roommates.Convergence.blockingMove_apply_left
+#print axioms Roommates.Convergence.blockingMove_apply_right
 #print axioms Roommates.Convergence.blockingMove_apply_other
 #print axioms Roommates.Convergence.blockingMove_isAcceptable
 #print axioms Roommates.Convergence.VecKBlockingStep.isAcceptable_right
