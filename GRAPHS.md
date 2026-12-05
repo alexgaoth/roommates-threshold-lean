@@ -4883,11 +4883,18 @@ at most `2` earlier neighbors. Let `v ∈ S` maximize `e` in `S`. Because `G[S]`
 with `G.Adj a b` (a triangle `v-a-b`). Pick any fourth vertex `w ∈ S \ {v, a, b}`. Deleting `a`
 (resp. `b`) leaves `G[S]` connected, yielding paths from `w` to `b` avoiding `a` and from `w` to `a`
 avoiding `b`; combining them yields a simple path in `G[S] \ {v}` connecting `a` and `b` with at
-least one internal vertex `u ∈ S \ {v, a, b}`. Choose a shortest such path `P = (a = p_0, …, p_r = b)`
-(`r ≥ 2`). Because `G` is chordal, `P` together with edge `a-b` is a cycle of length `r + 1 ≥ 4`, so
-it has a chord; by minimality of `P`, the vertex `p_i` (`0 < i < r`) maximizing `e` on `P` must have
-its two `P`-neighbors `p_{i-1}, p_{i+1}` adjacent in `G`, forcing `r = 2` and `G.Adj p_1 a`,
-`G.Adj p_1 b`. Then `v` and `p_1` are two distinct common neighbors of `a` and `b`, contradicting
+least one internal vertex `u ∈ S \ {v, a, b}`. Choose a shortest simple path `P = (a = p_0, …, p_r = b)` in `G[S] \ {v}` of length `r ≥ 2`.
+We claim `r = 2`. Otherwise `r ≥ 3`; let `m` be the vertex of `P` maximizing `e` over all vertices
+of `P` (`e x < e m` for every other `x ∈ P`):
+- if `m = a`, then `p_1 ≠ b` and `b` are distinct earlier neighbors of `a` (since `G.Adj a p_1` and
+  `G.Adj a b`), so by the reversed-PEO clique property `G.Adj p_1 b`, yielding the shorter path
+  `(a, p_1, b)` of length `2 < r` in `G[S] \ {v}`, contradicting minimality of `P`;
+- if `m = b`, symmetrically `p_{r-1} ≠ a` and `a` are distinct earlier neighbors of `b`, so
+  `G.Adj a p_{r-1}`, yielding `(a, p_{r-1}, b)` of length `2 < r`, contradiction;
+- if `m = p_i` is internal (`0 < i < r`), then `p_{i-1}` and `p_{i+1}` are distinct earlier
+  neighbors of `m`, so `G.Adj p_{i-1} p_{i+1}`, which shortcuts `m` out of `P` to give a simple
+  path of length `r − 1 ≥ 2` in `G[S] \ {v}`, contradicting minimality of `P`.
+Hence `r = 2`, so `v` and `p_1` are two distinct common neighbors of `a` and `b`, contradicting
 `CodegreeLe G 1`. Thus `BlockMaxOrderLe G 3`, and Theorem 47.4 (`graphThreshold_le_of_blockMaxOrderLe`)
 yields `K(G) ≤ 3`. Equality `K = 3` is witnessed by `TwoDeg.G 2 false` (Theorem 48.5 below). □
 
@@ -4910,14 +4917,20 @@ Every finite outerplanar graph (`IsOuterplanar G`) satisfies:
    `(w₁, v)` and `(u, w₂)` cross. Thus `CodegreeLe G 2`.
 2. Transport to `Fin n` and prove by strong induction on `n` that every non-crossing graph on `Fin n`
    admits a chordal supergraph `H ≥ G` with reversed PEO of earlier-degree `≤ 2`. For `n ≤ 2` take
-   `H = ⊤`. For `n ≥ 3`, add the outer cycle edges `(i, i + 1)` and `(0, n − 1)` (preserving
-   non-crossingness). Either no internal chord exists (so vertex `n − 1` has degree `2` with
-   neighbors `0, n − 2`; add chord `(0, n − 2)` and eliminate `n − 1`), or pick a chord `(a, b)`
-   (`a < b`) minimizing the span `b − a ≥ 2`. By minimality of `b − a` and non-crossingness, any
-   vertex `x ∈ (a, b)` has all its neighbors inside `[a, b]` and in fact no chord lies strictly inside
-   `(a, b)`, so the ear vertex `x` inside `(a, b)` has degree `2` (only `a` and `b`, which are
-   already adjacent!). Eliminate `x` last in the reversed PEO, apply the induction hypothesis to
-   `Fin (n − 1)`, and reinsert `x` with its two adjacent earlier neighbors.
+   `H = ⊤`. For `n ≥ 3`, replace `G` by an edge-maximal non-crossing supergraph `T ≥ G` on `Fin n`
+   (maximizing `|E(T)|`). By maximality, every non-edge `(x, y)` (`x < y`) must cross some existing
+   edge `(p, q)` of `T`; in particular `(0, n − 1)` has no possible crossing edge, so `T.Adj 0 (n − 1)`.
+   Hence the set of chords `{(p, q) : p + 2 ≤ q ∧ T.Adj p q}` is nonempty; choose a chord `(a, b)`
+   minimizing the span `b − a ≥ 2`. We claim `b − a = 2`: otherwise `a + 3 ≤ b`, so `c = a + 2 < b`
+   is not adjacent to `a` in `T` (by minimality of `b − a`), hence `(a, c)` must cross some edge
+   `(p, q)` of `T`. If `p < a < q < c`, then `p < a < q < b` crosses `(a, b)`; if `a < p < c < q`
+   with `b < q`, then `a < p < b < q` crosses `(a, b)`; and if `a < p < c < q ≤ b`, then `p = a + 1`
+   and `q ≥ a + 3` give a chord `(p, q)` of span `q − p < b − a`, contradicting minimality of `b − a`.
+   Thus `b = a + 2`, and non-crossingness against `(a, b)` implies the unique vertex `x = a + 1`
+   between `a` and `b` has all its `T`-neighbors in `{a, b}` (which are already adjacent in `T`).
+   Eliminate `x` last in the reversed PEO, apply the induction hypothesis to the order-preserving
+   induced subgraph `T − x` on `Fin (n − 1)` (still non-crossing), and reinsert `x` with its at most
+   two adjacent earlier neighbors `{a, b}`.
 3. Combine (1), (2), and Theorem 48.2: `2 * (2 + 1) + 1 = 7`; for `c = 1`, `2 * (1 + 1) + 1 = 5`. □
 
 **Theorem 48.5 (Double-Necessity Dichotomy & Quantitative Sharpness; `TreewidthCodegree.lean`:
