@@ -750,3 +750,36 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ShortestPathExp.exists_kStable_reachable_succ
 #print axioms Roommates.Convergence.ShortestPathExp.exp_le_length_of_dynamics_to_kStable_succ
 #print axioms Roommates.Convergence.ShortestPathExp.exists_completeProfile_exp_shortest_path
+
+-- `Convergence/WeakProfileDegPi2.lean`
+#print axioms Roommates.Convergence.WeakProfileDegPi2.normBddX_clauses_length
+#print axioms Roommates.Convergence.WeakProfileDegPi2.normBddX_holds_iff
+#print axioms Roommates.Convergence.WeakProfileDegPi2.normBddX_forallExists
+#print axioms Roommates.Convergence.WeakProfileDegPi2.normBddX_satisfiable
+#print axioms Roommates.Convergence.WeakProfileDegPi2.normBddX_xOccs_length_le_one
+#print axioms Roommates.Convergence.WeakProfileDegPi2.qRingLen_eq_card
+#print axioms Roommates.Convergence.WeakProfileDegPi2.four_le_qRingLen_of_numY_pos
+#print axioms Roommates.Convergence.WeakProfileDegPi2.card_DegPi2V_eq
+#print axioms Roommates.Convergence.WeakProfileDegPi2.degPi2Pref_length_le
+#print axioms Roommates.Convergence.WeakProfileDegPi2.degPi2Graph_degree_le
+#print axioms Roommates.Convergence.WeakProfileDegPi2.degPi2_pads_locked_of_isKStable
+#print axioms Roommates.Convergence.WeakProfileDegPi2.degPi2_nonpad_not_pad_of_isKStable
+#print axioms Roommates.Convergence.WeakProfileDegPi2.degPi2_pins_locked_of_isKStable
+#print axioms Roommates.Convergence.WeakProfileDegPi2.degPi2_cln_locked_of_isKStable
+#print axioms Roommates.Convergence.WeakProfileDegPi2.degPi2_real_not_cln_of_isKStable
+#print axioms Roommates.Convergence.WeakProfileDegPi2.degPi2_isKStable_sound
+#print axioms Roommates.Convergence.WeakProfileDegPi2.not_weakConverges_degPi2_of_not_forallExists
+#print axioms Roommates.Convergence.WeakProfileDegPi2.weakConverges_degPi2_of_forallExists
+#print axioms Roommates.Convergence.WeakProfileDegPi2.weakConvergesFromEmpty_degPi2_of_sat
+#print axioms Roommates.Convergence.WeakProfileDegPi2.four_le_qRingLen_normBddX
+#print axioms Roommates.Convergence.WeakProfileDegPi2.degPi2NormGraph_degree_le
+#print axioms Roommates.Convergence.WeakProfileDegPi2.degPi2NormGraph_k2_degree_le
+#print axioms Roommates.Convergence.WeakProfileDegPi2.card_DegPi2V_le
+#print axioms Roommates.Convergence.WeakProfileDegPi2.card_DegPi2NormV_le
+#print axioms Roommates.Convergence.WeakProfileDegPi2.weakConverges_degPi2_iff
+#print axioms Roommates.Convergence.WeakProfileDegPi2.weakConverges_degPi2Norm_iff
+#print axioms Roommates.Convergence.WeakProfileDegPi2.weakConverges_degPi2Norm_k2_iff
+#print axioms Roommates.Convergence.WeakProfileDegPi2.weakConvergesFromEmpty_degPi2Norm_iff
+#print axioms Roommates.Convergence.WeakProfileDegPi2.exists_isKStable_degPi2Norm_iff
+#print axioms Roommates.Convergence.WeakProfileDegPi2.exists_bounded_degree_profile_weakConverges_iff_forallExists
+#print axioms Roommates.Convergence.WeakProfileDegPi2.exists_bounded_degree_k2_profile_weakConverges_iff_forallExists
