@@ -1078,7 +1078,10 @@ statement:
   one profile from the empty matching with `k ≥ 2` (the seventeenth audit, with the search
   of the audit before it: 39 queries, 5 sources read; papers on paths to stability, on
   better-response dynamics in matching markets and on reachability of stable matchings).
-  The case `k = 1` is known (see the section).
+  The case `k = 1` is known (see the section). The closest work that the audit names is
+  on another model: for locally stable matching in a social network (`k = 1`), M. Hoefer
+  and L. Wagner (arXiv:1207.1265, arXiv:1409.4304) have NP-hardness results for reaching a
+  stable matching.
 - `WeakEmptyExact2.lean`: no earlier result found for the chain obstruction (the fifteenth
   audit: 12 more queries). Its lemma is a short corollary of `WeakChar.lean` (see its
   section).
