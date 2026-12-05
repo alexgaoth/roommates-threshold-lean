@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-05): hand proofs audited; Lean library `RoommatesGraph/` complete (48 modules,
-47,788 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-05): hand proofs audited; Lean library `RoommatesGraph/` complete (49 modules,
+50,252 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -481,6 +481,12 @@ New in this text (prior-work novelty checked 2026-12-05 11:05 UTC; see `README.m
     - **Tutte–Berge formula (classical helper derived from Mathlib's `SimpleGraph.tutte`) & connected-component decomposition:** `matchingNumber_le_barrier`, `exists_tutteBerge_barrier`, and `graphBound_of_connectedComponents`.
     - **Complete exact matching-number extremal theorem (all `m ≥ 0`):** `K(G) ≤ if ν(G) ≤ 2 then ν(G) + 1 else ν(G)` (`graphBound_of_matchingNumber_le`, `graphThreshold_le_matchingNumber`, `graphThreshold_eq_one_of_matchingNumber_eq_zero`, `graphThreshold_le_of_matchingNumber`), attained universally for every `m ≥ 0` by `K_{2m+1}` (`exists_matchingNumber_graphThreshold_eq`), closing `max { K(G) : ν(G) ≤ m } = 1, 2, 3, 3, 4, 5, …` with zero gap.
     - **Exact small-matching-number dichotomies & connected sharpenings:** for `ν(G) ≤ 1`, `K(G) = 2 ↔ ¬ G.CliqueFree 3` (`graphThreshold_eq_one_of_matchingNumber_le_one_of_cliqueFree`, `graphThreshold_eq_two_iff_of_matchingNumber_le_one`) and `K(G) = 1` for every connected `G` with `|V| ≥ 4` (`graphThreshold_eq_one_of_connected_matchingNumber_le_one`); for `ν(G) ≤ 2`, `K(G) = 3 ↔ ¬ G.CliqueFree 5` (`graphThreshold_le_two_of_matchingNumber_le_two_of_cliqueFree`, `graphThreshold_eq_three_iff_of_matchingNumber_le_two`) and `K(G) ≤ 2` for every connected `G` with `|V| ≥ 6` (`graphThreshold_le_two_of_connected_matchingNumber_le_two`).
+40. **Theorem 47 (Complete exact block-degree, cactus, block-order, and circumference stability threshold theory) [LEAN + HAND].** With **no maximum-degree cap** and **no vertex-order cap** (`BlockBound.lean`):
+    - **Master Block-Parent Bound (`graphBound_of_blockParent`, `graphThreshold_le_of_blockParent`):** any finite simple graph admitting a well-founded adhesion-`1` parent map `par : V → Option V` whose non-child degree at every vertex is at most `k − 1` (`k ≥ 1`) satisfies `GraphBound G k` (hence `K(G) ≤ k`), via a direct top-down alternating matching leaving at most one non-`k`-immune vertex per block.
+    - **Complete exact block-degree extremal theorem (all `d ≥ 0`):** if every `2`-connected induced subgraph of `G` has maximum degree at most `d` (`BlockMaxDegLe G d`, i.e., `Δ_block(G) ≤ d`), then `K(G) ≤ if d ≤ 1 then 1 else d + 1` (`graphBound_of_blockMaxDegLe`, `isAcyclic_of_blockMaxDegLe_one`, `graphThreshold_eq_one_of_blockMaxDegLe_one`, `graphThreshold_le_of_blockMaxDegLe`), attained with zero gap for every `d ≥ 0` (`exists_blockMaxDegLe_graphThreshold_eq`: `K_1` for `d ≤ 1`, `TwoDeg.G d false` for `d ≥ 2`).
+    - **Complete exact cactus graph theorem:** a finite simple graph is a cactus (every edge belongs to at most one simple cycle, `IsCactus G`) if and only if `BlockMaxDegLe G 2` (`isCactus_iff_blockMaxDegLe_two`); every finite cactus graph satisfies `K(G) ≤ 3` (`graphBound_three_of_isCactus`, `graphThreshold_le_three_of_isCactus`), with exact maximum `3` attained by the connected `33`-vertex triangle cactus `TwoDeg.G 2 false` (`exists_cactus_graphThreshold_eq_three`).
+    - **Complete exact block-order extremal theorem (all `b ≥ 0`):** if every `2`-connected induced subgraph of `G` has at most `b` vertices (`BlockMaxOrderLe G b`), then `K(G) ≤ if b ≤ 2 then 1 else b` (`blockMaxDegLe_of_blockMaxOrderLe`, `graphThreshold_le_of_blockMaxOrderLe`), attained with zero gap for every `b ≥ 0` (`exists_blockMaxOrderLe_graphThreshold_eq`: `K_1` for `b ≤ 2`, `TwoDeg.G (b − 1) false` for `b ≥ 3`).
+    - **Sharp circumference phase transition (`c(G) ≤ 3` bounded vs `c(G) ≤ 4` unbounded):** `c(G) ≤ 2 ⇒ K(G) = 1` (`graphThreshold_eq_one_of_circumferenceLe_two`); `c(G) ≤ 3 ⇒ BlockMaxOrderLe G 3` and `K(G) ≤ 3` (`blockMaxOrderLe_three_of_circumferenceLe_three`, `graphThreshold_le_three_of_circumferenceLe_three`) with exact maximum `3` on `33` vertices (`exists_circumferenceLe_three_graphThreshold_eq_three`); whereas `c(G) ≤ 4` has unbounded threshold `K(G) = k + 1` for every `k ≥ 1` (`exists_circumferenceLe_four_graphThreshold_eq`) and attains `degreeThreshold Δ` for every `Δ ≥ 0` (`exists_circumferenceLe_four_attains_degreeThreshold`).
 40. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
@@ -761,7 +767,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (48 modules, 47,788 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (49 modules, 50,252 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -811,6 +817,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 44 | `VertexCoverSubTwo` | `graphBound_of_vertexCover_le_add_two`, `graphThreshold_le_vertexCover_sub_two`, `graphThreshold_le_three_of_vertexCover_le_five`, `graphThreshold_le_four_of_vertexCover_le_six`, `graphThreshold_le_five_of_vertexCover_le_seven`, `graphThreshold_completeMultipartite_le_of_cover_sub_two`, `graphThreshold_completeSplit_ge_relaxed`, `graphThreshold_completeSplit_ge_of_clique_relaxed`, `exists_vertexCover_graphThreshold_ge_relaxed`, `exists_vertexCover_five_graphThreshold_eq_three`, `exists_vertexCover_seven_graphThreshold_eq_five`, `graphThreshold_completeSplit_eq_of_indep_le_four`, `graphThreshold_completeSplit_five_eq`, `graphThreshold_completeSplit_six_eq`, `graphThreshold_completeSplit_seven_eq` |
 | Theorem 45 | `HighGirthThreshold` | `not_isKStable_of_oddCycle_relaxed`, `not_graphBound_of_oddCycle_pad_matching_cut`, `graphThreshold_ge_of_oddCycle_pad_matching_cut`, `exists_connected_triangleFree_regular_threshold_eq`, `exists_connected_triangleFree_attains_degreeThreshold`, `exists_connected_regular_bipartite_matching_of_girth_ge`, `exists_connected_regular_highGirth_threeColorable_threshold_eq`, `exists_connected_highGirth_threeColorable_attains_degreeThreshold`, `exists_minimal_forbidden_subgraph_girth_ge`, `no_finite_forbidden_subgraph_characterization`, `no_finite_forbidden_induced_subgraph_characterization` |
 | Theorem 46 | `MatchingNumber` | `graphBound_of_highDeg_residualMatching_le_add_one`, `graphThreshold_le_of_highDeg_residualMatching`, `graphThreshold_le_of_highDegVerts_residualMatching`, `graphBound_of_connectedComponents`, `graphBound_of_matchingNumber_le`, `graphThreshold_le_matchingNumber`, `graphThreshold_eq_one_of_matchingNumber_eq_zero`, `graphThreshold_le_of_matchingNumber`, `graphThreshold_eq_one_of_matchingNumber_le_one_of_cliqueFree`, `graphThreshold_eq_two_iff_of_matchingNumber_le_one`, `graphThreshold_le_two_of_matchingNumber_le_two_of_cliqueFree`, `graphThreshold_eq_three_iff_of_matchingNumber_le_two`, `graphThreshold_eq_one_of_connected_matchingNumber_le_one`, `graphThreshold_le_two_of_connected_matchingNumber_le_two`, `exists_matchingNumber_graphThreshold_eq` (+ audited classical Tutte–Berge & matching-number helpers) |
+| Theorem 47 | `BlockBound` | `graphBound_of_blockParent`, `graphThreshold_le_of_blockParent`, `graphBound_of_blockMaxDegLe`, `isAcyclic_of_blockMaxDegLe_one`, `graphThreshold_eq_one_of_blockMaxDegLe_one`, `graphThreshold_le_of_blockMaxDegLe`, `isCactus_iff_blockMaxDegLe_two`, `graphBound_three_of_isCactus`, `graphThreshold_le_three_of_isCactus`, `blockMaxDegLe_of_blockMaxOrderLe`, `graphThreshold_le_of_blockMaxOrderLe`, `graphThreshold_eq_one_of_circumferenceLe_two`, `blockMaxOrderLe_three_of_circumferenceLe_three`, `graphThreshold_le_three_of_circumferenceLe_three`, `twoDeg_blockMaxOrderLe`, `twoDeg_blockMaxDegLe`, `twoDeg_isCactus_two`, `twoDeg_circumferenceLe`, `exists_blockMaxDegLe_graphThreshold_eq`, `exists_cactus_graphThreshold_eq_three`, `exists_blockMaxOrderLe_graphThreshold_eq`, `exists_circumferenceLe_three_graphThreshold_eq_three`, `exists_circumferenceLe_four_graphThreshold_eq`, `exists_circumferenceLe_four_attains_degreeThreshold` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -4597,3 +4604,157 @@ Tutte–Berge helpers `Matching.two_mul_edgeCount`, `edgeCount_le_matchingNumber
 `exists_acceptable_edgeCount_eq_matchingNumber`, `matchingNumber_le_iff`, `matchingNumber_mono`,
 `matchingNumber_le_half_card`, `matchingNumber_top`, `matchingNumber_le_of_vertexCover`,
 `matchingNumber_eq_zero_iff`, `matchingNumber_le_barrier`, `exists_tutteBerge_barrier`).
+
+## 45. Exact block-degree, cactus, block-order, and circumference stability threshold theory (Theorem 47) [LEAN + HAND]
+
+Theorem 37 showed that `2`-degenerate, treewidth-`≤ 2`, `3`-colorable graphs have unbounded
+stability threshold `K(G)` and already attain the full degree threshold `degreeThreshold Δ`.
+Theorem 47 pinpoints the exact structural boundary inside this sparse regime: bounding the maximum
+degree or order **within each `2`-connected component (block)** — with **no cap on the global
+maximum degree `Δ(G)`**, **no cap on `|V(G)|`**, and **no cap on `fvs(G)`, `τ(G)`, or `ν(G)`** —
+completely determines the worst-case stability threshold with **zero gap** for every parameter value,
+solves cactus graphs completely (`max K = 3`), and establishes an exact circumference phase
+transition between `c(G) ≤ 3` (bounded by `3`, sharp) and `c(G) ≤ 4` (unbounded, attains
+`degreeThreshold Δ`).
+
+### 45.1 Master Block-Parent Bound
+
+**Theorem 47.1 (`BlockBound.lean`: `graphBound_of_blockParent`, `graphThreshold_le_of_blockParent`).**
+Let `k ≥ 1` and let `G` be a finite simple graph on `V` admitting a parent map `par : V → Option V`
+and depth `h : V → ℕ` such that:
+1. *(Well-foundedness)* `par v = some u → h u < h v`;
+2. *(Adhesion `≤ 1`)* for every edge `G.Adj x y`, `par x = par y ∨ par y = some x ∨ par x = some y`;
+3. *(Non-child degree bound)* for every `v ∈ V`, `|{u ∈ N_G(v) : par u ≠ some v}| ≤ k − 1`.
+
+Then `GraphBound G k` holds (and hence `K(G) ≤ k`).
+
+*Proof.* Fix any strict preference profile `p` on `G`. For each `v ∈ V`, let
+`children(v) = {u ∈ N_G(v) : par u = some v}`. When `children(v)` is nonempty, choose `bestChild(v)`
+minimizing `p.rank v u` over `u ∈ children(v)`. Every neighbor `u` of `v` strictly preferred to
+`bestChild(v)` satisfies `par u ≠ some v`, so by (3) there are at most `k − 1` such neighbors and
+hence `p.rank v (bestChild(v)) ≤ k`. When `children(v) = ∅`, all neighbors of `v` satisfy
+`par u ≠ some v`, so `d_G(v) ≤ k − 1` and `p.rank v v = d_G(v) + 1 ≤ k`.
+
+Define `used : V → Bool` by strong recursion on `h(v)`:
+- `used v = false` if `par v = none`;
+- `used v = (!used u) && (bestChild u == some v)` if `par v = some u`.
+
+Define `μ(v) = u` if `used v = true` (with `par v = some u`), `μ(v) = bestChild(v)` if
+`used v = false` and `children(v)` is nonempty, and `μ(v) = v` otherwise. By definition, `μ` is an
+acceptable matching (involution) in `G`, and every vertex `v` with `used v = false` satisfies
+`p.rank v (μ(v)) ≤ k` (hence cannot improve by `k` to any neighbor, since `p.rank v u ≥ 1`).
+
+Finally, no edge `G.Adj x y` can have `used x = true` and `used y = true`: by (2),
+- if `par x = par y = some u`, then `bestChild u = some x` and `bestChild u = some y`, contradicting
+  `x ≠ y`;
+- if `par y = some x`, then `used y = true` forces `used x = false`;
+- if `par x = some y`, then `used x = true` forces `used y = false`.
+
+Hence every edge has at least one endpoint with `used = false`, so `μ` has no `k`-blocking pair. □
+
+### 45.2 Cut-Vertex Decomposition and Exact Block-Degree Extremal Theorem
+
+Define `IsTwoConnected H` by `3 ≤ |V(H)|`, `H.Connected`, and `∀ v, (H − v).Connected`. Define
+`BlockMaxDegLe G d` (`Δ_block(G) ≤ d`) to mean that every `2`-connected induced subgraph `G[S]`
+has maximum degree `≤ d` (and `G` is edgeless when `d = 0`).
+
+**Theorem 47.2 (`BlockBound.lean`: `graphBound_of_blockMaxDegLe`, `isAcyclic_of_blockMaxDegLe_one`,
+`graphThreshold_eq_one_of_blockMaxDegLe_one`, `graphThreshold_le_of_blockMaxDegLe`,
+`exists_blockMaxDegLe_graphThreshold_eq`).**
+1. For every `d : ℕ` and every finite simple graph `G` with `BlockMaxDegLe G d`,
+   `K(G) ≤ if d ≤ 1 then 1 else d + 1`.
+2. For every `d : ℕ`, there exists a finite connected graph `G` with `BlockMaxDegLe G d` attaining
+   equality `K(G) = if d ≤ 1 then 1 else d + 1`.
+
+*Proof.* For `d ≤ 1`, every simple cycle induces a `2`-connected subgraph of minimum degree `≥ 2`,
+so `BlockMaxDegLe G 1` implies `G.IsAcyclic`, which is `2`-colorable and has `K(G) = 1`.
+For `d ≥ 1`, by connected-component decomposition (`graphBound_of_connectedComponents`), assume `G`
+is connected. By strong induction on `|V(G)|`, every connected `G` with `BlockMaxDegLe G d` and
+designated root `r` admits `(par, h)` satisfying (1)–(3) for `k = d + 1` together with
+`par r = none`, `h r = 0`, `∀ v ≠ r, h v > 0`, and `∀ u, G.Adj r u → par u = some r`:
+- If `|V(G)| ≤ 2` or `G` has no cut vertex, then `Δ(G) ≤ d` (using `BlockMaxDegLe G d` on `V(G)`
+  when `|V(G)| ≥ 3`), and the flat star `par r = none`, `par v = some r` (`v ≠ r`), `h r = 0`,
+  `h v = 1` satisfies all invariants.
+- Otherwise `G` has a cut vertex `c`. Split `G − c` into the connected component `A` containing
+  `r` (or an arbitrary vertex `a₀ ≠ c` when `c = r`) and `B = V(G) \ (A ∪ {c}) ≠ ∅`. Both
+  `G₁ = G[A ∪ {c}]` (rooted at `r`) and `G₂ = G[B ∪ {c}]` (rooted at `c`) are connected, strictly
+  smaller, and inherit `BlockMaxDegLe · d`. Gluing `(par₁, h₁)` on `A ∪ {c}` with `(par₂, h₁(c) + h₂)`
+  on `B` preserves all invariants: in particular, every neighbor of `c` in `B` has `par u = some c`,
+  so none of `c`'s neighbors in `B` contribute to `c`'s non-child degree.
+
+Applying Theorem 47.1 gives `GraphBound G (d + 1)`. For exact sharpness: `K_1` attains `1` for
+`d ≤ 1`, and for `d ≥ 2` the graph `TwoDeg.G d false` (Theorem 37) satisfies `K = d + 1` and its
+only `2`-connected induced subgraphs lie inside `{core 0, 1, 2}` or inside `{root, center, spine i}`
+of a single blocker gadget (`twoDeg_block_structure`), each having order `≤ d + 1` and max degree
+`≤ d` (`twoDeg_blockMaxDegLe`). □
+
+### 45.3 Exact Cactus Graph Theorem, Block-Order Theorem, and Circumference Phase Transition
+
+Define `IsCactus G` by: any two simple cycles sharing an edge have identical edge sets (every edge
+lies in at most one simple cycle). Define `BlockMaxOrderLe G b` by: every `2`-connected induced
+subgraph `G[S]` has `|S| ≤ b` (and `G` is edgeless when `b ≤ 1`). Define `CircumferenceLe G ℓ` by:
+every simple cycle in `G` has length `≤ ℓ`.
+
+**Theorem 47.3 (`BlockBound.lean`: `isCactus_iff_blockMaxDegLe_two`, `graphBound_three_of_isCactus`,
+`graphThreshold_le_three_of_isCactus`, `exists_cactus_graphThreshold_eq_three`).**
+`IsCactus G ↔ BlockMaxDegLe G 2`. Consequently, every finite cactus graph satisfies `K(G) ≤ 3`, and
+equality `K(G) = 3` is attained by the connected `33`-vertex triangle cactus `TwoDeg.G 2 false`.
+
+*Proof.* (`BlockMaxDegLe G 2 → IsCactus G`): if cycles `p, q` share an edge `s(a, b)`, then
+`G[V(p) ∪ V(q)]` is `2`-connected (since deleting any single vertex leaves at least one of `a, b`
+joining the two connected remainders), so `Δ(G[V(p) ∪ V(q)]) ≤ 2`; each vertex of `p` already uses
+both degree slots along `p`, forcing every edge of `q` to belong to `p` and vice versa.
+(`IsCactus G → BlockMaxDegLe G 2`): in any `2`-connected `G[S]`, minimum degree is `≥ 2`, so `G[S]`
+contains a simple cycle `p`. If `G[S]` had any edge `s(x, y) ∉ p.edges` with `x ∈ V(p)`, either
+`y ∈ V(p)` (a chord closing a second cycle along `p.dropUntil y`) or `y ∉ V(p)` (`2`-connectivity
+in `G[S] − x` yields a detour path `Q : y → z ∈ V(p) \ {x}` meeting `V(p)` only at `z`, closing a
+second cycle `cons hxy (Q.append (p.dropUntil z))` sharing an edge of `p` and containing
+`s(x, y) ∉ p.edges`), contradicting `IsCactus G`. Hence all edges of `G[S]` lie in `p.edges`, so
+`Δ(G[S]) ≤ 2`. The upper bound `K(G) ≤ 3` follows from Theorem 47.2 (`d = 2`), and
+`TwoDeg.G 2 false` (`33` vertices) attains `K = 3` (`twoDeg_isCactus_two`). □
+
+**Theorem 47.4 (`BlockBound.lean`: `blockMaxDegLe_of_blockMaxOrderLe`,
+`graphThreshold_le_of_blockMaxOrderLe`, `exists_blockMaxOrderLe_graphThreshold_eq`).**
+For every `b : ℕ`, `BlockMaxOrderLe G b → K(G) ≤ if b ≤ 2 then 1 else b`, and equality is attained
+for every `b : ℕ` (`K_1` for `b ≤ 2`, `TwoDeg.G (b − 1) false` for `b ≥ 3`).
+
+*Proof.* `BlockMaxOrderLe G b` implies `BlockMaxDegLe G (b − 1)`, so Theorem 47.2 gives the upper
+bound, and `TwoDeg.G (b − 1) false` satisfies `BlockMaxOrderLe · b` (`twoDeg_blockMaxOrderLe`) and
+`K = b`. □
+
+**Theorem 47.5 (`BlockBound.lean`: `graphThreshold_eq_one_of_circumferenceLe_two`,
+`blockMaxOrderLe_three_of_circumferenceLe_three`, `graphThreshold_le_three_of_circumferenceLe_three`,
+`exists_circumferenceLe_three_graphThreshold_eq_three`,
+`exists_circumferenceLe_four_graphThreshold_eq`,
+`exists_circumferenceLe_four_attains_degreeThreshold`).**
+1. `CircumferenceLe G 2 → K(G) = 1`.
+2. `CircumferenceLe G 3 → BlockMaxOrderLe G 3` and `K(G) ≤ 3`, with exact maximum `3` attained by
+   `TwoDeg.G 2 false` (`33` vertices).
+3. For every `k ≥ 1`, there exists a connected graph with `CircumferenceLe G 4`, `Δ(G) ≤ 2k`, and
+   `K(G) = k + 1` (`K_3` for `k = 1`, `TwoDeg.G k false` for `k ≥ 2`). For every `Δ : ℕ`, there
+   exists a connected graph with `CircumferenceLe G 4`, `Δ(G) ≤ Δ`, and `K(G) = degreeThreshold Δ`.
+
+*Proof.* For (2), if `G[S]` is `2`-connected with `|S| ≥ 4` and `CircumferenceLe G 3`, pick a
+`3`-cycle `p` in `G[S]` and an external edge `s(x, y)` (`x ∈ V(p), y ∉ V(p)`). The detour path
+`Q : y → z ∈ V(p) \ {x}` combines with the two `p`-arcs from `z` to `x` (whose lengths sum to `3`,
+so the longer arc has length `2`) to produce a simple cycle of length `1 + |Q| + 2 ≥ 4`,
+contradiction. For (3), every simple cycle inside `{root, center, spine i}` of `TwoDeg.G k false`
+has every edge incident to `{root, center}`, and each of `root, center` lies on at most `2` edges
+of the cycle, so `p.length ≤ 2 + 2 = 4` (`twoDeg_circumferenceLe`). □
+
+Lean: `RoommatesGraph/BlockBound.lean` (`Roommates.graphBound_of_blockParent`,
+`Roommates.graphThreshold_le_of_blockParent`, `Roommates.graphBound_of_blockMaxDegLe`,
+`Roommates.isAcyclic_of_blockMaxDegLe_one`, `Roommates.graphThreshold_eq_one_of_blockMaxDegLe_one`,
+`Roommates.graphThreshold_le_of_blockMaxDegLe`, `Roommates.isCactus_iff_blockMaxDegLe_two`,
+`Roommates.graphBound_three_of_isCactus`, `Roommates.graphThreshold_le_three_of_isCactus`,
+`Roommates.blockMaxDegLe_of_blockMaxOrderLe`, `Roommates.graphThreshold_le_of_blockMaxOrderLe`,
+`Roommates.graphThreshold_eq_one_of_circumferenceLe_two`,
+`Roommates.blockMaxOrderLe_three_of_circumferenceLe_three`,
+`Roommates.graphThreshold_le_three_of_circumferenceLe_three`, `Roommates.twoDeg_blockMaxOrderLe`,
+`Roommates.twoDeg_blockMaxDegLe`, `Roommates.twoDeg_isCactus_two`,
+`Roommates.twoDeg_circumferenceLe`, `Roommates.exists_blockMaxDegLe_graphThreshold_eq`,
+`Roommates.exists_cactus_graphThreshold_eq_three`,
+`Roommates.exists_blockMaxOrderLe_graphThreshold_eq`,
+`Roommates.exists_circumferenceLe_three_graphThreshold_eq_three`,
+`Roommates.exists_circumferenceLe_four_graphThreshold_eq`,
+`Roommates.exists_circumferenceLe_four_attains_degreeThreshold`).
