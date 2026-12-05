@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-04): hand proofs audited; Lean library `RoommatesGraph/` complete (45 modules,
-39,096 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-05): hand proofs audited; Lean library `RoommatesGraph/` complete (46 modules,
+42,528 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-04 16:20 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-05 04:34 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -414,7 +414,41 @@ New in this text (prior-work novelty checked 2026-12-04 16:20 UTC; see `README.m
       (`graphThreshold_completeTripartite_odd_sum_diag_eq`), and the even-sum odd diagonal
       `K(K_{2r + 1, 2m + 1, 2m + 1}) = r + m + 2` for `1 ≤ r`, `r + 2 ≤ m`
       (`graphThreshold_completeTripartite_even_sum_odd_diag_eq`).
-37. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+37. **Theorem 44 (Tighter vertex-cover bound `K(G) ≤ τ(G) − 2`, sharp `3 / 4` complete-split lower
+    bounds, exact `V(5) = 3, V(6) = 4, V(7) = 5`, and exact complete split thresholds)
+    [LEAN + HAND].** With **no maximum-degree cap on `G`** (`VertexCoverSubTwo.lean`):
+    - **Upper bound (`K(G) ≤ τ(G) − 2`):** for every `k ≥ 3` and every finite simple graph `G` with
+      a vertex cover `S` of size `|S| ≤ k + 2`, `K(G) ≤ k` (`graphBound_of_vertexCover_le_add_two`),
+      hence `K(G) ≤ τ(G) − 2` for every `τ(G) ≥ 5` (`graphThreshold_le_vertexCover_sub_two`,
+      strictly improving Theorem 38's `τ(G) − 1` by `1` across all `τ ≥ 5`). Immediate corollaries:
+      `τ(G) ≤ 5 ⇒ K(G) ≤ 3`, `τ(G) ≤ 6 ⇒ K(G) ≤ 4`, `τ(G) ≤ 7 ⇒ K(G) ≤ 5`
+      (`graphThreshold_le_three_of_vertexCover_le_five`,
+      `graphThreshold_le_four_of_vertexCover_le_six`,
+      `graphThreshold_le_five_of_vertexCover_le_seven`), and for every complete multipartite graph
+      with one unrestricted part `a_{i_0}` and `∑_{l ≠ i_0} a_l ≥ 5`,
+      `K(K_{a_0, …, a_{r-1}}) ≤ (∑_{l ≠ i_0} a_l) − 2`
+      (`graphThreshold_completeMultipartite_le_of_cover_sub_two`).
+    - **Sharp `3 / 4` complete-split lower bound via Relaxed Lemma O:** applying Theorem 43.2 to
+      `S_{p + 3, p}` (`p ≥ 1`) improves Theorem 36's `⌊(3t − 4) / 4⌋` lower bound to
+      `K(S_{p + 3, p}) ≥ ⌊(3p + 4) / 4⌋ + 1` (`graphThreshold_completeSplit_ge_relaxed`), yielding
+      `K(S_{t, m}) ≥ ⌊(3t − 1) / 4⌋` for all `t ≥ 4, m ≥ t − 3`
+      (`graphThreshold_completeSplit_ge_of_clique_relaxed`) and hence `V(t) ≥ ⌊(3t − 1) / 4⌋` for
+      all `t ≥ 4` (`exists_vertexCover_graphThreshold_ge_relaxed`).
+    - **Three consecutive exact vertex-cover extrema (`V(5) = 3, V(6) = 4, V(7) = 5`):** combining
+      the upper and lower bounds closes `V(5) = 3` (attained by `S_{5, 2}`,
+      `exists_vertexCover_five_graphThreshold_eq_three`), `V(6) = 4` (attained by `S_{6, 3}`,
+      pairing `graphThreshold_le_four_of_vertexCover_le_six` with Theorem 38's
+      `exists_vertexCover_six_graphThreshold_eq_four`), and `V(7) = 5` (attained by `S_{7, 4}`,
+      `exists_vertexCover_seven_graphThreshold_eq_five`) with zero gap.
+    - **Exact complete split thresholds:** applying Relaxed Lemma O to `S_{3 + a + 2c, a}`
+      (`1 ≤ a ≤ 4, c ≥ 0`) yields the exact closed form `K(S_{t, a}) = ⌊(t + a − 1) / 2⌋` for all
+      `1 ≤ a ≤ 4`, `a + 3 ≤ t`, and `t + a ≥ 7` (`graphThreshold_completeSplit_eq_of_indep_le_four`),
+      together with complete exact formulas for **every `m ≥ 0`**:
+      `K(S_{5, m}) = 3` (`graphThreshold_completeSplit_five_eq`),
+      `K(S_{6, m}) = if m ≤ 2 then 3 else 4` (`graphThreshold_completeSplit_six_eq`), and
+      `K(S_{7, m}) = if m ≤ 1 then 3 else if m ≤ 3 then 4 else 5`
+      (`graphThreshold_completeSplit_seven_eq`).
+38. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -685,10 +719,16 @@ Observations:
    acyclic). Still open (per `Convergence/README.md`): characterizing the graphs on which every
    strict profile converges *weakly*, and determining the exact worst-case dynamics length on
    strong-convergence graphs (between `≈ (2/7) n²` and `n²`).
+5. Vertex-cover threshold function `V(τ) = max { K(G) : τ(G) ≤ τ }` and complete split graphs
+   `S_{t, m}`: Theorems 5, 38, and 44 determine `V(τ)` exactly for all `τ ≤ 7`
+   (`V(0..7) = 1, 1, 2, 2, 3, 3, 4, 5`) and prove `⌊(3τ − 1) / 4⌋ ≤ V(τ) ≤ τ − 2` for every
+   `τ ≥ 5`, together with exact `K(S_{t, m})` for all `t ∈ {5, 6, 7}, m ≥ 0` and all `1 ≤ a ≤ 4`
+   (`a + 3 ≤ t, t + a ≥ 7`). Open: determine the exact value of `V(8) ∈ {5, 6}`, the asymptotic
+   ratio `lim_{τ → ∞} V(τ) / τ ∈ [3 / 4, 1]`, and `K(S_{t, m})` for `t ≥ 8, m ≥ 5`.
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (45 modules, 39,096 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (46 modules, 42,528 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -735,6 +775,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 41 | `EvenTripartite` | `graphBound_of_even_completeTripartite`, `graphThreshold_le_of_even_completeTripartite`, `graphThreshold_completeTripartite_le_even`, `graphThreshold_completeTripartite_even_diag_le`, `graphThreshold_completeTripartite_two_even_eq`, `graphThreshold_completeTripartite_two_eq_all`, `graphThreshold_completeTripartite_two_eq_all_sym`, `graphThreshold_completeTripartite_two_even_jump` |
 | Theorem 42 | `BalancedOrientation` | `exists_balanced_orientation`, `not_graphBound_of_triangle_pad_matching`, `graphThreshold_ge_of_triangle_pad_matching`, `graphThreshold_ge_of_odd_minDeg`, `graphThreshold_ge_of_even_minDeg`, `graphThreshold_regular_dense_sandwich`, `graphThreshold_completeMultipartite_ge_odd`, `graphThreshold_completeTripartite_eq_of_odd_sum`, `graphThreshold_completeTripartite_even_diag_eq`, `graphThreshold_completeTripartite_even_diag_jump`, `graphThreshold_completeTripartite_sandwich_all`, `graphThreshold_completeQuadripartite_even_eq`, `graphThreshold_completeMultipartite_balanced_even_sandwich`, `graphThreshold_completeMultipartite_balanced_odd_sandwich` |
 | Theorem 43 | `RelaxedOrientation` | `exists_relaxed_orientation_of_cut`, `not_isKStable_of_party_relaxed`, `not_graphBound_of_triangle_pad_matching_cut`, `graphThreshold_ge_of_triangle_pad_matching_cut`, `graphThreshold_ge_of_odd_minDeg_relaxed`, `graphThreshold_ge_of_even_minDeg_relaxed`, `graphThreshold_regular_even_width_one`, `graphThreshold_completeMultipartite_even_eq`, `graphThreshold_cocktailParty_eq`, `graphThreshold_completeTripartite_ge_of_surplus`, `graphThreshold_completeTripartite_eq_except_seven_lines`, `graphThreshold_completeTripartite_eq_of_spread_ge_four`, `graphThreshold_completeTripartite_four_eq`, `graphThreshold_completeTripartite_three_eq_of_ne`, `graphThreshold_completeTripartite_odd_sum_diag_eq`, `graphThreshold_completeTripartite_even_sum_odd_diag_eq` |
+| Theorem 44 | `VertexCoverSubTwo` | `graphBound_of_vertexCover_le_add_two`, `graphThreshold_le_vertexCover_sub_two`, `graphThreshold_le_three_of_vertexCover_le_five`, `graphThreshold_le_four_of_vertexCover_le_six`, `graphThreshold_le_five_of_vertexCover_le_seven`, `graphThreshold_completeMultipartite_le_of_cover_sub_two`, `graphThreshold_completeSplit_ge_relaxed`, `graphThreshold_completeSplit_ge_of_clique_relaxed`, `exists_vertexCover_graphThreshold_ge_relaxed`, `exists_vertexCover_five_graphThreshold_eq_three`, `exists_vertexCover_seven_graphThreshold_eq_five`, `graphThreshold_completeSplit_eq_of_indep_le_four`, `graphThreshold_completeSplit_five_eq`, `graphThreshold_completeSplit_six_eq`, `graphThreshold_completeSplit_seven_eq` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -3846,3 +3887,183 @@ Lean: `RoommatesGraph/RelaxedOrientation.lean`
 `Roommates.graphThreshold_completeTripartite_three_eq_of_ne`,
 `Roommates.graphThreshold_completeTripartite_odd_sum_diag_eq`,
 `Roommates.graphThreshold_completeTripartite_even_sum_odd_diag_eq`).
+
+## 42. Tighter vertex-cover bound `K(G) ≤ τ(G) − 2`, sharp `3 / 4` split lower bounds, exact `V(5), V(6), V(7)`, and exact complete split thresholds (Theorem 44) [LEAN + HAND]
+
+Theorem 38 proved `K(G) ≤ τ(G) − 1` for all `τ(G) ≥ 3` (no maximum-degree cap) and closed
+`V(4) = 3`, while Theorem 36 gave the lower bound `V(τ) ≥ ⌊(3τ − 4) / 4⌋`. Here we sharpen **both**
+sides simultaneously: the upper bound drops by a full unit to `K(G) ≤ τ(G) − 2` for every
+`τ(G) ≥ 5`, and Relaxed Lemma O (Theorem 43.2) tightens the complete-split lower bound to
+`⌊(3τ − 1) / 4⌋`, closing three consecutive vertex-cover extrema (`V(5) = 3, V(6) = 4, V(7) = 5`)
+and yielding exact complete split thresholds for `t ∈ {5, 6, 7}` (all `m ≥ 0`) and for `1 ≤ a ≤ 4`.
+
+### 42.1 Upper bound `K(G) ≤ τ(G) − 2` with no maximum-degree cap
+
+**Theorem 44a (`graphBound_of_vertexCover_le_add_two`).** Let `k ≥ 3` and let `G` be a finite
+simple graph with a vertex cover `S` (`V \ S` independent) of size `|S| ≤ k + 2`. Then
+`GraphBound G k` (i.e., `K(G) ≤ k`), with **no maximum-degree cap on `G`**.
+
+*Proof.* If `|S| ≤ k + 1`, then every `u ∈ S` has internal degree `d_{G[S]}(u) ≤ |S| − 1 ≤ k`, so
+`d_{G[S]}(u) + |S| ≤ 2k + 1 ≤ 2k + 2` and `|S| ≤ 2k − 1` (as `k ≥ 3`), and Theorem 38a
+(`graphBound_of_vertexCover_tight`) applies directly. Assume now `|S| = k + 2` and fix a profile `p`
+on `G`.
+
+Choose a maximal mutual-top-`k` matching `ν` on `G` (`exists_max_good_matching`). Partition `S` into
+`S' = {x ∈ S : ν(x) = x}` and `MS = S \ S'`, and partition `I = V \ S` into
+`I' = {x ∈ I : ν(x) = x}` and `MI = I \ I'`. Every `x ∈ I'` has `d_G(x) ≤ |S| = k + 2`, hence
+`rank_x(μ(x)) ≤ k + 3 ≤ 2k` (since `k ≥ 3`) for every acceptable matching `μ`.
+
+Two reusable primitives govern extensions of `ν`:
+1. **Bipartite rank bound.** For any subset `T ⊆ S'`, let `μ_B` be a Gale–Shapley `1`-stable
+   matching on the bipartite graph `G[T, I']`. Every `s ∈ T` satisfies
+   `rank_s(μ_B(s)) ≤ (|S| − 1) + |MI| + |T|`: every neighbor of `s` ranked strictly ahead of
+   `μ_B(s)` lies in `S \ {s}` (size `|S| − 1`), in `MI` (size `|MI|`), or in `I'` where `1`-stability
+   forces it to be matched by `μ_B` to some vertex of `T \ {s}` (size `≤ |T| − 1`). Furthermore,
+   equality `rank_s(μ_B(s)) = (|S| − 1) + |MI| + |T|` forces `s` to be adjacent to every vertex of
+   `(S \ {s}) ∪ MI` at ranks strictly below `rank_s(μ_B(s))`.
+2. **Rank-`2k` sufficiency.** Any acceptable matching `μ` agreeing with `ν` on `V(ν)` such that
+   `rank_v(μ(v)) ≤ 2k` for all `v ∉ V(ν)` is `k`-stable: vertices in `V(ν)` have rank `≤ k` and
+   cannot participate in a `k`-blocking pair, while any `k`-blocking pair `(u, w)` outside `V(ν)`
+   would have `rank_u(w) ≤ k` and `rank_w(u) ≤ k`, contradicting maximality of `ν`.
+
+Now split on the structure of `ν` and the mutual-top-`2k` graph `H` on `S'`:
+
+- **Case 0 (`ν` contains an edge inside `S`).** Then `|MI| ≤ |MS| − 2`, so
+  `(|S| − 1) + |MI| + |S'| ≤ (k + 1) + (k + 2 − 2) = 2k + 1`. Let `μ_0 = ν ∪ μ_B(S', I')`. If
+  `μ_0` is `k`-stable, we are done. Otherwise a `k`-blocking pair `(a, b)` must lie in `S'` (since
+  `V(ν)` cannot block and `I'`–`S'` edges are blocked by `1`-stability of `μ_B` plus `rank_{I'} ≤ 2k`
+  and maximality of `ν`), so `rank_a(b), rank_b(a) ≤ (2k + 1) − k = k + 1 ≤ 2k`. Setting
+  `T = S' \ {a, b}` drops the rank bound on `T` to `(|S| − 1) + |MI| + (|S'| − 2) ≤ 2k − 1 ≤ 2k`,
+  so `μ_1 = ν ∪ μ_B(T, I') ∪ {(a, b)}` satisfies rank `≤ 2k` outside `V(ν)` and is `k`-stable.
+
+- **Remaining cases (`ν` has no edge inside `S`).** Then `ν` matches `MS` bijectively onto `MI`, so
+  `|MI| = |MS|` and `|MI| + |S'| = |S| = k + 2`. Define the simple graph `H` on `S'` by
+  `H.Adj u v ↔ u, v ∈ S' ∧ G.Adj u v ∧ rank_u(v) ≤ 2k ∧ rank_v(u) ≤ 2k`.
+
+  - **Case 1 (`H` has two vertex-disjoint edges `(a_1, b_1)` and `(a_2, b_2)`).** Let
+    `T = S' \ {a_1, b_1, a_2, b_2}`. Every `s ∈ T` has
+    `rank_s(μ_B(s)) ≤ (k + 1) + (k + 2) − 4 = 2k − 1 ≤ 2k`, and `a_i, b_i` have mutual ranks
+    `≤ 2k`, so `ν ∪ μ_B(T, I') ∪ {(a_1, b_1), (a_2, b_2)}` is `k`-stable.
+
+  - **Case 2 (`H` has no edge).** Set `μ = ν ∪ μ_B(S', I')`. Every `s ∈ S'` satisfies
+    `rank_s(μ_B(s)) ≤ (k + 1) + (k + 2) = 2k + 3`, so any `k`-blocking pair `(a, b)` in `S'`
+    would satisfy `rank_a(b), rank_b(a) ≤ k + 3 ≤ 2k` (as `k ≥ 3`), contradicting `E(H) = ∅`.
+
+  - **Star-or-triangle trichotomy.** Any finite simple graph with at least one edge and no two
+    vertex-disjoint edges is either a star or a triangle.
+    - **Case 3 (`H` is a star centered at `v_0 ∈ S'`).** Pick `b ∈ N_H(v_0)` minimizing
+      `rank_{v_0}(b)` and set `T = S' \ {v_0, b}` and `μ = ν ∪ μ_B(T, I') ∪ {(v_0, b)}`. Every
+      `s ∈ T` has `rank_s(μ(s)) ≤ (k + 1) + (k + 2) − 2 = 2k + 1`, and `v_0, b` have rank `≤ 2k`.
+      Hence any `k`-blocking pair `(u, w)` lies in `S'` with mutual ranks `≤ k + 1 ≤ 2k`, so
+      `H.Adj u w`, forcing `v_0 ∈ {u, w}` and contradicting the minimality of `rank_{v_0}(b)`.
+
+    - **Case 4 (`H` is a triangle `{x_0, x_1, x_2}`).** Assume for contradiction that no `k`-stable
+      matching exists. For each `r ∈ Fin 3`, test `μ_r = ν ∪ μ_B(S' \ {x_{r + 1}, x_{r + 2}}, I') ∪ {(x_{r + 1}, x_{r + 2})}`.
+      Every vertex of `T_r = S' \ {x_{r + 1}, x_{r + 2}}` has rank `≤ 2k + 1`, so any `k`-blocker
+      must be an edge of `H` between `x_r` and some `x_s` (`s ∈ {r + 1, r + 2}`), forcing
+      `rank_{x_s}(x_r) ≤ k`, hence `rank_{x_r}(x_s) ≥ k + 1` (by maximality of `ν`), hence
+      exact saturation `rank_{x_r}(μ_B(x_r)) = 2k + 1` and `rank_{x_r}(x_s) = k + 1`, together with
+      `rank_{x_r}(w) ≤ 2k` for every `w ∈ (S \ {x_r}) ∪ MI`. Orienting the triangle consistently
+      (reversing the cyclic order if necessary) yields a cyclic indexing `y_0, y_1, y_2` of the
+      triangle with `rank_{y_r}(y_{r + 1}) = 1` and `rank_{y_r}(y_{r + 2}) = k + 1` for all
+      `r ∈ Fin 3`.
+
+      - **Subcase C2a (`Y := S' \ {y_0, y_1, y_2}` is nonempty).** Match `y_2` to its best neighbor
+        in `I'` (obtaining `μ_{y_2}` with `rank_{y_2}(μ_{y_2}(y_2)) ≤ (k + 1) + |MI| + 1 = 2k + 4 − |S'| ≤ 2k`
+        since `|S'| = 3 + |Y| ≥ 4`), then run Gale–Shapley `μ_Y` between `Y` and
+        `J = I' \ {μ_{y_2}(y_2)}`. Every `y ∈ Y` achieves `rank_y(μ_Y(y)) ≤ 2k`: since `H` has no
+        edge incident to `Y` while every `y_r` ranks `y` at `≤ 2k`, `y` ranks `{y_0, y_1, y_2}`
+        strictly above `2k`, leaving at most `(|S| − 4) + |MI| + 1 + (|Y| − 1) = 2k − 1` possible
+        neighbors ahead of `μ_Y(y)`. Adding `(y_0, y_1)` (ranks `1` and `k + 1 ≤ 2k`) makes
+        `ν ∪ {(y_0, y_1)} ∪ μ_{y_2} ∪ μ_Y` satisfy rank `≤ 2k` outside `V(ν)`, hence `k`-stable.
+
+      - **Subcase C2b (`Y = ∅`, so `S' = {y_0, y_1, y_2}`, `|MS| = |MI| = k − 1`, and
+        `W := S ∪ MI` has exact order `2k + 1`).** For every `v ∈ MS` with `z = ν(v) ∈ MI`, `z` has
+        degree `≤ |S| = k + 2` and is adjacent to all three `{y_0, y_1, y_2}` (from `y_r`'s top-`2k`
+        saturation), so by pigeonhole some `r ∈ Fin 3` has `rank_z(y_r) ≤ k`. Deleting the edge
+        `(v, z)` from `ν`, pairing `(y_r, z)` and `(y_{r + 1}, y_{r + 2})`, and matching `v` to its
+        best neighbor in `I'` yields a `k`-stable matching unless `v` blocks with `y_{r + 1}` or
+        `y_{r + 2}`, which again forces exact rank saturation of `v`: `v` is adjacent to all `2k`
+        vertices of `W \ {v}` at ranks `≤ 2k`. Thus **every** `u ∈ S` has `W \ {u}` as its exact
+        top-`2k` neighborhood, while `MI` has no neighbors outside `S`. Because `|W| = 2k + 1 ≥ 7`
+        (as `k ≥ 3`), Corollary 4 (`graphBound_of_card`) produces a `k`-stable matching `μ_W` on the
+        induced profile `(G[W], p_W)`. Extending `μ_W` by leaving `V \ W = I'` single gives a
+        `k`-stable matching on `G`: pairs inside `W` are preserved (with exact top-`2k` ranks on
+        `S` and exact ranks on `MI`), `I'` is independent, and for any `u ∈ S, z ∈ I'`, `u` ranks
+        `z` at `≥ 2k + 1` while `rank_u(μ_W(u)) ≤ 2k + 1`, so `u` cannot improve by `k`. □
+
+Immediate consequences (with no degree cap on `G`):
+- **Theorem 44b (`graphThreshold_le_vertexCover_sub_two`):** `|S| ≥ 5 ⇒ K(G) ≤ |S| − 2`.
+- **Theorems 44c–44e (`graphThreshold_le_three_of_vertexCover_le_five`,
+  `graphThreshold_le_four_of_vertexCover_le_six`, `graphThreshold_le_five_of_vertexCover_le_seven`):**
+  `|S| ≤ 5 ⇒ K(G) ≤ 3`, `|S| ≤ 6 ⇒ K(G) ≤ 4`, and `|S| ≤ 7 ⇒ K(G) ≤ 5`.
+- **Theorem 44f (`graphThreshold_completeMultipartite_le_of_cover_sub_two`):** for any complete
+  `r`-partite graph `K_{a_0, …, a_{r-1}}` and any index `i_0` (part `a_{i_0}` completely
+  unrestricted) with `∑_{l ≠ i_0} a_l ≥ 5`, `K(K_{a_0, …, a_{r-1}}) ≤ (∑_{l ≠ i_0} a_l) − 2`.
+
+### 42.2 Sharp `3 / 4` complete-split lower bounds, exact `V(5), V(6), V(7)`, and exact complete split thresholds
+
+**Theorem 44g (`graphThreshold_completeSplit_ge_relaxed`).** For every `p ≥ 1`, the complete split
+graph `S_{p + 3, p}` (clique `K_{p + 3}` joined to an independent set of size `p`) satisfies
+`K(S_{p + 3, p}) ≥ ⌊(3p + 4) / 4⌋ + 1`.
+
+*Proof.* Set `k = ⌊(3p + 4) / 4⌋` (`1 ≤ k ≤ p` and `4k ≤ 3p + 4`). Choose three party vertices
+`b_0, b_1, b_2` inside the clique (each of degree `2p + 2 ≥ 2k`, so each has donation capacity
+`2p + 2 − 2k` and is adjacent to every pad). Pair the remaining `p` clique vertices `Y` bijectively
+with the `p` independent-set vertices `Z` as the perfect pad matching `M`, and let
+`H = G[Y ∪ Z] − M`. For any `S ⊆ Y ∪ Z` with `a = |S ∩ Y|` and `b = |S ∩ Z|` (`s = a + b`):
+- Every `y ∈ Y` has `deg_H(y) = 2p − 2`, every `z ∈ Z` has `deg_H(z) = p − 1`, and internal edges of
+  `H[S]` number `a(a − 1)/2 + ab − m_S` where `m_S` is the number of `M`-edges inside `S`.
+- Counting via the complement `T = (Y ∪ Z) \ S` (`a' = p − a, b' = p − b`) gives
+  `touchEdges(H, S) ≥ a(2p − 2) + b(p − 1) − a(a − 1)/2 − ab` and also
+  `touchEdges(H, S) ≥ p(3p − 3)/2 − a'(a' − 1)/2 − a' b'` (dropping `-m_S` / adding `+m_T` in the
+  appropriate branch, and keeping exact `m_S ≤ min(a, b)` when needed).
+- Adding the party donations `3 · min(2p + 2 − 2k, a + b)` yields
+  `touchEdges(H, S) + 3 · min(2p + 2 − 2k, a + b) ≥ (k − 1)(a + b)` for all `0 ≤ a, b ≤ p` whenever
+  `4k ≤ 3p + 4` (splitting cleanly on `a + b ≤ 2p + 2 − 2k` vs `a + b ≥ 2p + 2 − 2k`, where
+  `8 · (RHS − LHS)` reduces to a nonnegative quadratic in `(a', b')` minimized along `a' = 0` or
+  `b' = p`).
+
+Applying Theorem 43.2 (`graphThreshold_ge_of_triangle_pad_matching_cut`) gives
+`K(S_{p + 3, p}) ≥ k + 1 = ⌊(3p + 4) / 4⌋ + 1`. □
+
+Combining Theorem 44g, subgraph monotonicity, Theorem 44a–e, and an analogous Relaxed Lemma O cut
+verification on `S_{3 + a + 2c, a}` (`1 ≤ a ≤ 4, c ≥ 0`, where `a` clique pads pair with the `a`
+independent vertices and the remaining `2c` clique pads pair among themselves, giving
+`K(S_{3 + a + 2c, a}) ≥ a + c + 1` matching Corollary 4's `⌊(t + a − 1)/2⌋` upper bound) yields:
+
+- **Theorem 44h (`graphThreshold_completeSplit_ge_of_clique_relaxed`):** For all `t ≥ 4` and
+  `m ≥ t − 3`, `K(S_{t, m}) ≥ ⌊(3t − 1) / 4⌋` (improving Theorem 36's `⌊(3t − 4) / 4⌋` by `+1` on
+  three out of every four residue classes mod `4`: `t ≡ 1, 2, 3 (mod 4)`).
+- **Theorem 44i (`exists_vertexCover_graphThreshold_ge_relaxed`):** For every `t ≥ 4`, there exists
+  a finite simple graph with vertex cover of exact size `t` and `K(G) ≥ ⌊(3t − 1) / 4⌋`.
+- **Theorems 44j–44k (Exact `V(5) = 3, V(6) = 4, V(7) = 5`):** `S_{5, 2}` has vertex cover `5` and
+  `K(S_{5, 2}) = 3` (`exists_vertexCover_five_graphThreshold_eq_three`), `S_{6, 3}` has vertex cover
+  `6` and `K(S_{6, 3}) = 4` (Theorem 44d + Theorem 38), and `S_{7, 4}` has vertex cover `7` and
+  `K(S_{7, 4}) = 5` (`exists_vertexCover_seven_graphThreshold_eq_five`). Thus the vertex-cover
+  extremum `V(τ) = max { K(G) : τ(G) ≤ τ }` is now known **exactly** for every `τ ≤ 7`:
+  `V(0..7) = 1, 1, 2, 2, 3, 3, 4, 5`.
+- **Theorem 44l (`graphThreshold_completeSplit_eq_of_indep_le_four`):** For all `1 ≤ a ≤ 4`,
+  `a + 3 ≤ t`, and `t + a ≥ 7`, `K(S_{t, a}) = ⌊(t + a − 1) / 2⌋`.
+- **Theorems 44m–44o (Complete exact formulas for `S_{5, m}`, `S_{6, m}`, `S_{7, m}` for every `m ≥ 0`):**
+  - `K(S_{5, m}) = 3` (`graphThreshold_completeSplit_five_eq`),
+  - `K(S_{6, m}) = if m ≤ 2 then 3 else 4` (`graphThreshold_completeSplit_six_eq`),
+  - `K(S_{7, m}) = if m ≤ 1 then 3 else if m ≤ 3 then 4 else 5`
+    (`graphThreshold_completeSplit_seven_eq`).
+
+Lean: `RoommatesGraph/VertexCoverSubTwo.lean`
+(`Roommates.graphBound_of_vertexCover_le_add_two`,
+`Roommates.graphThreshold_le_vertexCover_sub_two`,
+`Roommates.graphThreshold_le_three_of_vertexCover_le_five`,
+`Roommates.graphThreshold_le_four_of_vertexCover_le_six`,
+`Roommates.graphThreshold_le_five_of_vertexCover_le_seven`,
+`Roommates.graphThreshold_completeMultipartite_le_of_cover_sub_two`,
+`Roommates.graphThreshold_completeSplit_ge_relaxed`,
+`Roommates.graphThreshold_completeSplit_ge_of_clique_relaxed`,
+`Roommates.exists_vertexCover_graphThreshold_ge_relaxed`,
+`Roommates.exists_vertexCover_five_graphThreshold_eq_three`,
+`Roommates.exists_vertexCover_seven_graphThreshold_eq_five`,
+`Roommates.graphThreshold_completeSplit_eq_of_indep_le_four`,
+`Roommates.graphThreshold_completeSplit_five_eq`,
+`Roommates.graphThreshold_completeSplit_six_eq`,
+`Roommates.graphThreshold_completeSplit_seven_eq`).
