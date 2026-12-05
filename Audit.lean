@@ -666,7 +666,7 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_le_of_blockParent
 #print axioms Roommates.graphBound_of_blockMaxDegLe
 #print axioms Roommates.isAcyclic_of_blockMaxDegLe_one
-#print axioms Roommates.graphThreshold_eq_one_of_isAcyclic
+#print axioms Roommates.graphThreshold_eq_one_of_blockMaxDegLe_one
 #print axioms Roommates.graphThreshold_le_of_blockMaxDegLe
 #print axioms Roommates.isCactus_iff_blockMaxDegLe_two
 #print axioms Roommates.graphBound_three_of_isCactus

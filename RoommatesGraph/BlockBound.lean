@@ -1123,7 +1123,7 @@ private lemma exists_isCycle_of_minDeg_two {V : Type*} [Fintype V] [DecidableEq 
     exact ⟨w, SimpleGraph.Walk.cons haw.symm q, isCycle_cons_of_isPath haw.symm q hqpath hq2⟩
 
 /-- Every finite acyclic graph has `graphThreshold G = 1`. -/
-theorem graphThreshold_eq_one_of_isAcyclic {V : Type*} [Fintype V] [DecidableEq V]
+private theorem graphThreshold_eq_one_of_acyclic {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hacyc : G.IsAcyclic) :
     graphThreshold G = 1 := by
   classical
@@ -1185,6 +1185,12 @@ theorem graphThreshold_eq_one_of_isAcyclic {V : Type*} [Fintype V] [DecidableEq 
   have hge : 1 ≤ graphThreshold G := (graphThreshold_spec G).1
   omega
 
+/-- Every finite graph with `BlockMaxDegLe G 1` (no cycles) has `graphThreshold G = 1`. -/
+theorem graphThreshold_eq_one_of_blockMaxDegLe_one {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (hBMD : BlockMaxDegLe G 1) :
+    graphThreshold G = 1 :=
+  graphThreshold_eq_one_of_acyclic G (isAcyclic_of_blockMaxDegLe_one hBMD)
+
 /-- **Complete Block-Degree Upper Bound (all `d : ℕ`).** -/
 theorem graphThreshold_le_of_blockMaxDegLe {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ} (hBMD : BlockMaxDegLe G d) :
@@ -1192,7 +1198,7 @@ theorem graphThreshold_le_of_blockMaxDegLe {V : Type*} [Fintype V] [DecidableEq 
   split_ifs with hd
   · have h1 : BlockMaxDegLe G 1 := by
       refine ⟨fun h ↦ by omega, fun S hS v hv ↦ le_trans (hBMD.2 S hS v hv) hd⟩
-    rw [graphThreshold_eq_one_of_isAcyclic G (isAcyclic_of_blockMaxDegLe_one h1)]
+    rw [graphThreshold_eq_one_of_blockMaxDegLe_one G h1]
   · exact graphThreshold_le (by omega) (graphBound_of_blockMaxDegLe G (by omega) hBMD)
 
 /-- Every vertex of a `2`-connected graph has degree at least `2`. -/
@@ -1839,7 +1845,7 @@ theorem graphThreshold_le_of_blockMaxOrderLe {V : Type*} [Fintype V] [DecidableE
 theorem graphThreshold_eq_one_of_circumferenceLe_two {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hc : CircumferenceLe G 2) :
     graphThreshold G = 1 := by
-  refine graphThreshold_eq_one_of_isAcyclic G fun u p hp ↦ ?_
+  refine graphThreshold_eq_one_of_acyclic G fun u p hp ↦ ?_
   have h3 := hp.three_le_length
   have h2 := hc p hp
   omega
@@ -2328,7 +2334,7 @@ theorem exists_blockMaxDegLe_graphThreshold_eq (d : ℕ) :
         have h3 : S.card ≤ 1 := by simpa using Finset.card_le_univ S
         omega⟩, ?_⟩
     simp only [hd, ↓reduceIte]
-    exact graphThreshold_eq_one_of_isAcyclic (⊥ : SimpleGraph (Fin 1)) SimpleGraph.isAcyclic_bot
+    exact graphThreshold_eq_one_of_acyclic (⊥ : SimpleGraph (Fin 1)) SimpleGraph.isAcyclic_bot
   · have hd2 : 2 ≤ d := by omega
     refine ⟨TwoDeg.V d false, inferInstance, inferInstance, TwoDeg.G d false, inferInstance,
       TwoDeg.connected d hd2 false, twoDeg_blockMaxDegLe hd2 false, ?_⟩
@@ -2363,7 +2369,7 @@ theorem exists_blockMaxOrderLe_graphThreshold_eq (b : ℕ) :
         have h3 : S.card ≤ 1 := by simpa using Finset.card_le_univ S
         omega⟩, ?_⟩
     simp only [hb, ↓reduceIte]
-    exact graphThreshold_eq_one_of_isAcyclic (⊥ : SimpleGraph (Fin 1)) SimpleGraph.isAcyclic_bot
+    exact graphThreshold_eq_one_of_acyclic (⊥ : SimpleGraph (Fin 1)) SimpleGraph.isAcyclic_bot
   · have hb3 : 2 ≤ b - 1 := by omega
     have hsub : b - 1 + 1 = b := by omega
     refine ⟨TwoDeg.V (b - 1) false, inferInstance, inferInstance, TwoDeg.G (b - 1) false,
@@ -2451,7 +2457,7 @@ theorem exists_circumferenceLe_four_attains_degreeThreshold (Δ : ℕ) :
       fun v ↦ by simp,
       fun u p hp ↦ absurd hp (SimpleGraph.isAcyclic_bot p), ?_⟩
     have h1 : graphThreshold (⊥ : SimpleGraph (Fin 1)) = 1 :=
-      graphThreshold_eq_one_of_isAcyclic (⊥ : SimpleGraph (Fin 1)) SimpleGraph.isAcyclic_bot
+      graphThreshold_eq_one_of_acyclic (⊥ : SimpleGraph (Fin 1)) SimpleGraph.isAcyclic_bot
     have hge : 1 ≤ degreeThreshold Δ := (degreeThreshold_spec Δ).1
     omega
 end Roommates
