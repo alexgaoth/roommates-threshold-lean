@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-05): hand proofs audited; Lean library `RoommatesGraph/` complete (46 modules,
-42,528 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-05): hand proofs audited; Lean library `RoommatesGraph/` complete (47 modules,
+45,838 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-05 04:34 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-05 08:45 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -448,7 +448,35 @@ New in this text (prior-work novelty checked 2026-12-05 04:34 UTC; see `README.m
       `K(S_{6, m}) = if m ≤ 2 then 3 else 4` (`graphThreshold_completeSplit_six_eq`), and
       `K(S_{7, m}) = if m ≤ 1 then 3 else if m ≤ 3 then 4 else 5`
       (`graphThreshold_completeSplit_seven_eq`).
-38. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+38. **Theorem 45 (Odd-cycle obstructions, triangle-free `10k − 5` family, arbitrary-girth
+    `3`-colorable `2k`-regular degree-threshold extremals, and non-existence of finite
+    forbidden-subgraph characterizations) [LEAN + HAND].** Generalizing Relaxed Lemma O and
+    Hakimi-cut lower bounds from triangles to arbitrary odd cycles `C_{2s+1}` (`HighGirthThreshold.lean`):
+    - **Odd-cycle relaxed obstruction & Hakimi-cut criterion:** `not_isKStable_of_oddCycle_relaxed`,
+      `not_graphBound_of_oddCycle_pad_matching_cut`, `graphThreshold_ge_of_oddCycle_pad_matching_cut`.
+    - **Explicit triangle-free `2k`-regular family on `10k − 5` vertices:** for every `k ≥ 1`, a
+      connected, triangle-free, `2k`-regular graph on `Fin (10k − 5)` attains `K(G) = k + 1`
+      (`exists_connected_triangleFree_regular_threshold_eq`), so connected triangle-free graphs
+      attain `degreeThreshold Δ` for every `Δ : ℕ`
+      (`exists_connected_triangleFree_attains_degreeThreshold`).
+    - **Universal `ℤ_2^E` girth-doubling lift & arbitrary-girth `3`-colorable extremals:**
+      iterated edge-flip lifts construct finite connected `d`-regular bipartite graphs with a
+      perfect matching and extended girth `≥ g` (`exists_connected_regular_bipartite_matching_of_girth_ge`).
+      Attaching `k − 1` edge-deleted copies to each vertex of `C_{2g+1}` yields, for every `k ≥ 1`
+      and `g ≥ 3`, a connected, `3`-colorable, `2k`-regular graph with `egirth ≥ g`, `girth ≥ g`,
+      and `K(G) = k + 1` (`exists_connected_regular_highGirth_threeColorable_threshold_eq`, and full
+      `degreeThreshold Δ` attainment for every `Δ ≥ 2, g ≥ 3`,
+      `exists_connected_highGirth_threeColorable_attains_degreeThreshold`; the `k = 1` case `C_{2g+1}`
+      matches Chen's odd-cycle result).
+    - **Infinitude of minimal forbidden subgraphs & non-existence of finite characterizations:**
+      for every `k ≥ 1` and `g ≥ 3`, there exists a connected, `3`-colorable, edge-minimal and
+      vertex-minimal forbidden subgraph `H` for `GraphBound · k` with `egirth ≥ g`, `girth ≥ g`,
+      `Δ(H) ≤ 2k`, and `K(H) = k + 1` (`exists_minimal_forbidden_subgraph_girth_ge`). Consequently,
+      for every `k ≥ 1` (resolving the finiteness question for `{G : K(G) ≤ 2}` and all higher `k`),
+      `{G : K(G) ≤ k}` admits neither a finite forbidden-subgraph characterization
+      (`no_finite_forbidden_subgraph_characterization`) nor a finite forbidden-induced-subgraph
+      characterization (`no_finite_forbidden_induced_subgraph_characterization`).
+39. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -681,7 +709,7 @@ Observations:
 1. Which graphs have `K(G) ≤ 2`? (Monotone property; all 45 minimal excluded graphs up to 8
    vertices are in the certified dataset, and Theorems 5 and 8 give partial structure. Of the two
    historical sparse-graph conjectures in Section 12, Conjecture A is now **DISPROVED IN LEAN**
-   by Theorem 37, Section 35, while Conjecture B remains open in the public repository.)
+   by Theorem 37, Section 35, while Conjecture B remains open in the public repository. Moreover, Theorem 45 (Section 43) proves **IN LEAN** that for every `k ≥ 1` — in particular `k = 2` — `{G : K(G) ≤ k}` has infinitely many connected `3`-colorable edge- and vertex-minimal forbidden subgraphs of arbitrarily large girth and `Δ ≤ 2k`, and therefore admits **no finite forbidden-subgraph or forbidden-induced-subgraph characterization**.)
 2. What is the minimum order `f(k)` of a graph with `Δ(G) ≤ 2k` and `K(G) = k + 1`? At `k = 3`,
    `f(3) = 9 = 2k + 3` (all four 6-regular 9-vertex graphs). At `k = 4`, Section 9 proves
    **`K(G) ≤ 4` for every graph on `≤ 11` vertices with `Δ(G) ≤ 8`**, and Section 21 constructs an
@@ -728,7 +756,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (46 modules, 42,528 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (47 modules, 45,838 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -776,6 +804,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 42 | `BalancedOrientation` | `exists_balanced_orientation`, `not_graphBound_of_triangle_pad_matching`, `graphThreshold_ge_of_triangle_pad_matching`, `graphThreshold_ge_of_odd_minDeg`, `graphThreshold_ge_of_even_minDeg`, `graphThreshold_regular_dense_sandwich`, `graphThreshold_completeMultipartite_ge_odd`, `graphThreshold_completeTripartite_eq_of_odd_sum`, `graphThreshold_completeTripartite_even_diag_eq`, `graphThreshold_completeTripartite_even_diag_jump`, `graphThreshold_completeTripartite_sandwich_all`, `graphThreshold_completeQuadripartite_even_eq`, `graphThreshold_completeMultipartite_balanced_even_sandwich`, `graphThreshold_completeMultipartite_balanced_odd_sandwich` |
 | Theorem 43 | `RelaxedOrientation` | `exists_relaxed_orientation_of_cut`, `not_isKStable_of_party_relaxed`, `not_graphBound_of_triangle_pad_matching_cut`, `graphThreshold_ge_of_triangle_pad_matching_cut`, `graphThreshold_ge_of_odd_minDeg_relaxed`, `graphThreshold_ge_of_even_minDeg_relaxed`, `graphThreshold_regular_even_width_one`, `graphThreshold_completeMultipartite_even_eq`, `graphThreshold_cocktailParty_eq`, `graphThreshold_completeTripartite_ge_of_surplus`, `graphThreshold_completeTripartite_eq_except_seven_lines`, `graphThreshold_completeTripartite_eq_of_spread_ge_four`, `graphThreshold_completeTripartite_four_eq`, `graphThreshold_completeTripartite_three_eq_of_ne`, `graphThreshold_completeTripartite_odd_sum_diag_eq`, `graphThreshold_completeTripartite_even_sum_odd_diag_eq` |
 | Theorem 44 | `VertexCoverSubTwo` | `graphBound_of_vertexCover_le_add_two`, `graphThreshold_le_vertexCover_sub_two`, `graphThreshold_le_three_of_vertexCover_le_five`, `graphThreshold_le_four_of_vertexCover_le_six`, `graphThreshold_le_five_of_vertexCover_le_seven`, `graphThreshold_completeMultipartite_le_of_cover_sub_two`, `graphThreshold_completeSplit_ge_relaxed`, `graphThreshold_completeSplit_ge_of_clique_relaxed`, `exists_vertexCover_graphThreshold_ge_relaxed`, `exists_vertexCover_five_graphThreshold_eq_three`, `exists_vertexCover_seven_graphThreshold_eq_five`, `graphThreshold_completeSplit_eq_of_indep_le_four`, `graphThreshold_completeSplit_five_eq`, `graphThreshold_completeSplit_six_eq`, `graphThreshold_completeSplit_seven_eq` |
+| Theorem 45 | `HighGirthThreshold` | `not_isKStable_of_oddCycle_relaxed`, `not_graphBound_of_oddCycle_pad_matching_cut`, `graphThreshold_ge_of_oddCycle_pad_matching_cut`, `exists_connected_triangleFree_regular_threshold_eq`, `exists_connected_triangleFree_attains_degreeThreshold`, `exists_connected_regular_bipartite_matching_of_girth_ge`, `exists_connected_regular_highGirth_threeColorable_threshold_eq`, `exists_connected_highGirth_threeColorable_attains_degreeThreshold`, `exists_minimal_forbidden_subgraph_girth_ge`, `no_finite_forbidden_subgraph_characterization`, `no_finite_forbidden_induced_subgraph_characterization` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -4108,3 +4137,239 @@ Lean: `RoommatesGraph/VertexCoverSubTwo.lean`
 `Roommates.graphThreshold_completeSplit_five_eq`,
 `Roommates.graphThreshold_completeSplit_six_eq`,
 `Roommates.graphThreshold_completeSplit_seven_eq`).
+
+---
+
+## 43. Odd-cycle obstructions, high-girth regular extremals, and non-existence of finite forbidden-subgraph characterizations (Theorem 45) [LEAN + HAND]
+
+All prior degree-threshold extremals (`Tight.G k`, `SmallTight.G k`, `TwoDegenerateUnbounded`)
+rely on a triangle (`C_3`) as their party core, leaving open whether high girth (or even
+triangle-freeness) bounds `K(G)` below the full degree threshold `⌈(Δ + 1) / 2⌉` — and whether the
+monotone graph classes `{G : K(G) ≤ k}` (`k ≥ 2`, Open Question 1 / T5) admit finite
+forbidden-subgraph characterizations. Theorem 45 resolves both questions completely: for every
+`k ≥ 1` and every girth `g ≥ 3`, the full degree threshold `K(G) = k + 1 = ⌈(2k + 1) / 2⌉` is
+already attained by connected `3`-colorable `2k`-regular graphs of girth at least `g`; consequently,
+for every `k ≥ 1`, `{G : K(G) ≤ k}` has infinitely many connected `3`-colorable edge- and
+vertex-minimal forbidden subgraphs of arbitrarily large girth and admits neither a finite
+forbidden-subgraph characterization nor a finite forbidden-induced-subgraph characterization.
+
+### 43.1 Odd-cycle (`C_{2s+1}`) relaxed obstruction and pad-matching Hakimi-cut theorem
+
+**Theorem 45.0 (`HighGirthThreshold.lean`: `not_isKStable_of_oddCycle_relaxed`,
+`not_graphBound_of_oddCycle_pad_matching_cut`, `graphThreshold_ge_of_oddCycle_pad_matching_cut`).**
+
+1. *(Odd-cycle Relaxed Obstruction Lemma, `not_isKStable_of_oddCycle_relaxed`.)* Let `s ≥ 1`,
+   `k : ℕ`, `b : Fin (2s + 1) → α` injective, `pad : α → Prop`, and `mate : α → α`. Suppose:
+   - `b r` is adjacent to `b (r + 1)` for every `r : Fin (2s + 1)`, with
+     `rank(b r, b(r + 1)) + k ≤ rank(b r, b(r − 1))`,
+     `rank(b r, b(r − 1)) + k ≤ rank(b r, b r)`, and for every party chord `b r ∼ b t`
+     (`t ∉ {r + 1, r − 1}`), `rank(b r, b(r − 1)) + k ≤ rank(b r, b t)`;
+   - every neighbor of `b r` is either a party vertex `b t` or a pad (`pad y`), and no pad equals
+     any `b r`;
+   - `mate` is a fixed-point-free adjacency-preserving involution on pads with `rank(x, mate x) = 1`
+     and `k < rank(x, x)` for every pad `x`; and
+   - for every pad `x` and neighbor `y ≠ mate x` with `rank(x, y) ≤ k`, either `pad y` with
+     `k < rank(y, x)`, or `y = b r` with `rank(b r, b(r − 1)) + k ≤ rank(b r, x)`.
+   Then no acceptable matching `μ` is `k`-stable.
+2. *(Odd-cycle Pad-Matching Hakimi-Cut Theorem, `not_graphBound_of_oddCycle_pad_matching_cut`,
+   `graphThreshold_ge_of_oddCycle_pad_matching_cut`.)* Let `s ≥ 1`, `k ≥ 1`, and suppose `G`
+   contains an odd cycle `b : Fin (2s + 1) → α` (injective, `G.Adj (b r) (b (r + 1))`) whose
+   complement `P = V \ Im(b)` admits a perfect matching `mate` (`M`), and every `b r` has
+   `padDeg(r) := |N_G(b r) ∩ P| ≥ 2k − 2`. Set `H = G[P] − M`. If every `S ⊆ P` satisfies
+   `|S|(k − 1) ≤ touchEdges(H, S) + ∑_{r ∈ Fin(2s+1)} min(padDeg(r) − (2k − 2), |N_G(b r) ∩ S|)`,
+   then `¬ GraphBound G k`, and hence `K(G) ≥ k + 1`.
+
+*Proof.*
+**(1)** Suppose `μ` is `k`-stable. Define `W = {x : pad x ∧ μ(x) ≠ mate x}`,
+`H = {x ∈ W : rank(x, μ(x)) ≤ k}`, `HP = {x ∈ H : pad(μ(x))}`, and `HB = {x ∈ H : ∃ r, μ(x) = b r}`.
+Every `x ∈ W \ H` has `mate(x) ∈ H` (else `(x, mate x)` `k`-blocks `μ`, since
+`1 + k ≤ rank(x, μ(x))` and `1 + k ≤ rank(mate x, μ(mate x))`), so `mate` injects `W \ H` into `H`,
+yielding `|W| ≤ 2|H|`. Every `x ∈ H` has `μ(x) ≠ x` (since `rank(x, x) > k`) and `μ(x) ≠ mate x`,
+so by the low-rank hypothesis `H = HP ⊔ HB`.
+
+Partition `Fin (2s + 1)` into four pairwise disjoint sets:
+- `Bbad = {r : μ(b r) ∈ H}` (`|Bbad| = |HB|` via `μ`),
+- `Bself = {r : μ(b r) = b r}`,
+- `Bgood = {r : pad(μ(b r)) ∧ μ(b r) ∉ H}`, and
+- `Bint = {r : ∃ t ≠ r, μ(b r) = b t}` (`|Bint|` is even because `μ` acts as a fixed-point-free
+  involution on `Bint`).
+
+For every `r ∈ Bbad ∪ Bself`, `rank(b r, b(r − 1)) + k ≤ rank(b r, μ(b r))` (by the low-rank
+hypothesis if `r ∈ Bbad`, and by `hb2` if `r ∈ Bself`), and `μ(b(r − 1)) ≠ b r`. Since
+`(b(r − 1), b r)` does not `k`-block `μ`, we must have
+`rank(b(r − 1), μ(b(r − 1))) < rank(b(r − 1), b r) + k`. This rules out `μ(b(r − 1)) = b t` for
+every `t` (`t = r − 1` by `hb2`, `t = r` above, `t = r − 2` by `hb1`, any other `t` by `hb_chord`),
+so `μ(b(r − 1))` is a pad, and also rules out `μ(b(r − 1)) ∈ H` (by the low-rank hypothesis plus
+`hb1`). Thus `r − 1 ∈ Bgood`. Injectivity of `r ↦ r − 1` yields `|Bbad| + |Bself| ≤ |Bgood|`.
+Because `|Bbad| + |Bself| + |Bgood| = (2s + 1) − |Bint|` is odd, strict inequality holds:
+`|Bbad| + |Bself| + 1 ≤ |Bgood|`, hence `|Bbad| + 1 ≤ |Bgood|`.
+
+Now `H`, `I₁ = μ(HP)`, and `I₂ = μ(Bgood)` are three pairwise disjoint subsets of `W`:
+`I₁ ⊆ W \ H` (for `x ∈ HP`, the low-rank condition gives `k < rank(μ(x), x)`), `I₂ ⊆ W \ H` (by
+definition of `Bgood`, and `μ(b r)` cannot equal `mate(μ(b r))`), and `I₁ ∩ I₂ = ∅` by injectivity
+of `μ` (no `x ∈ HP` equals any `b r`). Hence
+`2|H| + 1 = |H| + |HP| + |Bbad| + 1 ≤ |H| + |HP| + |Bgood| = |H| + |I₁| + |I₂| ≤ |W| ≤ 2|H|`,
+contradiction.
+
+**(2)** Apply the generalized Hakimi orientation lemma (`exists_relaxed_orientation_of_cut`, Theorem
+43.1) to `H` with target `k − 1` on `P`, donation sources `Fin(2s + 1)`, capacity
+`padDeg(r) − (2k − 2)`, and `canDonate r x ↔ x ∈ P ∧ G.Adj (b r) x`. This produces an asymmetric
+orientation of `H` and donation sets `D_r ⊆ N_G(b r) ∩ P` (`|D_r| ≤ padDeg(r) − (2k − 2)`) such
+that every `x ∈ P` receives total credit `outdeg_H(x) + |{r : x ∈ D_r}| ≥ k − 1`. Construct strict
+rankings via `5`-block partitions:
+- For each party vertex `b r`: rank `b(r + 1)` at `1`; `k − 1` non-donating pad neighbors in
+  `{2, …, k}`; `b(r − 1)` at `k + 1`; `k − 1` additional non-donating pad neighbors in
+  `{k + 2, …, 2k}` (possible since `|N_G(b r) ∩ P \ D_r| ≥ 2k − 2`); and all remaining neighbors
+  (including `D_r` and any party chords `b t`) at ranks `≥ 2k + 1 = rank(b r, b(r − 1)) + k`.
+- For each pad `x ∈ P`: rank `mate(x)` at `1`; choose exactly `k − 1` vertices from
+  `out_H(x) ∪ {b r : x ∈ D_r}` to fill ranks `{2, …, k}`; and rank all other neighbors at `≥ k + 1`.
+Asymmetry of the orientation of `H` and the party placement of `D_r` at `≥ 2k + 1` verify every
+hypothesis of part (1), so `¬ GraphBound G k` and `K(G) ≥ k + 1`. □
+
+### 43.2 Explicit triangle-free `2k`-regular extremal family on `10k − 5` vertices
+
+**Theorem 45a–b (`HighGirthThreshold.lean`: `exists_connected_triangleFree_regular_threshold_eq`,
+`exists_connected_triangleFree_attains_degreeThreshold`).**
+
+1. For every `k ≥ 1`, there exists a connected, triangle-free, `2k`-regular simple graph `G` on
+   `Fin (10k − 5)` with `K(G) = k + 1` (`exists_connected_triangleFree_regular_threshold_eq`).
+2. For every `Δ : ℕ`, there exists a connected triangle-free graph `G` with `Δ(G) ≤ Δ` attaining
+   the full degree threshold `K(G) = degreeThreshold Δ = ⌈(Δ + 1) / 2⌉`
+   (`exists_connected_triangleFree_attains_degreeThreshold`).
+
+*Proof.*
+For `k ≥ 1`, define `tfGraph k` on `Fin 5 ⊕ (Fin 5 × Fin (k − 1)) ⊕ (Fin 5 × Fin (k − 1))`
+(`5 + 5(k − 1) + 5(k − 1) = 10k − 5` vertices), with party `C_5` (`r ↔ r ± 1`), pads `A_r, B_r`
+(`|A_r| = |B_r| = k − 1`), party-pad edges `r ↔ A_r` and `r ↔ B_r`, and bipartite `A`–`B` edges:
+`(r, i) ∈ A_r` adjacent to `(r + 1, i) ∈ B_{r + 1}` (the mate edge), to all `(r + 2, j) ∈ B_{r + 2}`,
+and to all `(r + 3, j) ∈ B_{r + 3}`.
+
+- *Degrees:* every `r ∈ C_5` has degree `2 + 2(k − 1) = 2k`; every `A_{r, i}` (and symmetrically
+  `B_{r, i}`) has degree `1 + 1 + 2(k − 1) = 2k`.
+- *Connectedness:* `C_5` is connected, and every pad in `A_r ∪ B_r` is adjacent to `r ∈ C_5`.
+- *Triangle-freeness:* `A` and `B` are independent sets, so no triangle lies in `A ∪ B`; `C_5` is
+  triangle-free; adjacent `r, r + 1 ∈ C_5` have disjoint pad neighborhoods `A_r ∪ B_r` and
+  `A_{r+1} ∪ B_{r+1}`; and `r`'s neighborhood `A_r ∪ B_r` has no internal edges because `A_r`
+  connects only to `B_{r+1}, B_{r+2}, B_{r+3}`.
+- *Exact threshold:* `K(tfGraph k) ≤ k + 1` by the degree bound (`Δ = 2k`). For `K ≥ k + 1`, apply
+  Theorem 45.0(2) with party `C_5` and pad matching `mate(A_{r, i}) = B_{r+1, i}`: every pad has
+  degree `2k − 2` in `H = G[P] − M`, so summing degrees over any `S ⊆ P` gives
+  `2 · touchEdges(H, S) ≥ ∑_{v ∈ S} deg_H(v) = (2k − 2)|S|`, hence `touchEdges(H, S) ≥ (k − 1)|S|`
+  with zero party donations needed. Part (2) follows by setting `k = ⌊Δ / 2⌋` for `Δ ≥ 2` and taking
+  `K_1` for `Δ ≤ 1`. □
+
+### 43.3 Universal `ℤ_2^E` girth-doubling lift and arbitrary-girth `3`-colorable `2k`-regular extremals
+
+**Theorem 45c (`HighGirthThreshold.lean`: `exists_connected_regular_bipartite_matching_of_girth_ge`).**
+For every `d ≥ 1` and `g : ℕ`, there exists a finite connected, `d`-regular, bipartite simple graph
+`D` admitting a perfect matching (`mate`) with extended girth `(g : ℕ∞) ≤ D.egirth`.
+
+*Proof.* For any finite simple graph `G` on `V`, define the `ℤ_2^E` edge-flip covering graph
+`edgeFlipLift G` on `V × (Sym2 V → Bool)` by `(u, f) ∼ (v, f')` iff `G.Adj u v` and
+`f' = Function.update f s(u, v) (!(f s(u, v)))`. Clearly `edgeFlipLift G` preserves exact degrees,
+proper `2`-colorings (`col'(u, f) = col u`), and perfect matchings
+(`mate'(u, f) = (mate u, flip s(u, mate u) f)`). For any cycle `W` in `edgeFlipLift G`, its
+projection `π(W)` in `G` has the same length, is non-backtracking (consecutive repeated edges in
+`π(W)` would flip `f` back to the same vertex in `edgeFlipLift G`, contradicting `W.IsCycle`), and
+traverses every edge `e` an even number of times (since `f` returns to its starting value), hence
+at least twice for every `e ∈ π(W).edges`. Taking a minimal repeated-vertex subwalk of `π(W)`
+extracts a simple cycle `C` in `G` whose distinct edges all appear in `π(W).edges`, each with
+multiplicity `≥ 2`; hence `W.length = π(W).edges.length ≥ 2 · C.length ≥ 2 · G.egirth`. Starting
+from `K_{d, d}` (`d`-regular, bipartite, perfect matching `i ↔ i`, `egirth ≥ 4 ≥ 3`), iterating
+`edgeFlipLift` `g` times gives `egirth ≥ 3 · 2^g ≥ g`; taking one connected component preserves
+`d`-regularity, bipartiteness, the perfect matching, and `egirth ≥ g`. □
+
+**Theorems 45d–e (`HighGirthThreshold.lean`:
+`exists_connected_regular_highGirth_threeColorable_threshold_eq`,
+`exists_connected_highGirth_threeColorable_attains_degreeThreshold`).**
+
+1. For every `k ≥ 1` and `g ≥ 3`, there exists a finite connected, `3`-colorable, `2k`-regular
+   simple graph `G` on `Fin n` with `(g : ℕ∞) ≤ G.egirth`, `g ≤ G.girth`, and `K(G) = k + 1`.
+2. For every `Δ ≥ 2` and `g ≥ 3`, there exists a finite connected, `3`-colorable simple graph `G` on
+   `Fin n` with `(g : ℕ∞) ≤ G.egirth`, `g ≤ G.girth`, `Δ(G) ≤ Δ`, and
+   `K(G) = degreeThreshold Δ = ⌈(Δ + 1) / 2⌉`.
+
+*Proof.* For `k = 1`, take `C_{2g+1}` (`oddCycleGraph g`: connected, `2`-regular, `3`-colorable,
+`egirth = girth = 2g + 1 ≥ g`, and `K(C_{2g+1}) = 2`, matching Chen's odd-cycle result). For
+`k ≥ 2`, let `D` be a connected `2k`-regular bipartite graph with a perfect matching `mate` and
+`(g : ℕ∞) ≤ D.egirth` (Theorem 45c). Pick any vertex `u₀` and a non-matching neighbor `v₀ ≠ mate u₀`
+(possible since `deg_D(u₀) = 2k ≥ 4`), and set `D₀ = D − {u₀ v₀}`.
+- *Connectedness of `D₀`:* Suppose `D₀` disconnected into a component `C` containing `u₀` and not
+  `v₀`. Let `C₀, C₁` be the two bipartition sides of `C` with `u₀ ∈ C₀`. Every vertex of `C` has
+  `D₀`-degree `2k` except `u₀`, which has degree `2k − 1`. Counting edges of `C` from both sides
+  gives `2k|C₀| − 1 = |E(C)| = 2k|C₁|`, impossible modulo `2k ≥ 4`.
+- *Construction of `G = hgGraph g k D u₀ v₀`:* Take the odd cycle `C_{2g+1}` (`Sum.inl r`), attach
+  `k − 1` disjoint copies of `D₀` to each vertex `r` (`Sum.inr (r, j, x)`), and join `Sum.inl r` to
+  both portals `(r, j, u₀)` and `(r, j, v₀)` in each of its `k − 1` copies.
+- *Regularity, connectedness, `3`-colorability:* Each `Sum.inl r` has degree `2 + 2(k − 1) = 2k`;
+  each portal `(r, j, u₀)` or `(r, j, v₀)` has degree `(2k − 1) + 1 = 2k`; every non-portal has
+  degree `2k`. Connectedness follows from connectedness of `C_{2g+1}` and `D₀`. For `3`-colorability,
+  properly `3`-color `C_{2g+1}` by `c_B : Fin(2g+1) → Fin 3`; inside copy `(r, j)` of the bipartite
+  graph `D₀`, color the two bipartition sides with the two colors in `Fin 3 \ {c_B(r)}`.
+- *Girth `≥ g`:* Let `W` be any cycle in `G`. If `W` stays inside `C_{2g+1}`, then
+  `|W| ≥ 2g + 1 ≥ g`. If `W` stays inside a single copy `(r₀, j₀)` of `D₀ ≤ D`, then
+  `|W| ≥ D.egirth ≥ g`. Otherwise, `W` visits some `(r₀, j₀, x₀)` and some `Sum.inl r₁`. Since
+  `Sum.inl r₀` is the unique cut-vertex separating copy `(r₀, j₀)` from the rest of `G`, `W` must
+  visit `Sum.inl r₀`. Rotating `W` to start at `Sum.inl r₀` decomposes `W` as
+  `(Sum.inl r₀) → y₁ →_R y₂ → (Sum.inl r₀)`, where `R` is a simple path of length `|W| − 2 ≥ 1`
+  avoiding `Sum.inl r₀` and containing `(r₀, j₀, x₀)`, hence staying entirely inside copy `(r₀, j₀)`
+  of `D₀`. Its endpoints `y₁ ≠ y₂` must be the two distinct portals `(r₀, j₀, u₀)` and
+  `(r₀, j₀, v₀)`. Lifting `R` to a path `R_D` in `D₀ ≤ D` (which does not use the deleted edge
+  `s(u₀, v₀)`) and closing it with `s(u₀, v₀)` gives a cycle in `D` of length `|R| + 1 = |W| − 1`,
+  so `g ≤ |W| − 1 < |W|`. Since `G` is `2k`-regular (`2k ≥ 2`), `G` is not acyclic, so `g ≤ G.girth`.
+- *Exact threshold `K(G) = k + 1`:* `K(G) ≤ k + 1` by `2k`-regularity. For `K(G) ≥ k + 1`, apply
+  Theorem 45.0(2) with party `C_{2g+1}` and pad matching `mate` inside each copy of `D₀` (valid
+  since `u₀ v₀` is not a `mate`-edge). Every pad has degree `2k − 1` or `2k` inside `G[P]`, hence
+  degree `≥ 2k − 2` in `H = G[P] − M`, giving `2 · touchEdges(H, S) ≥ (2k − 2)|S|` with zero party
+  donations needed. Part (2) follows by setting `k = ⌊Δ / 2⌋`. □
+
+### 43.4 Minimal forbidden subgraphs of arbitrary girth and non-existence of finite characterizations
+
+**Theorems 45f–h (`HighGirthThreshold.lean`: `exists_minimal_forbidden_subgraph_girth_ge`,
+`no_finite_forbidden_subgraph_characterization`,
+`no_finite_forbidden_induced_subgraph_characterization`).**
+
+1. *(Arbitrary-girth minimal forbidden subgraphs, `exists_minimal_forbidden_subgraph_girth_ge`.)*
+   For every `k ≥ 1` and `g ≥ 3`, there exists a finite connected, `3`-colorable graph `H` on
+   `Fin m` with `(g : ℕ∞) ≤ H.egirth`, `g ≤ H.girth`, `Δ(H) ≤ 2k`, and `K(H) = k + 1` (hence
+   `¬ GraphBound H k`), which is both **edge-minimal** (`∀ H' < H, GraphBound H' k`) and
+   **vertex-minimal** (`∀ v, GraphBound (H − v) k`).
+2. *(No finite forbidden-subgraph characterization, `no_finite_forbidden_subgraph_characterization`.)*
+   For every `k ≥ 1` and every finite family `ℱ = (F_0, …, F_{t-1})` of finite graphs with
+   `¬ GraphBound F_i k`, there exists a finite connected, `3`-colorable, `2k`-regular graph `G`
+   with `K(G) = k + 1` (`¬ GraphBound G k`) that contains no `F_i` as a subgraph (no injective
+   graph homomorphism `F_i →g G`).
+3. *(No finite forbidden-induced-subgraph characterization,
+   `no_finite_forbidden_induced_subgraph_characterization`.)* Same conclusion ruling out induced
+   subgraph embeddings `F_i ↪g G` for every `i`.
+
+*Proof.*
+**(1)** Let `G` be the graph from Theorem 45d (`k ≥ 1, g ≥ 3`). Choose `H₁ ≤ G` minimizing
+`|E(H₁)|` subject to `¬ GraphBound H₁ k`. By induction on vertex count using
+`GraphBound.disjointUnion`, `H₁` has a connected component `H = H₁[S]` with `¬ GraphBound H k`.
+Since `H` embeds injectively into `G`, `H` is `3`-colorable with `Δ(H) ≤ 2k`, `(g : ℕ∞) ≤ H.egirth`,
+and `K(H) = k + 1`. Because every finite acyclic graph is `2`-colorable (`K = 1 ≤ k`), `H` is not
+acyclic, so `g ≤ H.girth`. For any strict subgraph `H' < H`, pushing `H'` forward onto `S ⊆ V(H₁)`
+with zero edges outside `S` yields `H₂ ≤ H₁` with `|E(H₂)| < |E(H₁)|`, so `GraphBound H₂ k` by
+edge-minimality of `H₁`, and hence `GraphBound H' k` by `GraphBound.of_injective`. Finally, since
+`H` is connected and has at least one edge, every vertex `v` has a neighbor `w`; deleting `v`
+embeds injectively into `H − {vw} < H`, giving `GraphBound (H − v) k`.
+
+**(2)–(3)** Each `F_i` satisfies `¬ GraphBound F_i k`, so `F_i` is not acyclic and has a finite
+cycle of length `F_i.girth`. Set `g = max(3, 1 + max_i F_i.girth)` and apply Theorem 45d to obtain
+`G` with `(g : ℕ∞) ≤ G.egirth` and `K(G) = k + 1`. Any injective homomorphism `f : F_i →g G` (a
+fortiori any induced embedding `F_i ↪g G`) maps a shortest cycle of `F_i` to a cycle in `G` of
+length `F_i.girth < g`, contradicting `(g : ℕ∞) ≤ G.egirth`. □
+
+Lean: `RoommatesGraph/HighGirthThreshold.lean`
+(`Roommates.not_isKStable_of_oddCycle_relaxed`,
+`Roommates.not_graphBound_of_oddCycle_pad_matching_cut`,
+`Roommates.graphThreshold_ge_of_oddCycle_pad_matching_cut`,
+`Roommates.exists_connected_triangleFree_regular_threshold_eq`,
+`Roommates.exists_connected_triangleFree_attains_degreeThreshold`,
+`Roommates.exists_connected_regular_bipartite_matching_of_girth_ge`,
+`Roommates.exists_connected_regular_highGirth_threeColorable_threshold_eq`,
+`Roommates.exists_connected_highGirth_threeColorable_attains_degreeThreshold`,
+`Roommates.exists_minimal_forbidden_subgraph_girth_ge`,
+`Roommates.no_finite_forbidden_subgraph_characterization`,
+`Roommates.no_finite_forbidden_induced_subgraph_characterization`).
