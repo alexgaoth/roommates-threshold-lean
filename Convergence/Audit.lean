@@ -698,3 +698,18 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakProfileCoNPComp.weakConverges_conpCompleteProfile_iff
 #print axioms Roommates.Convergence.WeakProfileCoNPComp.weakConverges_conpCompleteProfile_2_iff
 #print axioms Roommates.Convergence.WeakProfileCoNPComp.exists_completeProfile_weakConverges_iff_not_sat
+
+-- `Convergence/WeakProfilePi2Comp.lean`
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.allPi2V_nodup
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.mem_allPi2V
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.weakConverges_pi2Comp_of_forallExists
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.exists_isKStable_pi2Comp_iff
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.weakConvergesFromEmpty_pi2Comp_iff
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.not_weakConverges_pi2Comp_of_not_forallExists
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.weakConverges_pi2Comp_iff
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.weakConverges_pi2CompleteProfile_iff
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.weakConverges_pi2CompleteProfile_2_iff
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.weakConvergesFromEmpty_pi2CompleteProfile_iff
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.exists_isKStable_pi2CompleteProfile_iff
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.exists_completeProfile_weakConverges_iff_forallExists
+#print axioms Roommates.Convergence.WeakProfilePi2Comp.qFormulaFalseEx_complete_separates_convergence
