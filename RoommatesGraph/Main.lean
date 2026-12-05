@@ -40,6 +40,7 @@ import RoommatesGraph.VertexCoverSubTwo
 import RoommatesGraph.HighGirthThreshold
 import RoommatesGraph.MatchingNumber
 import RoommatesGraph.BlockBound
+import RoommatesGraph.TreewidthCodegree
 
 /-!
 # End statements: the degree bound is attained for every maximum degree

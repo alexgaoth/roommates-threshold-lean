@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-05): hand proofs audited; Lean library `RoommatesGraph/` complete (49 modules,
-50,252 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-05): hand proofs audited; Lean library `RoommatesGraph/` complete (50 modules,
+53,659 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -487,7 +487,13 @@ New in this text (prior-work novelty checked 2026-12-05 11:05 UTC; see `README.m
     - **Complete exact cactus graph theorem:** a finite simple graph is a cactus (every edge belongs to at most one simple cycle, `IsCactus G`) if and only if `BlockMaxDegLe G 2` (`isCactus_iff_blockMaxDegLe_two`); every finite cactus graph satisfies `K(G) ≤ 3` (`graphBound_three_of_isCactus`, `graphThreshold_le_three_of_isCactus`), with exact maximum `3` attained by the connected `33`-vertex triangle cactus `TwoDeg.G 2 false` (`exists_cactus_graphThreshold_eq_three`).
     - **Complete exact block-order extremal theorem (all `b ≥ 0`):** if every `2`-connected induced subgraph of `G` has at most `b` vertices (`BlockMaxOrderLe G b`), then `K(G) ≤ if b ≤ 2 then 1 else b` (`blockMaxDegLe_of_blockMaxOrderLe`, `graphThreshold_le_of_blockMaxOrderLe`), attained with zero gap for every `b ≥ 0` (`exists_blockMaxOrderLe_graphThreshold_eq`: `K_1` for `b ≤ 2`, `TwoDeg.G (b − 1) false` for `b ≥ 3`).
     - **Sharp circumference phase transition (`c(G) ≤ 3` bounded vs `c(G) ≤ 4` unbounded):** `c(G) ≤ 2 ⇒ K(G) = 1` (`graphThreshold_eq_one_of_circumferenceLe_two`); `c(G) ≤ 3 ⇒ BlockMaxOrderLe G 3` and `K(G) ≤ 3` (`blockMaxOrderLe_three_of_circumferenceLe_three`, `graphThreshold_le_three_of_circumferenceLe_three`) with exact maximum `3` on `33` vertices (`exists_circumferenceLe_three_graphThreshold_eq_three`); whereas `c(G) ≤ 4` has unbounded threshold `K(G) = k + 1` for every `k ≥ 1` (`exists_circumferenceLe_four_graphThreshold_eq`) and attains `degreeThreshold Δ` for every `Δ ≥ 0` (`exists_circumferenceLe_four_attains_degreeThreshold`).
-41. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+41. **Theorem 48 (Strong-`3`-coloring / bounded-treewidth + `K_{2,c+1}`-free stability bounds, chordal `K_{2,c+1}`-free bounds, and outerplanar thresholds) [LEAN + HAND].** With **no maximum-degree cap** and **no vertex-order cap** (`TreewidthCodegree.lean`), establishing the double-necessity dichotomy contrasting Theorem 37 (treewidth `≤ 2` unbounded) and Theorem 45 (`C_4`-free / high-girth unbounded):
+    - **Master Strong-`3`-Coloring + Codegree Bound (`graphBound_of_strongReach3_codegree`, `graphBound_one_of_codegreeLe_zero`, `graphThreshold_eq_one_of_codegreeLe_zero`, `graphThreshold_le_of_strongColoring3Le_codegreeLe`):** if `G` admits a linear ordering `e` with at most `s₂` strongly `2`-reachable and at most `s₃` strongly `3`-reachable earlier vertices per vertex and `CodegreeLe G c` (`K_{2,c+1}`-free), then `K(G) ≤ s₂ + c · s₃ + 1`; hence `StrongColoring3Le G s ∧ CodegreeLe G c ⇒ K(G) ≤ if c = 0 then 1 else s(c + 1) + 1`, and `CodegreeLe G 0 ⇒ K(G) = 1`.
+    - **Bounded-Treewidth + `K_{2,c+1}`-Free (`strongColoring3Le_of_treewidthLe`, `graphBound_one_of_treewidthLe_one`, `graphThreshold_eq_one_of_treewidthLe_one`, `graphBound_of_treewidthLe_codegreeLe`, `graphThreshold_le_of_treewidthLe_codegreeLe`, `graphThreshold_le_five_of_treewidthLe_two_c4Free`):** `TreewidthLe G w ⇒ StrongColoring3Le G w`, `TreewidthLe G 1 ⇒ K(G) = 1`, and `TreewidthLe G w ∧ CodegreeLe G c ⇒ K(G) ≤ if w ≤ 1 ∨ c = 0 then 1 else w(c + 1) + 1` (in particular, `C_4`-free graphs of treewidth `≤ 2` satisfy `K(G) ≤ 5`).
+    - **Chordal + `K_{2,c+1}`-Free (`treewidthLe_of_isChordal_codegreeLe`, `graphThreshold_le_of_isChordal_codegreeLe`, `blockMaxOrderLe_three_of_isChordal_c4Free`, `graphThreshold_le_three_of_isChordal_c4Free`, `exists_chordal_c4Free_graphThreshold_eq_three`):** every chordal `K_{2,c+1}`-free graph has `TreewidthLe G (c + 1)` and `K(G) ≤ if c = 0 then 1 else (c + 1)^2 + 1`; every `C_4`-free chordal graph has `BlockMaxOrderLe G 3` and `K(G) ≤ 3`, with exact maximum `3` attained by the `33`-vertex connected witness `TwoDeg.G 2 false`.
+    - **Outerplanar Thresholds (`codegreeLe_two_of_isOuterplanar`, `treewidthLe_two_of_isOuterplanar`, `graphBound_seven_of_isOuterplanar`, `graphThreshold_le_seven_of_isOuterplanar`, `graphThreshold_le_five_of_isOuterplanar_c4Free`, `twoDeg_two_isOuterplanar`, `exists_outerplanar_c4Free_graphThreshold_eq_three`, `OuterK5.*`, `exists_outerplanar_graphThreshold_eq_five`):** every outerplanar graph (`IsOuterplanar G`) has `CodegreeLe G 2` and `TreewidthLe G 2`, hence `K(G) ≤ 7` (and `K(G) ≤ 5` when `C_4`-free); conversely, the explicit `417`-vertex connected outerplanar graph `OuterK5.G` (`Δ(G) ≤ 8`) satisfies `K(OuterK5.G) = 5` (so `5 ≤ max_{outerplanar} K(G) ≤ 7`), and `TwoDeg.G 2 false` gives `3 ≤ max_{C_4-free outerplanar} K(G) ≤ 5`.
+    - **Double-Necessity Dichotomy & Quantitative Sharpness (`twoDeg_isChordal`, `twoDeg_treewidthLe_two`, `twoDeg_codegreeLe`, `exists_chordal_treewidthLe_two_codegreeLe_graphThreshold_eq`, `exists_chordal_treewidthLe_two_graphThreshold_eq`, `codegreeLe_one_of_five_le_egirth`, `exists_c4Free_graphThreshold_eq`):** dropping `CodegreeLe` yields connected chordal `tw ≤ 2` (`StrongColoring3Le G 2`) graphs with `K(G) = k + 1` (`k ≥ 2`); dropping `TreewidthLe` / `StrongColoring3Le` yields connected `C_4`-free graphs with `K(G) = k + 1` (`k ≥ 1`); keeping both (`IsChordal ∧ TreewidthLe · 2 ∧ CodegreeLe · c`) still attains `K(G) = c + 2` for every `c ≥ 1`.
+42. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -767,7 +773,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (49 modules, 50,252 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (50 modules, 53,659 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -818,6 +824,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 45 | `HighGirthThreshold` | `not_isKStable_of_oddCycle_relaxed`, `not_graphBound_of_oddCycle_pad_matching_cut`, `graphThreshold_ge_of_oddCycle_pad_matching_cut`, `exists_connected_triangleFree_regular_threshold_eq`, `exists_connected_triangleFree_attains_degreeThreshold`, `exists_connected_regular_bipartite_matching_of_girth_ge`, `exists_connected_regular_highGirth_threeColorable_threshold_eq`, `exists_connected_highGirth_threeColorable_attains_degreeThreshold`, `exists_minimal_forbidden_subgraph_girth_ge`, `no_finite_forbidden_subgraph_characterization`, `no_finite_forbidden_induced_subgraph_characterization` |
 | Theorem 46 | `MatchingNumber` | `graphBound_of_highDeg_residualMatching_le_add_one`, `graphThreshold_le_of_highDeg_residualMatching`, `graphThreshold_le_of_highDegVerts_residualMatching`, `graphBound_of_connectedComponents`, `graphBound_of_matchingNumber_le`, `graphThreshold_le_matchingNumber`, `graphThreshold_eq_one_of_matchingNumber_eq_zero`, `graphThreshold_le_of_matchingNumber`, `graphThreshold_eq_one_of_matchingNumber_le_one_of_cliqueFree`, `graphThreshold_eq_two_iff_of_matchingNumber_le_one`, `graphThreshold_le_two_of_matchingNumber_le_two_of_cliqueFree`, `graphThreshold_eq_three_iff_of_matchingNumber_le_two`, `graphThreshold_eq_one_of_connected_matchingNumber_le_one`, `graphThreshold_le_two_of_connected_matchingNumber_le_two`, `exists_matchingNumber_graphThreshold_eq` (+ audited classical Tutte–Berge & matching-number helpers) |
 | Theorem 47 | `BlockBound` | `graphBound_of_blockParent`, `graphThreshold_le_of_blockParent`, `graphBound_of_blockMaxDegLe`, `isAcyclic_of_blockMaxDegLe_one`, `graphThreshold_eq_one_of_blockMaxDegLe_one`, `graphThreshold_le_of_blockMaxDegLe`, `isCactus_iff_blockMaxDegLe_two`, `graphBound_three_of_isCactus`, `graphThreshold_le_three_of_isCactus`, `blockMaxDegLe_of_blockMaxOrderLe`, `graphThreshold_le_of_blockMaxOrderLe`, `graphThreshold_eq_one_of_circumferenceLe_two`, `blockMaxOrderLe_three_of_circumferenceLe_three`, `graphThreshold_le_three_of_circumferenceLe_three`, `twoDeg_blockMaxOrderLe`, `twoDeg_blockMaxDegLe`, `twoDeg_isCactus_two`, `twoDeg_circumferenceLe`, `exists_blockMaxDegLe_graphThreshold_eq`, `exists_cactus_graphThreshold_eq_three`, `exists_blockMaxOrderLe_graphThreshold_eq`, `exists_circumferenceLe_three_graphThreshold_eq_three`, `exists_circumferenceLe_four_graphThreshold_eq`, `exists_circumferenceLe_four_attains_degreeThreshold` |
+| Theorem 48 | `TreewidthCodegree` | `graphBound_of_strongReach3_codegree`, `graphBound_one_of_codegreeLe_zero`, `graphThreshold_eq_one_of_codegreeLe_zero`, `graphThreshold_le_of_strongColoring3Le_codegreeLe`, `strongColoring3Le_of_treewidthLe`, `graphBound_one_of_treewidthLe_one`, `graphThreshold_eq_one_of_treewidthLe_one`, `graphBound_of_treewidthLe_codegreeLe`, `graphThreshold_le_of_treewidthLe_codegreeLe`, `graphThreshold_le_five_of_treewidthLe_two_c4Free`, `treewidthLe_of_isChordal_codegreeLe`, `graphThreshold_le_of_isChordal_codegreeLe`, `blockMaxOrderLe_three_of_isChordal_c4Free`, `graphThreshold_le_three_of_isChordal_c4Free`, `codegreeLe_two_of_isOuterplanar`, `treewidthLe_two_of_isOuterplanar`, `graphBound_seven_of_isOuterplanar`, `graphThreshold_le_seven_of_isOuterplanar`, `graphThreshold_le_five_of_isOuterplanar_c4Free`, `twoDeg_isChordal`, `twoDeg_treewidthLe_two`, `twoDeg_codegreeLe`, `exists_chordal_c4Free_graphThreshold_eq_three`, `exists_chordal_treewidthLe_two_codegreeLe_graphThreshold_eq`, `exists_chordal_treewidthLe_two_graphThreshold_eq`, `codegreeLe_one_of_five_le_egirth`, `exists_c4Free_graphThreshold_eq`, `twoDeg_two_isOuterplanar`, `exists_outerplanar_c4Free_graphThreshold_eq_three`, `OuterK5.card_V`, `OuterK5.isOuterplanar_G`, `OuterK5.connected_G`, `OuterK5.degree_le_eight`, `OuterK5.not_graphBound_four_G`, `OuterK5.graphBound_five_G`, `OuterK5.graphThreshold_G`, `exists_outerplanar_graphThreshold_eq_five` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -4758,3 +4765,247 @@ Lean: `RoommatesGraph/BlockBound.lean` (`Roommates.graphBound_of_blockParent`,
 `Roommates.exists_circumferenceLe_three_graphThreshold_eq_three`,
 `Roommates.exists_circumferenceLe_four_graphThreshold_eq`,
 `Roommates.exists_circumferenceLe_four_attains_degreeThreshold`).
+
+## 46. Strong-`3`-coloring / bounded-treewidth + `K_{2,c+1}`-free stability bounds, chordal `K_{2,c+1}`-free bounds, and outerplanar thresholds (Theorem 48) [LEAN + HAND]
+
+Theorem 37 showed that `K(G)` is unbounded on connected `2`-degenerate graphs of treewidth `≤ 2`
+(in fact chordal graphs of treewidth `≤ 2`), and Theorem 45 showed that `K(G)` is unbounded on
+connected `C_4`-free (even arbitrary-girth) graphs. This section proves that combining bounded
+strong `3`-coloring number (in particular bounded treewidth, or chordality) with bounded maximum
+codegree (`K_{2,c+1}`-freeness) yields a universal constant upper bound on `K(G)` with **no cap on
+`Δ(G)` or `|V(G)|`**, implies `K(G) ≤ 7` for every finite outerplanar graph (`K(G) ≤ 5` when
+`C_4`-free), settles the exact maximum `3` for `C_4`-free chordal graphs, and constructs an
+explicit `417`-vertex connected outerplanar graph `OuterK5.G` attaining `K(OuterK5.G) = 5`.
+
+### Definitions
+
+For a finite simple graph `G` on `V`:
+- `CodegreeLe G c`: every two distinct vertices `u ≠ v` have at most `c` common neighbors
+  (`|{w : G.Adj u w ∧ G.Adj v w}| ≤ c`; `c = 1` is `C_4`-free, `c = 2` is `K_{2,3}`-free).
+- `StrongReach2 G e v x` (resp. `StrongReach3 G e v x`): relative to `e : V ≃ Fin |V|`, `e x < e v`
+  and there is a walk of length `1` or `2` (resp. `1`, `2`, or `3`) from `v` to `x` whose internal
+  vertices all exceed `v` in `e`.
+- `StrongColoring3Le G s` (Kierstead–Yang 2003, `scol_3(G) ≤ s + 1`): there exists
+  `e : V ≃ Fin |V|` such that `|{x : StrongReach3 G e v x}| ≤ s` for all `v ∈ V`.
+- `IsChordal G` (Dirac 1961 / Fulkerson–Gross 1965 reversed PEO): there exists `e : V ≃ Fin |V|`
+  such that `e a < e b < e c`, `G.Adj a c`, `G.Adj b c` imply `G.Adj a b`.
+- `TreewidthLe G w` (partial `w`-tree / chordal-completion characterization): there exist a chordal
+  supergraph `H ≥ G` and a reversed PEO `e` of `H` in which every vertex has at most `w` earlier
+  `H`-neighbors.
+- `IsOuterplanar G` (Bernhart–Kainen 1979 1-page book embedding): there exists `e : V ≃ Fin |V|`
+  with no crossing edges `e a < e b < e c < e d`, `G.Adj a c`, `G.Adj b d`.
+
+### Statements and proofs
+
+**Theorem 48.1 (Master Strong-`3`-Coloring + Codegree Bound; `TreewidthCodegree.lean`:
+`graphBound_of_strongReach3_codegree`, `graphBound_one_of_codegreeLe_zero`,
+`graphThreshold_eq_one_of_codegreeLe_zero`,
+`graphThreshold_le_of_strongColoring3Le_codegreeLe`).**
+1. If `e : V ≃ Fin |V|` satisfies `|{x : StrongReach2 G e v x}| ≤ s₂`,
+   `|{x : StrongReach3 G e v x}| ≤ s₃` for all `v`, and `CodegreeLe G c`, then
+   `GraphBound G (s₂ + c * s₃ + 1)`.
+2. `CodegreeLe G 0 → GraphBound G 1` and `K(G) = 1`.
+3. `StrongColoring3Le G s → CodegreeLe G c → K(G) ≤ if c = 0 then 1 else s * (c + 1) + 1`.
+
+*Proof.* Transport along `e` to `Fin n` with the identity ordering. Process vertices `v = 0, …, n − 1`
+in order, maintaining a grabbed set `used ⊆ Fin n` and a partial map `grab : Fin n → Option (Fin n)`.
+At step `v`: if `v ∈ used`, do nothing; otherwise define
+`avail(v) = {y ∈ N_G(v) : v < y ∧ y ∉ used ∧ ∀ z ∈ used, ¬ G.Adj y z}`.
+If `avail(v) ≠ ∅`, pick the `p`-best `y* ∈ avail(v)`, set `grab v = some y*`, and insert `y*` into
+`used`. By induction on the step counter `m`: (i) `grab x = some y ⇒ x < m`, `x < y`, `G.Adj x y`,
+`y ∈ used`; (ii) `y ∈ used ↔ ∃ x, grab x = some y`; (iii) `grab` is injective; (iv) `grab x = some y ⇒ x ∉ used`;
+and (v) **`used` is an independent set**. Hence the pairs `{x, y}` (`grab x = some y`) form a valid
+matching `μ` on `G`.
+
+Fix any `v ∉ used` at termination (equivalently `v ∉ used_v` before step `v`). Let `S2` and `S3` be
+the sets of earlier vertices strongly `2`- and `3`-reachable from `v` (`|S2| ≤ s₂`, `|S3| ≤ s₃`),
+and define two covers from the step-`v` state `st_v`:
+- `B1' = ⋃_{x ∈ S2} (if grab_v x = some z then {z} else {x})` (so `|B1'| ≤ |S2| ≤ s₂`);
+- `B2 = ⋃_{x ∈ S3} F(x)`, where `F(x) = N_G(v) ∩ N_G(z)` if `grab_v x = some z` (`z ∈ used_v`, so
+  `z ≠ v` and `|F(x)| ≤ c`), `F(x) = N_G(v) ∩ N_G(x)` if `grab_v x = none ∧ x ∈ used_v` (`x < v`, so
+  `|F(x)| ≤ c`), and `F(x) = ∅` otherwise (so `|B2| ≤ c · |S3| ≤ c · s₃`).
+
+Every unavailable neighbor `y ∈ N_G(v) \ avail(v)` lies in `B1' ∪ B2`:
+- If `y < v`, then `y ∈ S2 ∩ S3`. If `grab_v y = none`, then `y ∈ B1'`; if `grab_v y = some z`, then
+  `y` is a common neighbor of `v` and `z`, so `y ∈ F(y) ⊆ B2`.
+- If `y > v` and `y ∈ used_v`, then `grab_v x = some y` for some `x < v`, so `v - y - x` gives
+  `x ∈ S2` and hence `y ∈ B1'`.
+- If `y > v`, `y ∉ used_v`, and `G.Adj y z` for some `z ∈ used_v`: if `z < v`, then `grab_v z = none`
+  (by invariant (iv)) and `v - y - z` gives `z ∈ S3`, so `y ∈ N_G(v) ∩ N_G(z) = F(z) ⊆ B2`; if
+  `z > v` (`z ≠ v` since `v ∉ used_v`), then `grab_v x = some z` for some `x < v`, so `v - y - z - x`
+  gives `x ∈ S3` and `y ∈ N_G(v) ∩ N_G(z) = F(x) ⊆ B2`.
+
+Thus `|N_G(v) \ avail(v)| ≤ s₂ + c · s₃`. Since `v` matches to the `p`-best vertex of `avail(v)`
+(or stays unmatched if `avail(v) = ∅`), `rank_v(μ(v)) ≤ s₂ + c · s₃ + 1 = k`. Because `used` is an
+independent set, every edge `{u, w}` has an endpoint `∉ used`, which cannot gain `k` ranks, so `μ` is
+`k`-stable. For (2), `CodegreeLe G 0` implies every vertex has degree `≤ 1` (two distinct neighbors
+would share the vertex as a common neighbor), so `GraphBound G 1` follows by the degree bound. (3)
+combines (1) (`s₂ = s₃ = s`) and (2). □
+
+**Theorem 48.2 (Bounded-Treewidth + `K_{2,c+1}`-Free; `TreewidthCodegree.lean`:
+`strongColoring3Le_of_treewidthLe`, `graphBound_one_of_treewidthLe_one`,
+`graphThreshold_eq_one_of_treewidthLe_one`, `graphBound_of_treewidthLe_codegreeLe`,
+`graphThreshold_le_of_treewidthLe_codegreeLe`, `graphThreshold_le_five_of_treewidthLe_two_c4Free`).**
+1. `TreewidthLe G w → StrongColoring3Le G w`.
+2. `TreewidthLe G 1 → GraphBound G 1` and `K(G) = 1`.
+3. `TreewidthLe G w → CodegreeLe G c → K(G) ≤ if w ≤ 1 ∨ c = 0 then 1 else w * (c + 1) + 1`.
+   In particular, `TreewidthLe G 2 ∧ CodegreeLe G 1 → K(G) ≤ 5`.
+
+*Proof.* For (1), let `(H, e)` witness `TreewidthLe G w`. For any length-`2` or length-`3` strong
+path `v - y - x` or `v - y - z - x` in `G ⊆ H` with `e x < e v < e y, e z`: in the length-`2` case,
+`e x < e v < e y` and `H.Adj x y, H.Adj v y` imply `H.Adj x v` by the reversed-PEO clique property;
+in the length-`3` case, compare `e y` and `e z`: if `e z < e y`, then `e v, e z < e y` gives
+`H.Adj v z`, reducing to the length-`2` case `v - z - x`; if `e y < e z`, then `e x, e y < e z`
+gives `H.Adj x y`, reducing to `v - y - x`. Hence every strongly `3`-reachable earlier `G`-vertex
+from `v` is an earlier `H`-neighbor of `v`, giving at most `w` such vertices. For (2), greedy
+`2`-coloring along the reversed PEO `e` of `H` (each vertex has at most `1` earlier `H`-neighbor)
+proves `G` is bipartite, so `GraphBound G 1` (`graphBound_one_of_bipartite`). (3) follows from (1),
+(2), and Theorem 48.1. □
+
+**Theorem 48.3 (Chordal + `K_{2,c+1}`-Free; `TreewidthCodegree.lean`:
+`treewidthLe_of_isChordal_codegreeLe`, `graphThreshold_le_of_isChordal_codegreeLe`,
+`blockMaxOrderLe_three_of_isChordal_c4Free`, `graphThreshold_le_three_of_isChordal_c4Free`,
+`exists_chordal_c4Free_graphThreshold_eq_three`).**
+1. `IsChordal G → CodegreeLe G c → TreewidthLe G (c + 1)` and
+   `K(G) ≤ if c = 0 then 1 else (c + 1)^2 + 1`.
+2. `IsChordal G → CodegreeLe G 1 → BlockMaxOrderLe G 3` and `K(G) ≤ 3`, with exact maximum `3`
+   attained by the connected `33`-vertex witness `TwoDeg.G 2 false`.
+
+*Proof.* For (1), let `e` be a reversed PEO of `G`. If some vertex `v` had `≥ c + 2` earlier
+neighbors, pick two distinct earlier neighbors `u₁ ≠ u₂`; because earlier neighbors form a clique,
+`v` and all remaining `≥ c` earlier neighbors are `≥ c + 1` common neighbors of `u₁` and `u₂`,
+contradicting `CodegreeLe G c`. Taking `H = G` gives `TreewidthLe G (c + 1)`, and Theorem 48.2 gives
+`K(G) ≤ (c + 1)^2 + 1` (`1` for `c = 0`).
+For (2), suppose a `2`-connected induced subgraph `G[S]` has `|S| ≥ 4` and `IsChordal G`,
+`CodegreeLe G 1`. By (1) at `c = 1`, `e` induces a reversed PEO on `G[S]` in which every vertex has
+at most `2` earlier neighbors. Let `v ∈ S` maximize `e` in `S`. Because `G[S]` is `2`-connected and
+`|S| ≥ 4`, `v` has degree `≥ 2` in `G[S]`, so `v` has exactly two distinct earlier neighbors `a, b ∈ S`
+with `G.Adj a b` (a triangle `v-a-b`). Pick any fourth vertex `w ∈ S \ {v, a, b}`. Deleting `a`
+(resp. `b`) leaves `G[S]` connected, yielding paths from `w` to `b` avoiding `a` and from `w` to `a`
+avoiding `b`; combining them yields a simple path in `G[S] \ {v}` connecting `a` and `b` with at
+least one internal vertex `u ∈ S \ {v, a, b}`. Choose a shortest such path `P = (a = p_0, …, p_r = b)`
+(`r ≥ 2`). Because `G` is chordal, `P` together with edge `a-b` is a cycle of length `r + 1 ≥ 4`, so
+it has a chord; by minimality of `P`, the vertex `p_i` (`0 < i < r`) maximizing `e` on `P` must have
+its two `P`-neighbors `p_{i-1}, p_{i+1}` adjacent in `G`, forcing `r = 2` and `G.Adj p_1 a`,
+`G.Adj p_1 b`. Then `v` and `p_1` are two distinct common neighbors of `a` and `b`, contradicting
+`CodegreeLe G 1`. Thus `BlockMaxOrderLe G 3`, and Theorem 47.4 (`graphThreshold_le_of_blockMaxOrderLe`)
+yields `K(G) ≤ 3`. Equality `K = 3` is witnessed by `TwoDeg.G 2 false` (Theorem 48.5 below). □
+
+**Theorem 48.4 (Outerplanar Upper Bounds; `TreewidthCodegree.lean`:
+`codegreeLe_two_of_isOuterplanar`, `treewidthLe_two_of_isOuterplanar`,
+`graphBound_seven_of_isOuterplanar`, `graphThreshold_le_seven_of_isOuterplanar`,
+`graphThreshold_le_five_of_isOuterplanar_c4Free`).**
+Every finite outerplanar graph (`IsOuterplanar G`) satisfies:
+1. `CodegreeLe G 2` (`K_{2,3}`-free);
+2. `TreewidthLe G 2`;
+3. `GraphBound G 7` and `K(G) ≤ 7` (with no cap on `Δ(G)` or `|V(G)|`);
+4. if additionally `CodegreeLe G 1` (`C_4`-free), then `K(G) ≤ 5`.
+
+*Proof.* Fix a non-crossing ordering `e : V ≃ Fin n`.
+1. Suppose distinct `u, v` (`e u < e v`) had `≥ 3` common neighbors. By pigeonhole among the two
+   open/outer arcs `I = (e u, e v)` and `O = [0, e u) ∪ (e v, n)`, either `I` or `O` contains two
+   distinct common neighbors `w₁, w₂` (`e w₁ < e w₂`): if `w₁, w₂ ∈ I`, then `e u < e w₁ < e w₂ < e v`
+   and edges `(u, w₂)` and `(w₁, v)` cross; if `w₁, w₂ ∈ O` on the same side of `[e u, e v]` (say
+   `e w₁ < e w₂ < e u < e v`), then `(w₁, u)` and `(w₂, v)` cross; if `e w₁ < e u < e v < e w₂`, then
+   `(w₁, v)` and `(u, w₂)` cross. Thus `CodegreeLe G 2`.
+2. Transport to `Fin n` and prove by strong induction on `n` that every non-crossing graph on `Fin n`
+   admits a chordal supergraph `H ≥ G` with reversed PEO of earlier-degree `≤ 2`. For `n ≤ 2` take
+   `H = ⊤`. For `n ≥ 3`, add the outer cycle edges `(i, i + 1)` and `(0, n − 1)` (preserving
+   non-crossingness). Either no internal chord exists (so vertex `n − 1` has degree `2` with
+   neighbors `0, n − 2`; add chord `(0, n − 2)` and eliminate `n − 1`), or pick a chord `(a, b)`
+   (`a < b`) minimizing the span `b − a ≥ 2`. By minimality of `b − a` and non-crossingness, any
+   vertex `x ∈ (a, b)` has all its neighbors inside `[a, b]` and in fact no chord lies strictly inside
+   `(a, b)`, so the ear vertex `x` inside `(a, b)` has degree `2` (only `a` and `b`, which are
+   already adjacent!). Eliminate `x` last in the reversed PEO, apply the induction hypothesis to
+   `Fin (n − 1)`, and reinsert `x` with its two adjacent earlier neighbors.
+3. Combine (1), (2), and Theorem 48.2: `2 * (2 + 1) + 1 = 7`; for `c = 1`, `2 * (1 + 1) + 1 = 5`. □
+
+**Theorem 48.5 (Double-Necessity Dichotomy & Quantitative Sharpness; `TreewidthCodegree.lean`:
+`twoDeg_isChordal`, `twoDeg_treewidthLe_two`, `twoDeg_codegreeLe`, `twoDeg_two_isOuterplanar`,
+`exists_chordal_treewidthLe_two_codegreeLe_graphThreshold_eq`,
+`exists_chordal_treewidthLe_two_graphThreshold_eq`, `codegreeLe_one_of_five_le_egirth`,
+`exists_c4Free_graphThreshold_eq`, `exists_outerplanar_c4Free_graphThreshold_eq_three`).**
+1. For every `k : ℕ` and `withExtra : Bool`, `TwoDeg.G k withExtra` is chordal (`twoDeg_isChordal`)
+   and has treewidth `≤ 2` (`twoDeg_treewidthLe_two`).
+2. For every `c ≥ 1`, `TwoDeg.G (c + 1) false` has `CodegreeLe · c` (`twoDeg_codegreeLe`), giving a
+   connected chordal graph of treewidth `≤ 2` and codegree `≤ c` with `K(G) = c + 2`.
+3. Dropping `CodegreeLe`: for every `k ≥ 2`, `TwoDeg.G k false` is connected, chordal, `TreewidthLe · 2`,
+   `StrongColoring3Le · 2`, and `K(G) = k + 1` (unbounded).
+4. Dropping `TreewidthLe` / `StrongColoring3Le`: any graph with `5 ≤ G.egirth` is `C_4`-free
+   (`codegreeLe_one_of_five_le_egirth`), so Theorem 45 yields for every `k ≥ 1` a connected
+   `C_4`-free graph with `K(G) = k + 1` (unbounded).
+5. `TwoDeg.G 2 false` (`33` vertices) is also outerplanar (`twoDeg_two_isOuterplanar`), establishing
+   `3 ≤ max_{C_4-free outerplanar} K(G) ≤ 5`.
+
+*Proof.* Reversing the `2`-degenerate elimination order of `TwoDeg.G k withExtra` puts `core 0, 1, 2`
+first (a clique), then inside each gadget `root`, `center`, `spine i`, `rleaf j`, `sleaf i j` (and
+optional extra leaf), where every vertex's earlier neighbors have cardinality `≤ 2` and form a clique
+(`{root, center}` for `spine i`, singletons for leaves). For `twoDeg_codegreeLe`, the only pair of
+vertices sharing more than one common neighbor in `TwoDeg.G (c + 1) false` is `{root, center}` inside
+a single gadget, whose common neighbors are the `c` vertices `spine 0, …, spine (c − 1)`. For
+`twoDeg_two_isOuterplanar`, place `core c` (`c ∈ {0, 1, 2}`) followed by its two `5`-vertex gadgets
+in circular order `(root, rleaf 0, spine 0, sleaf 0 0, center)` (no crossings on `33` vertices). □
+
+**Theorem 48.6 (Explicit Connected Outerplanar Graph with `K(G) = 5`; `TreewidthCodegree.lean`:
+`OuterK5.card_V`, `OuterK5.isOuterplanar_G`, `OuterK5.connected_G`, `OuterK5.degree_le_eight`,
+`OuterK5.not_graphBound_four_G`, `OuterK5.graphBound_five_G`, `OuterK5.graphThreshold_G`,
+`exists_outerplanar_graphThreshold_eq_five`).**
+There exists a `417`-vertex connected outerplanar graph `OuterK5.G` with `Δ(OuterK5.G) ≤ 8` and
+`graphThreshold OuterK5.G = 5`. Consequently, `5 ≤ max_{G outerplanar} K(G) ≤ 7`.
+
+*Proof.* `OuterK5.G` consists of a core `3`-cycle `core 0, core 1, core 2` with `6` disjoint copies
+of a `23`-vertex outerplanar `4`-blocker gadget `Zigzag7_k4` attached at each `core c` via its root
+`u = 0` (`3 · (1 + 6 · 23) = 417` vertices). Placing `core c` followed by its `6` gadgets in
+circular order `0, 1, …, 22` (`posEquiv : V ≃ Fin 417`) gives a crossing-free 1-page book embedding
+(`isOuterplanar_G`), every vertex reaches `core 0` (`connected_G`), and every vertex has degree `≤ 8`
+(`degree_le_eight`), hence `GraphBound OuterK5.G 5` by the degree bound (`graphBound_five_G`).
+
+For `¬ GraphBound OuterK5.G 4`, assign strict preferences (`OuterK5.profile`): each `core c` ranks
+`core (c + 1)` at rank `1`, three attached gadget roots at ranks `2, 3, 4`, `core (c + 2)` at rank
+`5`, and the remaining three gadget roots at ranks `6, 7, 8` (self-rank `9`); each gadget root `0`
+ranks its `7` internal neighbors `[19, 9, 5, 1, 2, 3, 4]` at ranks `1..7` and `core c` at rank `8`
+(self-rank `9`), with internal preference lists `gadPrefs` on `Fin 23`. Suppose `μ` is a `4`-stable
+matching. If any gadget root `gad c g 0` were matched to `core c` (rank `8`), then `0` prefers `5`
+(rank `3`), `19` (rank `1`), and `9` (rank `2`) by `≥ 4` ranks:
+- `μ(5) ≠ 9` (else `{0, 5}` `4`-blocks, as `5` ranks `0` at `1` and `9` at `5`);
+- `μ(19) ∉ {9, 18}` (else `{0, 19}` `4`-blocks, as `19` ranks `0` at `1`, `18` at `5`, `9` at `6`);
+- Hence `μ(9)` cannot be `9` (unmatched, rank `6`), `0` (matched to `core c`), `19`, `5`, or `18`
+  (rank `5`, `{0, 9}` `4`-blocks), forcing `μ(9) = 10` and `μ(10) = 9` (rank `6` at `10`);
+- Then `μ(14) ≠ 18` (else `{10, 14}` `4`-blocks, as `10` ranks `14` at `1` and `14` ranks `10` at
+  `1`, `18` at `5`);
+- Finally `18` (whose only neighbors are `10, 9, 14, 19`) cannot be matched to `10` or `9` (matched
+  to each other), `14`, `19`, or stay unmatched (rank `5`, `{10, 18}` `4`-blocks since `10` ranks
+  `18` at `2` vs `9` at `6` and `18` ranks `10` at `1` vs self `5`), contradiction!
+
+Hence no core vertex can match to any gadget root, so `μ` restricts to a matching on the `3`-cycle
+`{core 0, core 1, core 2}`. Since `3` is odd, some `core c` stays unmatched (rank `9`), and
+`core (c + 2)` is matched to either `core (c + 1)` (rank `5`) or itself (rank `9`); in either case
+`{core c, core (c + 2)}` `4`-blocks (`core c` ranks `core (c + 2)` at `5 ≤ 9 − 4`, and `core (c + 2)`
+ranks `core c` at `1 ≤ 5 − 4`), contradiction. Thus `K(OuterK5.G) = 5`. □
+
+Lean: `RoommatesGraph/TreewidthCodegree.lean` (`Roommates.graphBound_of_strongReach3_codegree`,
+`Roommates.graphBound_one_of_codegreeLe_zero`, `Roommates.graphThreshold_eq_one_of_codegreeLe_zero`,
+`Roommates.graphThreshold_le_of_strongColoring3Le_codegreeLe`,
+`Roommates.strongColoring3Le_of_treewidthLe`, `Roommates.graphBound_one_of_treewidthLe_one`,
+`Roommates.graphThreshold_eq_one_of_treewidthLe_one`,
+`Roommates.graphBound_of_treewidthLe_codegreeLe`,
+`Roommates.graphThreshold_le_of_treewidthLe_codegreeLe`,
+`Roommates.graphThreshold_le_five_of_treewidthLe_two_c4Free`,
+`Roommates.treewidthLe_of_isChordal_codegreeLe`,
+`Roommates.graphThreshold_le_of_isChordal_codegreeLe`,
+`Roommates.blockMaxOrderLe_three_of_isChordal_c4Free`,
+`Roommates.graphThreshold_le_three_of_isChordal_c4Free`,
+`Roommates.codegreeLe_two_of_isOuterplanar`, `Roommates.treewidthLe_two_of_isOuterplanar`,
+`Roommates.graphBound_seven_of_isOuterplanar`,
+`Roommates.graphThreshold_le_seven_of_isOuterplanar`,
+`Roommates.graphThreshold_le_five_of_isOuterplanar_c4Free`, `Roommates.twoDeg_isChordal`,
+`Roommates.twoDeg_treewidthLe_two`, `Roommates.twoDeg_codegreeLe`,
+`Roommates.exists_chordal_c4Free_graphThreshold_eq_three`,
+`Roommates.exists_chordal_treewidthLe_two_codegreeLe_graphThreshold_eq`,
+`Roommates.exists_chordal_treewidthLe_two_graphThreshold_eq`,
+`Roommates.codegreeLe_one_of_five_le_egirth`, `Roommates.exists_c4Free_graphThreshold_eq`,
+`Roommates.twoDeg_two_isOuterplanar`, `Roommates.exists_outerplanar_c4Free_graphThreshold_eq_three`,
+`Roommates.OuterK5.card_V`, `Roommates.OuterK5.isOuterplanar_G`, `Roommates.OuterK5.connected_G`,
+`Roommates.OuterK5.degree_le_eight`, `Roommates.OuterK5.not_graphBound_four_G`,
+`Roommates.OuterK5.graphBound_five_G`, `Roommates.OuterK5.graphThreshold_G`,
+`Roommates.exists_outerplanar_graphThreshold_eq_five`).
