@@ -998,7 +998,8 @@ theorem conpProfile_rank (φ : Formula) {k : ℕ} (hk : 1 ≤ k) (u v : CoNPV φ
 
 /-! ## Section 4: Rank Formulas -/
 
-private theorem idxOf_append_right_of_not_mem [BEq α] [LawfulBEq α] {a : α} {l₁ l₂ : List α}
+private theorem idxOf_append_right_of_not_mem {α : Type*} [BEq α] [LawfulBEq α]
+    {a : α} {l₁ l₂ : List α}
     (h : a ∉ l₁) : (l₁ ++ l₂).idxOf a = l₁.length + l₂.idxOf a := by
   induction l₁ with
   | nil => simp
@@ -1008,7 +1009,7 @@ private theorem idxOf_append_right_of_not_mem [BEq α] [LawfulBEq α] {a : α} {
     simp only [List.cons_append, List.idxOf_cons, hne, cond_false, List.length_cons]
     rw [ih hxs]; omega
 
-private theorem idxOf_append_left_of_mem [BEq α] [LawfulBEq α] {a : α} {l₁ l₂ : List α}
+private theorem idxOf_append_left_of_mem {α : Type*} [BEq α] [LawfulBEq α] {a : α} {l₁ l₂ : List α}
     (h : a ∈ l₁) : (l₁ ++ l₂).idxOf a = l₁.idxOf a := by
   induction l₁ with
   | nil => cases h

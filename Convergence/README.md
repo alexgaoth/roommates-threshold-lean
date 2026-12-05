@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, four on 2026-12-05. Twenty-five
-Lean files (41,632 lines, 456 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
+Lean files (41,633 lines, 456 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
 `Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`;
@@ -1616,7 +1616,10 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   `WeakProfileCoNP.lean` named the instance without `normFormula` (the public file has the
   exact text that the audit gives for the header and for one docstring, and the section
   numbers that it asks for; a program that removes comments found the code identical to
-  the audited file; no audit read the file after that change); the worker's own test
+  the audited file. After that, two private helper lemmas got the explicit binder
+  `{α : Type*}`, because the public build does not allow a type variable with no binder;
+  this is the one change of code, 3 lines. No audit read the file after these changes);
+  the worker's own test
   tools and documents describe an older form of the instance (pads adjacent to each
   other pad), so they are not evidence for this file; errors in the worker's documents;
   the section numbers. `WeakProfileSum.lean` is the audited file, byte for byte. Not
