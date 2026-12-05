@@ -783,3 +783,23 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakProfileDegPi2.exists_isKStable_degPi2Norm_iff
 #print axioms Roommates.Convergence.WeakProfileDegPi2.exists_bounded_degree_profile_weakConverges_iff_forallExists
 #print axioms Roommates.Convergence.WeakProfileDegPi2.exists_bounded_degree_k2_profile_weakConverges_iff_forallExists
+
+-- `Convergence/WeakProfileEachDeg.lean`
+#print axioms Roommates.Convergence.WeakProfileEachDeg.card_NonPadE_eq
+#print axioms Roommates.Convergence.WeakProfileEachDeg.card_Deg2kEachV_eq
+#print axioms Roommates.Convergence.WeakProfileEachDeg.length_sideFalse
+#print axioms Roommates.Convergence.WeakProfileEachDeg.nodup_sideFalse
+#print axioms Roommates.Convergence.WeakProfileEachDeg.length_q1Idx
+#print axioms Roommates.Convergence.WeakProfileEachDeg.length_q1sIdx
+#print axioms Roommates.Convergence.WeakProfileEachDeg.length_q2Idx
+#print axioms Roommates.Convergence.WeakProfileEachDeg.length_q2sIdx
+#print axioms Roommates.Convergence.WeakProfileEachDeg.deg2kEachPref_length_le
+#print axioms Roommates.Convergence.WeakProfileEachDeg.deg2kEachGraph_degree_le
+#print axioms Roommates.Convergence.WeakProfileEachDeg.card_Deg2kEachNormV_eq
+#print axioms Roommates.Convergence.WeakProfileEachDeg.deg2kEachNormGraph_degree_le
+#print axioms Roommates.Convergence.WeakProfileEachDeg.deg2kEachNormGraph_k2_degree_le
+#print axioms Roommates.Convergence.WeakProfileEachDeg.weakConvergesFromEmpty_deg2kEach
+#print axioms Roommates.Convergence.WeakProfileEachDeg.exists_isKStable_deg2kEach
+#print axioms Roommates.Convergence.WeakProfileEachDeg.weakConverges_deg2kEach_iff
+#print axioms Roommates.Convergence.WeakProfileEachDeg.weakConverges_deg2kEach_k2_iff
+#print axioms Roommates.Convergence.WeakProfileEachDeg.weakConverges_deg2kEach_packed
