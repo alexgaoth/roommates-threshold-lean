@@ -389,3 +389,19 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakEmptyExact2.exists_profile_not_weakConvergesFromEmpty_of_vecCutCoverEmptyChain
 #print axioms Roommates.Convergence.WeakEmptyExact2.not_vecWeakEmptyConvBound_of_vecCutCoverEmptyChain
 #print axioms Roommates.Convergence.WeakEmptyExact2.not_weakEmptyConvBound_of_cutCoverEmptyChain
+
+-- `Convergence/WeakProfileDeg2k.lean`
+#print axioms Roommates.Convergence.WeakProfileDeg2k.weakConvergesFromEmpty_of_degree_lt_two_mul
+#print axioms Roommates.Convergence.WeakProfileDeg2k.weakConvergesFromEmpty_of_isBipartite_strict
+#print axioms Roommates.Convergence.WeakProfileDeg2k.not_weakConvergesFromEmpty_deg2k
+#print axioms Roommates.Convergence.WeakProfileDeg2k.not_weakConvergesFromEmpty_triFree
+#print axioms Roommates.Convergence.WeakProfileDeg2k.activeDeg2kGraph_three_colorable
+#print axioms Roommates.Convergence.WeakProfileDeg2k.activeDeg2kGraph_triangle_free
+#print axioms Roommates.Convergence.WeakProfileDeg2k.card_VActiveDeg2k_le
+#print axioms Roommates.Convergence.WeakProfileDeg2k.activeDeg2kProfile_rank
+#print axioms Roommates.Convergence.WeakProfileDeg2k.activeDeg2kGraph_degree_le
+#print axioms Roommates.Convergence.WeakProfileDeg2k.weakConvergesFromEmpty_activeDeg2k_imp_sat
+#print axioms Roommates.Convergence.WeakProfileDeg2k.sat_imp_weakConvergesFromEmpty_activeDeg2k
+#print axioms Roommates.Convergence.WeakProfileDeg2k.weakConvergesFromEmpty_activeDeg2k_iff
+#print axioms Roommates.Convergence.WeakProfileDeg2k.weakConvergesFromEmpty_activeDeg2k_packed
+#print axioms Roommates.Convergence.WeakProfileDeg2k.weakConvergesFromEmpty_activeDeg4_iff

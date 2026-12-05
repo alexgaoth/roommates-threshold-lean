@@ -1,9 +1,10 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; fourteen files were added on 2026-12-04. Twenty-one Lean files (32,374 lines, 344
-public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lean` also imports
-`RoommatesGraph.CompleteLower`). `WeakHardness.lean` also imports the formula type of
-`Complexity/NPComplete.lean`.
+Added on 2026-12-03; fourteen files were added on 2026-12-04, one on 2026-12-05. Twenty-two Lean
+files (34,326 lines, 358 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
+`WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
+imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
+`Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`.
 
 | File | Content |
 |---|---|
@@ -28,6 +29,7 @@ public theorems). They import Part 2 (`RoommatesGraph.Defs`; `WeakThresholds.lea
 | `WeakEmptyHardness.lean` | For `k = 2`: the start from the empty matching is hard too (maximum degree 4; one graph for both starts) |
 | `WeakEmptyHardnessK.lean` | Each `k ≥ 2`: one graph of maximum degree `2k` for both starts; it covers the hard side of the four files above |
 | `WeakEmptyExact2.lean` | The start from the empty matching: which matchings can be reached (a lemma), and a wider obstruction (Theorem 21a); not an exact condition |
+| `WeakProfileDeg2k.lean` | ONE profile from the empty matching: a reduction from 3-SAT at maximum degree `2k` (no triangle, 3 colours); each degree below `2k` and each bipartite graph give yes |
 
 ## The question
 
@@ -883,6 +885,109 @@ What stays outside:
   for an odd `k ≥ 3` the older file would give the empty start too, at maximum degree
   `2k + 1`; the new file gives each `k` at maximum degree `2k`.
 
+**One profile from the empty matching: the degree threshold `2k` (`WeakProfileDeg2k.lean`).**
+The hardness statements above are on a graph ("does EACH profile on `G` converge weakly?").
+This file is on ONE profile. `WeakConvergesFromEmpty G p.rank k` says: some sequence of
+`k`-blocking moves from the empty matching reaches a `k`-stable matching. By the lemma of
+`WeakEmptyExact2.lean` this holds exactly when the profile has a `k`-stable matching with
+active edges only.
+
+```lean
+namespace Roommates.Convergence.WeakProfileDeg2k
+
+theorem weakConvergesFromEmpty_of_degree_lt_two_mul
+    (G : SimpleGraph α) [DecidableRel G.Adj] {k : ℕ}
+    (hdeg : ∀ v, G.degree v < 2 * k) (p : GraphProfile G) :
+    WeakConvergesFromEmpty G p.rank k
+
+theorem weakConvergesFromEmpty_of_isBipartite_strict
+    (G : SimpleGraph α) [DecidableRel G.Adj] (hbip : G.IsBipartite) {k : ℕ} (hk : 1 ≤ k)
+    (p : GraphProfile G) :
+    WeakConvergesFromEmpty G p.rank k
+
+-- `Formula` is the 3-CNF type of `Complexity/DegreeRestrictions.lean`. The graph
+-- `activeDeg2kGraph φ k`, the profile `activeDeg2kProfile φ hk` and the colouring
+-- `activeDeg2kColor` are defined in the file.
+theorem weakConvergesFromEmpty_activeDeg2k_packed (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    (∀ u : VActiveDeg2k φ k, (activeDeg2kGraph φ k).degree u ≤ 2 * k) ∧
+    Fintype.card (VActiveDeg2k φ k) ≤ 82 * k * φ.clauses.length ∧
+    (∀ a b c : VActiveDeg2k φ k,
+      ¬ ((activeDeg2kGraph φ k).Adj a b ∧ (activeDeg2kGraph φ k).Adj b c ∧
+        (activeDeg2kGraph φ k).Adj c a)) ∧
+    (∀ u v : VActiveDeg2k φ k, (activeDeg2kGraph φ k).Adj u v →
+      activeDeg2kColor u ≠ activeDeg2kColor v) ∧
+    (WeakConvergesFromEmpty (activeDeg2kGraph φ k) (activeDeg2kProfile φ hk).rank k ↔
+      φ.Satisfiable)
+
+-- The two PUBLIC instances at maximum degree `2k` (the graphs of
+-- `Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`):
+theorem not_weakConvergesFromEmpty_deg2k
+    (φ : Roommates.Complexity.DegreeBoundary.Formula) {k : ℕ} (hk : 2 ≤ k)
+    (hm : 0 < φ.clauses.length) :
+    ¬ WeakConvergesFromEmpty
+        (Roommates.Complexity.DegreeBoundary.deg2kGraph φ k)
+        (Roommates.Complexity.DegreeBoundary.deg2kProfile φ hk).rank k
+
+theorem not_weakConvergesFromEmpty_triFree
+    (φ : Roommates.Complexity.DegreeRestrictions.Formula) {k : ℕ} (hk : 2 ≤ k)
+    (hm : 0 < φ.clauses.length) :
+    ¬ WeakConvergesFromEmpty
+        (Roommates.Complexity.DegreeRestrictions.triFreeGraph φ k)
+        (Roommates.Complexity.DegreeRestrictions.triFreeProfile φ hk).rank k
+```
+
+In words:
+
+- The first two statements are the easy sides, for one profile: with each degree below `2k`
+  the answer is yes, and on a bipartite graph the answer is yes for each `k ≥ 1`. Both are
+  one-line specializations of public theorems (`weakConvBound_of_degree_lt_two_mul`,
+  `weakConvergesFromEmpty_of_isBipartite`).
+- The third statement: for each `k ≥ 2` and each 3-CNF formula `φ` with `m` clauses there is a
+  graph with a strict profile such that each degree is at most `2k`, the graph has at most
+  `82km` vertices, no triangle and a proper colouring with 3 colours, and a sequence of
+  `k`-blocking moves from the empty matching reaches a `k`-stable matching exactly when `φ` is
+  satisfiable.
+- The instance: `4m` clause gadgets (the `m` clauses and `3m` consistency clauses), each a
+  5-cycle; for each of the `3m` literal occurrences a path on 7 vertices; `9m` edges between
+  paths and cycles. Each of these `41m` vertices gets leaves (new vertices of degree 1)
+  until its degree is exactly `2k`. Each edge between two of the `41m` vertices is active. No
+  edge to a leaf is active, and no edge to a leaf can `k`-block.
+- The last two statements: on the two public instances for "a `k`-stable matching exists"
+  at maximum degree `2k`, a formula with a clause NEVER gives convergence from the empty
+  matching, satisfiable or not (each edge that leaves a clause cycle is not active). So
+  these public reductions are not reductions to the question on one profile.
+
+What this gives, with three facts that are not in Lean (3-SAT is NP-hard; for a fixed `k`,
+or `k` written in unary, the instance can be computed in polynomial time; a `k`-stable
+matching with active edges only is a certificate that can be checked in polynomial time):
+
+- For each fixed `k ≥ 2`: "does this profile converge weakly from the empty matching?" is
+  NP-complete on graphs of maximum degree `2k`, and with each degree below `2k` the answer
+  is always yes. On graphs with a proper 2-colouring the answer is always yes; on
+  triangle-free graphs with a proper 3-colouring the question is NP-complete.
+- For STRONG convergence of one instance the library has a polynomial procedure
+  (`PolyDecision.lean`).
+
+What this is, and what it is not (the judgments of the seventeenth audit):
+
+- The audit found no short derivation from the public reductions. The variable gadget is
+  another one (a path on 7 vertices in place of a fork on 5 vertices), leaves take the
+  place of the blocker gadgets, and the audit measured an overlap of 3.4% of the lines with
+  `Complexity/DegreeRestrictions.lean`.
+- Computed by the audit, not in Lean: on the new instance each unsatisfiable formula that it
+  tested still has a `k`-stable matching (18 of 18 cases; it uses edges to leaves, which
+  cannot be reached from the empty matching). So on this instance "a `k`-stable matching
+  exists" and "one can be reached from the empty matching" are different questions. The
+  exact vertex count is `(82k − 53)·m` (computed for `m = 1` and `k = 2, 3, 4`); Lean has the
+  bound `82km`.
+- The hypothesis `2 ≤ k` is needed. For `k = 1` the question is polynomial on each graph:
+  a path from the empty matching to a stable matching exists exactly when a stable matching
+  exists (known: Diamantoudi, Miyagawa and Xue 2004; the decision is by Irving 1985 and, for
+  incomplete lists, Gusfield and Irving 1989). That is not in this file.
+- Not in this file: a start that is not the empty matching (there membership in NP is open:
+  a path can be long); weak convergence of one profile from EACH start; complete lists;
+  `k` as a part of the input in binary.
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -969,6 +1074,11 @@ statement:
   (the tenth audit: 50 queries and 6 documents read in source; papers on paths to stability,
   on graphs that ensure stable matchings, on hedonic games, and on induced odd cycles and
   matching cuts in graphs of bounded degree).
+- `WeakProfileDeg2k.lean`: no earlier result found for the complexity of weak convergence of
+  one profile from the empty matching with `k ≥ 2` (the seventeenth audit, with the search
+  of the audit before it: 39 queries, 5 sources read; papers on paths to stability, on
+  better-response dynamics in matching markets and on reachability of stable matchings).
+  The case `k = 1` is known (see the section).
 - `WeakEmptyExact2.lean`: no earlier result found for the chain obstruction (the fifteenth
   audit: 12 more queries). Its lemma is a short corollary of `WeakChar.lean` (see its
   section).
@@ -1009,6 +1119,8 @@ statement is new.
   `WeakEmptyExact2.lean` is a wider obstruction that is not exact). Open here.
 - The hardness statements when `k` is a part of the input written in binary (the graphs
   grow with `k`). Not treated.
+- For ONE profile: weak convergence from a start that is not the empty matching, and from
+  each start; complete lists. Open here.
 
 ## Check it
 
@@ -1018,7 +1130,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 344 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 358 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -1185,5 +1297,26 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   code identical to the cut file of the audit; no audit read the file after that
   change); a wrong number and missing hypotheses in documents; the judgment on the third
   part. Not checked by the audit: the worker's search on the graphs with 9 vertices.
+- `WeakProfileDeg2k.lean`: the seventeenth audit judged its statements. Each holds, and each
+  uses the public definitions; of `WeakEmptyExact2.lean` the file uses only the lemma;
+  `2 ≤ k` is needed; for a formula with no clause the vertex type is empty and both sides
+  hold. Its own tests: the instance built from the Lean definitions by its own program
+  for 12 formulas and `k = 2, 3, 4` (36 of 36 agree on the vertex bound, maximum degree
+  `2k`, no triangle, the colouring, and "a `k`-stable matching with active edges only
+  exists" against satisfiability; in the 18 satisfiable cases a sequence of `k`-blocking
+  moves from the empty matching to a `k`-stable matching was replayed move by move, up to
+  120 moves); for two unsatisfiable formulas a search over the moves from the empty
+  matching stopped at 200,000 matchings with no `k`-stable matching found (not complete;
+  the answer there is from its SAT encoding); four changed instances, each changes the
+  answer; the two public instances for `k = 2` and 6 formulas (12 of 12: no `k`-stable
+  matching with active edges only). 5 findings, none in a proof: the header said
+  "settles" and "linear size" with no "for each fixed `k ≥ 2`" and did not say what the
+  file does not prove; docstrings: the public file has the exact text that the audit
+  gives for three passages (a program that removes comments found the code identical to
+  the audited file; no audit read the file after that change); a wrong count and wrong
+  citations in the worker's documents; a test tool of the worker that checks less than
+  its docstring says. Not checked by the audit: `k ≥ 5`, formulas with 9 or more clauses.
+  The audit counts 13 public theorems; the file has 14 (one `rfl` lemma has the attribute
+  `simp`); its axiom check was on each of the 377 theorem declarations of the file.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
