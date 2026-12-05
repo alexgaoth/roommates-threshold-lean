@@ -1,13 +1,14 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; fourteen files were added on 2026-12-04, five on 2026-12-05. Twenty-six
-Lean files (45,579 lines, 551 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
+Added on 2026-12-03; fourteen files were added on 2026-12-04, six on 2026-12-05. Twenty-seven
+Lean files (50,073 lines, 587 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
 `Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`;
 `WeakProfileEachStart.lean` uses the instance of `Complexity/NPComplete.lean`;
 `WeakProfileCoNP.lean` uses its formula type; `WeakProfileSum.lean` imports these two files;
-`WeakProfileDegNP.lean` uses the instance of `Complexity/NPComplete.lean`.
+`WeakProfileDegNP.lean` uses the instance of `Complexity/NPComplete.lean`;
+`WeakProfilePi2.lean` imports `WeakProfileEachStart.lean`.
 
 | File | Content |
 |---|---|
@@ -37,6 +38,7 @@ imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean
 | `WeakProfileCoNP.lean` | ONE profile from EACH start, the other direction: a reduction from 3-SAT where a `k`-stable matching always exists and the empty start always converges, and each start converges exactly when the formula is NOT satisfiable (incomplete lists) |
 | `WeakProfileSum.lean` | The disjoint sum of two profiles converges weakly exactly when both do; with the two files above, one profile for a pair of formulas: "the first is satisfiable and the second is not" |
 | `WeakProfileDegNP.lean` | ONE profile from EACH start at a bounded degree: a reduction from 3-SAT at maximum degree `4k + 3` (11 for `k = 2`; incomplete lists) |
+| `WeakProfilePi2.lean` | ONE profile from EACH start, formulas with two groups of variables: each start converges exactly when for EACH value of the first group SOME value of the second makes the formula true (a problem that is complete for `Π₂ᵖ`; incomplete lists, no degree bound) |
 
 ## The question
 
@@ -1080,7 +1082,8 @@ What this gives, with two facts that are not in Lean (3-SAT is NP-hard; for a fi
 What this is, and what it is not (the judgments of the eighteenth audit):
 
 - "NP-hard", not "NP-complete": no upper bound is shown. The question has the form "for
-  each start a path exists". Whether it is in NP, in `Π₂ᵖ` or harder is open.
+  each start a path exists". Whether it is in NP, in `Π₂ᵖ` or harder was open at this
+  audit; for `Π₂ᵖ`-hardness with incomplete lists see `WeakProfilePi2.lean` (below).
 - No degree bound. In `cleanGraphInc`, `r₀` and each pad are adjacent to each other vertex
   (degree `N − 1`), and `r₁` to each vertex but `r₃`. "Incomplete lists" here says only that
   some pairs are not acceptable. Whether the question for each start is hard at maximum
@@ -1294,6 +1297,126 @@ What this is, and what it is not (the judgments of the twentieth audit):
   solver, 240 vertices).
 - The file has 93 public theorems; about 53 of them are helper lemmas on lists and ranks.
 
+**One profile from each start, for each `x` some `y` (`WeakProfilePi2.lean`).** The files above
+have reductions from "the formula is satisfiable", from "the formula is not satisfiable"
+and from the pair of both. This file has a reduction from formulas with two groups of
+variables: "for EACH value of the first group, SOME value of the second makes the formula
+true".
+
+```lean
+namespace Roommates.Convergence.WeakProfilePi2
+
+-- A 3-CNF formula with two groups of variables: `Sum.inl` is a variable of the first
+-- group (`x`), `Sum.inr` one of the second group (`y`); the `Bool` is the sign of a literal.
+structure QFormula where
+  numX : ℕ
+  numY : ℕ
+  clauses : List (Fin 3 → (Fin numX ⊕ Fin numY) × Bool)
+
+def QFormula.Holds (φ : QFormula) (x : Fin φ.numX → Bool) (y : Fin φ.numY → Bool) : Prop :=
+  ∀ c : Fin φ.clauses.length, ∃ j : Fin 3, Sum.elim x y (φ.clauses[c] j).1 = (φ.clauses[c] j).2
+
+def QFormula.ForallExists (φ : QFormula) : Prop :=
+  ∀ x : Fin φ.numX → Bool, ∃ y : Fin φ.numY → Bool, φ.Holds x y
+
+def QFormula.Satisfiable (φ : QFormula) : Prop :=
+  ∃ (x : Fin φ.numX → Bool) (y : Fin φ.numY → Bool), φ.Holds x y
+
+-- The vertex type `Pi2V φ k`, the graph `pi2Graph` and the profile `pi2Profile` are defined
+-- in the file.
+theorem card_Pi2V_le (φ : QFormula) (k : ℕ) (hk : 1 ≤ k) :
+    Fintype.card (Pi2V φ k) ≤
+      3 * φ.numX + 4 * φ.numY + 12 * φ.clauses.length + 4 * k + 2
+
+theorem weakConverges_pi2_iff (φ : QFormula) {k : ℕ} (hk : 2 ≤ k) :
+    WeakConverges (pi2Graph φ (k := k) (by omega)) (pi2Profile φ (k := k) (by omega)).rank k ↔
+      φ.ForallExists
+
+theorem exists_isKStable_pi2_iff (φ : QFormula) {k : ℕ} (hk : 2 ≤ k) :
+    (∃ μ : Matching (Pi2V φ k),
+      IsKStable (pi2Graph φ (by omega)) (pi2Profile φ (by omega)).rank k μ) ↔
+      φ.Satisfiable
+```
+
+In words:
+
+- `QFormula`, `Holds`, `ForallExists`: a 3-CNF formula over `numX` variables `x` and `numY`
+  variables `y`; `Holds φ x y` says that each clause has a true literal; `ForallExists φ` says
+  that for each `x` some `y` gives `Holds φ x y`. Theorems that fix what the definitions say:
+  with no variable `x`, `ForallExists` is the public `Formula.Satisfiable` of the same clauses
+  (`qFormula_forallExists_numX_zero`); with no variable `y` it says that each `x` makes each
+  clause true (`qFormula_forallExists_numY_zero`); `(x ∨ y ∨ y) ∧ (¬x ∨ ¬y ∨ ¬y)` has
+  `ForallExists` (`qFormula_true_example`); `(x ∨ y ∨ y) ∧ (x ∨ ¬y ∨ ¬y)` is satisfiable and
+  does not have `ForallExists` (`qFormula_false_example`, `qFormula_false_example_satisfiable`).
+- The instance. For the variables `y` and the clauses: the instance of
+  `WeakProfileEachStart.lean` (four vertices `r₀, r₁, r₂, r₃`, `4k − 2` pads, a cycle for each
+  variable `y`, six vertices for each clause). For each variable `x_v`: three vertices
+  `p_v, t_v, f_v`. The list of `p_v` is `t_v`, `f_v`, then the pads. The lists of `t_v` and `f_v`
+  start with `p_v`, then `k − 1` pads, then the clause vertices of the occurrences of the
+  literal `x_v` (for `t_v`) or `¬x_v` (for `f_v`), then the other pads. These three vertices
+  are not adjacent to `r₀, …, r₃`. `card_Pi2V_le`: at most
+  `3·numX + 4·numY + 12·(number of clauses) + 4k + 2` vertices (`card_Pi2V_eq` has the exact
+  number).
+- A start can fix a value of `x_v` for ever. `p_v` has `t_v` at rank 1 and `f_v` at rank 2;
+  `t_v` and `f_v` have `p_v` at rank 1. A `k`-blocking move needs a gain of at least `k ≥ 2`
+  ranks for both agents, so no move takes an agent away from a partner at rank at most
+  `k`. `pi2_pin_locked`: when `p_v` is matched to `t_v` or to `f_v`, each matching that is
+  reached later has the same edge.
+- `weakConverges_pi2_iff`: for each `k ≥ 2`, a `k`-stable matching is reached from EACH
+  acceptable matching exactly when `ForallExists φ`.
+- The proof. "Only if" (`not_weakConverges_pi2_of_not_forallExists`): take an `x` for which
+  no `y` works. The start matches each `p_v` to `t_v` or to `f_v` as `x` says and leaves each
+  other vertex single. These edges stay. `pi2_isKStable_sound`: in a `k`-stable matching
+  each `p_v` is matched to `t_v` or `f_v`, and for the `x` that these edges give some `y` has
+  `Holds φ x y`. So no `k`-stable matching is reached from this start. "If"
+  (`weakConverges_pi2_of_forallExists`): for a start `μ₀`, let `x_v` be true exactly when
+  `p_v` is matched to `t_v` in `μ₀`, and take `y` with `Holds φ x y`. Four phases follow, and
+  each keeps the matched `p_v` as `x` says (`PinAgrees`): the pads are matched among
+  themselves (`pi2_stage1_pads`); the four vertices `r₀, …, r₃` reach a fixed state, or the
+  matching is `k`-stable already (`pi2_stage2_reset`); each cycle vertex and each clause
+  vertex becomes single (`pi2_stage3_clear`); each single `p_v` is matched as `x` says, the
+  `k`-stable matching of `(x, y)` is built edge by edge, and `r₀ r₁` close
+  (`pi2_stage4_rebuild`).
+- `exists_isKStable_pi2_iff`: a `k`-stable matching exists exactly when the formula is
+  satisfiable (some `x` and some `y`); `weakConvergesFromEmpty_pi2_iff`: the same for a path
+  from the empty matching. `qFormulaFalseEx_separates_convergence`: for the second example
+  formula above and each `k ≥ 2`, a `k`-stable matching exists and the profile does not
+  converge weakly from each start.
+
+What this gives, with two facts that are not in Lean: (1) to decide "for each `x` some `y`
+makes the formula true" for 3-CNF formulas is complete for the class `Π₂ᵖ` of the
+polynomial hierarchy (L. J. Stockmeyer, Theoret. Comput. Sci. 3 (1976), 1–22; C. Wrathall,
+Theoret. Comput. Sci. 3 (1976), 23–33); (2) for a fixed `k`, or `k` written in unary, the
+instance can be computed in polynomial time (each list is an explicit expression). Then:
+for each fixed `k ≥ 2`, "does this profile converge weakly from each start?" is
+`Π₂ᵖ`-hard. The classes NP, coNP and DP are inside `Π₂ᵖ`, so for incomplete lists with no
+degree bound this gives the NP-, coNP- and DP-hardness statements of the files above
+again. Those files have what this one does not: complete lists
+(`WeakProfileEachStart.lean`), instances on which a `k`-stable matching always exists
+(`WeakProfileCoNP.lean`), a bounded degree (`WeakProfileDegNP.lean`).
+
+What this is, and what it is not (the judgments of the audit of this file):
+
+- "`Π₂ᵖ`-hard", not "`Π₂ᵖ`-complete": no upper bound is shown. The question is in PSPACE (a
+  search over matchings; not in Lean). It is in `Π₂ᵖ` if a path of polynomial length exists
+  whenever a path exists; that is not known.
+- Incomplete lists. No degree bound: each pad is adjacent to each other vertex.
+- With no variable `x` the instance is the instance of `WeakProfileEachStart.lean` with
+  other names of vertices (the audit compared the lists: 80 of 80 equal for `k = 2, 3`),
+  and the statement is the statement of that file.
+- On this family a `k`-stable matching exists exactly when the formula is satisfiable.
+- The audit found no short derivation from public theorems: a sum or a product of the
+  public instances does not give a statement of the form "for each `x` some `y`". The file
+  uses 56 declarations of `Complexity/NPComplete.lean` and 6 of `WeakProfileEachStart.lean`
+  (pads, clause vertices, lists). It proves the four phases again for its vertex type and
+  does not call the public phase lemmas, because the vertices `p_v, t_v, f_v` and the
+  condition `PinAgrees` are in each phase.
+- The hypothesis `2 ≤ k` is needed: for `k = 1` the edge `p_v f_v` is not kept (`p_v` and `t_v`
+  block it), and the audit's program finds that the instance of the first example formula
+  has no stable matching at all (a SAT solver).
+- The file has 36 public theorems; about 20 of them are helper lemmas on lists and the
+  phase lemmas.
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -1380,6 +1503,18 @@ statement:
   (the tenth audit: 50 queries and 6 documents read in source; papers on paths to stability,
   on graphs that ensure stable matchings, on hedonic games, and on induced odd cycles and
   matching cuts in graphs of bounded degree).
+- `WeakProfilePi2.lean`: no earlier result found for `Π₂ᵖ`-hardness or PSPACE-hardness of
+  weak convergence of one profile from each start, for matching with ordinal lists and
+  moves of pairs (two audits: 54 queries and 5 sources read, then 32 more queries and 3
+  sources read). The closest work that the audits name is in another model:
+  V. S. Mirrokni and A. Skopalik, "On the complexity of Nash dynamics and sink
+  equilibria" (EC 2009, arXiv:0902.0382). For classes of games that are given in a short
+  form, among them many-to-one two-sided market games with utilities, where one player
+  moves at a time, they show that to decide whether a sink equilibrium other than a
+  pure Nash equilibrium exists is PSPACE-hard (their Theorem 11, as the audit read it;
+  the abstract says PSPACE-complete for most of the problems that the paper treats).
+  Their reduction uses weights and sets of markets as strategies; the audit found no
+  way from it to one-to-one matching with ordinal lists.
 - `WeakProfileDegNP.lean`: no earlier result found for the hardness of weak convergence of
   one profile from each start with `k ≥ 2` on graphs of bounded degree (the twentieth
   audit: 22 more queries in 2 minutes and 4 sources read). The closest work that the
@@ -1454,11 +1589,12 @@ statement is new.
 - The hardness statements when `k` is a part of the input written in binary (the graphs
   grow with `k`). Not treated.
 - For ONE profile and each start (`WeakProfileEachStart.lean`, `WeakProfileCoNP.lean`,
-  `WeakProfileSum.lean`, `WeakProfileDegNP.lean`): an upper bound (`Π₂ᵖ` or harder; the
-  question is DP-hard); the question at maximum degree `2k` to `4k + 2` (NP-hard at
-  `4k + 3`, always yes below `2k`); coNP-hardness and DP-hardness at a bounded degree and
-  for complete lists. For ONE profile and a given start that is not the empty matching:
-  an upper bound. Open here.
+  `WeakProfileSum.lean`, `WeakProfileDegNP.lean`, `WeakProfilePi2.lean`): an upper bound (the
+  question is `Π₂ᵖ`-hard and in PSPACE; it is in `Π₂ᵖ` if a path of polynomial length
+  exists whenever a path exists, which is not known); the question at maximum degree
+  `2k` to `4k + 2` (NP-hard at `4k + 3`, always yes below `2k`); coNP-hardness, DP-hardness
+  and `Π₂ᵖ`-hardness at a bounded degree and for complete lists. For ONE profile and a
+  given start that is not the empty matching: an upper bound. Open here.
 
 ## Check it
 
@@ -1468,7 +1604,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 551 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 587 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -1737,5 +1873,29 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   lemmas, and one helper lemma of 8 lines that repeats one of `Complexity/NPComplete.lean`.
   Not tested by the audit: `k ≥ 4`. A second run of its two test programs gave the same
   counts.
+- `WeakProfilePi2.lean`: two audits. The first one was before the Lean file. It tested
+  the claim with its own program for the instance, on 20 formulas for `k = 2, 3`: for
+  each way to fix a part of the variables `x`, a SAT solver agrees with "a `k`-stable
+  matching exists exactly when the rest is satisfiable" (204 of 204); for the 12 true
+  formulas a path to a `k`-stable matching was found and replayed from each of 220
+  starts (5,280 of 5,280); complete backward searches with the pads fixed (5,960 of
+  5,960 and 24 of 24 matchings reach a `k`-stable one); for 2 false formulas a complete
+  search from the start that fixes the bad `x` (2,276 and 2,620 matchings, none
+  `k`-stable); the searches for the larger false formulas were stopped at 40,000
+  matchings with none found. It found 4 gaps in the hand proof of that time and no
+  counterexample. The second audit judged the Lean file. Each statement holds and
+  uses the public definitions; `ForallExists` has the order "for each `x` some `y`"; no
+  hypothesis that cannot hold. The lists of the Lean file (`#eval`) equal the lists of
+  the first audit's program and of the worker's program on each of 582 vertices (9
+  formulas, `k = 2, 3`), so the tests above are tests of this file. From the Lean lists:
+  23 of 23 instances have lists with no repeat that are symmetric; for `(x ∨ x ∨ x)`
+  with no variable `y` and `k = 2` (19 vertices) a `k`-stable matching exists, and a
+  complete search from the start with `p` matched to `f` and the pads matched visits
+  2,276 matchings, none `k`-stable. 3 findings, none in a proof: the header did not name
+  the closest earlier work; ten comments had labels of a draft (the public file has
+  the text that the audit gives for ten passages; a program that removes comments
+  found the code identical to the audited file); one document of the worker was out of
+  date. Not checked: a formal model of polynomial time; complete searches on the
+  larger instances. A second run of the programs of both audits gave the same counts.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
