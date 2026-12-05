@@ -32,3 +32,10 @@ import Convergence.WeakProfilePi2Comp
 import Convergence.ShortestPathExp
 import Convergence.WeakProfileDegPi2
 import Convergence.WeakProfileEachDeg
+import Convergence.ReachQBFDefs
+import Convergence.ReachQBF
+import Convergence.ReachQBFSoundInv
+import Convergence.ReachQBFSound
+import Convergence.ReachQBFSoundAct
+import Convergence.ReachQBFSoundEnd
+import Convergence.ReachQBFIff
