@@ -22,7 +22,7 @@ Proves a universal `2`-core reduction for approximate stability thresholds `K(G)
 * **Exact `2`-core maximum-degree threshold** (`graphThreshold_le_of_twoCoreDeg_le`,
   `exists_connected_twoCoreDeg_le_graphThreshold_eq`): for every `d ≥ 2` (and trivially `d ∈ {0, 1}`),
   `max { K(G) : Δ(twoCore G) ≤ d } = d / 2 + 1 = degreeThreshold d`, generalizing the degree bound
-  from `Δ(G)` to `Δ(twoCore G)` and attained at arbitrarily large `Δ(G)` via `TwoDeg.G k false`.
+  from `Δ(G)` to `Δ(twoCore G)` and attained at arbitrarily large `Δ(G)` via `K_3` + leaves (`d ∈ {2, 3}`) and `TwoDeg.G (d / 2) false` + leaves (`d ≥ 4`).
 * **Exact pseudoforest & subcubic-`2`-core thresholds** (`graphThreshold_le_two_of_isPseudoforest`,
   `exists_pseudoforest_graphThreshold_eq_two`, `graphThreshold_le_two_of_twoCoreDeg_le_three`):
   `max { K(G) : G pseudoforest } = 2` and `max { K(G) : Δ(twoCore G) ≤ 3 } = 2`.
