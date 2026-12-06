@@ -783,7 +783,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (52 modules, 56,624 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (53 modules, 59,505 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -5242,14 +5242,16 @@ maximality of `μ₂`. Hence `μ` is `k`-stable.
 `graphThreshold_top_eq`), yielding `m < 4 K(K_{2r+1})^2`.
 
 (3) If `|E(G)| ≤ 2`, `G` is acyclic (`K(G) = 1` by Theorem 50). If `|E(G)| ≤ 9`, let
-`S₄ = {v : 4 ≤ d_G(v)}`. By `∑_{v ∈ S₄} d_G(v) = 2|E(S₄)| + |E(S₄, V \ S₄)| ≤ 2|E(G)| ≤ 18` and
-`|E(S₄)| + |E(S₄, V \ S₄)| ≤ 9`, we have `|S₄| ≤ 3` (if `|S₄| = 4`, `4 · 4 = 16 ≤ |E(S₄)| + 9`
-forces `|E(S₄)| ≥ 7 > 6 = \binom{4}{2}`, impossible; if `|S₄| ≥ 5`, `4 · 5 = 20 > 18`). If
-`|S₄| ≤ 2`, Theorem 8 (`TwoHighDeg.lean`) gives `K(G) ≤ 2`. If `|S₄| = 3` and `S₄` is not a
-triangle, `S₄` is `2`-colorable (bipartite) and Theorem 27 (`HighDegBipartite.lean`) gives
-`K(G) ≤ 2`. If `S₄` is a triangle `K_3`, then `3|S₄| = 12 ≤ 2|E(S₄)| + |E(S₄, V \ S₄)| = 6 + |E(S₄, V \ S₄)|`
-forces `|E(S₄, V \ S₄)| ≥ 6`, consuming all `3 + 6 = 9` edges of `G`; hence no edge lies outside
-`S₄`, so `S₄` is a vertex cover of size `3` and Theorem 5 (`VertexCover.lean`) gives `K(G) ≤ 2`. □
+`C = twoCore G` and `H = {v ∈ C : 4 ≤ twoCoreDeg G v}`; then `∑_{v ∈ C} twoCoreDeg G v ≤ 2|E(G)| ≤ 18`
+and every `v ∈ C` has `twoCoreDeg G v ≥ 2`. If `|H| ≤ 1`, or `|H| = 2` with non-adjacent vertices
+or at least one vertex of `twoCoreDeg = 4`, Theorem 50.2 directly yields `GraphBound G 2`. If
+`|H| = 2` with both vertices adjacent and of `twoCoreDeg ≥ 5`, then `|C| ≥ 6` and
+`10 + 2(|C| − 2) ≤ 18` forces `|C| = 6`, all edges inside `C`, both vertices of `H` adjacent to all
+of `C`, and every `v ∈ C \ H` having `twoCoreDeg = 2`; hence `H` is a vertex cover of size `2 ≤ 3`
+and Theorem 5 (`VertexCover.lean`) gives `GraphBound G 2`. Finally, if `|H| ≥ 3`, then `|C| ≥ 5`
+and `4|H| + 2(|C| − |H|) ≤ 18` forces `|C| ∈ {5, 6}` and `|H| = 3` with all edges inside `C`;
+degree-counting in both `|C| = 5` and `|C| = 6` forces `C \ H` to be independent, so `H` is a
+vertex cover of size `3` and Theorem 5 gives `GraphBound G 2`. □
 
 **Theorem 51.2 (Polynomial `O(e^{2/3})` Feedback-Edge Upper Bound;
 `FeedbackEdgeThreshold.lean`: `graphBound_of_feedbackEdgeLe_poly`,
@@ -5284,10 +5286,11 @@ can `k`-block `μ` since `k ≥ 3 ≥ 2`. Inside `C`: every `u ∈ B` gets rank 
 `v ∈ C \ (B ∪ im(f))` is fixed by `μS` and gets `bestOutRank G p v ≤ k`; and no edge lies inside
 `im(f)` because `im(f)` is an independent set. Hence `μ` is `k`-stable.
 
-(2) For `K(G) ≤ 2`, `(K(G))^3 ≤ 8 ≤ 8e^2`. For `K(G) ≥ 3`, apply Theorem 50.3 (`K(G) ≤ max(2, ⌊e/2⌋ + 1)`)
-for `K(G) ≤ 13` (checked directly via `(4e + k − 3)^2 ≤ (4k + 1)(k − 1)^2` and small cases `e ≤ 6`)
-and part (1) at `k = K(G) − 1 ≥ 13`, where `8e^2 < (k + 1)^3` implies
-`(4e + k − 3)^2 ≤ 20e^2 + 5(k − 3)^2 < (4k + 1)(k − 1)^2`, contradicting `k < K(G)`. □
+(2) For `K(G) ≤ 2`, `(K(G))^3 ≤ 8 ≤ 8e^2`. For `K(G) = 3`, Theorem 50.3 (`FeedbackEdgeLe G 3 ⇒ K(G) ≤ 2`)
+forces `e ≥ 4`, giving `27 ≤ 8 · 16`. For `K(G) ≥ 4`, set `k = K(G) − 1 ≥ 3`; `¬ GraphBound G k`
+and Theorem 50.3 (`graphBound_of_feedbackEdgeLe_odd`) force `2k ≤ e`. When `k ≤ 12`,
+`(k + 1)^3 ≤ 32 k^2 ≤ 8 e^2`; when `k ≥ 13`, part (1) forces `(4k + 1)(k − 1)^2 < (4e + k − 3)^2`,
+which yields `(k + 1)^3 ≤ 8 e^2`. □
 
 **Theorem 51.3 (Matching `Ω(e^{2/3})` Connected Family & Strict Exponent Separation from `|E(G)|`;
 `FeedbackEdgeThreshold.lean`: `exists_connected_feedbackEdgeLe_twoParam_graphThreshold_ge`,
@@ -5301,9 +5304,11 @@ and part (1) at `k = K(G) − 1 ≥ 13`, where `8e^2 < (k + 1)^3` implies
    `k = (t − 1)m + 1` private pendant leaves attached to every vertex `v ∈ L`. Then `G` is
    connected, satisfies
    `FeedbackEdgeLe G ((3t − 1)(2(t − 1)m) + (t − 1)m(2m − 1) + 1)`
-   (deleting `1` edge per triangle, all clique edges inside every `Q_q`, and all cross-edges except
-   a spanning star from one triangle vertex and one clique vertex leaves a spanning tree, certified
-   by `isAcyclic_of_parent_depth`), and satisfies `K(G) ≥ (t − 1)m + 2`. Whenever
+   (deleting all `3t` triangle edges, all `(t − 1)m(2m − 1)` clique edges, and all
+   `(3t − 1)(2(t − 1)m − 1)` cross-edges not incident to a fixed pair `(u₀, w₀) ∈ T_0 × Q_0`
+   deletes at most `3t + (t − 1)m(2m − 1) + (3t − 1)(2(t − 1)m − 1) = (3t − 1)(2(t − 1)m) + (t − 1)m(2m − 1) + 1`
+   edges and leaves a double-star spanning tree on the core plus all pendant leaves, certified
+   acyclic by `isAcyclic_of_parent_depth`), and satisfies `K(G) ≥ (t − 1)m + 2`. Whenever
    `2m + 3t ≤ 2(t − 1)m + 3`, every vertex of `twoCore G` has `twoCoreDeg ≤ 2k`, so Theorem 50.2
    gives exact equality `K(G) = (t − 1)m + 2`.
 2. *(Balanced cubic family.)* Setting `(t, m) = (s + 1, 3s)` (`s ≥ 2`) yields a connected graph `G`
