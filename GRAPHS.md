@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-06): hand proofs audited; Lean library `RoommatesGraph/` complete (52 modules,
-56,624 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-06): hand proofs audited; Lean library `RoommatesGraph/` complete (53 modules,
+59,505 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-06 00:00 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-06 06:21 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -499,7 +499,11 @@ New in this text (prior-work novelty checked 2026-12-06 00:00 UTC; see `README.m
     - **Exact `2`-Core Maximum-Degree Threshold (`graphBound_of_twoCoreDeg_le`, `graphThreshold_le_of_twoCoreDeg_le`, `exists_connected_twoCoreDeg_le_graphThreshold_eq`):** `Δ(twoCore G) ≤ d ⇒ K(G) ≤ d / 2 + 1` for every `d ≥ 0` (generalizing Fanelli–Moscardelli's degree bound from `Δ(G)` to `Δ(twoCore G)`), attained for every `d ≥ 2` by connected graphs of arbitrarily large `Δ(G) ≥ M`.
     - **Exact Pseudoforest & Subcubic-`2`-Core Thresholds (`graphBound_two_of_isPseudoforest`, `graphThreshold_le_two_of_isPseudoforest`, `graphBound_two_of_twoCoreDeg_le_three`, `graphThreshold_le_two_of_twoCoreDeg_le_three`, `exists_pseudoforest_graphThreshold_eq_two`):** `max { K(G) : G pseudoforest } = max { K(G) : Δ(twoCore G) ≤ 3 } = 2`, attained at arbitrarily large `Δ(G)` (`K_3` with `M` pendant leaves; generalizing Chen's `K(C_{2m+1}) = 2` on odd cycles).
     - **Feedback Edge Number (Cyclomatic Number) Bounds (`card_edgeFinset_add_one_le_of_isAcyclic`, `sum_twoCoreDeg_sub_two_le`, `graphBound_one_of_feedbackEdgeLe_zero`, `graphThreshold_eq_one_of_feedbackEdgeLe_zero`, `isPseudoforest_of_feedbackEdgeLe_one`, `graphBound_of_feedbackEdgeLe_odd`, `graphThreshold_le_two_of_feedbackEdgeLe_three`, `graphThreshold_le_of_feedbackEdgeLe`, `exists_connected_feedbackEdgeLe_six_graphThreshold_eq_three`):** `fen(G) = 0 ⇒ K(G) = 1`; `fen(G) ≤ 1 ⇒ IsPseudoforest G`; `fen(G) ≤ 2k − 1 ⇒ K(G) ≤ k` (`k ≥ 2`), giving exact `max { K(G) : fen(G) ≤ e } = 2` for `e ∈ {1, 2, 3}`, general `K(G) ≤ max(2, ⌊e / 2⌋ + 1)` for all `e`, and connected `fen(G) ≤ 6` witnesses with `K(G) = 3` at arbitrarily large `Δ(G)` (`K_5` with `M` pendant leaves).
-44. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+44. **Theorem 51 (Exact power-law exponent separation between edge count `Θ(m^{1/2})` and feedback edge number `Θ(e^{2/3})`) [LEAN + HAND].** Resolves the asymptotic scaling of `K(G)` by both edge count `|E(G)|` and feedback edge number `fen(G)` with **no cap on `Δ(G)` or `|V(G)|`** (`FeedbackEdgeThreshold.lean`), refuting the naive `O(e^{1/2})` expectation for `fen(G)` (predicted by `K_n` and `|E(G)|`) because pendant leaves contribute `0` to `fen(G)` while absorbing `k` rank positions on high-degree core cliques:
+    - **Master Degree-Exceedance Bound & Exact `Θ(m^{1/2})` Edge-Count Scaling (`graphBound_of_card_deg_gt`, `graphThreshold_le_of_card_deg_gt`, `graphBound_of_card_edgeFinset_sq`, `two_mul_graphThreshold_sq_add_le_six_mul_edges`, `graphThreshold_sq_lt_three_mul_edges`, `graphThreshold_eq_one_of_card_edgeFinset_le_two`, `graphBound_two_of_card_edgeFinset_le_nine`, `graphThreshold_le_two_of_card_edgeFinset_le_nine`, `exists_connected_card_edgeFinset_le_graphThreshold_ge`):** if `k ≥ 1` and `3 · |{v : G.degree v > k}| ≤ 2k + 2`, then `K(G) ≤ k`. Double-counting gives `6 |E(G)| < (2k + 3)(k + 1) ⇒ K(G) ≤ k`, hence `2 K(G)^2 + K(G) ≤ 6 |E(G)|` and `K(G)^2 < 3 |E(G)|` whenever `2 ≤ K(G)`. Conversely, for every `m ≥ 3`, odd cliques `K_{2r+1}` give a connected graph with `|E(G)| ≤ m` and `m < 4 K(G)^2`. Exact low-edge jump points: `|E(G)| ≤ 2 ⇒ K(G) = 1` (sharp at `K_3`, `3` edges) and `|E(G)| ≤ 9 ⇒ K(G) ≤ 2` (sharp at `K_5`, `10` edges).
+    - **Exact `O(e^{2/3})` Feedback-Edge Upper Bound (`graphBound_of_feedbackEdgeLe_poly`, `graphThreshold_le_of_feedbackEdgeLe_poly`, `graphThreshold_cube_le_eight_mul_feedbackEdge_sq`):** combining a greedy min-`twoCoreDeg` independent transversal inside `twoCore G` with the universal `2`-core extension (Theorem 50) gives `(4e + k − 3)^2 ≤ (4k + 1)(k − 1)^2 ⇒ K(G) ≤ k` for every `k ≥ 3`, hence `(K(G))^3 ≤ 8 e^2` for all `e ≥ 1` (sharp with exact equality `8 = 8` at `K_3`, `e = 1, K = 2`).
+    - **Matching `Ω(e^{2/3})` Connected Family & Refutation of `O(e^{1/2})` (`exists_connected_feedbackEdgeLe_twoParam_graphThreshold_ge`, `exists_connected_feedbackEdgeLe_twoParam_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_cubic_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_graphThreshold_cube_ge`, `exists_connected_feedbackEdgeLe_super_sqrt`):** an explicit connected two-parameter family (`t` disjoint triangles completely joined to `t − 1` cliques `K_{2m}`, each clique vertex carrying `(t − 1)m + 1` pendant leaves) satisfies `FeedbackEdgeLe G ((3t − 1)(2(t − 1)m) + (t − 1)m(2m − 1) + 1)` and `K(G) ≥ (t − 1)m + 2` (exact equality whenever `2m + 3t ≤ 2(t − 1)m + 3`). Balancing at `(t, m) = (s + 1, 3s)` (`s ≥ 2`) yields `FeedbackEdgeLe G (36 s^3 + 9 s^2 + 1)` with exact `K(G) = 3 s^2 + 2` (`e^2 / K(G)^3 → 48`), proving `e^2 ≤ 845 K(G)^3` for every `e ≥ 1` and `∀ C, ∃ e ≥ 1, G connected, FeedbackEdgeLe G e ∧ C · e < K(G)^2`.
+45. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -779,7 +783,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (52 modules, 56,624 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (53 modules, 59,505 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -833,6 +837,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 48 | `TreewidthCodegree` | `graphBound_of_strongReach3_codegree`, `graphBound_one_of_codegreeLe_zero`, `graphThreshold_eq_one_of_codegreeLe_zero`, `graphThreshold_le_of_strongColoring3Le_codegreeLe`, `strongColoring3Le_of_treewidthLe`, `graphBound_one_of_treewidthLe_one`, `graphThreshold_eq_one_of_treewidthLe_one`, `graphBound_of_treewidthLe_codegreeLe`, `graphThreshold_le_of_treewidthLe_codegreeLe`, `graphThreshold_le_five_of_treewidthLe_two_c4Free`, `treewidthLe_of_isChordal_codegreeLe`, `graphThreshold_le_of_isChordal_codegreeLe`, `blockMaxOrderLe_three_of_isChordal_c4Free`, `graphThreshold_le_three_of_isChordal_c4Free`, `codegreeLe_two_of_isOuterplanar`, `treewidthLe_two_of_isOuterplanar`, `graphBound_seven_of_isOuterplanar`, `graphThreshold_le_seven_of_isOuterplanar`, `graphThreshold_le_five_of_isOuterplanar_c4Free`, `twoDeg_isChordal`, `twoDeg_treewidthLe_two`, `twoDeg_codegreeLe`, `exists_chordal_c4Free_graphThreshold_eq_three`, `exists_chordal_treewidthLe_two_codegreeLe_graphThreshold_eq`, `exists_chordal_treewidthLe_two_graphThreshold_eq`, `codegreeLe_one_of_five_le_egirth`, `exists_c4Free_graphThreshold_eq`, `twoDeg_two_isOuterplanar`, `exists_outerplanar_c4Free_graphThreshold_eq_three`, `OuterK5.card_V`, `OuterK5.isOuterplanar_G`, `OuterK5.connected_G`, `OuterK5.degree_le_eight`, `OuterK5.not_graphBound_four_G`, `OuterK5.graphBound_five_G`, `OuterK5.graphThreshold_G`, `exists_outerplanar_graphThreshold_eq_five` |
 | Theorem 49 | `OuterC4FreeK4` | `OuterC4FreeK4.card_V`, `OuterC4FreeK4.isOuterplanar_G`, `OuterC4FreeK4.codegreeLe_one_G`, `OuterC4FreeK4.connected_G`, `OuterC4FreeK4.degree_le_seven`, `OuterC4FreeK4.not_graphBound_three_G`, `OuterC4FreeK4.graphBound_four_G`, `OuterC4FreeK4.graphThreshold_G`, `exists_outerplanar_c4Free_graphThreshold_eq_four`, `exists_treewidthLe_two_c4Free_graphThreshold_eq_four` |
 | Theorem 50 | `TwoCoreThreshold` | `exists_twoCore_peeling_list`, `exists_two_coloring_of_twoCore_eq_empty`, `twoCore_eq_empty_of_isAcyclic`, `graphBound_one_of_twoCore_eq_empty`, `graphBound_one_of_isAcyclic`, `bestOutRank_le_twoCoreDeg_add_one`, `exists_twoCore_extension`, `graphBound_of_twoCore_highDeg_bipartite_asym`, `graphThreshold_le_of_twoCore_highDeg_bipartite_asym`, `graphBound_of_twoCoreDeg_le`, `graphThreshold_le_of_twoCoreDeg_le`, `graphThreshold_le_of_twoCore_maxDeg_bipartite`, `graphBound_two_of_twoCoreDeg_le_three`, `graphThreshold_le_two_of_twoCoreDeg_le_three`, `graphBound_two_of_isPseudoforest`, `graphThreshold_le_two_of_isPseudoforest`, `card_edgeFinset_add_one_le_of_isAcyclic`, `sum_twoCoreDeg_sub_two_le`, `graphBound_one_of_feedbackEdgeLe_zero`, `graphThreshold_eq_one_of_feedbackEdgeLe_zero`, `isPseudoforest_of_feedbackEdgeLe_one`, `graphBound_of_feedbackEdgeLe_odd`, `graphThreshold_le_two_of_feedbackEdgeLe_three`, `graphThreshold_le_of_feedbackEdgeLe`, `exists_pseudoforest_graphThreshold_eq_two`, `exists_connected_twoCoreDeg_le_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_six_graphThreshold_eq_three` |
+| Theorem 51 | `FeedbackEdgeThreshold` | `graphBound_of_card_deg_gt`, `graphThreshold_le_of_card_deg_gt`, `graphBound_of_card_edgeFinset_sq`, `two_mul_graphThreshold_sq_add_le_six_mul_edges`, `graphThreshold_sq_lt_three_mul_edges`, `graphThreshold_eq_one_of_card_edgeFinset_le_two`, `graphBound_two_of_card_edgeFinset_le_nine`, `graphThreshold_le_two_of_card_edgeFinset_le_nine`, `exists_connected_card_edgeFinset_le_graphThreshold_ge`, `graphBound_of_feedbackEdgeLe_poly`, `graphThreshold_le_of_feedbackEdgeLe_poly`, `graphThreshold_cube_le_eight_mul_feedbackEdge_sq`, `exists_connected_feedbackEdgeLe_twoParam_graphThreshold_ge`, `exists_connected_feedbackEdgeLe_twoParam_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_cubic_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_graphThreshold_cube_ge`, `exists_connected_feedbackEdgeLe_super_sqrt` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -5186,3 +5191,150 @@ when `d ≤ 1`). □
      `Δ(twoCore G) ≤ 3`, and `fen(G) ∈ {1, 2, 3}`);
    - `Δ(twoCore G) ≤ d ∧ K(G) = d / 2 + 1` for every `d ≥ 2` (exact sharpness of Theorem 50.2(1));
    - `FeedbackEdgeLe G 6 ∧ K(G) = 3`. □
+
+## 49. Exact power-law exponent separation: edge count `Θ(m^{1/2})` vs. feedback edge number `Θ(e^{2/3})` (Theorem 51) **[LEAN + HAND]**
+
+Theorem 50 established the linear feedback-edge bound `K(G) ≤ max(2, ⌊e / 2⌋ + 1)` and exact
+thresholds for `e ≤ 3`. Because complete graphs `K_n` have `|E(K_n)| = n(n − 1)/2`,
+`fen(K_n) = (n − 1)(n − 2)/2`, and `K(K_n) = ⌊(n − 1)/2⌋ = Θ(n)`, one might expect both edge
+count `|E(G)| ≤ m` and feedback edge number `fen(G) ≤ e` to scale as `Θ(m^{1/2})` and
+`Θ(e^{1/2})`. We prove that edge count indeed satisfies an exact `Θ(m^{1/2})` law, whereas
+feedback edge number obeys a strictly larger exact power-law exponent **`Θ(e^{2/3})`** — refuting
+every `O(e^{1/2})` bound for `fen(G)`. Structurally, pendant leaves cost `0` in `fen(G)` (while
+costing `+1` each in `|E(G)|`) and can absorb `k` rank positions on every vertex of the shared core
+cliques without creating any cycle.
+
+**Theorem 51.1 (Master Degree-Exceedance Bound & Exact `Θ(m^{1/2})` Edge-Count Scaling;
+`FeedbackEdgeThreshold.lean`: `graphBound_of_card_deg_gt`, `graphThreshold_le_of_card_deg_gt`,
+`graphBound_of_card_edgeFinset_sq`, `two_mul_graphThreshold_sq_add_le_six_mul_edges`,
+`graphThreshold_sq_lt_three_mul_edges`, `graphThreshold_eq_one_of_card_edgeFinset_le_two`,
+`graphBound_two_of_card_edgeFinset_le_nine`, `graphThreshold_le_two_of_card_edgeFinset_le_nine`,
+`exists_connected_card_edgeFinset_le_graphThreshold_ge`).**
+1. *(Master Degree-Exceedance Bound.)* For any finite graph `G` and `k ≥ 1`, let
+   `S = {v ∈ V(G) : k < G.degree v}`. If `3 · |S| ≤ 2k + 2`, then `GraphBound G k` (`K(G) ≤ k`).
+2. *(Exact `Θ(m^{1/2})` scaling by edge count.)* If `k ≥ 1` and `6 · |E(G)| < (2k + 3)(k + 1)`,
+   then `GraphBound G k`. Hence every finite graph `G` with `2 ≤ K(G)` satisfies
+   `2 · K(G)^2 + K(G) ≤ 6 · |E(G)|` and `K(G)^2 < 3 · |E(G)|`. Conversely, for every `m ≥ 3`,
+   there exists a connected finite graph `G` (`K_{2r+1}` for maximal `r ≥ 1` with `r(2r + 1) ≤ m`)
+   with `|E(G)| ≤ m` and `m < 4 · K(G)^2`.
+3. *(Exact low-edge jump points.)* `|E(G)| ≤ 2 ⇒ K(G) = 1` (sharp at `K_3`, `3` edges), and
+   `|E(G)| ≤ 9 ⇒ K(G) ≤ 2` (sharp at `K_5`, `10` edges).
+
+*Proof.*
+(1) Given a profile `p` on `G`, let `μ₀` be a maximal matching among mutual-top-`k` edges inside
+`S`, partitioning `S` into matched vertices `S₀` and unmatched vertices `S₁` (no mutual-top-`k`
+edge inside `S₁`), with `2|S₀| + 3|S₁| ≤ 3|S| ≤ 2k + 2`. By induction on `|S₁|`, we construct an
+injective assignment `f : S₁ → V \ S` with `G.Adj u (f u)` and `p.rank u (f u) ≤ k`: because `S₁`
+contains no mutual-top-`k` edge, double-counting top-`k` arcs inside `S₁` shows some `u₀ ∈ S₁`
+has at most `(|S₁| − 1)/2` top-`k` neighbors in `S₁`, and at most `|S₀|` in `S₀`; inductively match
+`S₁ \ {u₀}` to `|S₁| − 1` distinct targets in `V \ S`, leaving at least
+`k − ⌊(|S₁| − 1)/2⌋ − |S₀| − (|S₁| − 1) ≥ 1` unused top-`k` neighbor in `V \ S` for `u₀` (since
+`2|S₀| + 3|S₁| ≤ 2k + 2`). Next take a maximal matching `μ₂` on `R = V \ (S ∪ im(f))`, and combine
+`μ = μ₀ ∪ {(u, f(u)) : u ∈ S₁} ∪ μ₂`. Every `u ∈ S` has `p.rank u (μ u) ≤ k`; every matched
+`w ∉ S` has `p.rank w (μ w) ≤ d_G(w) ≤ k`; and no two unmatched vertices `x, y ∈ R` are adjacent by
+maximality of `μ₂`. Hence `μ` is `k`-stable.
+
+(2) By `2|E(G)| = ∑_v d_G(v) ≥ (k + 1)|S|`, the bound `6|E(G)| < (2k + 3)(k + 1)` forces
+`3|S| ≤ 2k + 2`, so (1) yields `GraphBound G k`. Taking `k = K(G) − 1 ≥ 1` gives
+`2 K(G)^2 + K(G) ≤ 6|E(G)|` and `K(G)^2 < 3|E(G)|`. For `m ≥ 3`, take the maximal `r ≥ 1` with
+`r(2r + 1) ≤ m`; then `K_{2r+1}` is connected, has `r(2r + 1) ≤ m` edges, satisfies
+`m < (r + 1)(2r + 3)`, and has `K(K_{2r+1}) = r + 1` (`r ∈ {1, 2}`) or `r` (`r ≥ 3`,
+`graphThreshold_top_eq`), yielding `m < 4 K(K_{2r+1})^2`.
+
+(3) If `|E(G)| ≤ 2`, `G` is acyclic (`K(G) = 1` by Theorem 50). If `|E(G)| ≤ 9`, let
+`C = twoCore G` and `H = {v ∈ C : 4 ≤ twoCoreDeg G v}`; then `∑_{v ∈ C} twoCoreDeg G v ≤ 2|E(G)| ≤ 18`
+and every `v ∈ C` has `twoCoreDeg G v ≥ 2`. If `|H| ≤ 1`, or `|H| = 2` with non-adjacent vertices
+or at least one vertex of `twoCoreDeg = 4`, Theorem 50.2 directly yields `GraphBound G 2`. If
+`|H| = 2` with both vertices adjacent and of `twoCoreDeg ≥ 5`, then `|C| ≥ 6` and
+`10 + 2(|C| − 2) ≤ 18` forces `|C| = 6`, all edges inside `C`, both vertices of `H` adjacent to all
+of `C`, and every `v ∈ C \ H` having `twoCoreDeg = 2`; hence `H` is a vertex cover of size `2 ≤ 3`
+and Theorem 5 (`VertexCover.lean`) gives `GraphBound G 2`. Finally, if `|H| ≥ 3`, then `|C| ≥ 5`
+and `4|H| + 2(|C| − |H|) ≤ 18` forces `|C| ∈ {5, 6}` and `|H| = 3` with all edges inside `C`;
+degree-counting in both `|C| = 5` and `|C| = 6` forces `C \ H` to be independent, so `H` is a
+vertex cover of size `3` and Theorem 5 gives `GraphBound G 2`. □
+
+**Theorem 51.2 (Polynomial `O(e^{2/3})` Feedback-Edge Upper Bound;
+`FeedbackEdgeThreshold.lean`: `graphBound_of_feedbackEdgeLe_poly`,
+`graphThreshold_le_of_feedbackEdgeLe_poly`, `graphThreshold_cube_le_eight_mul_feedbackEdge_sq`).**
+1. Let `k ≥ 3` and `FeedbackEdgeLe G e`. If `(4e + k − 3)^2 ≤ (4k + 1)(k − 1)^2`, then
+   `GraphBound G k` (`K(G) ≤ k`).
+2. For every `e ≥ 1` and every finite graph `G` with `FeedbackEdgeLe G e`,
+   **`(K(G))^3 ≤ 8 · e^2`** (sharp with exact equality `2^3 = 8 = 8 · 1^2` at `K_3`).
+
+*Proof.*
+(1) Let `C = twoCore G`, `p` a profile on `G`, `B = {u ∈ C : k + 1 ≤ bestOutRank G p u}`, and
+`E' = ∑_{w ∈ C \ B} (twoCoreDeg G w − 2)`. If `C = ∅`, `K(G) = 1 ≤ k` by Theorem 50. Otherwise
+Theorem 50.3(1) gives `∑_{v ∈ C} (twoCoreDeg G v − 2) + 2 ≤ 2e`. Since every `u ∈ B` satisfies
+`k ≤ twoCoreDeg G u` (via Lemma 50.1(2)) and has all `k` top-`k` neighbors inside `C`, setting
+`x = |B| − 1` (assuming `|B| ≥ 2`; if `|B| ≤ 1`, choose `s = 1`) yields
+`(x + 1)(k − 2) + E' + 2 ≤ 2e`. Under `(4e + k − 3)^2 ≤ (4k + 1)(k − 1)^2`, quadratic arithmetic
+gives `3x + 1 ≤ k` and `4x E' ≤ (k − 1 − 3x)^2`, so `s := ⌊√(x E')⌋ + 1 ≥ 1` satisfies
+`s + x(3 + ⌊E' / s⌋) ≤ k`.
+
+Now by induction on `A ⊆ B` (`exists_indep_transversal_twoCore`), greedily construct an injective
+assignment `f : B → C \ B` such that for every `u ∈ B`: `G.Adj u (f u)`, `p.rank u (f u) ≤ k`,
+`twoCoreDeg G (f u) ≤ 2 + ⌊E' / s⌋`, and `im(f)` is an **independent set** in `G`. Indeed, at each
+step `u₀ ∈ B`, its `k` top-`k` neighbors in `C` lose at most `|B| − 1` vertices in `B \ {u₀}`, at
+most `s − 1` vertices in `C \ B` with `twoCoreDeg > 2 + ⌊E' / s⌋` (by Markov on `E'`), and for
+each of the `≤ |B| − 1` previously chosen `f'(u)` at most `2 + ⌊E' / s⌋` vertices in
+`{f'(u)} ∪ (N_C(f'(u)) \ B)` (since `u ∈ B` is already excluded from `N_C(f'(u)) \ B`); total
+forbidden count `≤ (s − 1) + (|B| − 1)(3 + ⌊E' / s⌋) < k`, leaving a valid `w ∈ C \ B`.
+
+Let `μS` match each `u ∈ B` with `f(u)` inside `C`, and extend `μS` to `μ` on all of `G` via the
+universal `2`-core extension Lemma 50.1(3) (`exists_twoCore_extension`). No edge touching `V \ C`
+can `k`-block `μ` since `k ≥ 3 ≥ 2`. Inside `C`: every `u ∈ B` gets rank `≤ k`; every
+`v ∈ C \ (B ∪ im(f))` is fixed by `μS` and gets `bestOutRank G p v ≤ k`; and no edge lies inside
+`im(f)` because `im(f)` is an independent set. Hence `μ` is `k`-stable.
+
+(2) For `K(G) ≤ 2`, `(K(G))^3 ≤ 8 ≤ 8e^2`. For `K(G) = 3`, Theorem 50.3 (`FeedbackEdgeLe G 3 ⇒ K(G) ≤ 2`)
+forces `e ≥ 4`, giving `27 ≤ 8 · 16`. For `K(G) ≥ 4`, set `k = K(G) − 1 ≥ 3`; `¬ GraphBound G k`
+and Theorem 50.3 (`graphBound_of_feedbackEdgeLe_odd`) force `2k ≤ e`. When `k ≤ 12`,
+`(k + 1)^3 ≤ 32 k^2 ≤ 8 e^2`; when `k ≥ 13`, part (1) forces `(4k + 1)(k − 1)^2 < (4e + k − 3)^2`,
+which yields `(k + 1)^3 ≤ 8 e^2`. □
+
+**Theorem 51.3 (Matching `Ω(e^{2/3})` Connected Family & Strict Exponent Separation from `|E(G)|`;
+`FeedbackEdgeThreshold.lean`: `exists_connected_feedbackEdgeLe_twoParam_graphThreshold_ge`,
+`exists_connected_feedbackEdgeLe_twoParam_graphThreshold_eq`,
+`exists_connected_feedbackEdgeLe_cubic_graphThreshold_eq`,
+`exists_connected_feedbackEdgeLe_graphThreshold_cube_ge`,
+`exists_connected_feedbackEdgeLe_super_sqrt`).**
+1. *(Two-parameter connected family.)* For every `t ≥ 2` and `m ≥ 1`, let `G = FenSuper.G t m`
+   consist of `t` vertex-disjoint triangles `T_i` (`i ∈ Fin t`), `t − 1` vertex-disjoint cliques
+   `Q_q ≅ K_{2m}` (`q ∈ Fin (t − 1)`), all cross-edges between `⋃_i T_i` and `L = ⋃_q Q_q`, and
+   `k = (t − 1)m + 1` private pendant leaves attached to every vertex `v ∈ L`. Then `G` is
+   connected, satisfies
+   `FeedbackEdgeLe G ((3t − 1)(2(t − 1)m) + (t − 1)m(2m − 1) + 1)`
+   (deleting all `3t` triangle edges, all `(t − 1)m(2m − 1)` clique edges, and all
+   `(3t − 1)(2(t − 1)m − 1)` cross-edges not incident to a fixed pair `(u₀, w₀) ∈ T_0 × Q_0`
+   deletes at most `3t + (t − 1)m(2m − 1) + (3t − 1)(2(t − 1)m − 1) = (3t − 1)(2(t − 1)m) + (t − 1)m(2m − 1) + 1`
+   edges and leaves a double-star spanning tree on the core plus all pendant leaves, certified
+   acyclic by `isAcyclic_of_parent_depth`), and satisfies `K(G) ≥ (t − 1)m + 2`. Whenever
+   `2m + 3t ≤ 2(t − 1)m + 3`, every vertex of `twoCore G` has `twoCoreDeg ≤ 2k`, so Theorem 50.2
+   gives exact equality `K(G) = (t − 1)m + 2`.
+2. *(Balanced cubic family.)* Setting `(t, m) = (s + 1, 3s)` (`s ≥ 2`) yields a connected graph `G`
+   with `FeedbackEdgeLe G (36 s^3 + 9 s^2 + 1)` and exact threshold `K(G) = 3 s^2 + 2`
+   (asymptotically `e^2 / K(G)^3 → 48`).
+3. *(Universal `Ω(e^{2/3})` lower bound & refutation of `O(e^{1/2})`.)* For every `e ≥ 1`, there
+   exists a connected finite graph `G` with `FeedbackEdgeLe G e` and **`e^2 ≤ 845 · (K(G))^3`**
+   (using `K_3` for `1 ≤ e ≤ 45`, and `(t, m) = (s + 1, 3s)` for maximal `s ≥ 1` with
+   `36 s^3 + 9 s^2 + 1 ≤ e` when `e ≥ 46`). In particular, for every constant `C : ℕ`, there exist
+   `e ≥ 1` and a connected graph `G` with `FeedbackEdgeLe G e` and `C · e < (K(G))^2`.
+
+*Proof of `K(FenSuper.G t m) ≥ k + 1`.* Construct the strict profile `FenSuper.profile`:
+- Every triangle vertex `(i, c)` (degree `2k`, single at `2k + 1`) ranks `(i, c + 1)` at `1`, the
+  first `k − 1` vertices of `L` at `2, …, k`, `(i, c + 2)` at `k + 1`, and the last `k − 1`
+  vertices of `L` at `k + 2, …, 2k`.
+- Every clique vertex `(q, r) ∈ Q_q` (degree `2m − 1 + k + 3t`) ranks the other `2m − 1` vertices
+  of `Q_q` at `1, …, 2m − 1`, its `k` pendant leaves at `2m, …, 2m + k − 1`, and all `3t`
+  triangle vertices at `2m + k, …, 2m + k + 3t − 1`.
+- Every pendant leaf ranks its unique neighbor `(q, r)` at `1` and self at `2`.
+
+Suppose `μ` is a `k`-stable matching on `G`. Within each clique `Q_q`, at most one vertex can be
+matched to a triangle vertex: if two distinct vertices `(q, r₁), (q, r₂) ∈ Q_q` were both matched
+to triangle vertices, both would sit at ranks `≥ 2m + k` while ranking each other `≤ 2m − 1`, so
+`{(q, r₁), (q, r₂)}` would `k`-block `μ` (their `k` pendant leaves create the rank gap `≥ k`!).
+Because there are only `t − 1` cliques `Q_q` and `t` triangles `T_i`, by pigeonhole some triangle
+`T_{i₀}` has zero vertices matched into `L`. Thus `μ` restricts to an involution on the `3`-element
+set `T_{i₀}`, which must fix some vertex `u = (i₀, c₀)` (rank `2k + 1`). Then `v = (i₀, c₀ + 2)` is
+matched to either itself or `(i₀, c₀ + 1)` (in either case rank `≥ k + 1`), while `rank_u(v) = k + 1`
+and `rank_v(u) = 1`; hence `{u, v}` `k`-blocks `μ`, contradiction. □
