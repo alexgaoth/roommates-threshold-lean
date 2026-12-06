@@ -2701,8 +2701,8 @@ theorem exists_connected_feedbackEdgeLe_twoParam_graphThreshold_ge (t m : ℕ) (
   exact FenSuper.graphThreshold_G_ge ht hm
 
 /-- **Exact threshold for the two-parameter connected family:**
-under the balance condition `2 * m + 3 * t ≤ 2 * (t - 1) * m + 3` (which holds whenever `t ≥ 3, m ≥ 2`
-or `t ≥ 4, m ≥ 1`), the graph `G` from `exists_connected_feedbackEdgeLe_twoParam_graphThreshold_ge`
+under the balance condition `2 * m + 3 * t ≤ 2 * (t - 1) * m + 3` (which holds whenever `t ≥ 5, m ≥ 2`
+or `t ≥ 3, m ≥ 3`), the graph `G` from `exists_connected_feedbackEdgeLe_twoParam_graphThreshold_ge`
 satisfies exact equality `graphThreshold G = (t - 1) * m + 2`. -/
 theorem exists_connected_feedbackEdgeLe_twoParam_graphThreshold_eq (t m : ℕ) (ht : 2 ≤ t)
     (hm : 1 ≤ m) (hbal : 2 * m + 3 * t ≤ 2 * (t - 1) * m + 3) :
@@ -2854,8 +2854,8 @@ theorem exists_connected_feedbackEdgeLe_graphThreshold_cube_ge (e : ℕ) (he : 1
 /-- **Strict exponent separation between `|E(G)|` and `fen(G)` (refutation of the naive `O(e^{1/2})` bound):**
 for every constant `C : ℕ`, there exist `e ≥ 1` and a connected finite graph `G` with
 `FeedbackEdgeLe G e` and `C * e < (graphThreshold G) ^ 2`. In contrast, by
-`graphThreshold_sq_lt_three_mul_edges`, every graph with `m` edges satisfies
-`(graphThreshold G) ^ 2 < 3 * m`. -/
+`graphThreshold_sq_lt_three_mul_edges`, every graph with `m ≥ 1` edges (and every graph with
+`2 ≤ graphThreshold G`) satisfies `(graphThreshold G) ^ 2 < 3 * m`. -/
 theorem exists_connected_feedbackEdgeLe_super_sqrt (C : ℕ) :
     ∃ (e : ℕ), 1 ≤ e ∧
       ∃ (n : ℕ) (G : SimpleGraph (Fin n)) (_ : DecidableRel G.Adj),
