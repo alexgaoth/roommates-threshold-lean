@@ -1,7 +1,8 @@
 # Convergence: when do `k`-blocking moves stop?
 
-Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05. Forty-one
-Lean files (94,594 lines, 1,101 public theorems). They import Part 2 (`RoommatesGraph.Defs`;
+Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, one on
+2026-12-06. Forty-two Lean files (95,272 lines, 1,114 public theorems). They import
+Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
 `Complexity/DegreeBoundary.lean` and `Complexity/DegreeRestrictions.lean`;
@@ -18,7 +19,8 @@ imports `WeakProfileSum.lean`, `WeakProfileDegNP.lean` and `WeakProfileDegCoNP.l
 `WeakProfileEachDeg.lean` imports `BipartiteWeak.lean`, `WeakProfileDegNP.lean`,
 `WeakProfileDegCoNP.lean` and `Complexity/DegreeRestrictions.lean`; the seven files
 `ReachQBF….lean` are a chain (`ReachQBFDefs.lean` imports `WeakProfilePi2.lean` for one check
-of its formula type; each other one imports the one before it).
+of its formula type; each other one imports the one before it); `ReachQBFComplete.lean`
+imports `ReachQBFIff.lean` and `WeakProfileCoNPComp.lean`.
 
 | File | Content |
 |---|---|
@@ -63,6 +65,7 @@ of its formula type; each other one imports the one before it).
 | `ReachQBFSoundAct.lean` | file 5: the moves in the forward phase of each module and at the root stay in `Inv` |
 | `ReachQBFSoundEnd.lean` | file 6: each move stays in `Inv` (`inv_step`); if a `k`-stable matching is reached from the start, the formula is true (`reach_qbf_sound'`) |
 | `ReachQBFIff.lean` | file 7: with incomplete lists and each `k ≥ 2`, a `k`-stable matching is reached from the given start exactly when the quantified formula is true (`reach_qbf_iff`) |
+| `ReachQBFComplete.lean` | ONE profile from a GIVEN start with COMPLETE lists: a general lemma (a matching with one single agent has the same `k`-blocking pairs after its lists are made complete, under a condition on the end of the list of the single agent), and with it the statement of `ReachQBFIff.lean` for complete lists (`reach_qbfComp_iff`) |
 
 ## The question
 
@@ -2025,7 +2028,8 @@ What this is, and what it is not (the judgments of the two audits of these files
 
 - ONE start. The files say nothing on "from EACH start" (`WeakConverges`): that question
   stays `Π₂ᵖ`-hard and in PSPACE.
-- Incomplete lists. No bound on the degree: an agent that is not a padding agent has
+- Incomplete lists (for complete lists see `ReachQBFComplete.lean`, below). No bound on the
+  degree: an agent that is not a padding agent has
   degree at most `4k + 2`, and the `4(k − 1)` padding agents are shared, so their degree
   grows with the formula (the audits' programs).
 - `2 ≤ k` is needed: at `k = 1` there is no padding agent and both directions fail on the
@@ -2037,6 +2041,69 @@ What this is, and what it is not (the judgments of the two audits of these files
   the instance is computed from the formula; `reach_qbf_iff` names the instance.
 - 369 theorems are public in the seven files: 7 end statements, 84 lemmas that another of
   the seven files uses, and 278 that only their own file uses and that could be private.
+
+**ONE profile from a GIVEN start, COMPLETE lists (`ReachQBFComplete.lean`).** A corollary of
+the seven files above. Each list of the instance is continued by the agents that are not
+in it, in one fixed order (`masterCompleteProfile` of `WeakProfileCoNPComp.lean`); the start
+is the same.
+
+```lean
+namespace Roommates.Convergence.ReachQBFComplete
+
+-- `qbfCompProfile Φ hk` is the profile on `⊤` whose lists are the lists `qbfPref Φ k` of the seven
+-- files, each continued by the other agents in the order `allQBFV Φ k`.
+theorem kReachable_qbfComp_iff (Φ : QBF) {k : ℕ} (hk : 2 ≤ k) (μ' : Matching (QBFV Φ k)) :
+    KReachable (⊤ : SimpleGraph (QBFV Φ k)) (qbfCompProfile Φ hk).rank k (qbfStart Φ k) μ' ↔
+    KReachable (qbfGraph Φ hk) (qbfProfile Φ hk).rank k (qbfStart Φ k) μ'
+
+theorem reach_qbfComp_iff (Φ : QBF) {k : ℕ} (hk : 2 ≤ k) :
+    (∃ μ', KReachable (⊤ : SimpleGraph (QBFV Φ k)) (qbfCompProfile Φ hk).rank k
+             (qbfStart Φ k) μ' ∧
+           IsKStable (⊤ : SimpleGraph (QBFV Φ k)) (qbfCompProfile Φ hk).rank k μ') ↔
+      Φ.eval = true
+```
+
+In words:
+
+- A general lemma (`isKBlockingPair_masterComplete_iff`), for lists with no repeat and their
+  completion by a master list. Let a matching be acceptable for the incomplete lists,
+  with at most one single agent `x`, such that each agent in the last `k − 1` places of the
+  list of `x` has its partner at rank at most `k`. Then a pair is `k`-blocking in the
+  complete profile exactly when it is `k`-blocking in the incomplete one. (An agent that
+  is matched does not gain by an agent below its list. The rank of "single" goes from the
+  length of the list + 1 to the number of agents, so the single agent gains more than
+  before, but that matters only for the last `k − 1` agents of its list.) So one move, and
+  "no `k`-blocking pair", are the same in both profiles (`kBlockingStep_masterComplete_iff`,
+  `isKStable_masterComplete_iff`), and for a set of matchings that the incomplete moves
+  keep, the same matchings are reached (`kReachable_masterComplete_iff_of_inv`,
+  `reach_kStable_masterComplete_iff_of_inv`).
+- The instance. The list of each agent that is not a padding agent ends with `k − 1`
+  padding agents, and a matching of the set `Inv` of the seven files has one single agent
+  and each padding agent with its mate at rank 1. So the lemma holds for each matching
+  that is reached from the start.
+- `kReachable_qbfComp_iff`: the set reached from the start is the same with complete lists
+  and with the incomplete lists. `reach_qbfComp_iff`: for each `k ≥ 2`, a `k`-stable matching
+  is reached from the start with COMPLETE lists exactly when the formula is true
+  (`reach_qbfComp_2_iff` for `k = 2`). `reach_qbfCompleteProfile_iff`: the same on
+  `CompleteProfile N`, `N` the number of agents (a copy along a numbering of the agents;
+  that copy is not computable in Lean, the lists `qbfCompPref` are).
+
+What this gives, with the facts named for the seven files: for each fixed `k ≥ 2`, "from
+THIS matching, can `k`-blocking moves reach a `k`-stable matching?" is PSPACE-hard also
+for complete lists.
+
+What this is, and what it is not (the judgments of the audit of this file):
+
+- A short corollary by design. The audit found no derivation from the public lemmas of
+  `WeakProfileCoNPComp.lean` alone (they are for each start or the empty start, and in one
+  direction).
+- The condition on the last `k − 1` places is stronger than needed (the audit gives a
+  weaker exact form); it is the form that the instance satisfies.
+- ONE start; no bound on the degree (complete lists); `k` fixed.
+- The existential form `exists_completeProfile_start_reach_kStable_iff_qbf` alone does not
+  name the instance; `reach_qbfComp_iff` does.
+- The file repeats private lemmas of `WeakProfileCoNPComp.lean` (about 130 lines): a private
+  lemma cannot be imported.
 
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
@@ -2136,6 +2203,8 @@ statement:
   the abstract says PSPACE-complete for most of the problems that the paper treats).
   Their reduction uses weights and sets of markets as strategies; the audit found no
   way from it to one-to-one matching with ordinal lists.
+- `ReachQBFComplete.lean`: the earlier work is the one named for `ReachQBFDefs.lean` to
+  `ReachQBFIff.lean` (the audit of this file made no search of its own).
 - `ReachQBFDefs.lean` to `ReachQBFIff.lean`: no earlier result found for PSPACE-hardness of
   "can this matching reach a stable matching" in a model of stable matching or roommates
   with ordinal lists (two audits: 40 and 15 queries; 5 papers read in full). The closest
@@ -2275,8 +2344,9 @@ statement is new.
   maximum degree `2k` to `4k + 2`; DP-hardness for complete lists (NP-hard,
   coNP-hard and `Π₂ᵖ`-hard there: `WeakProfileEachStart.lean`,
   `WeakProfileCoNPComp.lean`, `WeakProfilePi2Comp.lean`). For ONE profile and a given
-  start (PSPACE-hard with incomplete lists: `ReachQBFIff.lean`): the same statement for
-  complete lists, for a bounded degree, and for `k` written in binary. Open here.
+  start (PSPACE-hard with incomplete lists: `ReachQBFIff.lean`; with complete lists:
+  `ReachQBFComplete.lean`): the same statement for a bounded degree, and for `k` written
+  in binary. Open here.
 
 ## Check it
 
@@ -2286,7 +2356,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 1,101 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 1,114 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -2742,5 +2812,22 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   more test on 120 random formulas with 3 to 5 variables (`k = 2`, and `k = 3, 5` for 24
   of them) agrees with the truth in 168 of 168 complete searches (up to 13,960
   matchings reached; least distance up to 3,193 moves).
+- `ReachQBFComplete.lean`: the twenty-seventh audit judged its statements. Each holds and
+  uses the public definitions; the profile is complete (each list has each other agent
+  one time and starts with the list of the seven files: `#eval` on 4 instances); the
+  copy to `CompleteProfile N` keeps the ranks. Its own tests: the general lemma on 7,500
+  random cases with its three conditions (0 failures), and counterexamples with two
+  single agents and with the third condition dropped; the complete lists of the Lean
+  file equal its own completion on 1,296 vertices (207,244 entries); by a COMPLETE
+  search for 50 formulas and `k = 2, 3, 4`, the reached set and the `k`-stable matchings
+  in it are the same with complete and with incomplete lists, and "one is reached"
+  equals the truth, in 150 of 150 cases (145,359 reached matchings, each with one
+  single agent whose list ends with padding agents); two changed instances (the added
+  agents above the list of one agent; a list whose last entry is not a padding agent),
+  each breaks the equality. 5 notes, none in a proof (the public file is the audited
+  file with the three header passages of the audit; a program that removes comments
+  found the code identical). A second run of its tests gave the same counts, and one
+  more test on 60 random formulas with 3 to 5 variables (`k = 2`, and `k = 5` for 15 of
+  them) passes in 75 of 75 cases.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

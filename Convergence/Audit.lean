@@ -1186,3 +1186,18 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ReachQBF.reach_qbf_iff
 #print axioms Roommates.Convergence.ReachQBF.reach_qbf_2_iff
 #print axioms Roommates.Convergence.ReachQBF.exists_profile_start_reach_kStable_iff_qbf
+
+-- `Convergence/ReachQBFComplete.lean`
+#print axioms Roommates.Convergence.ReachQBFComplete.isKBlockingPair_masterComplete_iff
+#print axioms Roommates.Convergence.ReachQBFComplete.isAcceptable_top
+#print axioms Roommates.Convergence.ReachQBFComplete.kBlockingStep_masterComplete_iff
+#print axioms Roommates.Convergence.ReachQBFComplete.isKStable_masterComplete_iff
+#print axioms Roommates.Convergence.ReachQBFComplete.kReachable_masterComplete_iff_of_inv
+#print axioms Roommates.Convergence.ReachQBFComplete.reach_kStable_masterComplete_iff_of_inv
+#print axioms Roommates.Convergence.ReachQBFComplete.qbfStart_isAcceptable_top
+#print axioms Roommates.Convergence.ReachQBFComplete.kReachable_qbfComp_iff
+#print axioms Roommates.Convergence.ReachQBFComplete.reach_qbfComp_iff
+#print axioms Roommates.Convergence.ReachQBFComplete.reach_qbfComp_2_iff
+#print axioms Roommates.Convergence.ReachQBFComplete.reach_qbfCompleteProfile_iff
+#print axioms Roommates.Convergence.ReachQBFComplete.reach_qbfCompleteProfile_2_iff
+#print axioms Roommates.Convergence.ReachQBFComplete.exists_completeProfile_start_reach_kStable_iff_qbf

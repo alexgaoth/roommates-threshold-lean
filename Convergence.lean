@@ -39,3 +39,4 @@ import Convergence.ReachQBFSound
 import Convergence.ReachQBFSoundAct
 import Convergence.ReachQBFSoundEnd
 import Convergence.ReachQBFIff
+import Convergence.ReachQBFComplete
