@@ -824,7 +824,7 @@ theorem Roommates.Ties.tiesCompleteThreshold_comp {N : ℕ} (hN : 1 ≤ N) :
 
 The source paper studies the dynamics in which a `k`-blocking pair leaves its partners and
 matches; an instance is `k`-convergent when no sequence of such moves visits one matching two
-times. Library `Convergence/` (1,114 audited statements) has, in Lean: each strict profile on a
+times. Library `Convergence/` (1,123 audited statements) has, in Lean: each strict profile on a
 graph `G` converges for `k` exactly when the vertices of degree at least `2k` span a forest
 (the paper's Theorems 1 and 4 are special cases; also with one threshold for each agent); on a
 forest each dynamics has at most `|A| · |B| ≤ ⌊n²/4⌋` moves, and paths attain `⌊n²/4⌋` (the
@@ -885,7 +885,8 @@ from quantified Boolean formulas: with incomplete lists and each `k ≥ 2`, a
 `k`-stable matching is reached from the start exactly when the formula is true
 (added on 2026-12-05; the truth of such formulas is complete for PSPACE, a fact
 that is not formalized; for `k = 1` the question is polynomial), and the same
-statement for COMPLETE lists (added on 2026-12-06).
+statement for COMPLETE lists and for graphs of maximum degree `4k + 2` (added on
+2026-12-06).
 No earlier result found for
 these statements, except where the text names one; no person of the field has read them. The
 statements, the earlier work and the limits are in

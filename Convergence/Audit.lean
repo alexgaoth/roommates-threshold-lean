@@ -1201,3 +1201,14 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ReachQBFComplete.reach_qbfCompleteProfile_iff
 #print axioms Roommates.Convergence.ReachQBFComplete.reach_qbfCompleteProfile_2_iff
 #print axioms Roommates.Convergence.ReachQBFComplete.exists_completeProfile_start_reach_kStable_iff_qbf
+
+-- `Convergence/ReachQBFDeg.lean`
+#print axioms Roommates.Convergence.ReachQBFDeg.reach_kStable_privPad_iff
+#print axioms Roommates.Convergence.ReachQBFDeg.qbfDegStart_isAcceptable
+#print axioms Roommates.Convergence.ReachQBFDeg.qbfDegGraph_degree_le
+#print axioms Roommates.Convergence.ReachQBFDeg.qbfDegGraph_2_degree_le
+#print axioms Roommates.Convergence.ReachQBFDeg.card_QBFDegV_le
+#print axioms Roommates.Convergence.ReachQBFDeg.reach_qbfDeg_iff
+#print axioms Roommates.Convergence.ReachQBFDeg.reach_qbfDeg_2_iff
+#print axioms Roommates.Convergence.ReachQBFDeg.exists_bounded_degree_profile_start_reach_kStable_iff_qbf
+#print axioms Roommates.Convergence.ReachQBFDeg.exists_deg10_profile_start_reach_2Stable_iff_qbf
