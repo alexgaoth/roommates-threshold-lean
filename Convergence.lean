@@ -41,3 +41,4 @@ import Convergence.ReachQBFSoundEnd
 import Convergence.ReachQBFIff
 import Convergence.ReachQBFComplete
 import Convergence.ReachQBFDeg
+import Convergence.WeakProfileDeg3kNP
