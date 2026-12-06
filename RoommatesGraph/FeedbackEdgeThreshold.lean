@@ -22,7 +22,7 @@ simple graph `G`:
    * Exact square-root law (`graphBound_of_card_edgeFinset_sq`,
      `two_mul_graphThreshold_sq_add_le_six_mul_edges`, `graphThreshold_sq_lt_three_mul_edges`,
      `exists_connected_card_edgeFinset_le_graphThreshold_ge`):
-     for every `G` with `2 ≤ K(G)`, `2 * (K(G)) ^ 2 - K(G) - 1 ≤ 6 * |E(G)|` and
+     for every `G` with `2 ≤ K(G)`, `2 * (K(G)) ^ 2 + K(G) ≤ 6 * |E(G)|` and
      `(K(G)) ^ 2 < 3 * |E(G)|`; conversely, for every `m ≥ 3` there exists a connected graph
      (`K_{2r+1}`) with `|E(G)| ≤ m` and `m < 4 * (K(G)) ^ 2`.
    * Exact low-edge jump points (`graphThreshold_eq_one_of_card_edgeFinset_le_two`,

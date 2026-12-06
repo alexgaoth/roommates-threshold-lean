@@ -672,7 +672,7 @@ Also proved in Lean:
   or `|V(G)|`**, refuting the naive `O(e^{1/2})` conjecture for `fen(G)`. Proves the Master
   Degree-Exceedance Bound (`3 · |{v : k < G.degree v}| ≤ 2k + 2 ⇒ K(G) ≤ k`,
   `graphBound_of_card_deg_gt`, `graphThreshold_le_of_card_deg_gt`), exact `Θ(m^{1/2})` edge-count
-  scaling (`6 |E(G)| < (2k + 3)(k + 1) ⇒ K(G) ≤ k`, `2 K(G)^2 − K(G) − 1 ≤ 6 |E(G)|`,
+  scaling (`6 |E(G)| < (2k + 3)(k + 1) ⇒ K(G) ≤ k`, `2 K(G)^2 + K(G) ≤ 6 |E(G)|`,
   `K(G)^2 < 3 |E(G)|`, matched by `K_{2r+1}` with `m < 4 K(G)^2` for all `m ≥ 3`, plus exact
   low-edge jump points `|E| ≤ 2 ⇒ K = 1` and `|E| ≤ 9 ⇒ K ≤ 2`:
   `graphBound_of_card_edgeFinset_sq`, `two_mul_graphThreshold_sq_add_le_six_mul_edges`,
