@@ -20,17 +20,17 @@ Proves a universal `2`-core reduction for approximate stability thresholds `K(G)
   with `2`-core degree `≥ 2k` is `2`-colorable (`A ⊔ B`) with `twoCoreDeg G v ≤ 2k` on `B`
   (unrestricted `twoCoreDeg` on `A` and unrestricted `G.degree` everywhere), then `K(G) ≤ k`.
 * **Exact `2`-core maximum-degree threshold** (`graphThreshold_le_of_twoCoreDeg_le`,
-  `exists_connected_twoCoreDeg_eq_graphThreshold_eq`): for every `d ≥ 0`,
+  `exists_connected_twoCoreDeg_le_graphThreshold_eq`): for every `d ≥ 2` (and trivially `d ∈ {0, 1}`),
   `max { K(G) : Δ(twoCore G) ≤ d } = d / 2 + 1 = degreeThreshold d`, generalizing the degree bound
-  from `Δ(G)` to `Δ(twoCore G)` and attained even at arbitrarily large `Δ(G)`.
+  from `Δ(G)` to `Δ(twoCore G)` and attained at arbitrarily large `Δ(G)` via `TwoDeg.G k false`.
 * **Exact pseudoforest & subcubic-`2`-core thresholds** (`graphThreshold_le_two_of_isPseudoforest`,
   `exists_pseudoforest_graphThreshold_eq_two`, `graphThreshold_le_two_of_twoCoreDeg_le_three`):
   `max { K(G) : G pseudoforest } = 2` and `max { K(G) : Δ(twoCore G) ≤ 3 } = 2`.
 * **Feedback edge number (cyclomatic number) bounds** (`graphThreshold_eq_one_of_feedbackEdgeLe_zero`,
   `graphThreshold_le_two_of_feedbackEdgeLe_three`, `graphThreshold_le_of_feedbackEdgeLe`):
   `fen(G) = 0 ⇒ K(G) = 1`; `fen(G) ≤ 3 ⇒ K(G) ≤ 2` (exact maximum `2` for `e ∈ {1, 2, 3}`);
-  `fen(G) ≤ e ⇒ K(G) ≤ max 2 (e / 2 + 1)` for all `e ≥ 1`; plus sharpness witnesses at `e = 6`
-  (`K(K_5) = 3`) and all `k ≥ 2` (`TwoDeg.G k false`).
+  `fen(G) ≤ e ⇒ K(G) ≤ max 2 (e / 2 + 1)` for all `e ≥ 1`; plus sharpness witnesses at `e = 1`
+  (`K_3` + leaves, `exists_pseudoforest_graphThreshold_eq_two`) and `e = 6` (`K_5` + leaves).
 -/
 
 namespace Roommates
@@ -933,7 +933,7 @@ private lemma exists_max_good_matching_in {G : SimpleGraph V} [DecidableRel G.Ad
 
 /-- **Master `2`-Core Asymmetric Bipartite High-Degree Bound (Theorem 50a).**
 For any `k ≥ 2`, if the high-core-degree vertices `H_k = {v ∈ twoCore G : 2 * k ≤ twoCoreDeg G v}`
-admit a `2`-coloring `col : V → Bool` such that every `v ∈ H_k` with `col v = false` has
+have a `2`-coloring `col : V → Bool` such that every `v ∈ H_k` with `col v = false` has
 `twoCoreDeg G v ≤ 2 * k` (while `col v = true` has unrestricted `twoCoreDeg` and ALL vertices
 have unrestricted `G.degree`), then `GraphBound G k` (`K(G) ≤ k`). -/
 theorem graphBound_of_twoCore_highDeg_bipartite_asym {G : SimpleGraph V} [DecidableRel G.Adj]
