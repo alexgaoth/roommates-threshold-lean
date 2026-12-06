@@ -5249,9 +5249,17 @@ or at least one vertex of `twoCoreDeg = 4`, Theorem 50.2 directly yields `GraphB
 `10 + 2(|C| − 2) ≤ 18` forces `|C| = 6`, all edges inside `C`, both vertices of `H` adjacent to all
 of `C`, and every `v ∈ C \ H` having `twoCoreDeg = 2`; hence `H` is a vertex cover of size `2 ≤ 3`
 and Theorem 5 (`VertexCover.lean`) gives `GraphBound G 2`. Finally, if `|H| ≥ 3`, then `|C| ≥ 5`
-and `4|H| + 2(|C| − |H|) ≤ 18` forces `|C| ∈ {5, 6}` and `|H| = 3` with all edges inside `C`;
-degree-counting in both `|C| = 5` and `|C| = 6` forces `C \ H` to be independent, so `H` is a
-vertex cover of size `3` and Theorem 5 gives `GraphBound G 2`. □
+and `4|H| + 2(|C| − |H|) ≤ 18` (i.e., `|C| + |H| ≤ 9`) forces `|C| ∈ {5, 6}`. If `|C| = 6`, then
+`|H| = 3` and `4 · 3 + 2 · 3 = 18 = 2|E(G)|`, so all edges lie inside `C`, every `v ∈ H` has
+`twoCoreDeg G v = 4` (hence at least `4 − 2 = 2` neighbors in `C \ H`), and every `x ∈ C \ H` has
+`twoCoreDeg G x = 2`; thus `H` sends at least `6 = ∑_{x ∈ C \ H} twoCoreDeg G x` edges to `C \ H`,
+forcing `C \ H` to be independent. If `|C| = 5`, then every `v ∈ H` has `twoCoreDeg G v ≥ 4 = |C| − 1`
+and is therefore adjacent to every other vertex of `C`; consequently every `x ∈ C \ H` has
+`twoCoreDeg G x ≥ |H| ≥ 3`, upgrading the degree sum to `4|H| + 3(5 − |H|) = 15 + |H| ≤ 18`. This
+forces `|H| = 3`, `∑_{v ∈ C} twoCoreDeg G v = 18 = 2|E(G)|` (all edges inside `C`), and
+`twoCoreDeg G x = 3` for every `x ∈ C \ H` (all `3` neighbors in `H`), so again `C \ H` is
+independent. In both cases `H` is a vertex cover of `G` of size `3`, and Theorem 5 gives
+`GraphBound G 2`. □
 
 **Theorem 51.2 (Polynomial `O(e^{2/3})` Feedback-Edge Upper Bound;
 `FeedbackEdgeThreshold.lean`: `graphBound_of_feedbackEdgeLe_poly`,
