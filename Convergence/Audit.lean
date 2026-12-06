@@ -1212,3 +1212,28 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ReachQBFDeg.reach_qbfDeg_2_iff
 #print axioms Roommates.Convergence.ReachQBFDeg.exists_bounded_degree_profile_start_reach_kStable_iff_qbf
 #print axioms Roommates.Convergence.ReachQBFDeg.exists_deg10_profile_start_reach_2Stable_iff_qbf
+
+-- `Convergence/WeakProfileDeg3kNP.lean`
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.finToTarget_targetToFin
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.targetToFin_finToTarget
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.targetToNonPad_injective
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.card_NonPad3k_eq
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.card_Deg3kV_eq
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.deg3kPref_length_le
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.deg3kGraph_degree_le
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.card_Deg3kNPNormV_eq
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.deg3kNPNormGraph_degree_le
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.deg3kNPNormGraph_k2_degree_le
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.exists_isKStable_deg3kNPNorm_iff
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.weakConvergesFromEmpty_deg3kNPNorm_iff
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.weakConverges_deg3kNPNorm_iff
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.weakConverges_deg3kNPNorm_k2_iff
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.weakConverges_deg3kNPNorm_packed
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.card_Deg3kDPV_eq
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.deg3kDPGraph_degree_le
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.deg3kDPGraph_k2_degree_le
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.weakConverges_deg3kDP_iff
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.weakConverges_deg3kDP_k2_iff
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.weakConvergesFromEmpty_deg3kDP_iff
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.exists_isKStable_deg3kDP_iff
+#print axioms Roommates.Convergence.WeakProfileDeg3kNP.weakConverges_deg3kDP_packed
