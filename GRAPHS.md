@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-05): hand proofs audited; Lean library `RoommatesGraph/` complete (50 modules,
-53,659 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-06): hand proofs audited; Lean library `RoommatesGraph/` complete (52 modules,
+56,624 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-05 11:05 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-06 00:00 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -493,7 +493,13 @@ New in this text (prior-work novelty checked 2026-12-05 11:05 UTC; see `README.m
     - **Chordal + `K_{2,c+1}`-Free (`treewidthLe_of_isChordal_codegreeLe`, `graphThreshold_le_of_isChordal_codegreeLe`, `blockMaxOrderLe_three_of_isChordal_c4Free`, `graphThreshold_le_three_of_isChordal_c4Free`, `exists_chordal_c4Free_graphThreshold_eq_three`):** every chordal `K_{2,c+1}`-free graph has `TreewidthLe G (c + 1)` and `K(G) ≤ if c = 0 then 1 else (c + 1)^2 + 1`; every `C_4`-free chordal graph has `BlockMaxOrderLe G 3` and `K(G) ≤ 3`, with exact maximum `3` attained by the `33`-vertex connected witness `TwoDeg.G 2 false`.
     - **Outerplanar Thresholds (`codegreeLe_two_of_isOuterplanar`, `treewidthLe_two_of_isOuterplanar`, `graphBound_seven_of_isOuterplanar`, `graphThreshold_le_seven_of_isOuterplanar`, `graphThreshold_le_five_of_isOuterplanar_c4Free`, `twoDeg_two_isOuterplanar`, `exists_outerplanar_c4Free_graphThreshold_eq_three`, `OuterK5.*`, `exists_outerplanar_graphThreshold_eq_five`):** every outerplanar graph (`IsOuterplanar G`) has `CodegreeLe G 2` and `TreewidthLe G 2`, hence `K(G) ≤ 7` (and `K(G) ≤ 5` when `C_4`-free); conversely, the explicit `417`-vertex connected outerplanar graph `OuterK5.G` (`Δ(G) ≤ 8`) satisfies `K(OuterK5.G) = 5` (so `5 ≤ max_{outerplanar} K(G) ≤ 7`), and `TwoDeg.G 2 false` gives `3 ≤ max_{C_4-free outerplanar} K(G) ≤ 5`.
     - **Double-Necessity Dichotomy & Quantitative Sharpness (`twoDeg_isChordal`, `twoDeg_treewidthLe_two`, `twoDeg_codegreeLe`, `exists_chordal_treewidthLe_two_codegreeLe_graphThreshold_eq`, `exists_chordal_treewidthLe_two_graphThreshold_eq`, `codegreeLe_one_of_five_le_egirth`, `exists_c4Free_graphThreshold_eq`):** dropping `CodegreeLe` yields connected chordal `tw ≤ 2` (`StrongColoring3Le G 2`) graphs with `K(G) = k + 1` (`k ≥ 2`); dropping `TreewidthLe` / `StrongColoring3Le` yields connected `C_4`-free graphs with `K(G) = k + 1` (`k ≥ 1`); keeping both (`IsChordal ∧ TreewidthLe · 2 ∧ CodegreeLe · c`) still attains `K(G) = c + 2` for every `c ≥ 1`.
-42. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+42. **Theorem 49 (Explicit `C_4`-free outerplanar graph with `K(G) = 4`, separating `C_4`-free outerplanar from `C_4`-free chordal) [LEAN + HAND].** Constructs a `207`-vertex connected `C_4`-free (`CodegreeLe · 1`) outerplanar graph `OuterC4FreeK4.G` (`Δ(G) ≤ 7`) attaining **`K(OuterC4FreeK4.G) = 4`** (`OuterC4FreeK4.lean`: `OuterC4FreeK4.card_V`, `OuterC4FreeK4.isOuterplanar_G`, `OuterC4FreeK4.codegreeLe_one_G`, `OuterC4FreeK4.connected_G`, `OuterC4FreeK4.degree_le_seven`, `OuterC4FreeK4.not_graphBound_three_G`, `OuterC4FreeK4.graphBound_four_G`, `OuterC4FreeK4.graphThreshold_G`, `exists_outerplanar_c4Free_graphThreshold_eq_four`, `exists_treewidthLe_two_c4Free_graphThreshold_eq_four`). This narrows both `max_{C_4-free outerplanar} K(G)` and `max_{tw ≤ 2, C_4-free} K(G)` from `[3, 5]` (Theorem 48) to **`{4, 5}`** and strictly separates `C_4`-free outerplanar (`≥ 4`) from `C_4`-free chordal (`= 3`, Theorem 48.3).
+43. **Theorem 50 (Universal `2`-core stability reduction, exact `2`-core degree and pseudoforest thresholds, and feedback edge number bounds) [LEAN + HAND].** Via a universal `2`-core pendant-forest extension (`exists_twoCore_extension`, `bestOutRank_le_twoCoreDeg_add_one`) with **no cap on `Δ(G)` or `|V(G)|`** (`TwoCoreThreshold.lean`):
+    - **Master `2`-Core Asymmetric Bipartite High-Degree Bound (`graphBound_of_twoCore_highDeg_bipartite_asym`, `graphThreshold_le_of_twoCore_highDeg_bipartite_asym`, `graphThreshold_le_of_twoCore_maxDeg_bipartite`):** for `k ≥ 2`, if `{v ∈ twoCore G : 2k ≤ twoCoreDeg G v}` is `2`-colorable (`A ⊔ B`) with `twoCoreDeg G v ≤ 2k` on `B` (unrestricted `twoCoreDeg` on `A` and unrestricted `G.degree` everywhere), then `K(G) ≤ k`.
+    - **Exact `2`-Core Maximum-Degree Threshold (`graphBound_of_twoCoreDeg_le`, `graphThreshold_le_of_twoCoreDeg_le`, `exists_connected_twoCoreDeg_le_graphThreshold_eq`):** `Δ(twoCore G) ≤ d ⇒ K(G) ≤ d / 2 + 1` for every `d ≥ 0` (generalizing Fanelli–Moscardelli's degree bound from `Δ(G)` to `Δ(twoCore G)`), attained for every `d ≥ 2` by connected graphs of arbitrarily large `Δ(G) ≥ M`.
+    - **Exact Pseudoforest & Subcubic-`2`-Core Thresholds (`graphBound_two_of_isPseudoforest`, `graphThreshold_le_two_of_isPseudoforest`, `graphBound_two_of_twoCoreDeg_le_three`, `graphThreshold_le_two_of_twoCoreDeg_le_three`, `exists_pseudoforest_graphThreshold_eq_two`):** `max { K(G) : G pseudoforest } = max { K(G) : Δ(twoCore G) ≤ 3 } = 2`, attained at arbitrarily large `Δ(G)` (`K_3` with `M` pendant leaves; generalizing Chen's `K(C_{2m+1}) = 2` on odd cycles).
+    - **Feedback Edge Number (Cyclomatic Number) Bounds (`card_edgeFinset_add_one_le_of_isAcyclic`, `sum_twoCoreDeg_sub_two_le`, `graphBound_one_of_feedbackEdgeLe_zero`, `graphThreshold_eq_one_of_feedbackEdgeLe_zero`, `isPseudoforest_of_feedbackEdgeLe_one`, `graphBound_of_feedbackEdgeLe_odd`, `graphThreshold_le_two_of_feedbackEdgeLe_three`, `graphThreshold_le_of_feedbackEdgeLe`, `exists_connected_feedbackEdgeLe_six_graphThreshold_eq_three`):** `fen(G) = 0 ⇒ K(G) = 1`; `fen(G) ≤ 1 ⇒ IsPseudoforest G`; `fen(G) ≤ 2k − 1 ⇒ K(G) ≤ k` (`k ≥ 2`), giving exact `max { K(G) : fen(G) ≤ e } = 2` for `e ∈ {1, 2, 3}`, general `K(G) ≤ max(2, ⌊e / 2⌋ + 1)` for all `e`, and connected `fen(G) ≤ 6` witnesses with `K(G) = 3` at arbitrarily large `Δ(G)` (`K_5` with `M` pendant leaves).
+44. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -773,7 +779,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (50 modules, 53,659 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (52 modules, 56,624 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -825,6 +831,8 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 46 | `MatchingNumber` | `graphBound_of_highDeg_residualMatching_le_add_one`, `graphThreshold_le_of_highDeg_residualMatching`, `graphThreshold_le_of_highDegVerts_residualMatching`, `graphBound_of_connectedComponents`, `graphBound_of_matchingNumber_le`, `graphThreshold_le_matchingNumber`, `graphThreshold_eq_one_of_matchingNumber_eq_zero`, `graphThreshold_le_of_matchingNumber`, `graphThreshold_eq_one_of_matchingNumber_le_one_of_cliqueFree`, `graphThreshold_eq_two_iff_of_matchingNumber_le_one`, `graphThreshold_le_two_of_matchingNumber_le_two_of_cliqueFree`, `graphThreshold_eq_three_iff_of_matchingNumber_le_two`, `graphThreshold_eq_one_of_connected_matchingNumber_le_one`, `graphThreshold_le_two_of_connected_matchingNumber_le_two`, `exists_matchingNumber_graphThreshold_eq` (+ audited classical Tutte–Berge & matching-number helpers) |
 | Theorem 47 | `BlockBound` | `graphBound_of_blockParent`, `graphThreshold_le_of_blockParent`, `graphBound_of_blockMaxDegLe`, `isAcyclic_of_blockMaxDegLe_one`, `graphThreshold_eq_one_of_blockMaxDegLe_one`, `graphThreshold_le_of_blockMaxDegLe`, `isCactus_iff_blockMaxDegLe_two`, `graphBound_three_of_isCactus`, `graphThreshold_le_three_of_isCactus`, `blockMaxDegLe_of_blockMaxOrderLe`, `graphThreshold_le_of_blockMaxOrderLe`, `graphThreshold_eq_one_of_circumferenceLe_two`, `blockMaxOrderLe_three_of_circumferenceLe_three`, `graphThreshold_le_three_of_circumferenceLe_three`, `twoDeg_blockMaxOrderLe`, `twoDeg_blockMaxDegLe`, `twoDeg_isCactus_two`, `twoDeg_circumferenceLe`, `exists_blockMaxDegLe_graphThreshold_eq`, `exists_cactus_graphThreshold_eq_three`, `exists_blockMaxOrderLe_graphThreshold_eq`, `exists_circumferenceLe_three_graphThreshold_eq_three`, `exists_circumferenceLe_four_graphThreshold_eq`, `exists_circumferenceLe_four_attains_degreeThreshold` |
 | Theorem 48 | `TreewidthCodegree` | `graphBound_of_strongReach3_codegree`, `graphBound_one_of_codegreeLe_zero`, `graphThreshold_eq_one_of_codegreeLe_zero`, `graphThreshold_le_of_strongColoring3Le_codegreeLe`, `strongColoring3Le_of_treewidthLe`, `graphBound_one_of_treewidthLe_one`, `graphThreshold_eq_one_of_treewidthLe_one`, `graphBound_of_treewidthLe_codegreeLe`, `graphThreshold_le_of_treewidthLe_codegreeLe`, `graphThreshold_le_five_of_treewidthLe_two_c4Free`, `treewidthLe_of_isChordal_codegreeLe`, `graphThreshold_le_of_isChordal_codegreeLe`, `blockMaxOrderLe_three_of_isChordal_c4Free`, `graphThreshold_le_three_of_isChordal_c4Free`, `codegreeLe_two_of_isOuterplanar`, `treewidthLe_two_of_isOuterplanar`, `graphBound_seven_of_isOuterplanar`, `graphThreshold_le_seven_of_isOuterplanar`, `graphThreshold_le_five_of_isOuterplanar_c4Free`, `twoDeg_isChordal`, `twoDeg_treewidthLe_two`, `twoDeg_codegreeLe`, `exists_chordal_c4Free_graphThreshold_eq_three`, `exists_chordal_treewidthLe_two_codegreeLe_graphThreshold_eq`, `exists_chordal_treewidthLe_two_graphThreshold_eq`, `codegreeLe_one_of_five_le_egirth`, `exists_c4Free_graphThreshold_eq`, `twoDeg_two_isOuterplanar`, `exists_outerplanar_c4Free_graphThreshold_eq_three`, `OuterK5.card_V`, `OuterK5.isOuterplanar_G`, `OuterK5.connected_G`, `OuterK5.degree_le_eight`, `OuterK5.not_graphBound_four_G`, `OuterK5.graphBound_five_G`, `OuterK5.graphThreshold_G`, `exists_outerplanar_graphThreshold_eq_five` |
+| Theorem 49 | `OuterC4FreeK4` | `OuterC4FreeK4.card_V`, `OuterC4FreeK4.isOuterplanar_G`, `OuterC4FreeK4.codegreeLe_one_G`, `OuterC4FreeK4.connected_G`, `OuterC4FreeK4.degree_le_seven`, `OuterC4FreeK4.not_graphBound_three_G`, `OuterC4FreeK4.graphBound_four_G`, `OuterC4FreeK4.graphThreshold_G`, `exists_outerplanar_c4Free_graphThreshold_eq_four`, `exists_treewidthLe_two_c4Free_graphThreshold_eq_four` |
+| Theorem 50 | `TwoCoreThreshold` | `exists_twoCore_peeling_list`, `exists_two_coloring_of_twoCore_eq_empty`, `twoCore_eq_empty_of_isAcyclic`, `graphBound_one_of_twoCore_eq_empty`, `graphBound_one_of_isAcyclic'`, `bestOutRank_le_twoCoreDeg_add_one`, `exists_twoCore_extension`, `graphBound_of_twoCore_highDeg_bipartite_asym`, `graphThreshold_le_of_twoCore_highDeg_bipartite_asym`, `graphBound_of_twoCoreDeg_le`, `graphThreshold_le_of_twoCoreDeg_le`, `graphThreshold_le_of_twoCore_maxDeg_bipartite`, `graphBound_two_of_twoCoreDeg_le_three`, `graphThreshold_le_two_of_twoCoreDeg_le_three`, `graphBound_two_of_isPseudoforest`, `graphThreshold_le_two_of_isPseudoforest`, `card_edgeFinset_add_one_le_of_isAcyclic`, `sum_twoCoreDeg_sub_two_le`, `graphBound_one_of_feedbackEdgeLe_zero`, `graphThreshold_eq_one_of_feedbackEdgeLe_zero`, `isPseudoforest_of_feedbackEdgeLe_one`, `graphBound_of_feedbackEdgeLe_odd`, `graphThreshold_le_two_of_feedbackEdgeLe_three`, `graphThreshold_le_of_feedbackEdgeLe`, `exists_pseudoforest_graphThreshold_eq_two`, `exists_connected_twoCoreDeg_le_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_six_graphThreshold_eq_three` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -5022,3 +5030,159 @@ Lean: `RoommatesGraph/TreewidthCodegree.lean` (`Roommates.graphBound_of_strongRe
 `Roommates.OuterK5.degree_le_eight`, `Roommates.OuterK5.not_graphBound_four_G`,
 `Roommates.OuterK5.graphBound_five_G`, `Roommates.OuterK5.graphThreshold_G`,
 `Roommates.exists_outerplanar_graphThreshold_eq_five`).
+
+## 47. Explicit `C_4`-free outerplanar graph with `K(G) = 4` (Theorem 49) **[LEAN + HAND]**
+
+Theorem 48 bounded `max_{C_4-free outerplanar} K(G)` and `max_{tw ≤ 2, C_4-free} K(G)` inside
+`[3, 5]` (using `TwoDeg.G 2 false` on `33` vertices for the lower bound `3`, while proving the exact
+maximum `3` for `C_4`-free chordal graphs). Here we construct an explicit `207`-vertex connected
+`C_4`-free outerplanar graph attaining `K(G) = 4`, narrowing both ranges to **`{4, 5}`** and
+strictly separating `C_4`-free outerplanar graphs (`≥ 4`) from `C_4`-free chordal graphs (`= 3`).
+
+**Theorem 49 (`OuterC4FreeK4.lean`: `OuterC4FreeK4.card_V`, `OuterC4FreeK4.isOuterplanar_G`,
+`OuterC4FreeK4.codegreeLe_one_G`, `OuterC4FreeK4.connected_G`, `OuterC4FreeK4.degree_le_seven`,
+`OuterC4FreeK4.not_graphBound_three_G`, `OuterC4FreeK4.graphBound_four_G`,
+`OuterC4FreeK4.graphThreshold_G`, `exists_outerplanar_c4Free_graphThreshold_eq_four`,
+`exists_treewidthLe_two_c4Free_graphThreshold_eq_four`).**
+There exists a `207`-vertex connected `C_4`-free (`CodegreeLe · 1`) outerplanar graph
+`OuterC4FreeK4.G` with `Δ(OuterC4FreeK4.G) ≤ 7` and `graphThreshold OuterC4FreeK4.G = 4`.
+Consequently, `4 ≤ max_{C_4-free outerplanar} K(G) ≤ 5` and
+`4 ≤ max_{tw ≤ 2, C_4-free} K(G) ≤ 5`.
+
+*Proof.* Build the `17`-vertex `C_4`-free outerplanar `3`-blocker gadget `gad17_r0` on `Fin 17`
+(`19` internal edges): a chordless `5`-cycle `{0, 6, 7, 10, 13}`, two triangles `{0, 3, 6}` and
+`{0, 13, 14}` glued along the edges `{0, 6}` and `{0, 13}`, and two pendant leaves attached to each
+of the five vertices `0` (`{1, 2}`), `3` (`{4, 5}`), `7` (`{8, 9}`), `10` (`{11, 12}`), and `14`
+(`{15, 16}`). Attach `4` disjoint copies of `gad17_r0` via their root `0` to each vertex of a core
+`3`-cycle `{core 0, core 1, core 2}`, giving `3 · (1 + 4 · 17) = 207` vertices (`243` edges).
+1. **Outerplanarity, `C_4`-freeness, connectivity, and degree:** placing `core c` followed by its
+   `4` gadgets in circular order `0, 1, …, 16` (`posEquiv : V ≃ Fin 207`) gives a crossing-free
+   1-page book embedding (`isOuterplanar_G`). Every pair of distinct vertices shares at most `1`
+   common neighbor (`codegreeLe_one_G`: verified across all pairs inside `gad17_r0`, and gadget
+   vertices only meet the core at the cut-vertex `gad c g 0`). Every vertex reaches `core 0`
+   (`connected_G`), and every vertex has degree `≤ 7` (`degree_le_seven`: `core c` has degree `6`,
+   `gad c g 0` has degree `7`, all others `≤ 4`), hence `GraphBound G 4` by the degree bound
+   (`graphBound_four_G`).
+2. **Strict profile with no `3`-stable matching (`not_graphBound_three_G`):** each `core c` ranks
+   `core (c + 1)` at rank `1`, two attached gadget roots at ranks `2, 3`, `core (c + 2)` at rank
+   `4`, and the remaining two gadget roots at ranks `5, 6` (self-rank `7`). Inside each `gad17_r0`,
+   the strict internal preference lists are:
+   - `0`: `[6, 3, 13, 14, 1, 2]` followed by `core c` at rank `7` (self-rank `8`);
+   - `3`: `[0, 4, 5, 6]`; `6`: `[0, 3, 7]`; `7`: `[10, 8, 9, 6]`; `10`: `[7, 11, 12, 13]`;
+   - `13`: `[0, 10, 14]`; `14`: `[0, 15, 16, 13]`; every leaf ranks its unique parent at rank `1`.
+   Suppose `μ` is a `3`-stable matching. If some gadget root `0` were matched to `core c` (rank `7`
+   at `0`), then:
+   - `μ(3) ≠ 6` (else `{0, 3}` `3`-blocks: `0` ranks `3` at `2 ≤ 7 − 3`, `3` ranks `0` at `1` vs
+     `6` at `4`);
+   - `μ(14) ≠ 13` (else `{0, 14}` `3`-blocks: `0` ranks `14` at `4 ≤ 7 − 3`, `14` ranks `0` at `1`
+     vs `13` at `4`);
+   - `6` (whose only neighbors are `0, 3, 7`) cannot stay unmatched (`{0, 6}` `3`-blocks: `0` ranks
+     `6` at `1 ≤ 7 − 3`, `6` ranks `0` at `1` vs self `4`), match `0`, or match `3`, forcing
+     `μ(6) = 7` (hence `μ(7) = 6`, rank `4` at `7`);
+   - `13` (whose only neighbors are `0, 10, 14`) cannot stay unmatched (`{0, 13}` `3`-blocks: `0`
+     ranks `13` at `3 ≤ 7 − 3`, `13` ranks `0` at `1` vs self `4`), match `0`, or match `14`,
+     forcing `μ(13) = 10` (hence `μ(10) = 13`, rank `4` at `10`);
+   - Then `{7, 10}` `3`-blocks `μ` (`7` ranks `10` at `1 ≤ 4 − 3` and `10` ranks `7` at
+     `1 ≤ 4 − 3`), contradiction.
+   Hence no core vertex can match to any gadget root. Restricting `μ` to the `3`-cycle
+   `{core 0, core 1, core 2}` leaves some `core c` unmatched (rank `7`) while `core (c + 2)` has
+   rank `≥ 4`, so `{core c, core (c + 2)}` `3`-blocks (`core c` ranks `core (c + 2)` at
+   `4 ≤ 7 − 3` and `core (c + 2)` ranks `core c` at `1 ≤ 4 − 3`), contradiction. Thus
+   `K(OuterC4FreeK4.G) = 4`. □
+
+## 48. Universal `2`-core stability reduction, pseudoforests, and feedback edge number bounds (Theorem 50) **[LEAN + HAND]**
+
+Define `twoCore G` to be the union of all vertex subsets `S ⊆ V(G)` of minimum induced degree
+`≥ 2` (`IsTwoCoreSubset G S`), and `twoCoreDeg G v = |{u ∈ twoCore G : G.Adj v u}|`. A finite graph
+`G` is a **pseudoforest** (`IsPseudoforest G`) when `∀ v ∈ twoCore G, twoCoreDeg G v ≤ 2`
+(equivalently, every connected component contains at most one cycle), and has **feedback edge
+number** (cyclomatic number) at most `e` (`FeedbackEdgeLe G e`) when deleting at most `e` edges
+from `G` leaves an acyclic graph.
+
+**Lemma 50.1 (Peeling & Universal `2`-Core Pendant-Forest Extension; `TwoCoreThreshold.lean`:
+`exists_twoCore_peeling_list`, `bestOutRank_le_twoCoreDeg_add_one`, `exists_twoCore_extension`).**
+1. There exists a duplicate-free list `L` enumerating `V \ twoCore G` in which every `L[i]` has at
+   most `1` neighbor in `twoCore G ∪ {L[0], …, L[i − 1]}` (in particular, `twoCore G = ∅` implies
+   `G` is `2`-colorable and `GraphBound G 1`).
+2. For any profile `p` on `G` and any `u ∈ V`, let `bestOutRank G p u` be the minimum of
+   `p.rank u c` over `c ∈ N_G(u) \ twoCore G` (or `p.rank u u` if none exists). Then
+   `bestOutRank G p u ≤ twoCoreDeg G u + 1`.
+3. For any acceptable matching `μS` supported inside `twoCore G`, there exists an acceptable
+   matching `μ` on all of `G` such that:
+   - every `u ∈ twoCore G` moved by `μS` keeps `μ(u) = μS(u)`;
+   - every `u ∈ twoCore G` fixed by `μS` achieves `p.rank u (μ u) = bestOutRank G p u`;
+   - every unmatched edge `{x, y}` with at least one endpoint outside `twoCore G` has
+     `p.rank x (μ x) ≤ 2 ∨ p.rank y (μ y) ≤ 2` (so cannot `k`-block for any `k ≥ 2`).
+
+*Proof.* (1) By strong induction on `|U|` (`U ⊆ V \ twoCore G`): if every `x ∈ U` had `≥ 2`
+neighbors in `twoCore G ∪ U`, then `twoCore G ∪ U` would be a `2`-core subset, contradicting
+maximality of `twoCore G`; pick `x ∈ U` with `≤ 1` neighbor in `twoCore G ∪ U`, peel `U \ {x}`
+first, and append `x` last. (2) Every neighbor of `u` ranked strictly better than `bestOutRank G p u`
+must belong to `twoCore G`, giving at most `twoCoreDeg G u` strictly better neighbors. (3) In Stage A,
+each `u ∈ twoCore G` fixed by `μS` grabs its highest-ranked neighbor `c*(u) ∈ N_G(u) \ twoCore G`
+(if any); these targets are pairwise distinct because every `w ∉ twoCore G` has `≤ 1` neighbor in
+`twoCore G`. In Stage B, traverse `L` from `i = 0` to `|L| − 1`: if `x = L[i]` is still unmatched,
+match `x` to its highest-ranked neighbor in `L.drop (i + 1)` (if any). Since `x` has `≤ 1` neighbor
+in `twoCore G ∪ L.take i`, every unmatched `y ∈ L.drop (i + 1)` is free (its unique earlier
+neighbor, if any, hasn't matched it), and `x` achieves rank `≤ 2`. For any unmatched edge `{x, y}`
+touching `V \ twoCore G`, its later endpoint along `L` was not matched to its unique earlier
+neighbor, hence reached Stage B free and obtained rank `≤ 2`. □
+
+**Theorem 50.2 (Master `2`-Core Asymmetric Bipartite High-Degree Bound & Corollaries;
+`TwoCoreThreshold.lean`: `graphBound_of_twoCore_highDeg_bipartite_asym`,
+`graphThreshold_le_of_twoCore_highDeg_bipartite_asym`, `graphBound_of_twoCoreDeg_le`,
+`graphThreshold_le_of_twoCoreDeg_le`, `graphThreshold_le_of_twoCore_maxDeg_bipartite`,
+`graphBound_two_of_twoCoreDeg_le_three`, `graphThreshold_le_two_of_twoCoreDeg_le_three`,
+`graphBound_two_of_isPseudoforest`, `graphThreshold_le_two_of_isPseudoforest`).**
+Let `k ≥ 2`, and let `H_k = {v ∈ twoCore G : 2k ≤ twoCoreDeg G v}`. If `H_k` admits a `2`-coloring
+`col : V → Bool` such that every `v ∈ H_k` with `col v = false` satisfies `twoCoreDeg G v ≤ 2k`
+(with **no** bound on `twoCoreDeg` on `col = true` and **no** bound on `G.degree` anywhere), then
+`GraphBound G k` (`K(G) ≤ k`). In particular:
+1. **`Δ(twoCore G) ≤ d ⇒ K(G) ≤ d / 2 + 1`** for every `d ≥ 0` (generalizing Fanelli–Moscardelli's
+   degree bound from `Δ(G)` to `Δ(twoCore G)`).
+2. Every pseudoforest (`IsPseudoforest G`) and every graph with `Δ(twoCore G) ≤ 3` satisfies
+   **`K(G) ≤ 2`**.
+
+*Proof.* Partition `twoCore G` into `A = {v ∈ H_k : col v = true}`, `B = {v ∈ H_k : col v = false}`,
+and `L = {v ∈ twoCore G : twoCoreDeg G v < 2k}`. Take a maximal mutual-top-`k` matching `μ₀` inside
+`twoCore G` (ranks from `G`). On `U = twoCore G \ V(μ₀)`, form bipartite `B₁` keeping `A–B` edges
+and `A–L` edges with `p.rank_L(A) ≤ k` that additionally satisfy `p.rank u v < bestOutRank G p u`
+and `p.rank v u < bestOutRank G p v`; take a `1`-stable matching `ν₁` of `B₁` via Gale–Shapley.
+Form bipartite `B₂` on `U \ V(ν₁)` keeping `B–L` edges with `p.rank_L(B) ≤ k` and both ranks
+`< bestOutRank`; take a `1`-stable matching `ν₂` of `B₂`. Extend `μS = μ₀ ∪ ν₁ ∪ ν₂` to `μ` on `G`
+via Lemma 50.1(3). By clause (3) and `k ≥ 2`, no edge touching `V \ twoCore G` can `k`-block `μ`.
+Every `x ∈ twoCore G` with `μ₀(x) = x` satisfies `p.rank x (μ x) ≤ bestOutRank G p x`, so every
+`k`-blocking edge `{u, v}` inside `twoCore G` satisfies `p.rank u v < bestOutRank G p u` and
+`p.rank v u < bestOutRank G p v`; moreover, every `b ∈ B` matched in `ν₁` satisfies
+`p.rank b (μ b) < bestOutRank G p b ≤ twoCoreDeg G b + 1 ≤ 2k + 1`, i.e., `p.rank b (μ b) ≤ 2k`,
+and every `c ∈ L` fixed by `μS` satisfies `p.rank c (μ c) = bestOutRank G p c ≤ 2k`. Checking
+`(A, B)`, `(A, L)`, `(B, L)`, and `(L, L)` contradicts either `1`-stability of `ν₁`/`ν₂` or
+maximality of `μ₀`. Corollaries (1) and (2) follow immediately (using `twoCore G = ∅ ⇒ K(G) = 1`
+when `d ≤ 1`). □
+
+**Theorem 50.3 (Feedback Edge Number Bounds & Arbitrarily Large-`Δ` Sharpness;
+`TwoCoreThreshold.lean`: `card_edgeFinset_add_one_le_of_isAcyclic`, `sum_twoCoreDeg_sub_two_le`,
+`graphBound_one_of_feedbackEdgeLe_zero`, `graphThreshold_eq_one_of_feedbackEdgeLe_zero`,
+`isPseudoforest_of_feedbackEdgeLe_one`, `graphBound_of_feedbackEdgeLe_odd`,
+`graphThreshold_le_two_of_feedbackEdgeLe_three`, `graphThreshold_le_of_feedbackEdgeLe`,
+`exists_pseudoforest_graphThreshold_eq_two`, `exists_connected_twoCoreDeg_le_graphThreshold_eq`,
+`exists_connected_feedbackEdgeLe_six_graphThreshold_eq_three`).**
+1. Every finite acyclic graph on a nonempty vertex set `W` has `|E(T)| + 1 ≤ |W|` (proved directly
+   from the peeling list of Lemma 50.1(1) by mapping each edge to its larger-index endpoint).
+   Hence if `FeedbackEdgeLe G e` and `twoCore G ≠ ∅`, then
+   `∑_{v ∈ twoCore G} (twoCoreDeg G v − 2) + 2 ≤ 2e`.
+2. Consequently: `FeedbackEdgeLe G 0 ⇒ K(G) = 1`; `FeedbackEdgeLe G 1 ⇒ IsPseudoforest G`; and for
+   every `k ≥ 2`, `FeedbackEdgeLe G (2k − 1) ⇒ K(G) ≤ k` (the high-degree set
+   `H_k = {v ∈ twoCore G : 2k ≤ twoCoreDeg G v}` has size `≤ 2`, and if `|H_k| = 2`, both vertices
+   have `twoCoreDeg = 2k`, so coloring one vertex `true` and the other `false` satisfies Theorem
+   50.2). In particular, `FeedbackEdgeLe G 3 ⇒ K(G) ≤ 2` and
+   `FeedbackEdgeLe G e ⇒ K(G) ≤ max(2, ⌊e / 2⌋ + 1)` for all `e : ℕ`.
+3. **Sharpness at arbitrarily large `Δ(G)` (`attachLeaves`):** attaching `M` pendant leaves to a
+   vertex `w₀` of any graph `H` preserves connectivity, satisfies `Δ ≥ M` and
+   `twoCoreDeg ≤ Δ(H)`, and cannot decrease `K(H)` (rank the leaves after all `H`-neighbors at
+   `w₀`). Applying `attachLeaves` to `K_3`, `TwoDeg.G (d / 2) false`, and `K_5` yields, for every
+   `M : ℕ`, connected graphs with `∃ v, M ≤ G.degree v` witnessing:
+   - `IsPseudoforest G ∧ FeedbackEdgeLe G 1 ∧ K(G) = 2` (exact `max = 2` for pseudoforests,
+     `Δ(twoCore G) ≤ 3`, and `fen(G) ∈ {1, 2, 3}`);
+   - `Δ(twoCore G) ≤ d ∧ K(G) = d / 2 + 1` for every `d ≥ 2` (exact sharpness of Theorem 50.2(1));
+   - `FeedbackEdgeLe G 6 ∧ K(G) = 3`. □
