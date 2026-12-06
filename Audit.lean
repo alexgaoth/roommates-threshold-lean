@@ -737,7 +737,7 @@ import RoommatesGraph
 #print axioms Roommates.exists_two_coloring_of_twoCore_eq_empty
 #print axioms Roommates.twoCore_eq_empty_of_isAcyclic
 #print axioms Roommates.graphBound_one_of_twoCore_eq_empty
-#print axioms Roommates.graphBound_one_of_isAcyclic'
+#print axioms Roommates.graphBound_one_of_isAcyclic
 #print axioms Roommates.bestOutRank_le_twoCoreDeg_add_one
 #print axioms Roommates.exists_twoCore_extension
 #print axioms Roommates.graphBound_of_twoCore_highDeg_bipartite_asym

@@ -292,7 +292,7 @@ lemma graphBound_one_of_twoCore_eq_empty {G : SimpleGraph V} [DecidableRel G.Adj
   obtain ⟨col, hcol⟩ := exists_two_coloring_of_twoCore_eq_empty hempty
   exact graphBound_one_of_bipartite col hcol
 
-lemma graphBound_one_of_isAcyclic' {G : SimpleGraph V} [DecidableRel G.Adj]
+lemma graphBound_one_of_isAcyclic {G : SimpleGraph V} [DecidableRel G.Adj]
     (hacyc : G.IsAcyclic) : GraphBound G 1 :=
   graphBound_one_of_twoCore_eq_empty (twoCore_eq_empty_of_isAcyclic hacyc)
 end TwoCoreDefs
