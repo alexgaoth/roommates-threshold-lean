@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-06): hand proofs audited; Lean library `RoommatesGraph/` complete (53 modules,
-59,505 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-06): hand proofs audited; Lean library `RoommatesGraph/` complete (54 modules,
+66,209 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-06 06:21 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-06 12:54 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -503,7 +503,10 @@ New in this text (prior-work novelty checked 2026-12-06 06:21 UTC; see `README.m
     - **Master Degree-Exceedance Bound & Exact `Θ(m^{1/2})` Edge-Count Scaling (`graphBound_of_card_deg_gt`, `graphThreshold_le_of_card_deg_gt`, `graphBound_of_card_edgeFinset_sq`, `two_mul_graphThreshold_sq_add_le_six_mul_edges`, `graphThreshold_sq_lt_three_mul_edges`, `graphThreshold_eq_one_of_card_edgeFinset_le_two`, `graphBound_two_of_card_edgeFinset_le_nine`, `graphThreshold_le_two_of_card_edgeFinset_le_nine`, `exists_connected_card_edgeFinset_le_graphThreshold_ge`):** if `k ≥ 1` and `3 · |{v : G.degree v > k}| ≤ 2k + 2`, then `K(G) ≤ k`. Double-counting gives `6 |E(G)| < (2k + 3)(k + 1) ⇒ K(G) ≤ k`, hence `2 K(G)^2 + K(G) ≤ 6 |E(G)|` and `K(G)^2 < 3 |E(G)|` whenever `2 ≤ K(G)`. Conversely, for every `m ≥ 3`, odd cliques `K_{2r+1}` give a connected graph with `|E(G)| ≤ m` and `m < 4 K(G)^2`. Exact low-edge jump points: `|E(G)| ≤ 2 ⇒ K(G) = 1` (sharp at `K_3`, `3` edges) and `|E(G)| ≤ 9 ⇒ K(G) ≤ 2` (sharp at `K_5`, `10` edges).
     - **Exact `O(e^{2/3})` Feedback-Edge Upper Bound (`graphBound_of_feedbackEdgeLe_poly`, `graphThreshold_le_of_feedbackEdgeLe_poly`, `graphThreshold_cube_le_eight_mul_feedbackEdge_sq`):** combining a greedy min-`twoCoreDeg` independent transversal inside `twoCore G` with the universal `2`-core extension (Theorem 50) gives `(4e + k − 3)^2 ≤ (4k + 1)(k − 1)^2 ⇒ K(G) ≤ k` for every `k ≥ 3`, hence `(K(G))^3 ≤ 8 e^2` for all `e ≥ 1` (sharp with exact equality `8 = 8` at `K_3`, `e = 1, K = 2`).
     - **Matching `Ω(e^{2/3})` Connected Family & Refutation of `O(e^{1/2})` (`exists_connected_feedbackEdgeLe_twoParam_graphThreshold_ge`, `exists_connected_feedbackEdgeLe_twoParam_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_cubic_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_graphThreshold_cube_ge`, `exists_connected_feedbackEdgeLe_super_sqrt`):** an explicit connected two-parameter family (`t` disjoint triangles completely joined to `t − 1` cliques `K_{2m}`, each clique vertex carrying `(t − 1)m + 1` pendant leaves) satisfies `FeedbackEdgeLe G ((3t − 1)(2(t − 1)m) + (t − 1)m(2m − 1) + 1)` and `K(G) ≥ (t − 1)m + 2` (exact equality whenever `2m + 3t ≤ 2(t − 1)m + 3`). Balancing at `(t, m) = (s + 1, 3s)` (`s ≥ 2`) yields `FeedbackEdgeLe G (36 s^3 + 9 s^2 + 1)` with exact `K(G) = 3 s^2 + 2` (`e^2 / K(G)^3 → 48`), proving `e^2 ≤ 845 K(G)^3` for every `e ≥ 1` and `∀ C, ∃ e ≥ 1, G connected, FeedbackEdgeLe G e ∧ C · e < K(G)^2`.
-45. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+45. **Theorem 52 (`2`-Core two-high-degree bound, improved linear feedback-edge bound `fen ≤ 3k − 3`, and exact small-`fen` thresholds for `0 ≤ e ≤ 6`) [LEAN + HAND].** Lifts the two-high-degree theorem (Theorem 8) to `twoCore G`, sharpens the linear feedback-edge bound by a factor of `3 / 2`, and settles the exact small-`fen` threshold table for all `0 ≤ e ≤ 6` with **no cap on `Δ(G)` or `|V(G)|`** (`SmallFeedbackEdge.lean`):
+    - **`2`-Core Two-High-Degree Bound (`graphBound_of_twoCore_two_high_degree`, `graphThreshold_le_of_twoCore_two_high_degree`):** for every `k ≥ 2`, if at most `2` vertices of `twoCore G` have `twoCoreDeg G v ≥ 2k`, then `GraphBound G k` (`K(G) ≤ k`), with no restriction on `Δ(G)` or on `twoCoreDeg` at those `≤ 2` vertices.
+    - **Improved Linear Feedback-Edge Bound & Exact `fen ≤ 6` (`graphBound_of_feedbackEdgeLe_three_mul`, `graphThreshold_le_of_feedbackEdgeLe_div_three`, `graphThreshold_le_three_of_feedbackEdgeLe_six`):** for every `k ≥ 2`, `FeedbackEdgeLe G (3k − 3) ⇒ GraphBound G k`, giving `K(G) ≤ max(2, ⌈e / 3⌉ + 1)` (`max 2 ((e + 2) / 3 + 1)`) for all `e` and exact `max { K(G) : fen(G) ≤ 6 } = 3` (sharp via `K_5`).
+    - **Sharp `fen(G) ≤ 5 ⇒ K(G) ≤ 2` (`graphBound_two_of_feedbackEdgeLe_five`, `graphThreshold_le_two_of_feedbackEdgeLe_five`):** every finite graph with `FeedbackEdgeLe G 5` satisfies `GraphBound G 2` (`K(G) ≤ 2`), proved via an oriented ear decomposition of `D_2 = {w ∈ twoCore G : twoCoreDeg G w = 2}`, a `5`-state deterministic finite automaton on arbitrary-length ears, private-rank excess accounting, and resolution of the unique tight `(|H|, |Q|) = (3, 2)` residual configuration (`Subcase42Data`). Together with `K_5` (`fen = 6, K = 3`), this settles `max { K(G) : fen(G) ≤ e } = 1, 2, 2, 2, 2, 2, 3` for `e = 0, 1, 2, 3, 4, 5, 6`.46. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -783,7 +786,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (53 modules, 59,505 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (54 modules, 66,209 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -838,6 +841,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 49 | `OuterC4FreeK4` | `OuterC4FreeK4.card_V`, `OuterC4FreeK4.isOuterplanar_G`, `OuterC4FreeK4.codegreeLe_one_G`, `OuterC4FreeK4.connected_G`, `OuterC4FreeK4.degree_le_seven`, `OuterC4FreeK4.not_graphBound_three_G`, `OuterC4FreeK4.graphBound_four_G`, `OuterC4FreeK4.graphThreshold_G`, `exists_outerplanar_c4Free_graphThreshold_eq_four`, `exists_treewidthLe_two_c4Free_graphThreshold_eq_four` |
 | Theorem 50 | `TwoCoreThreshold` | `exists_twoCore_peeling_list`, `exists_two_coloring_of_twoCore_eq_empty`, `twoCore_eq_empty_of_isAcyclic`, `graphBound_one_of_twoCore_eq_empty`, `graphBound_one_of_isAcyclic`, `bestOutRank_le_twoCoreDeg_add_one`, `exists_twoCore_extension`, `graphBound_of_twoCore_highDeg_bipartite_asym`, `graphThreshold_le_of_twoCore_highDeg_bipartite_asym`, `graphBound_of_twoCoreDeg_le`, `graphThreshold_le_of_twoCoreDeg_le`, `graphThreshold_le_of_twoCore_maxDeg_bipartite`, `graphBound_two_of_twoCoreDeg_le_three`, `graphThreshold_le_two_of_twoCoreDeg_le_three`, `graphBound_two_of_isPseudoforest`, `graphThreshold_le_two_of_isPseudoforest`, `card_edgeFinset_add_one_le_of_isAcyclic`, `sum_twoCoreDeg_sub_two_le`, `graphBound_one_of_feedbackEdgeLe_zero`, `graphThreshold_eq_one_of_feedbackEdgeLe_zero`, `isPseudoforest_of_feedbackEdgeLe_one`, `graphBound_of_feedbackEdgeLe_odd`, `graphThreshold_le_two_of_feedbackEdgeLe_three`, `graphThreshold_le_of_feedbackEdgeLe`, `exists_pseudoforest_graphThreshold_eq_two`, `exists_connected_twoCoreDeg_le_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_six_graphThreshold_eq_three` |
 | Theorem 51 | `FeedbackEdgeThreshold` | `graphBound_of_card_deg_gt`, `graphThreshold_le_of_card_deg_gt`, `graphBound_of_card_edgeFinset_sq`, `two_mul_graphThreshold_sq_add_le_six_mul_edges`, `graphThreshold_sq_lt_three_mul_edges`, `graphThreshold_eq_one_of_card_edgeFinset_le_two`, `graphBound_two_of_card_edgeFinset_le_nine`, `graphThreshold_le_two_of_card_edgeFinset_le_nine`, `exists_connected_card_edgeFinset_le_graphThreshold_ge`, `graphBound_of_feedbackEdgeLe_poly`, `graphThreshold_le_of_feedbackEdgeLe_poly`, `graphThreshold_cube_le_eight_mul_feedbackEdge_sq`, `exists_connected_feedbackEdgeLe_twoParam_graphThreshold_ge`, `exists_connected_feedbackEdgeLe_twoParam_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_cubic_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_graphThreshold_cube_ge`, `exists_connected_feedbackEdgeLe_super_sqrt` |
+| Theorem 52 | `SmallFeedbackEdge` | `graphBound_of_twoCore_two_high_degree`, `graphThreshold_le_of_twoCore_two_high_degree`, `graphBound_of_feedbackEdgeLe_three_mul`, `graphThreshold_le_of_feedbackEdgeLe_div_three`, `graphThreshold_le_three_of_feedbackEdgeLe_six`, `graphBound_two_of_feedbackEdgeLe_five`, `graphThreshold_le_two_of_feedbackEdgeLe_five` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -5346,3 +5350,156 @@ Because there are only `t − 1` cliques `Q_q` and `t` triangles `T_i`, by pigeo
 set `T_{i₀}`, which must fix some vertex `u = (i₀, c₀)` (rank `2k + 1`). Then `v = (i₀, c₀ + 2)` is
 matched to either itself or `(i₀, c₀ + 1)` (in either case rank `≥ k + 1`), while `rank_u(v) = k + 1`
 and `rank_v(u) = 1`; hence `{u, v}` `k`-blocks `μ`, contradiction. □
+
+## 50. `2`-core two-high-degree bound, `fen(G) ≤ 3k − 3`, and exact small-`fen` thresholds for `0 ≤ e ≤ 6` (Theorem 52) **[LEAN + HAND]**
+
+Theorem 50 proved `FeedbackEdgeLe G (2k − 1) ⇒ K(G) ≤ k` (`k ≥ 2`) and settled `max { K(G) : fen(G) ≤ e }`
+for `e ∈ {0, 1, 2, 3}`, leaving `e ∈ {4, 5, 6}` open (with `K_5` giving `K(K_5) = 3` at `e = 6`).
+Here we lift the two-high-degree bound (Theorem 8) to `twoCore G`, improve the linear feedback-edge
+bound by a factor of `3 / 2` to `fen(G) ≤ 3k − 3 ⇒ K(G) ≤ k` (settling `e = 6`), and prove
+`fen(G) ≤ 5 ⇒ K(G) ≤ 2` via an oriented ear decomposition of `D_2 = {w ∈ twoCore G : twoCoreDeg G w = 2}`
+and an exact `5`-state finite automaton on arbitrary-length ears. Together with `K_5`
+(`fen = 6, K = 3`), this settles the exact extremal function `max { K(G) : fen(G) ≤ e }` for all
+`e ∈ {0, 1, 2, 3, 4, 5, 6}`: `1, 2, 2, 2, 2, 2, 3`.
+
+**Theorem 52.1 (`2`-Core Two-High-Degree Bound; `SmallFeedbackEdge.lean`:
+`graphBound_of_twoCore_two_high_degree`, `graphThreshold_le_of_twoCore_two_high_degree`).**
+For every `k ≥ 2` and every finite simple graph `G`, if there exists `S ⊆ twoCore G` with
+`|S| ≤ 2` such that every `v ∈ twoCore G \ S` satisfies `twoCoreDeg G v ≤ 2k − 1`, then
+`GraphBound G k` (`K(G) ≤ k`), with **no restriction on `Δ(G)`** or on `twoCoreDeg G s` for
+`s ∈ S`.
+
+*Proof.* Given any strict profile `p` on `G`, define the abstract `2`-core cap
+`cap(v) := bestOutRank G p v` (satisfying `cap(v) ≤ twoCoreDeg G v + 1 ≤ 2k` for every
+`v ∈ twoCore G \ S` by Lemma 50.1(2)). We prove an abstract subset matching engine
+(`exists_twoHighDeg_matching_on_subset`): for any `U ⊆ V`, `S ⊆ U` with `|S| ≤ 2`, `k ≥ 1`, and
+any cap function `cap : V → ℕ` with `cap(v) ≤ 2k` on `U \ S`, there exists a matching `μS`
+supported on `U` such that every matched `u ∈ U` satisfies `rank_u(μS(u)) < cap(u)` and no edge
+inside `U` `k`-blocks `μS` with respect to `effRank(v) := if μS(v) = v then cap(v) else rank_v(μS(v))`:
+- If `|S| = 0`, the empty matching has `effRank(v) = cap(v) ≤ 2k` on all of `U`.
+- If `S = {s}`, choose `u ∈ U` minimizing `rank_s(u)` among neighbors `u ∈ U` with
+  `rank_u(s) + k ≤ cap(u)` (and `rank_s(u) < cap(s)` if matched): if none exists, the empty
+  matching works; otherwise matching `{s, u}` gives `u` rank `< cap(u) ≤ 2k` (in fact `≤ k` since
+  `rank_u(s) + k ≤ 2k`) and shields `s` against every `w ∈ U \ {s}` with `rank_w(s) + k ≤ cap(w)`.
+- If `S = {s₁, s₂}`, the same `1`- or `2`-edge greedy/exchange construction of Theorem 8 lifts
+  verbatim to arbitrary caps `cap(v) ≤ 2k` on `U \ S`, matching up to two edges incident to
+  `{s₁, s₂}` while keeping every matched vertex strictly below its cap.
+
+Extending `μS` on `U = twoCore G` to a matching `μ` on all of `G` via Lemma 50.1(3)
+(`exists_twoCore_extension`) preserves every edge of `μS`, assigns every `μS`-fixed core vertex
+`v ∈ twoCore G` effective rank `bestOutRank G p v = cap(v)`, and ensures every edge touching
+`V \ twoCore G` has an endpoint at rank `≤ 2` (so it cannot `k`-block since `k ≥ 2`). Hence `μ`
+is `k`-stable. □
+
+**Theorem 52.2 (Improved Linear Feedback-Edge Bound & Exact `fen(G) ≤ 6`;
+`SmallFeedbackEdge.lean`: `graphBound_of_feedbackEdgeLe_three_mul`,
+`graphThreshold_le_of_feedbackEdgeLe_div_three`,
+`graphThreshold_le_three_of_feedbackEdgeLe_six`).**
+1. For every `k ≥ 2`, `FeedbackEdgeLe G (3k − 3) ⇒ GraphBound G k`.
+2. For every `e : ℕ`, `FeedbackEdgeLe G e ⇒ K(G) ≤ max(2, ⌈e / 3⌉ + 1)` (in Lean:
+   `max 2 ((e + 2) / 3 + 1)`).
+3. At `e = 6`: `FeedbackEdgeLe G 6 ⇒ K(G) ≤ 3`, which together with `K_5`
+   (`exists_connected_feedbackEdgeLe_six_graphThreshold_eq_three`, Theorem 50.3) settles exact
+   `max { K(G) : fen(G) ≤ 6 } = 3`.
+
+*Proof.* If `twoCore G = ∅`, then `K(G) = 1 ≤ k` by Theorem 50. Otherwise, Theorem 50.3(1)
+(`sum_twoCoreDeg_sub_two_le`) yields `∑_{v ∈ twoCore G} (twoCoreDeg G v − 2) ≤ 2(3k − 3) − 2 =
+6k − 8 < 3(2k − 2)`. Thus `High := {v ∈ twoCore G : twoCoreDeg G v ≥ 2k}` satisfies
+`|High| · (2k − 2) < 3(2k − 2)`, forcing `|High| ≤ 2` since `k ≥ 2`. Applying Theorem 52.1 with
+`S = High` proves `GraphBound G k`. Parts (2) and (3) follow immediately from `k = max(2, ⌈e / 3⌉ + 1)`
+and `k = 3`. □
+
+**Theorem 52.3 (Sharp `fen(G) ≤ 5 ⇒ K(G) ≤ 2` & Complete Exact `0 ≤ e ≤ 6` Table;
+`SmallFeedbackEdge.lean`: `graphBound_two_of_feedbackEdgeLe_five`,
+`graphThreshold_le_two_of_feedbackEdgeLe_five`).**
+Every finite simple graph `G` with `FeedbackEdgeLe G 5` satisfies `GraphBound G 2` (`K(G) ≤ 2`).
+Combined with Theorem 50.3 and Theorem 52.2(3), this settles the exact extremal function for all
+`0 ≤ e ≤ 6`:
+
+| `e` | `0` | `1` | `2` | `3` | `4` | `5` | `6` |
+|---|---|---|---|---|---|---|---|
+| `max { K(G) : fen(G) ≤ e }` | `1` | `2` | `2` | `2` | `2` | `2` | `3` |
+
+*Proof.* Partition `twoCore G` into the branching set `B := {v ∈ twoCore G : twoCoreDeg G v ≥ 3}`
+and the degree-`2` core set `D_2 := {w ∈ twoCore G : twoCoreDeg G w = 2}`. Decompose the
+`B`-attached components of `D_2` into vertex-disjoint maximal paths (`Ear G`,
+`exists_ear_decomposition`) whose endpoints `u, z` lie in `B` and whose internal vertices
+`w_1, …, w_m` lie in `D_2`; any remaining `D_2`-vertices form isolated cycles of `twoCore G`
+(`unearDegTwo`, solved independently by `exists_unearDegTwo_matching`).
+
+1. **Arbitrary-length ear automaton (`ear_usable_or_rev_or_both`).** For any ear
+   `e = (u, w_1, …, w_m, z)` with `u, z ∈ B` and `w_i ∈ D_2`, each internal vertex `w_i` has only
+   two `twoCore`-neighbors (`w_{i-1}` and `w_{i+1}`), so the tuple of local rank relations among
+   `(rank_{w_i}(w_{i-1}), rank_{w_i}(w_{i+1}), bestOutRank G p w_i)` falls into five local types
+   (`earVTypeOf`). A `5`-state deterministic transition system (`earDP_fwd_or_rev_or_bad2`) tracks
+   existence of internally `2`-stable ear matchings (`EarIntStable`) along the path. Exhaustive
+   transition verification proves that every ear `e` satisfies at least one of three properties:
+   - `EarUsableAtZ p e`: there exist internally `2`-stable matchings `μ₀` (supported on `e.verts`,
+     leaving both `u, z` fixed and shielding `w_1` against `u`) and `μ₁` (matching `z` to `w_m`,
+     leaving `u` fixed, and shielding `w_1` against `u`);
+   - `EarUsableAtZ p e.reverse`: the symmetric property with `u` and `z` swapped; or
+   - `EarBothUsable p e`: `m ≥ 2` and all four internally `2`-stable boundary configurations exist
+     (`μ00` shielding both `w_1` against `u` and `w_m` against `z`; `μ01` matching `z` to `w_m`;
+     `μ10` matching `u` to `w_1`; and when `u ≠ z`, `μ11` matching both `u` to `w_1` and `z` to
+     `w_m`).
+
+   Reversing any ear with `EarUsableAtZ p e.reverse` produces an oriented ear decomposition
+   `D : OrientedEarDecomp G p` (`exists_oriented_ear_decomp`) where every `e ∈ D.oears` satisfies
+   `EarUsableAtZ p e ∨ EarBothUsable p e`.
+
+2. **Private-rank excess accounting & `fen(G) ≤ 5` dichotomy (`feedbackEdgeLe_five_dichotomy`).**
+   For each `v ∈ B`, let `privEnds(v)` be the set of ear-ends attached to `v` that can absorb `v`
+   without disturbing the opposite endpoint (`w_m` for every `e ∈ D.oears` with `e.z = v`, plus
+   `w_1` for every `EarBothUsable` ear `e ∈ D.oears` with `e.u = v`), and set
+   `privRank(v) := min(bestOutRank G p v, min_{s ∈ privEnds(v)} rank_v(s))`. Because all elements
+   of `privEnds(v)` are distinct `twoCore`-neighbors of `v`, we have
+   `privRank(v) + |privEnds(v)| ≤ twoCoreDeg G v + 1` (`privRank_add_privEnds_le`), and every ear
+   contributes at least `1` to `∑_{v ∈ B} |privEnds(v)|` (`ears_le_sum_privEnds`).
+   Set `H := {v ∈ B : 5 ≤ privRank(v)}` and `Q := B \ H`. By Theorem 50.3(1),
+   `∑_{v ∈ B} (twoCoreDeg G v − 2) ≤ 2 · 5 − 2 = 8`. Every `h ∈ H` satisfies
+   `twoCoreDeg G h ≥ 4 + |privEnds(h)|`, so `∑_{h ∈ H} (twoCoreDeg G h − 2) ≥ 2|H| + ∑_{h ∈ H} |privEnds(h)|`.
+   - If `|H| ≤ 2`, `exists_kStable_of_two_high_privRank` applies
+     `exists_twoHighDeg_matching_on_subset` to `U = B`, `S = H`, `cap = privRank`, `k = 2`,
+     yielding a branch matching `μB` whose fixed vertices `z ∈ B` can each be greedily matched to
+     their best ear in `privEnds(z)` (or left to `bestOutRank`). Stitching `μB` with the ear
+     matchings (`EarUsableAtZ` / `EarBothUsable`) and `D_2`-cycles (`stitch_branch_matching_to_kStable`)
+     and extending via `exists_twoCore_extension` yields a `2`-stable matching of `G`.
+   - Otherwise `|H| ≥ 3`. Degree-excess accounting against `∑_{v ∈ B} (twoCoreDeg G v − 2) ≤ 8`
+     plus double-counting `twoCore`-edges and ear half-edges forces the unique tight configuration
+     `Subcase42Data p D`: `|H| = 3`, `|Q| = 2`, `H` is a triangle (`K_3`), `Q` is an independent
+     set, every `h ∈ H` has `twoCoreDeg G h = 4`, `privEnds(h) = ∅`, and `bestOutRank G p h = 5`,
+     every `q ∈ Q` has `twoCoreDeg G q = 3` and `bestOutRank G p q ≤ 4` (hence `privRank(q) ≤ 4`),
+     and every ear `e ∈ D.oears` satisfies `e.u ∈ H ∧ e.z ∈ Q ∧ EarUsableAtZ p e`.
+
+3. **Resolution of `Subcase42Data` (`Subcase42Data.exists_kStable`).** Write `H = {a, b, c}` and
+   `Q = {x, y}`:
+   - *Good `H`-pair lemma (`good_H_pair_wins`):* if any distinct `u, v ∈ H` satisfy
+     `rank_u(v) ≤ 2 ∧ rank_v(u) ≤ 2`, matching `{u, v}` (together with `{w, q}` when the third
+     vertex `w ∈ H \ {u, v}` `2`-blocks with some `q ∈ Q`) stitches directly to a `2`-stable
+     matching.
+   - *Branch 1 (`privRank x ≤ 2` and `privRank y ≤ 2`, `branch1_solve`):* both `x` and `y` are
+     shielded at rank `≤ 2` when fixed in `B`, so every `2`-blocker of a single `H`-edge `{u, v}`
+     must lie inside `H` (no edge to `Q` can `2`-block with `q` at `effRank ≤ 2`). Testing the
+     three single `H`-edges reduces to a cyclic `3`-vertex rank pattern on `{a, b, c}` with mutual
+     ranks in `{1, 2, 3, 4}`, which either yields a good `H`-pair or a `2`-stable single `H`-edge
+     (or, when an `H`-vertex reaches rank `1` on a direct `Q`-neighbor `q`, a `2`-stable double
+     matching `{h₁, h₂}, {h₃, q}` via `stitch_double_branch`).
+   - *Branch 2 (`privRank x ≥ 3` and `privRank y ≤ 2`, up to swapping `x, y`, `branch2_solve`):*
+     `y` is shielded at rank `≤ 2`, while `x` has `twoCoreDeg G x = 3` and `privRank x ≥ 3`, so
+     `x`'s rank-`1` and rank-`2` `twoCore`-neighbors are either direct `H`-neighbors or tails of
+     ears `e ∈ D.oears` from `H` to `x`. Whenever an ear `e` from `u ∈ H` to `x` satisfies
+     `rank_u(e.head) ≤ 2`, `stitch_one_ear_override` (using `exists_ear_match_u`) overrides that
+     single ear to match `u` into `e` and matches `H \ {u}` together, while `x` takes its
+     remaining rank; otherwise direct `H`-`x` edges and `H`-edges resolve all remaining rank
+     patterns via `good_H_pair_wins`, `stitch_single_H`, and `stitch_double_branch`.
+   - *Branch 3 (`privRank x ≥ 3` and `privRank y ≥ 3`, `branch3_solve`):* neither `x` nor `y` can
+     have a `privEnds` neighbor at rank `≤ 2`, so both `x` and `y` have two distinct direct
+     neighbors in `H` at ranks `1` and `2`. Hence there exist distinct `u, v ∈ H` with
+     `rank_x(u) ≤ 2` and `rank_y(v) ≤ 2`. Trying `{(u, x), (v, y)}` leaves only edges inside `H`
+     as potential `2`-blockers; any non-good blocker `{u, w}` (or `{v, w}`) satisfies
+     `rank_u(w) ≤ 2, rank_w(u) = 3` and is resolved by `branch3_uw_vy` via `{(u, w), (v, y)}` and
+     at most three `4`-vertex double-swap fallbacks (`{(w, x), (v, y)}`, `{(u, v), (w, x)}`,
+     `{(u, w), (v, x)}`, or an all-`≤ 2` double swap via `stitch_four_le2`), using zero ear
+     overrides.
+
+Every branch yields a `2`-stable matching of `G`, completing the proof. □
