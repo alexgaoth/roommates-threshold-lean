@@ -701,7 +701,8 @@ Also proved in Lean:
   `K_5`); and proves `FeedbackEdgeLe G 5 ⇒ K(G) ≤ 2` (`graphBound_two_of_feedbackEdgeLe_five`,
   `graphThreshold_le_two_of_feedbackEdgeLe_five`) via an oriented ear decomposition of `D_2`, a
   `5`-state finite automaton on arbitrary-length ears, and private-rank excess accounting, settling
-  the exact values `max { K(G) : fen(G) ≤ e } = 1, 2, 2, 2, 2, 2, 3` for `e = 0, 1, 2, 3, 4, 5, 6`.- On complete graphs the definition used here is the threshold of the problem statement
+  the exact values `max { K(G) : fen(G) ≤ e } = 1, 2, 2, 2, 2, 2, 3` for `e = 0, 1, 2, 3, 4, 5, 6`.
+- On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
 The construction: three *party* agents prefer each other cyclically, with `k − 1` *pads* between

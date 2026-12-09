@@ -506,7 +506,8 @@ New in this text (prior-work novelty checked 2026-12-06 12:54 UTC; see `README.m
 45. **Theorem 52 (`2`-Core two-high-degree bound, improved linear feedback-edge bound `fen ≤ 3k − 3`, and exact small-`fen` thresholds for `0 ≤ e ≤ 6`) [LEAN + HAND].** Lifts the two-high-degree theorem (Theorem 8) to `twoCore G`, sharpens the linear feedback-edge bound by a factor of `3 / 2`, and settles the exact small-`fen` threshold table for all `0 ≤ e ≤ 6` with **no cap on `Δ(G)` or `|V(G)|`** (`SmallFeedbackEdge.lean`):
     - **`2`-Core Two-High-Degree Bound (`graphBound_of_twoCore_two_high_degree`, `graphThreshold_le_of_twoCore_two_high_degree`):** for every `k ≥ 2`, if at most `2` vertices of `twoCore G` have `twoCoreDeg G v ≥ 2k`, then `GraphBound G k` (`K(G) ≤ k`), with no restriction on `Δ(G)` or on `twoCoreDeg` at those `≤ 2` vertices.
     - **Improved Linear Feedback-Edge Bound & Exact `fen ≤ 6` (`graphBound_of_feedbackEdgeLe_three_mul`, `graphThreshold_le_of_feedbackEdgeLe_div_three`, `graphThreshold_le_three_of_feedbackEdgeLe_six`):** for every `k ≥ 2`, `FeedbackEdgeLe G (3k − 3) ⇒ GraphBound G k`, giving `K(G) ≤ max(2, ⌈e / 3⌉ + 1)` (`max 2 ((e + 2) / 3 + 1)`) for all `e` and exact `max { K(G) : fen(G) ≤ 6 } = 3` (sharp via `K_5`).
-    - **Sharp `fen(G) ≤ 5 ⇒ K(G) ≤ 2` (`graphBound_two_of_feedbackEdgeLe_five`, `graphThreshold_le_two_of_feedbackEdgeLe_five`):** every finite graph with `FeedbackEdgeLe G 5` satisfies `GraphBound G 2` (`K(G) ≤ 2`), proved via an oriented ear decomposition of `D_2 = {w ∈ twoCore G : twoCoreDeg G w = 2}`, a `5`-state deterministic finite automaton on arbitrary-length ears, private-rank excess accounting, and resolution of the unique tight `(|H|, |Q|) = (3, 2)` residual configuration (`Subcase42Data`). Together with `K_5` (`fen = 6, K = 3`), this settles `max { K(G) : fen(G) ≤ e } = 1, 2, 2, 2, 2, 2, 3` for `e = 0, 1, 2, 3, 4, 5, 6`.46. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+    - **Sharp `fen(G) ≤ 5 ⇒ K(G) ≤ 2` (`graphBound_two_of_feedbackEdgeLe_five`, `graphThreshold_le_two_of_feedbackEdgeLe_five`):** every finite graph with `FeedbackEdgeLe G 5` satisfies `GraphBound G 2` (`K(G) ≤ 2`), proved via an oriented ear decomposition of `D_2 = {w ∈ twoCore G : twoCoreDeg G w = 2}`, a `5`-state deterministic finite automaton on arbitrary-length ears, private-rank excess accounting, and resolution of the unique tight `(|H|, |Q|) = (3, 2)` residual configuration (`Subcase42Data`). Together with `K_5` (`fen = 6, K = 3`), this settles `max { K(G) : fen(G) ≤ e } = 1, 2, 2, 2, 2, 2, 3` for `e = 0, 1, 2, 3, 4, 5, 6`.
+46. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -5372,20 +5373,46 @@ For every `k ≥ 2` and every finite simple graph `G`, if there exists `S ⊆ tw
 *Proof.* Given any strict profile `p` on `G`, define the abstract `2`-core cap
 `cap(v) := bestOutRank G p v` (satisfying `cap(v) ≤ twoCoreDeg G v + 1 ≤ 2k` for every
 `v ∈ twoCore G \ S` by Lemma 50.1(2)). We prove an abstract subset matching engine
-(`exists_twoHighDeg_matching_on_subset`): for any `U ⊆ V`, `S ⊆ U` with `|S| ≤ 2`, `k ≥ 1`, and
-any cap function `cap : V → ℕ` with `cap(v) ≤ 2k` on `U \ S`, there exists a matching `μS`
-supported on `U` such that every matched `u ∈ U` satisfies `rank_u(μS(u)) < cap(u)` and no edge
-inside `U` `k`-blocks `μS` with respect to `effRank(v) := if μS(v) = v then cap(v) else rank_v(μS(v))`:
-- If `|S| = 0`, the empty matching has `effRank(v) = cap(v) ≤ 2k` on all of `U`.
-- If `S = {s}`, choose `u ∈ U` minimizing `rank_s(u)` among neighbors `u ∈ U` with
-  `rank_u(s) + k ≤ cap(u)` (and `rank_s(u) < cap(s)` if matched): if none exists, the empty
-  matching works; otherwise matching `{s, u}` gives `u` rank `< cap(u) ≤ 2k` (in fact `≤ k` since
-  `rank_u(s) + k ≤ 2k`) and shields `s` against every `w ∈ U \ {s}` with `rank_w(s) + k ≤ cap(w)`.
-- If `S = {s₁, s₂}`, the same `1`- or `2`-edge greedy/exchange construction of Theorem 8 lifts
-  verbatim to arbitrary caps `cap(v) ≤ 2k` on `U \ S`, matching up to two edges incident to
-  `{s₁, s₂}` while keeping every matched vertex strictly below its cap.
+(`exists_twoHighDeg_matching_on_subset`): for any `B ⊆ V`, `S ⊆ B` with `|S| ≤ 2`, `k ≥ 1`, and
+any cap function `cap : V → ℕ` with `cap(v) ≤ 2k` on `W := B \ S`, there exists a matching `μS`
+supported on `B` such that every matched `x ∈ B` satisfies `rank_x(μS(x)) < cap(x)` and no edge
+inside `B` `k`-blocks `μS` with respect to `effRank(v) := if μS(v) = v then cap(v) else rank_v(μS(v))`:
+1. First, `exists_max_good_in_cap` selects a maximal matching `μ₀` supported on `W = B \ S` whose
+   every edge `{u, v}` satisfies `rank_u(v) ≤ k`, `rank_v(u) ≤ k`, `rank_u(v) < cap(u)`, and
+   `rank_v(u) < cap(v)`. Set `U := {u ∈ W : μ₀(u) = u}`. For any extension `μ` of `μ₀` supported on
+   `B` that agrees with `μ₀` on every `μ₀`-matched vertex and keeps `rank_z(μ(z)) < cap(z)` for
+   every matched `z ∈ B`, no edge touching a `μ₀`-matched vertex `x` can `k`-block (since
+   `effRank(x) = rank_x(μ₀(x)) ≤ k < rank_x(y) + k`), and no edge `{i, j}` with `i, j ∈ U` can
+   `k`-block (since `effRank(i) ≤ cap(i) ≤ 2k` and `effRank(j) ≤ cap(j) ≤ 2k` would force
+   `rank_i(j) ≤ k`, `rank_j(i) ≤ k`, `rank_i(j) < cap(i)`, and `rank_j(i) < cap(j)`, contradicting
+   maximality of `μ₀`).
+2. Now split on `|S| ∈ {0, 1, 2}`:
+   - If `|S| = 0`, `μ₀` itself has no `k`-blocking edge inside `B`.
+   - If `S = {a}`, `extend_one_cap` considers the eligible set
+     `N := {u ∈ U : G.Adj a u ∧ rank_a(u) < cap(a) ∧ rank_u(a) < cap(u)}`: if `N = ∅` it keeps
+     `μ₀`, and otherwise it adds `{a, w}` where `w ∈ N` minimizes `rank_a(w)`. In both cases
+     `effRank(a) ≤ rank_a(u)` for every `u ∈ U` adjacent to `a` with `rank_u(a) < cap(u)`. Any
+     `k`-blocking edge `{a, u}` (`u ∈ U`) satisfies `rank_u(a) + k ≤ effRank(u) ≤ cap(u)`, forcing
+     `rank_u(a) < cap(u)` and hence `effRank(a) ≤ rank_a(u) < rank_a(u) + k`, a contradiction.
+   - If `S = {a, b}`, `extend_two_bipartite_cap` first extends `μ₀` to `μ₁` by matching `{a, b}`
+     into `U` via eligible edges (`rank_s(u) < cap(s)` and `rank_u(s) < cap(u)`) so that for every
+     `s ∈ {a, b}` and `u ∈ U` with `G.Adj s u` and `rank_u(s) < cap(u)`, either
+     `effRank_{μ₁}(s) ≤ rank_s(u)` or `effRank_{μ₁}(u) < rank_u(s)`. If `{a, b}` does not
+     `k`-block `μ₁`, then `μ₁` works. Otherwise `rank_a(b) + k ≤ effRank_{μ₁}(a) ≤ cap(a)` and
+     `rank_b(a) + k ≤ effRank_{μ₁}(b) ≤ cap(b)`, so `ν := μ₀ ∪ {{a, b}}` respects `cap`. If `ν` has
+     no `k`-blocking edge in `{a, b} × U`, then `ν` works. Otherwise some `{x, w}` (`{x, y} = {a, b}`,
+     `w ∈ U`) `k`-blocks `ν`, so `rank_x(w) + k ≤ rank_x(y)` and `rank_w(x) + k ≤ cap(w) ≤ 2k`,
+     forcing `rank_w(x) ≤ k < cap(w)` and `rank_x(w) < rank_x(y) < effRank_{μ₁}(x)`. By the
+     `1`-stability property of `μ₁`, `effRank_{μ₁}(w) < rank_w(x)`, which forces `μ₁(w) = y`
+     (since `μ₁(x) = w` would contradict `rank_x(y) + k ≤ effRank_{μ₁}(x)`). Form `σ` by adding
+     `{x, w}` to `μ₀` and applying `extend_one_cap` to `y` on `U \ {w}`: then `{x, y}` cannot
+     `k`-block (since `rank_x(w) < rank_x(y)`), `{y, w}` cannot `k`-block (since `rank_w(x) ≤ k`),
+     no `{y, u}` (`u ∈ U \ {w}`) can `k`-block by `extend_one_cap`, and any `{x, u}` (`u ∈ U \ {w}`)
+     with `rank_x(u) + k ≤ rank_x(w)` and `rank_u(x) < cap(u)` would force
+     `effRank_{μ₁}(u) < rank_u(x)` in `μ₁`, impossible because `μ₁(w) = y` already occupies `y` and
+     `μ₁(x) = u` would contradict `rank_x(u) < rank_x(y) < effRank_{μ₁}(x)`.
 
-Extending `μS` on `U = twoCore G` to a matching `μ` on all of `G` via Lemma 50.1(3)
+Extending `μS` on `B = twoCore G` to a matching `μ` on all of `G` via Lemma 50.1(3)
 (`exists_twoCore_extension`) preserves every edge of `μS`, assigns every `μS`-fixed core vertex
 `v ∈ twoCore G` effective rank `bestOutRank G p v = cap(v)`, and ensures every edge touching
 `V \ twoCore G` has an endpoint at rank `≤ 2` (so it cannot `k`-block since `k ≥ 2`). Hence `μ`
@@ -5450,7 +5477,9 @@ and the degree-`2` core set `D_2 := {w ∈ twoCore G : twoCoreDeg G w = 2}`. Dec
 2. **Private-rank excess accounting & `fen(G) ≤ 5` dichotomy (`feedbackEdgeLe_five_dichotomy`).**
    For each `v ∈ B`, let `privEnds(v)` be the set of ear-ends attached to `v` that can absorb `v`
    without disturbing the opposite endpoint (`w_m` for every `e ∈ D.oears` with `e.z = v`, plus
-   `w_1` for every `EarBothUsable` ear `e ∈ D.oears` with `e.u = v`), and set
+   `w_1` for every dual-owned ear `e ∈ D.oears` with `e.u = v`, where
+   `earDualOwned p e := ¬EarUsableAtZ p e ∧ e.u ≠ e.z`, i.e., non-loop `EarBothUsable` ears not
+   already satisfying `EarUsableAtZ`), and set
    `privRank(v) := min(bestOutRank G p v, min_{s ∈ privEnds(v)} rank_v(s))`. Because all elements
    of `privEnds(v)` are distinct `twoCore`-neighbors of `v`, we have
    `privRank(v) + |privEnds(v)| ≤ twoCoreDeg G v + 1` (`privRank_add_privEnds_le`), and every ear
@@ -5459,7 +5488,7 @@ and the degree-`2` core set `D_2 := {w ∈ twoCore G : twoCoreDeg G w = 2}`. Dec
    `∑_{v ∈ B} (twoCoreDeg G v − 2) ≤ 2 · 5 − 2 = 8`. Every `h ∈ H` satisfies
    `twoCoreDeg G h ≥ 4 + |privEnds(h)|`, so `∑_{h ∈ H} (twoCoreDeg G h − 2) ≥ 2|H| + ∑_{h ∈ H} |privEnds(h)|`.
    - If `|H| ≤ 2`, `exists_kStable_of_two_high_privRank` applies
-     `exists_twoHighDeg_matching_on_subset` to `U = B`, `S = H`, `cap = privRank`, `k = 2`,
+     `exists_twoHighDeg_matching_on_subset` on `B`, `S = H`, `cap = privRank`, `k = 2`,
      yielding a branch matching `μB` whose fixed vertices `z ∈ B` can each be greedily matched to
      their best ear in `privEnds(z)` (or left to `bestOutRank`). Stitching `μB` with the ear
      matchings (`EarUsableAtZ` / `EarBothUsable`) and `D_2`-cycles (`stitch_branch_matching_to_kStable`)
@@ -5479,19 +5508,31 @@ and the degree-`2` core set `D_2 := {w ∈ twoCore G : twoCoreDeg G w = 2}`. Dec
      matching.
    - *Branch 1 (`privRank x ≤ 2` and `privRank y ≤ 2`, `branch1_solve`):* both `x` and `y` are
      shielded at rank `≤ 2` when fixed in `B`, so every `2`-blocker of a single `H`-edge `{u, v}`
-     must lie inside `H` (no edge to `Q` can `2`-block with `q` at `effRank ≤ 2`). Testing the
-     three single `H`-edges reduces to a cyclic `3`-vertex rank pattern on `{a, b, c}` with mutual
-     ranks in `{1, 2, 3, 4}`, which either yields a good `H`-pair or a `2`-stable single `H`-edge
-     (or, when an `H`-vertex reaches rank `1` on a direct `Q`-neighbor `q`, a `2`-stable double
-     matching `{h₁, h₂}, {h₃, q}` via `stitch_double_branch`).
-   - *Branch 2 (`privRank x ≥ 3` and `privRank y ≤ 2`, up to swapping `x, y`, `branch2_solve`):*
-     `y` is shielded at rank `≤ 2`, while `x` has `twoCoreDeg G x = 3` and `privRank x ≥ 3`, so
-     `x`'s rank-`1` and rank-`2` `twoCore`-neighbors are either direct `H`-neighbors or tails of
-     ears `e ∈ D.oears` from `H` to `x`. Whenever an ear `e` from `u ∈ H` to `x` satisfies
-     `rank_u(e.head) ≤ 2`, `stitch_one_ear_override` (using `exists_ear_match_u`) overrides that
-     single ear to match `u` into `e` and matches `H \ {u}` together, while `x` takes its
-     remaining rank; otherwise direct `H`-`x` edges and `H`-edges resolve all remaining rank
-     patterns via `good_H_pair_wins`, `stitch_single_H`, and `stitch_double_branch`.
+     must lie inside `H` (no edge to `Q` can `2`-block when `effRank(q) ≤ 2`). Testing the three
+     single `H`-edges via `stitch_single_H` either succeeds directly or forces a directed `3`-cycle
+     `u_0 → u_1 → u_2 → u_0` on `H` with `rank_{u_i}(u_{i+1}) ≤ 2` and `rank_{u_i}(u_{i-1}) ≥ 3`.
+     Now let `w_min` minimize `rank_x` over all `twoCore`-neighbors of `x`:
+     - If `w_min ∈ H` (say `w_min = u_2`), matching `{(u_0, u_1), (u_2, x)}` via
+       `stitch_double_branch` is `2`-stable (`effRank(u_0) ≤ 2`, `effRank(y) ≤ 2`,
+       `effRank(u_2) ≤ 4`, `rank_{u_2}(u_1) ≥ 3`, and `x` attains its minimum `twoCore`-rank).
+     - Otherwise `w_min` is the tail of an ear `e_0 ∈ D.oears` from `e_0.u ∈ H` to `e_0.z = x`.
+       Applying `exists_ear_match_u` to `e_0` yields an internally `2`-stable ear matching `μ_0`
+       matching `e_0.u` to `e_0.head` (with a boolean `useZ` indicating whether `x` is also matched
+       to `e_0.tail` or shielded). If `useZ = true`, or `bestOutRank G p x ≤ 2`, or another ear
+       `e_1 ≠ e_0` ending at `x` satisfies `rank_x(e_1.tail) ≤ 2`, then `stitch_one_ear_override`
+       overrides `e_0` with `μ_0` and matches `H \ {e_0.u}` along the directed cycle. Otherwise
+       `bestOutRank G p x ≥ 3` and every ear `e_1 ≠ e_0` at `x` has tail rank `≥ 3`, so `x`'s
+       rank-`1` `twoCore`-neighbor is `w_min` and its rank-`2` `twoCore`-neighbor `z_2` lies in
+       `H`; matching `{(u, v), (z_2, x)}` along the directed cycle via `stitch_double_branch` is
+       `2`-stable (since `rank_x(z_2) = 2 < rank_x(z) + 2` for every neighbor `z`).
+   - *Branch 2 (`privRank q ≥ 3` and `privRank q' ≤ 2`, up to swapping `x, y`, `branch2_solve`):*
+     uses zero ear overrides. Since `3 ≤ privRank q ≤ bestOutRank G p q`, `q` has a rank-`1`
+     `twoCore`-neighbor `w_1`, which cannot be an ear tail of `q` (as any ear tail lies in
+     `privEnds(q)` and would force `privRank q ≤ 1`); hence `w_1 ∈ H`. Writing `H = {u, v, w_1}`,
+     if `{u, w_1}` or `{v, w_1}` is a good `H`-pair (both ranks `≤ 2`), then `good_H_pair_wins`
+     finishes immediately; otherwise `{(u, v), (w_1, q)}` via `stitch_double_branch` has no
+     `2`-blocking edge (`effRank(q) = 1`, `effRank(q') ≤ 2`, `effRank(u), effRank(v), effRank(w_1) ≤ 4`,
+     and neither `{u, w_1}` nor `{v, w_1}` has both ranks `≤ 2`).
    - *Branch 3 (`privRank x ≥ 3` and `privRank y ≥ 3`, `branch3_solve`):* neither `x` nor `y` can
      have a `privEnds` neighbor at rank `≤ 2`, so both `x` and `y` have two distinct direct
      neighbors in `H` at ranks `1` and `2`. Hence there exist distinct `u, v ∈ H` with
