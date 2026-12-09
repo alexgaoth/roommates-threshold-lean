@@ -746,7 +746,7 @@ Also proved in Lean:
   (`EdgeBipEven.G k s`, `(2s + 1)(6k^2 − 8k + 3) + 1` vertices, `k ≥ 2, s ≥ 1`) families with
   `Δ ≤ 2k`, `eb(G) = 1`, `oct(G) = 1`, `BlockThresholdLe G 2`, a unique simple odd cycle of
   arbitrary odd length `2s + 1`, and exact `K(G) = k + 1` — attaining `degreeThreshold Δ` for every
-  `Δ : ℕ` (`exists_connected_edgeBipartization_one_uniqueOddCycle_blockThreshold_two_eq`,
+  `Δ ≥ 2` (with `K_1`, `eb = oct = 0 ≤ 1`, handling `Δ ≤ 1`; `exists_connected_edgeBipartization_one_uniqueOddCycle_blockThreshold_two_eq`,
   `exists_edgeBipartization_one_attains_degreeThreshold`,
   `exists_connected_even_edgeBipartization_one_blockThreshold_two_eq`).
 - On complete graphs the definition used here is the threshold of the problem statement
@@ -1648,7 +1648,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 56 files and 70,007 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 57 files and 72,294 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
