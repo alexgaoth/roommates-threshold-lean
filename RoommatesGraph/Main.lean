@@ -45,6 +45,8 @@ import RoommatesGraph.OuterC4FreeK4
 import RoommatesGraph.TwoCoreThreshold
 import RoommatesGraph.FeedbackEdgeThreshold
 import RoommatesGraph.SmallFeedbackEdge
+import RoommatesGraph.FeedbackVertexSet
+import RoommatesGraph.FeedbackVertexTight
 
 /-!
 # End statements: the degree bound is attained for every maximum degree
