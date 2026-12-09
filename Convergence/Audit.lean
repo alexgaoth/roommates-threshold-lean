@@ -1349,3 +1349,25 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 -- `Convergence/ReachDeg2kShort.lean`
 #print axioms Roommates.Convergence.ReachDeg2kShort.kReachable_short_of_degree_le_two_mul
 #print axioms Roommates.Convergence.ReachDeg2kShort.exists_kStable_reachable_iff_short_of_degree_le_two_mul
+
+-- `Convergence/ShortestPathExpDeg.lean`
+#print axioms Roommates.Convergence.ShortestPathExpDeg.expPadMate_involutive
+#print axioms Roommates.Convergence.ShortestPathExpDeg.expPadMate_ne
+#print axioms Roommates.Convergence.ShortestPathExpDeg.isPad_expCoreToExpV
+#print axioms Roommates.Convergence.ShortestPathExpDeg.expCoreToExpV_injective
+#print axioms Roommates.Convergence.ShortestPathExpDeg.card_ExpCore
+#print axioms Roommates.Convergence.ShortestPathExpDeg.card_ExpPad
+#print axioms Roommates.Convergence.ShortestPathExpDeg.card_ExpDegV_succ
+#print axioms Roommates.Convergence.ShortestPathExpDeg.card_ExpDegV
+#print axioms Roommates.Convergence.ShortestPathExpDeg.expPrivMap_injective
+#print axioms Roommates.Convergence.ShortestPathExpDeg.expPrivMap_core
+#print axioms Roommates.Convergence.ShortestPathExpDeg.expPrivMap_pad
+#print axioms Roommates.Convergence.ShortestPathExpDeg.expDegPref_nodup
+#print axioms Roommates.Convergence.ShortestPathExpDeg.expDegPref_irrefl
+#print axioms Roommates.Convergence.ShortestPathExpDeg.expDegPref_symm
+#print axioms Roommates.Convergence.ShortestPathExpDeg.expDegGraph_degree_le
+#print axioms Roommates.Convergence.ShortestPathExpDeg.expDegStart_isAcceptable
+#print axioms Roommates.Convergence.ShortestPathExpDeg.exists_expDeg_kStable_reachable_succ
+#print axioms Roommates.Convergence.ShortestPathExpDeg.expDeg_le_length_of_dynamics_to_kStable_succ
+#print axioms Roommates.Convergence.ShortestPathExpDeg.exists_bounded_degree_exp_shortest_path
+#print axioms Roommates.Convergence.ShortestPathExpDeg.exists_deg8_exp_shortest_path
