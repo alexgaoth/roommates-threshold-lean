@@ -118,7 +118,7 @@ New in this text (prior-work novelty checked 2026-12-09 10:54 UTC; see `README.m
     `SmallTight.degree_eq`, `SmallTight.not_graphBound`, `SmallTight.graphThreshold_eq`,
     `exists_regular_card_six_mul_sub_nine`, `exists_eight_regular_fifteen_threshold_five`),
     strictly improving `f(k) ≤ 6k − 3` to **`f(k) ≤ 6k − 9`** for every `k ≥ 4` and giving
-    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 48, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
+    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 49, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
     (byte-for-byte identical graph and profile to `SmallTight.lean` on `k = 4, 5, 6`; direct
     trap-hypothesis check on `k = 4..30`; exhaustive `check_witness` verification on `k = 4`,
     `520,206` matchings; and CaDiCaL LRAT UNSAT proofs verified by both `lrat_check` and
