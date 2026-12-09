@@ -1237,3 +1237,13 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.WeakProfileDeg3kNP.weakConvergesFromEmpty_deg3kDP_iff
 #print axioms Roommates.Convergence.WeakProfileDeg3kNP.exists_isKStable_deg3kDP_iff
 #print axioms Roommates.Convergence.WeakProfileDeg3kNP.weakConverges_deg3kDP_packed
+
+-- `Convergence/WeakProfileDeg3kPi2.lean`
+#print axioms Roommates.Convergence.WeakProfileDeg3kPi2.card_Deg3kPi2V_eq
+#print axioms Roommates.Convergence.WeakProfileDeg3kPi2.deg3kPi2Graph_degree_le
+#print axioms Roommates.Convergence.WeakProfileDeg3kPi2.deg3kPi2Graph_k2_degree_le
+#print axioms Roommates.Convergence.WeakProfileDeg3kPi2.weakConverges_deg3kPi2_iff
+#print axioms Roommates.Convergence.WeakProfileDeg3kPi2.weakConverges_deg3kPi2_k2_iff
+#print axioms Roommates.Convergence.WeakProfileDeg3kPi2.weakConverges_deg3kPi2_packed
+#print axioms Roommates.Convergence.WeakProfileDeg3kPi2.exists_isKStable_deg3kPi2_iff
+#print axioms Roommates.Convergence.WeakProfileDeg3kPi2.exists_deg3k_profile_weakConverges_iff_forallExists
