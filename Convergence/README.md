@@ -2748,8 +2748,7 @@ What this is, and what it is not (the judgments of the audit of these files):
 - Not a corollary of a public file: the five files import `Defs.lean` and Mathlib only.
   A part of their text is the counter of `ShortestPathExpLow.lean`, copied (the audit's
   count of the lines that the two have in common is in the audit record below); the
-  splitters, the traps, the sets that no move leaves and the case analysis are not in
-  that file.
+  splitters, the traps and the sets that no move leaves are not in that file.
 - ONE profile and ONE start. Nothing for another start of the same instance: in the
   audit's searches from random starts a `k`-stable matching is reached after a few
   moves from some starts, and none is reached from some others (the numbers are in the
