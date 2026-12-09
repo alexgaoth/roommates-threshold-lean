@@ -6,7 +6,7 @@ computed results certified by independent C witness/LRAT checkers (`check_witnes
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
 `python3 tools/certify_n11.py --verify-enum --jobs 4`; `8`-regular `12`-vertex verifier:
-`python3 tools/certify_n12_reg8.py --verify-data`; `6k − 9` family verifier:
+`python3 tools/certify_n12_reg8.py --verify-data`; `12`-vertex non-regular log verifier: `python3 tools/summarize_n12_nonreg.py` (single-graph / replay verifiers: `tools/certify_n12_nonreg.py`, `tools/run_n12_nonreg_batch.py`); `6k − 9` family verifier:
 `python3 tools/smalltight.py`). Every claim below carries a label:
 **LEAN**, **HAND**, **COMPUTED**, **EXTERNAL (not built here)**, or **SEARCH (no conclusion)**.
 No external human referee has reviewed this text.
@@ -117,8 +117,8 @@ New in this text (prior-work novelty checked 2026-12-09 09:04 UTC; see `README.m
     has `K(SmallTight.G k) = k + 1` (`SmallTight.lean`: `SmallTight.card_V`,
     `SmallTight.degree_eq`, `SmallTight.not_graphBound`, `SmallTight.graphThreshold_eq`,
     `exists_regular_card_six_mul_sub_nine`, `exists_eight_regular_fifteen_threshold_five`),
-    strictly improving `f(k) ≤ 6k − 3` to **`f(k) ≤ 6k − 9`** for every `k ≥ 4` and narrowing
-    `f(4)` to **`12 ≤ f(4) ≤ 15`**. Independently corroborated by `tools/smalltight.py`
+    strictly improving `f(k) ≤ 6k − 3` to **`f(k) ≤ 6k − 9`** for every `k ≥ 4` and giving
+    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 48, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
     (byte-for-byte identical graph and profile to `SmallTight.lean` on `k = 4, 5, 6`; direct
     trap-hypothesis check on `k = 4..30`; exhaustive `check_witness` verification on `k = 4`,
     `520,206` matchings; and CaDiCaL LRAT UNSAT proofs verified by both `lrat_check` and
@@ -516,8 +516,8 @@ New in this text (prior-work novelty checked 2026-12-09 09:04 UTC; see `README.m
     - **Asymmetric Forest Independent Transversal (`exists_indep_transversal_of_isAcyclic_asym`):** in any finite acyclic graph `G`, `n` lists `L_i` with `|L_i| ≥ n + i` (`0 ≤ i < n`) admit an injective independent transversal.
     - **Tighter `fvs` Upper Bound (`graphBound_of_feedbackVertexSet_tight`, `graphThreshold_le_of_feedbackVertexSet_tight`, `graphThreshold_le_two_mul_add_one_of_feedbackVertexSet_le_six`):** pairing a maximal mutual-top-`k` matching inside `S`, sorting the residual high-degree vertices by internal top-`k` out-degree (`2 d(e_i) + i + 2 ≤ 2r`), and applying Theorem 54a + rooted-tree recursion gives **`K(G) ≤ max(2|S| + 1, ⌊(5|S| − 3) / 2⌋)`** for every nonempty feedback vertex set `S` (cutting the upper slope from `3` to `5 / 2`) and **`K(G) ≤ 2|S| + 1` for all `1 ≤ |S| ≤ 6`**.
     - **Connected `F(t) ≥ t + 2` Family, `F(2) ∈ {4, 5}`, & Universal `V(t) < F(t)` Separation (`FvsLower.*`, `exists_connected_feedbackVertexSet_graphThreshold_ge_add_two`, `exists_connected_feedbackVertexSet_two_graphThreshold_in_four_five`, `graphThreshold_vertexCover_add_two_le_fvsLower`, `graphThreshold_vertexCover_add_four_le_fvsLower`):** an explicit connected `3t(2t^2 + 4t + 1)`-vertex family `FvsLower.G t` (`t` disjoint triangles with `2t` `(t + 2)`-vertex gadgets per core vertex) has `fvs(G t) = t` and `K(G t) ≥ t + 2` for every `t ≥ 1` (raising the lower slope from `3 / 4` to `1`, recovering `K(G 1) = 3` on `21` vertices, narrowing `F(2)` to **`{4, 5}`** via a `102`-vertex witness, and proving universal strict separation **`V(t) + 2 ≤ F(t)`** for all `t ≥ 1` and **`V(t) + 4 ≤ F(t)`** for all `t ≥ 5`).
-48. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
-    settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
+48. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
+    and `12`-vertex `Δ ≤ 8` (`f(4) ≥ 13`) computation [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
     `2` disconnected **LEAN** + `251/251` connected `LRAT_UNSAT` across `18,359` cubes and
@@ -529,6 +529,13 @@ New in this text (prior-work novelty checked 2026-12-09 09:04 UTC; see `README.m
     `K_3 ⊔ K_1` + `2` `K_3 ⊔ K_3`, `97,934,219` LRAT additions, all `305/305` accepted by both
     `lrat_check` and `cake_lpr` commit `033aad5`, reproducible via `tools/certify_n12_reg8.py` and
     `tools/data/results_n12_reg8.jsonl.gz`).
+
+    **12-vertex `Δ(G) ≤ 8` bound at `k = 4` (`13 ≤ f(4) ≤ 15`) [COMPUTED + LEAN reductions].**
+    Conditional on the audited Python CNF encoder and two independently written, cross-checked C graph enumerators, `13 ≤ f(4) ≤ 15` is COMPUTED on top of Lean-proved structural reductions, with all 310,243 LRAT proofs live-checked by `lrat_check` and HOL4-verified `cake_lpr` (commit `033aad5`), SHA-256-logged, and deleted (deterministically reproducible with CaDiCaL `2.1.2`, not archived on disk). Every finite simple graph on `12` vertices with maximum degree at most `8` admits a `4`-stable matching for every strict preference profile (`f(4) ≥ 13`), leaving `13`- and `14`-vertex graphs open (upper bound `f(4) ≤ 15` is **LEAN**, `Roommates.exists_eight_regular_fifteen_threshold_five` in `RoommatesGraph/SmallTight.lean`; no earlier result found).
+    The structural reductions are proved in Lean 4 (standard axioms `[propext, Classical.choice, Quot.sound]` only): isomorphism invariance (`Roommates.GraphBound.of_equiv` in `RoommatesGraph/Transport.lean`), subgraph monotonicity (`Roommates.GraphBound.mono` in `RoommatesGraph/Mono.lean`, `Roommates.graphThreshold_mono` in `RoommatesGraph/Main.lean`), disjoint-union decomposition and small-order/degree bounds (`Roommates.graphThreshold_disjointUnion`, `Roommates.graphThreshold_le_of_card`, `Roommates.graphThreshold_le_of_degree` in `RoommatesGraph/Main.lean`), direct graph bounds (`Roommates.graphThreshold_le_of_even_minDeg_sub_five_no_maxDeg_claw` in `RoommatesGraph/EvenDense5.lean`, `Roommates.graphThreshold_le_of_even_bipartite_join` in `RoommatesGraph/EvenBipartiteJoin.lean`), and cube-pruning/structural rules (`Roommates.exists_max_good_matching`, `Roommates.isKStable_union_of_covers_highDeg`, `Roommates.no_isKStable_imp_exists_uncovered_max_good` in `RoommatesGraph/MaxDegBound.lean`; `Roommates.no_isKStable_even_card_unmatched_ge_four` in `RoommatesGraph/Tri3Bound.lean`; `Roommates.isKStable_union_of_bipartite_unmatched`, `Roommates.isKStable_union_of_bipartite_cover_edges` in `RoommatesGraph/EvenDense5.lean`; `Roommates.no_isKStable_card_unmatched_k3_k1` in `RoommatesGraph/EvenDense4Struct.lean`; single-profile `Aut(G)` orbit and triangle-orientation transport follows the construction inside `Roommates.GraphBound.of_equiv` in `RoommatesGraph/Transport.lean`, lines `35–73`).
+    The two C enumerators produce the identical canonical set of `16,393` edge-maximal `(n = 12, Δ ≤ 8)` graphs: `94` `8`-regular (`6` Lean Theorem 20/28 + `88` in `tools/data/results_n12_reg8.jsonl.gz`), `8` disconnected non-regular (`2` Lean `[2,10]`/`[3,9]` + `6` `[1,11]` matching `tools/data/results_n11.jsonl.gz`), `15` connected non-regular by Lean Theorem 28 (`RoommatesGraph/EvenDense5.lean`), `1` connected non-regular by Lean Theorem 31 only (`RoommatesGraph/EvenBipartiteJoin.lean`), and `16,275` open connected non-regular graphs (`tools/data/results_n12_nonreg.jsonl.gz`).
+    Among the `16,275` open graphs, `3` (`n12_nr_00470`, `n12_nr_01426`, `n12_nr_01479`) have zero surviving cubes after the Lean-proved pruning rules (`0` LRAT proofs, `cake_lpr_checked: false`; independently checked `LRAT_UNSAT` by plain `tools/certify_n11.py` across `274` dual-checked proofs and `6,918,820` clause additions), and all `16,272` remaining graphs returned `LRAT_UNSAT` across `306,976` cubes (`208,224` `K_3 ⊔ K_1` + `98,752` `U`, `82` splits) and `310,243` LRAT refutations totaling `22,596,396,645` clause additions with `0` rejections and `0` `UNKNOWN` results (`41.8` hours wall time on `4` cores of an Apple M5 Pro (15 cores, 48 GiB RAM); `580,491.801 s` = `161.25` CPU-hours: `297,585.609 s` CaDiCaL, `116,250.316 s` `lrat_check`, `162,266.856 s` `cake_lpr`).
+    Because the raw `.cnf`/`.lrat` files would total roughly `12.1 TB` raw or `2.8 TB` gzipped (extrapolated from `535.91` B/add raw and `123.25` B/add gzipped measured on `3` cubes / `938,708` additions of `n12_nr_00100`), only each proof's SHA-256 hash is kept in `tools/data/results_n12_nonreg.jsonl.gz`; deterministic conflict limits (`-c 500000` / `-c 1000000`) make every proof and hash reproducible. The unverified program components to inspect are the Python CNF encoder (`tools/kg.py`, `tools/certify_n11.py`, `tools/certify_n12_nonreg.py`), the two cross-checked C enumerators (`tools/enum_n12_methodA.c`, `tools/enum_n12_methodB.c`), and the batch runner (`tools/run_n12_nonreg_batch.py`).
 
 Credits for the method: the obstruction (an odd cyclic party, with pads between its agents) is
 from Fanelli and Moscardelli (Theorem 3). The party of three agents, the pads in pairs of mates
@@ -753,7 +760,7 @@ Observations:
 2. What is the minimum order `f(k)` of a graph with `Δ(G) ≤ 2k` and `K(G) = k + 1`? At `k = 3`,
    `f(3) = 9 = 2k + 3` (all four 6-regular 9-vertex graphs). At `k = 4`, Section 9 proves
    **`K(G) ≤ 4` for every graph on `≤ 11` vertices with `Δ(G) ≤ 8`**, and Section 21 constructs an
-   `8`-regular `15`-vertex graph with `K = 5`, so **`12 ≤ f(4) ≤ 15`** (and `f(k) ≤ 6k − 9` for
+   `8`-regular `15`-vertex graph with `K = 5`, and the `12`-vertex `Δ ≤ 8` computation (`tools/data/results_n12_nonreg.jsonl.gz`, **COMPUTED**) gives `f(4) ≥ 13`, so **`13 ≤ f(4) ≤ 15`** with the `13`- and `14`-vertex cases remaining open (and `f(k) ≤ 6k − 9` for
    all `k ≥ 4`). Does `f(k) > 2k + 3` hold for all `k ≥ 4`? (Theorem 4's `6k − 3` barrier holds
    for Lemma O with `R` empty only; Theorem 22/23 break it via nonempty `R`.)
 3. `K` for the complete multipartite graphs. Proved in Sections 11 and 17: `K(K_{a_1,…,a_r}) = 2`
@@ -952,7 +959,7 @@ Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruct
   graph `G` on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`.* Thus the vertex-order
   bound `|V(G)| ≥ 2k + 3` of Corollary 4 (sharp at `k = 3` for all four 6-regular 9-vertex graphs)
   is **strictly exceeded** for `Δ ≤ 2k` at `k = 4`: the minimum order of a graph with `Δ(G) ≤ 8`
-  and `K(G) = 5` lies in `[12, 15]` (upper bound `15` proved in Lean in Section 21).
+  and `K(G) = 5` lies in `[13, 15]` (lower bound `13` **COMPUTED** via `tools/data/results_n12_nonreg.jsonl.gz`; upper bound `15` proved in Lean in Section 21).
   *Proof chain:*
   1. For `|V(G)| ≤ 10`, `K(G) ≤ 4` by **LEAN** (Theorem 1 for `|V| ≤ 6`, Corollary 4 for
      `7 ≤ |V| ≤ 10`).
@@ -992,8 +999,8 @@ Lean: `RoommatesGraph/ObstructionMin.lean` (`Roommates.card_ge_of_party_obstruct
   Simulated-annealing local search (local harness `gls.c`, not in this repository) on 8-regular
   graphs on `13, 15, 17, 19` vertices found no 0-cost profile (best counts `18–31` at
   `n = 13, 15, 17`, `51` and `764` on warm-start `n = 15, 19`). These searches prove nothing;
-  Section 21 below proves `f(4) ≤ 15` (`8`-regular `15`-vertex witness in Lean), so only
-  `12 ≤ n ≤ 14` remains open for `f(4)` (Theorem 19 below rules out `K_{4,4,4}` on `12` vertices
+  Section 21 below proves `f(4) ≤ 15` (`8`-regular `15`-vertex witness in Lean), and combined
+  with the `12`-vertex `Δ ≤ 8` computation (`tools/data/results_n12_nonreg.jsonl.gz`, **COMPUTED**, `f(4) ≥ 13`), only `13 ≤ n ≤ 14` remains open for `f(4)` (Theorem 19 below rules out `K_{4,4,4}` on `12` vertices
   by proving `K(K_{4,4,4}) = 4`).
 
 ## 10. Vertex-cover bound: `τ(G) ≤ 3` implies `K(G) ≤ 2` (T5)
@@ -1968,8 +1975,8 @@ For every `k ≥ 4`, define the explicit `2k`-regular graph `SmallTight.G k` on 
      `K(SmallTight.G k) = k + 1` (`SmallTight.graphThreshold_eq`);
   4. In particular, `f(k) ≤ 6k − 9` for every `k ≥ 4`
      (`exists_regular_card_six_mul_sub_nine`), and at `k = 4`, there is an explicit `8`-regular
-     `15`-vertex graph with `K(G) = 5` (`exists_eight_regular_fifteen_threshold_five`), narrowing
-     `f(4)` to **`12 ≤ f(4) ≤ 15`**.
+     `15`-vertex graph with `K(G) = 5` (`exists_eight_regular_fifteen_threshold_five`), giving
+     `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]).
 - **Independent computational corroboration [COMPUTED]:** `tools/smalltight.py` reproduces
   `SmallTight.G k` and `SmallTight.profile k` **byte-for-byte** against Lean `#eval` for
   `k = 4, 5, 6`, checks `6k − 9` vertices, `2k`-regularity, and all Theorem 22 hypotheses for
