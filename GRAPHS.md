@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-09): hand proofs audited; Lean library `RoommatesGraph/` complete (58 modules,
-74,510 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-09): hand proofs audited; Lean library `RoommatesGraph/` complete (60 modules,
+80,057 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-09 13:49 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-09 17:02 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -118,7 +118,7 @@ New in this text (prior-work novelty checked 2026-12-09 13:49 UTC; see `README.m
     `SmallTight.degree_eq`, `SmallTight.not_graphBound`, `SmallTight.graphThreshold_eq`,
     `exists_regular_card_six_mul_sub_nine`, `exists_eight_regular_fifteen_threshold_five`),
     strictly improving `f(k) ≤ 6k − 3` to **`f(k) ≤ 6k − 9`** for every `k ≥ 4` and giving
-    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 50, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
+    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 51, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
     (byte-for-byte identical graph and profile to `SmallTight.lean` on `k = 4, 5, 6`; direct
     trap-hypothesis check on `k = 4..30`; exhaustive `check_witness` verification on `k = 4`,
     `520,206` matchings; and CaDiCaL LRAT UNSAT proofs verified by both `lrat_check` and
@@ -525,7 +525,16 @@ New in this text (prior-work novelty checked 2026-12-09 13:49 UTC; see `README.m
     - **Small-`k` Degree-Exceedance Thresholds (`graphThreshold_eq_one_of_card_deg_gt_one_le_two`, `graphBound_two_of_card_deg_gt_two_le_three`, `graphThreshold_le_two_of_card_deg_gt_two_le_three`):** `D(1) = min { |{v : 1 < d_G(v)}| : K(G) > 1 } = 3` (sharp at `K_3`), and **`|{v : 2 < d_G(v)}| ≤ 3 ⇒ K(G) ≤ 2`**, narrowing `D(2)` from `[3, 5]` to **`{4, 5}`**.
     - **Exact `K(G)^2 ≤ |E(G)|` Edge-Count Law & `[1/√2, 1]` Asymptotic Constant (`graphBound_of_card_edgeFinset_lt_sq`, `graphThreshold_le_of_card_edgeFinset_lt_sq`, `graphThreshold_sq_le_card_edgeFinset`, `graphThreshold_sq_le_card_edgeFinset_add_one`, `graphThreshold_mul_pred_le_card_edgeFinset`, `card_edgeFinset_completeTripartite_three`, `exists_connected_card_edgeFinset_le_two_mul_sq`):** for every `k ≥ 2`, **`|E(G)| < (k + 1)^2 ⇒ K(G) ≤ k`** (in particular `|E(G)| ≤ 15 ⇒ K(G) ≤ 3`, tripling Theorem 51b's `|E(G)| ≤ 5` and bounding `16 ≤ e(4) ≤ 27`, where `|E(K_{3,3,3})| = 27` and `K(K_{3,3,3}) = 4`). Consequently, **`K(G)^2 ≤ |E(G)|`** whenever `K(G) ≥ 3` (`3×` sharper than Theorem 51b's `K(G)^2 < 3|E(G)|`), and unconditionally **`K(G)^2 ≤ |E(G)| + 1`** (exact equality at `K_1` and `K_3`) and **`K(G)(K(G) − 1) ≤ |E(G)|`**. Conversely, for every `m ≥ 3` there is a connected graph (`K_3`, `K_5`, `K_{3,3,3}`, or `K_{2r+1}`) with `|E(G)| ≤ m` and `m < 2 K(G)^2 + 5 K(G) + 3`, shrinking the asymptotic edge-count constant `max { K(G) : |E(G)| ≤ m } / √m` from `[1/2, √3]` to **`[1/√2, 1]`**.
     - **Explicit Connected Shared-Blocker Extremals `DegExc.G k` (`DegExc.connected_G`, `DegExc.card_deg_gt`, `DegExc.card_deg_ge_two_mul`, `DegExc.not_graphBound_G`, `DegExc.graphThreshold_G_eq`, `exists_connected_card_deg_gt_two_mul_add_one`):** for every `k ≥ 2`, the connected `(3 + (2k − 2)(3k − 1))`-vertex shared-blocker graph `DegExc.G k` (a core triangle `K_3` completely joined to `2k − 2` shared hubs of degree `2k + 2`, each carrying a `K_{k, k−1}` gadget plus `k − 1` rank-padding leaves) has `|{v : k < d_G(v)}| = |{v : 2k ≤ d_G(v)}| = 2k + 1` and exact threshold **`K(DegExc.G k) = k + 1`** (strictly beating `K_{2k+3}`'s `2k + 3` for every `k ≥ 2`, with the upper bound proved directly from Theorem 56a). Pairing with `K_3` at `k = 1` pins `D(k) ∈ [k + 1, 2k + 1]` for all `k ≥ 1`.
-50. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
+50. **Theorem 57 (Exact treedepth boundedness phase transition: uniform `K(G) ≤ 9` for `td(G) ≤ 6` vs. unbounded `K(G)` and full `degreeThreshold Δ` attainment at `td(G) = 7`) [LEAN + HAND].** Settles the exact treedepth boundary between uniformly bounded and unbounded stability thresholds, with **no cap on `Δ(G)` or `|V(G)|`** (`TreedepthThreshold.lean`, `TreedepthSix.lean`):
+    - **Elimination-Forest Treedepth API (`ElimForest`, `TreedepthLe`, `TreedepthLe.mono`, `TreedepthLe.of_le`, `treedepthLe_zero_iff`, `treedepthLe_one_iff`, `treedepthLe_completeGraph`):** `TreedepthLe G d` certifies an elimination forest of height `≤ d` (every vertex has a level in `{0, …, d − 1}`, every non-root has a parent at strictly smaller level, and every edge joins an ancestor–descendant pair); monotone in `d` and under subgraphs, with `td(K_d) ≤ d`.
+    - **Small Treedepth `td(G) ≤ 5` (`graphBound_one_of_treedepthLe_two`, `graphThreshold_eq_one_of_treedepthLe_two`, `graphThreshold_eq_one_of_treedepthLe_one`, `graphBound_two_of_treedepthLe_three`, `graphThreshold_le_two_of_treedepthLe_three`, `exists_treedepthLe_three_graphThreshold_eq_two`, `graphBound_three_of_treedepthLe_four`, `graphThreshold_le_three_of_treedepthLe_four`, `graphBound_five_of_treedepthLe_five`, `graphThreshold_le_five_of_treedepthLe_five`):**
+      - `td(G) ≤ 2 ⇒ K(G) = 1` (bipartite: levels `0` and `1` form a proper `2`-coloring; exact).
+      - `td(G) ≤ 3 ⇒ K(G) ≤ 2` (exact maximum `2`, attained by `K_3`).
+      - `td(G) ≤ 4 ⇒ K(G) ≤ 3` (bottom-up leaf pre-matching + level-0/level-1 tie-breaking with immunity for levels `2, 3`).
+      - `td(G) ≤ 5 ⇒ K(G) ≤ 5` (multi-level rematching across levels `0..4`, making levels `2, 4` and unmatched level-`3` vertices `5`-immune).
+    - **Critical Uniform Bound at `td(G) ≤ 6` (`graphBound_nine_of_treedepthLe_six`, `graphThreshold_le_nine_of_treedepthLe_six`):** every finite graph with `td(G) ≤ 6` satisfies **`K(G) ≤ 9`**, regardless of maximum degree `Δ(G)` or order `|V(G)|`, via a 5-stage elimination-forest matching pipeline (`Top_5(v)` / `Z*(v)` level-3 subtree reservation, coordinated 8-branch level-`0`/`1` rematching with `S_u` and `forbid_L3_extra` / `forbid_L4_step4` shielding, level-`2` choice with rank `≤ 7`, and bottom-up level-`3`/`4` completion) ensuring all level-`2`, level-`5`, Step-3-unmatched level-`3`, and Step-4-unmatched level-`4` vertices achieve rank `≤ 9`, and ruling out every remaining blocking pair among `(0, 1), (0, 3), (0, 4), (1, 3), (1, 4), (3, 4)`.
+    - **Sharp Phase Transition at `td(G) = 7` (`twoDeg_treedepthLe_seven`, `exists_treedepthLe_seven_graphThreshold_eq`, `exists_even_treedepthLe_seven_graphThreshold_eq`, `exists_treedepthLe_seven_attains_degreeThreshold`):** the connected `2`-degenerate, treewidth-`≤ 2` graphs `TwoDeg.G k` (Theorem 37) all satisfy **`td(G) ≤ 7`** (placing the three core party vertices at levels `0, 1, 2` and each independent gadget block in a depth-`4` subtree at levels `3, 4, 5, 6`). Consequently, for every `k ≥ 1` there is a connected graph with `td(G) ≤ 7`, `Δ(G) ≤ 2k`, and `K(G) = k + 1` (and even-order for `k ≥ 2`), attaining `K(G) = degreeThreshold Δ` for every `Δ ≥ 0`. Thus `td = 6` vs. `td = 7` is the **exact** boundedness phase transition for `K(G)` by treedepth (contrasting `tw = 1 ⇒ K = 1` vs. `tw = 2` unbounded from Theorem 37).
+51. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
     and `12`-vertex `Δ ≤ 8` (`f(4) ≥ 13`) computation [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -818,7 +827,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (58 modules, 74,510 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (60 modules, 80,057 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -878,6 +887,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 54 | `FeedbackVertexTight` | `exists_indep_transversal_of_isAcyclic_asym`, `graphBound_of_feedbackVertexSet_tight`, `graphThreshold_le_of_feedbackVertexSet_tight`, `graphThreshold_le_two_mul_add_one_of_feedbackVertexSet_le_six`, `FvsLower.isAcyclic_induce_compl_S`, `FvsLower.connected_G`, `FvsLower.not_graphBound`, `FvsLower.graphThreshold_ge`, `FvsLower.graphThreshold_one`, `exists_connected_feedbackVertexSet_graphThreshold_ge_add_two`, `exists_connected_feedbackVertexSet_two_graphThreshold_in_four_five`, `graphThreshold_vertexCover_add_two_le_fvsLower`, `graphThreshold_vertexCover_add_four_le_fvsLower` |
 | Theorem 55 | `EdgeBipartization` | `GraphBound.induce`, `graphThreshold_induce_le`, `exists_bipartite_of_no_odd_cycle`, `odd_cycle_induce_isTwoConnected_and_ge_two`, `graphThreshold_eq_one_iff_bipartite`, `graphThreshold_eq_one_iff_colorable_two`, `graphThreshold_eq_one_iff_no_odd_cycle`, `oddCycleTransversalLe_of_edgeBipartizationLe`, `edgeBipartizationLe_zero_iff_graphThreshold_eq_one`, `oddCycleTransversalLe_zero_iff_graphThreshold_eq_one`, `blockThresholdLe_one_iff_graphThreshold_eq_one`, `EdgeBip.G_connected`, `EdgeBip.G_degree_le`, `EdgeBip.G_edgeBipartizationLe_one`, `EdgeBip.G_oddCycleTransversalLe_one`, `EdgeBip.G_unique_odd_cycle`, `EdgeBip.G_blockThresholdLe_two`, `EdgeBip.G_not_graphBound`, `EdgeBip.G_threshold_eq`, `EdgeBipEven.G_card_even`, `EdgeBipEven.G_connected`, `EdgeBipEven.G_degree_le`, `EdgeBipEven.G_edgeBipartizationLe_one`, `EdgeBipEven.G_oddCycleTransversalLe_one`, `EdgeBipEven.G_unique_odd_cycle`, `EdgeBipEven.G_blockThresholdLe_two`, `EdgeBipEven.G_threshold_eq`, `exists_connected_edgeBipartization_one_uniqueOddCycle_blockThreshold_two_eq`, `exists_edgeBipartization_one_attains_degreeThreshold`, `exists_connected_even_edgeBipartization_one_blockThreshold_two_eq` |
 | Theorem 56 | `DegreeExceedance` | `graphBound_of_highDeg_degInGt_add_card`, `graphThreshold_le_of_highDeg_degInGt_add_card`, `graphBound_of_card_deg_gt_add_highDeg`, `graphThreshold_le_of_card_deg_gt_add_highDeg`, `graphBound_of_card_deg_gt_le`, `graphThreshold_le_of_card_deg_gt_le`, `graphThreshold_eq_one_of_card_deg_gt_one_le_two`, `graphBound_two_of_card_deg_gt_two_le_three`, `graphThreshold_le_two_of_card_deg_gt_two_le_three`, `graphBound_of_card_edgeFinset_lt_sq`, `graphThreshold_le_of_card_edgeFinset_lt_sq`, `graphThreshold_sq_le_card_edgeFinset`, `graphThreshold_sq_le_card_edgeFinset_add_one`, `graphThreshold_mul_pred_le_card_edgeFinset`, `card_edgeFinset_completeTripartite_three`, `exists_connected_card_edgeFinset_le_two_mul_sq`, `DegExc.connected_G`, `DegExc.card_deg_gt`, `DegExc.card_deg_ge_two_mul`, `DegExc.not_graphBound_G`, `DegExc.graphThreshold_G_eq`, `exists_connected_card_deg_gt_two_mul_add_one` |
+| Theorem 57 | `TreedepthThreshold`, `TreedepthSix` | `TreedepthLe.mono`, `TreedepthLe.of_le`, `treedepthLe_zero_iff`, `treedepthLe_one_iff`, `treedepthLe_completeGraph`, `graphBound_one_of_treedepthLe_two`, `graphThreshold_eq_one_of_treedepthLe_two`, `graphThreshold_eq_one_of_treedepthLe_one`, `graphBound_two_of_treedepthLe_three`, `graphThreshold_le_two_of_treedepthLe_three`, `exists_treedepthLe_three_graphThreshold_eq_two`, `graphBound_three_of_treedepthLe_four`, `graphThreshold_le_three_of_treedepthLe_four`, `graphBound_five_of_treedepthLe_five`, `graphThreshold_le_five_of_treedepthLe_five`, `graphBound_nine_of_treedepthLe_six`, `graphThreshold_le_nine_of_treedepthLe_six`, `twoDeg_treedepthLe_seven`, `exists_treedepthLe_seven_graphThreshold_eq`, `exists_even_treedepthLe_seven_graphThreshold_eq`, `exists_treedepthLe_seven_attains_degreeThreshold` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -6308,3 +6318,262 @@ Lean: `RoommatesGraph/DegreeExceedance.lean`
 `Roommates.DegExc.card_deg_ge_two_mul`, `Roommates.DegExc.not_graphBound_G`,
 `Roommates.DegExc.graphThreshold_G_eq`,
 `Roommates.exists_connected_card_deg_gt_two_mul_add_one`).
+
+## 55. Exact treedepth boundedness phase transition: `td(G) ≤ 6 ⇒ K(G) ≤ 9` vs. `td(G) = 7` unbounded (Theorem 57) [LEAN + HAND]
+
+Theorem 37 (`TwoDegenerateUnbounded.lean`) showed that treewidth `2` already allows arbitrarily
+large stability threshold `K(G)` (attaining `degreeThreshold Δ` for every `Δ`), whereas
+treewidth `1` (forests) has `K(G) = 1`. By contrast, stronger structural parameters such as
+vertex cover `τ(G)` (Theorems 34, 38, 44), matching number `ν(G)` (Theorem 46), and feedback
+vertex set `fvs(G)` (Theorems 53–54) keep `K(G)` bounded by a function of the parameter alone
+with no cap on `Δ(G)`. **Treedepth** `td(G)` sits strictly between vertex cover (`td(G) ≤ τ(G) + 1`)
+and treewidth (`tw(G) + 1 ≤ td(G)`): does bounded treedepth keep `K(G)` uniformly bounded, or
+does `K(G)` become unbounded at some finite treedepth?
+
+Theorem 57 settles this question completely and identifies the **exact phase-transition threshold**:
+every graph with `td(G) ≤ 6` satisfies `K(G) ≤ 9` with no maximum-degree cap, whereas `td(G) = 7`
+already admits connected graphs attaining `K(G) = degreeThreshold Δ = ⌈(Δ + 1)/2⌉` for every `Δ ≥ 0`.
+
+### 55.1 Elimination-forest treedepth definition
+
+A graph `G = (V, E)` satisfies `TreedepthLe G d` (equivalently `td(G) ≤ d`) if there exists an
+elimination forest `f : ElimForest G d`, consisting of:
+
+- a level function `level : V → Fin d` (0-indexed levels `0, 1, …, d − 1`),
+- a parent map `parent : V → Option V` such that `parent v = none ↔ level v = 0`, and whenever
+  `parent v = some p`, `level p < level v`,
+- the ancestor–descendant edge property: whenever `G.Adj u v`, one of `u, v` is an iterated
+  parent (`parentIter parent m`) of the other.
+
+Basic structural consequences proved in `TreedepthThreshold.lean`:
+
+- **Unique ancestors at lower levels (`ancAt_unique`, `adj_ancAt`):** every `v` has at most one
+  ancestor at any level `ℓ ≤ level v`, and every edge `G.Adj u v` with `level u < level v` forces
+  `u` to be the unique ancestor of `v` at level `level u`. In particular, each vertex `v` has at
+  most `level v` neighbors at levels strictly below `level v`, and every leaf at level `d − 1` has
+  total degree at most `d − 1`.
+- **Monotonicity & complete graphs (`TreedepthLe.mono`, `TreedepthLe.of_le`, `treedepthLe_zero_iff`,
+  `treedepthLe_one_iff`, `treedepthLe_completeGraph`):** `TreedepthLe G d` is monotone in `d` and
+  closed under subgraphs (`G ≤ H`), `td(G) = 0 ↔ V = ∅`, `td(G) ≤ 1 ↔ E = ∅`, and `td(K_d) ≤ d`.
+
+### 55.2 Small treedepth bounds: `td(G) ≤ 2, 3, 4, 5`
+
+**Theorem 57a (Small treedepth bounds, `TreedepthThreshold.lean`).** Let `G` be a finite simple
+graph with no restriction on `Δ(G)` or `|V(G)|`.
+
+1. **(`td ≤ 2`, exact):** `TreedepthLe G 2 ⇒ GraphBound G 1` and `K(G) = 1`
+   (`graphBound_one_of_treedepthLe_two`, `graphThreshold_eq_one_of_treedepthLe_two`,
+   `graphThreshold_eq_one_of_treedepthLe_one`).
+2. **(`td ≤ 3`, exact max `2`):** `TreedepthLe G 3 ⇒ GraphBound G 2` and `K(G) ≤ 2`
+   (`graphBound_two_of_treedepthLe_three`, `graphThreshold_le_two_of_treedepthLe_three`), attained
+   by `K_3` (`exists_treedepthLe_three_graphThreshold_eq_two`).
+3. **(`td ≤ 4`):** `TreedepthLe G 4 ⇒ GraphBound G 3` and `K(G) ≤ 3`
+   (`graphBound_three_of_treedepthLe_four`, `graphThreshold_le_three_of_treedepthLe_four`).
+4. **(`td ≤ 5`):** `TreedepthLe G 5 ⇒ GraphBound G 5` and `K(G) ≤ 5`
+   (`graphBound_five_of_treedepthLe_five`, `graphThreshold_le_five_of_treedepthLe_five`).
+
+*Proof sketch (full formal proofs in `TreedepthThreshold.lean`).*
+
+- **`td ≤ 2`:** Every edge connects level `0` to level `1`, so `level` gives a proper `2`-coloring
+  and `graphBound_one_of_bipartite` yields `K(G) = 1`.
+- **`td ≤ 3`:** Every level-`2` vertex has degree `≤ 2` (so being matched gives rank `≤ 2`, hence
+  `2`-immunity). For each level-`1` vertex `u`, let `v*(u)` be its favorite level-`2` neighbor (if
+  any). Each level-`0` root `r` forms candidate set `Cand(r)` consisting of: (i) level-`1`
+  neighbors `u` preferring `r` to `v*(u)`, and (ii) level-`2` neighbors `w` whose level-`1` parent
+  `u` either has `v*(u) ≠ w` or satisfies `rank_w(r) < rank_w(u)`. Root `r` picks its favorite
+  `w ∈ Cand(r)`; if `w` is a level-`1` vertex whose `v*(w)` is also adjacent to `r` and preferred
+  by `r` over `w`, `r` matches directly to `v*(w)` instead (leaving `w` unmatched only when
+  `rank_w(r) < rank_w(v*(w))`). Next, every remaining unmatched level-`1` vertex `u` picks its
+  favorite still-unmatched level-`2` neighbor. One checks directly that no pair across `(0, 1)`,
+  `(0, 2)`, or `(1, 2)` can `2`-block: every matched level-`2` vertex has rank `≤ 2` (immune), and
+  every unmatched level-`2` vertex was either excluded from `Cand(r)` for a valid reason or beaten
+  by a strictly better pick of its ancestors.
+- **`td ≤ 4`:** Levels are `{0, 1, 2, 3}`. Every level-`3` leaf has degree `≤ 3`, so any matched
+  level-`3` vertex has rank `≤ 3` (hence `3`-immune). Stage 1 lets each level-`2` vertex `v` pick
+  its favorite level-`3` neighbor `z*(v)` (`μ₁`); every unmatched level-`2` vertex then has no
+  level-`3` neighbors, so its total degree is `≤ 2` (rank `≤ 3` even if unmatched!), and every
+  matched level-`2` vertex has at most `2` ancestors `{r, u}` ranked ahead of its partner `z*(v)`,
+  giving rank `≤ 3` (`3`-immune in ALL cases!). Removing the level-`2` vertices and the matched
+  level-`3` vertices leaves a depth-`3` subproblem on levels `{0, 1}` plus the remaining unmatched
+  level-`3` vertices, on which the `td ≤ 3` tie-breaking construction (Stages 2–3) guarantees no
+  `3`-blocking pair among `(0, 1)`, `(0, 3)`, or `(1, 3)`.
+- **`td ≤ 5`:** Levels are `{0, 1, 2, 3, 4}`. Every level-`4` leaf has degree `≤ 4`, so `rank ≤ 5`
+  even when unmatched (`5`-immune!). First, each level-`1` vertex `u` computes its favorite
+  neighbor `v*(u)` in levels `{3, 4}` (excluding level `2`), and each level-`0` root `r` builds
+  `Cand(r)` over level-`1` and `{3, 4}` neighbors using coordinated rematching rules when `r`
+  selects `v*(u)` or a level-`4` child of a level-`3` `v*(u)` (preventing `(0, 1)` and `(3, 4)`
+  collisions). After levels `0` and `1` commit (`μ₁`, `μ₂`), each level-`2` vertex `v` picks its
+  favorite still-unmatched neighbor in `{3, 4}` while avoiding at most `2` forbidden vertices/subtrees
+  touched by `r` and `u` (`μ₃`), guaranteeing `rank_v(μ₃ v) ≤ 5` (`5`-immune!). Finally, each
+  unmatched level-`3` vertex `z` picks its favorite still-unmatched level-`4` neighbor (`μ₄`),
+  guaranteeing `rank_z(μ₄ z) ≤ 5` whenever `μ₃ z = z` (`5`-immune!). The remaining non-immune
+  pairs `(0, 1)`, `(0, 3)`, `(1, 3)` are ruled out by the exact case structure of `Cand(r)` and
+  level-`0`/`1` rematching.
+
+### 55.3 Critical uniform bound at `td(G) ≤ 6`: `K(G) ≤ 9`
+
+**Theorem 57b (Uniform stability bound for treedepth `≤ 6`, `TreedepthSix.lean`).** Every finite
+simple graph `G` with `TreedepthLe G 6` satisfies `GraphBound G 9`, and hence `K(G) ≤ 9`, with
+**no restriction on `Δ(G)` or `|V(G)|`** (`graphBound_nine_of_treedepthLe_six`,
+`graphThreshold_le_nine_of_treedepthLe_six`).
+
+*Proof overview (full formal proof in `RoommatesGraph/TreedepthSix.lean`, `2,973` lines).*
+Fix an elimination forest `f : ElimForest G 6` (levels `{0, 1, 2, 3, 4, 5}`) and a strict
+preference profile `p`. We construct `μ₅` in five sequential `extendLevel` passes (`μ₁`..`μ₅`),
+guided by a pre-processing step (`Step 0`) and a unified 8-branch per-root action `td6Action f p r`:
+
+1. **Step 0 (`Top_5(v)` and `Z*(v)` reservation):** For each level-`2` vertex `v`, let `T(v)` be
+   its neighbors in `T_f(v)` at levels `{3, 4, 5}`, and let `Top_5(v)` be its up to `5` favorite
+   vertices in `T(v)`. Let `Subtrees_5(v) = {anc_3(x) : x ∈ Top_5(v)}` be the set of level-`3`
+   subtrees hit by `Top_5(v)`. If `|Subtrees_5(v)| ≤ 2`, set `Z*(v) := Subtrees_5(v)`; otherwise
+   set `Z*(v) := ∅`. Define `avail_12` to be all vertices at levels `{3, 4, 5}` except the
+   level-`3` roots belonging to `Z*(v)` (`forbid_L3`). Notice that every level-`2` vertex `v` now
+   either has all `Top_5(v)` subtrees protected from level-`0`/`1` picks (when `Z*(v) ≠ ∅`) or has
+   `Top_5(v)` spread across at least `3` distinct level-`3` subtrees (so even blocking `2` whole
+   level-`3` subtrees still leaves a `Top_5(v)` neighbor available!).
+2. **Steps 1–2 (Coordinated level-`0` and level-`1` rematching: `μ₁`, `μ₂`):**
+   - For each level-`1` vertex `u`, let `S1Init(u)` be its `avail_12` neighbors in its subtree,
+     `v*(u) = minRank_u(S1Init(u))`, and `v2_orig(u) = minRank_u(S1Init(u) \ {v*(u)})`.
+   - For each level-`0` root `r`, define `Cand(r)` to contain:
+     (a) level-`1` neighbors `u` with `rank_u(r) < rank_u(v*(u))`, and
+     (b) `avail_12` neighbors `z` (with level-`1` ancestor `u`) such that if `v*(u) = some vs`:
+         - if `z = vs`, then `rank_z(r) < rank_z(u)`;
+         - if `level vs ≥ 4` and `z = anc_3(vs)`, then `z` is excluded;
+         - if `level vs = 3` and `anc_3(z) = vs`, then if `v2_orig(u) = some z` we require
+           `rank_z(r) < rank_z(u)`.
+   - Let `w = minRank_r(Cand(r))`. `td6Action f p r` dispatches across 8 cases (`none`, `branch1`,
+     `branch2a3`, `branch2b3`, `branch2a45`, `branch2b45`, `branch3a`, `branch3b`, `branch4`):
+     - When `w = vs` has level `3`, `u`'s custom rematch set is `S_u := {x ∈ S1Init(u) \ {w} : anc_3(x) ≠ w ∨ ¬ G.Adj x w ∨ rank_x(u) < rank_x(w)}`
+       (preventing a `(3, 4)` block between `w` and a child picked by `u`). If `r` prefers `u` to
+       `w` and `u` prefers `r` to `minRank_u(S_u)`, `r` falls back to matching `u` (`branch2a3`),
+       otherwise `r` takes `w` and `u` picks from `S_u` (`branch2b3`).
+     - When `w = vs` has level `≥ 4`, `u`'s custom rematch set drops `{w, anc_3(w)}` (`branch2a45`
+       vs. `branch2b45`).
+     - When `w ≠ vs` has `level vs = 3` and `anc_3(w) = vs`, `u`'s custom rematch set drops
+       `{vs, w}` (`branch3a` vs. `branch3b`).
+     - Simultaneously, `td6ForbidL3Extra(r)` and `td6ForbidL4Step4(r)` record at most `2` extra
+       vertices/subtrees (such as a displaced `vs`, `anc_3(vs)`, or `v2_orig(u)`) that Steps 3–4
+       must leave unmatched so no displaced vertex can later form a `(0, 3)`, `(0, 4)`, `(1, 3)`,
+       or `(1, 4)` blocking pair with `r` or `u`.
+3. **Step 3 (Level-`2` picks: `μ₃`):** Each level-`2` vertex `v` (with ancestors `r, u`) picks its
+   favorite still-unmatched neighbor in `T(v)` outside `bad_verts(r, u, v)` (which includes
+   `Z*(v)`, `forbid_L3_extra(r)`, and the matched endpoints/ancestors of `μ₂(r), μ₂(u)`) and whose
+   level-`3` subtree avoids `bad_subtrees_eff` (when `Z*(v) ≠ ∅`, keeping `Z*(v)` subtrees open
+   for level-`4`/`5` vertices of `Top_5(v)`) or `bad_subtrees_all` (when `Z*(v) = ∅`).
+4. **Steps 4–5 (Bottom-up completion: `μ₄`, `μ₅`):** Each Step-3-unmatched level-`3` vertex `z`
+   picks its favorite still-unmatched neighbor in `T_f(z) ∩ (L_4 ∪ L_5) \ forbid_L4_step4(r)`
+   (`μ₄`), and each Step-4-unmatched level-`4` vertex `y` picks its favorite still-unmatched
+   level-`5` neighbor (`μ₅`).
+
+**Four `9`-immunity lemmas (`td6Mu5_rank_*_le_nine`):**
+
+- *Level `5`:* every level-`5` leaf has degree `≤ 5`, so `rank_l(μ₅ l) ≤ 6 ≤ 9`.
+- *Level `4` with `μ₄ y = y`:* every level-`5` neighbor of `y` in `T_f(y)` that is already matched
+  in `μ₄` must have been matched to one of the `4` ancestors `{r, u, v, z}` of `y` (at most `4`
+  such neighbors!). Together with the at most `4` ancestors `{r, u, v, z}` themselves, at most `8`
+  neighbors of `y` can beat `μ₅(y)`, so `rank_y(μ₅ y) ≤ 9`.
+- *Level `3` with `μ₃ z = z`:* `z` has at most `3` ancestors `{r, u, v}`, at most `3` descendants
+  matched in `μ₃` (to `{r, u, v}`), and at most `2` descendants in `forbid_L4_step4(r)` (by
+  inspection of all 8 branches of `td6ForbidL4Step4`). Thus at most `3 + 3 + 2 = 8` neighbors of
+  `z` are excluded from `z`'s Step-4 pool, giving `rank_z(μ₅ z) ≤ 9`.
+- *Level `2`:* `v` has at most `2` ancestors `{r, u}`.
+  - If `Z*(v) = ∅` (`|Subtrees_5(v)| ≥ 3`): `bad_subtrees_all(r, u)` contains at most `2` distinct
+    level-`3` subtrees (crucial structural lemma `td6BadSubtreesAll_card_le_two`, verified across
+    all 8 branches of `td6Action`!), and `bad_verts` only blocks vertices whose level-`3` ancestor
+    already lies in `bad_subtrees_all`. Hence at least one vertex `x ∈ Top_5(v)` survives into
+    `v`'s Step-3 candidate pool, giving `rank_v(μ₅ v) ≤ rank_v(x) ≤ 7 ≤ 9`.
+  - If `Z*(v) ≠ ∅`: `|Z*(v)| ≤ 2`, and `bad_verts ∪ (bad_subtrees_eff` vertices`)` eliminates at
+    most `2` roots in `Z*(v)` plus at most `4` non-`Z*(v)` vertices/subtrees from `v`'s neighbors,
+    so either a surviving `Top_5(v)` vertex gives `rank ≤ 7`, or all excluded neighbors total at
+    most `2 + 6 = 8`, giving `rank_v(μ₅ v) ≤ 9`.
+
+**Eliminating the six non-immune pairs:** Any `9`-blocking pair `{a, b}` with `level a < level b`
+cannot involve level `5`, level `2`, Step-3-unmatched level `3`, or Step-4-unmatched level `4`.
+This leaves only `(0, 1)`, `(3, 4)`, `(0, 3)`, `(0, 4)`, `(1, 3)`, and `(1, 4)` (with level-`3`
+endpoints matched in `μ₃` and level-`4` endpoints matched in `μ₄`):
+
+- **`(0, 1)` (`td6Mu5_no_block_01`):** If `u ∈ Cand(r)`, `r`'s pick beats `u`; otherwise
+  `rank_u(v*(u)) ≤ rank_u(r)`, and either `u` stays matched to `v*(u)` or `u` is in a custom
+  rematch branch (`branch2b3 / 2b45 / 3b`) whose negated fallback condition directly contradicts
+  `{r, u}` blocking.
+- **`(3, 4)` (`td6Mu5_no_block_34`):** Since `z` is matched in `μ₃`, Step 4 cannot match `y` to `z`,
+  so `y` was already matched in `μ₃`. Because Step 3's `bad_verts` / `bad_subtrees` prevent `v`
+  from picking `z` when `y` is matched in `μ₂` and vice versa, BOTH `z` and `y` must have been
+  matched in `μ₂` — one to `r` and one to `u`. Checking `td6Action` shows that `r` taking `y`
+  always drops `z` from `u`'s pool (`branch2b45`, `branch3b`, or contradicting `branch4`), while
+  `r` taking `z` forces `y ∈ S_u` (`rank_y(u) < rank_y(z)`) in `branch2b3` or contradicts `Cand(r)`
+  in `branch4`.
+- **`(0, 3)` and `(0, 4)` (`td6Mu5_no_block_0_34`):** Since `w ∉ Cand(r)`, either `¬ avail_12(w)`
+  (forcing `w ∈ Z*(v)` and `μ₃ w = w`), or `w = v*(u)` with `rank_w(u) ≤ rank_w(r)` (so either
+  `μ₅ w = u` or `w` is shielded into `μ₃ w = w` / `μ₄ w = w` by `forbid_L3_extra` / `forbid_L4_step4`),
+  or `w = anc_3(v*(u))` with `level(v*(u)) ≥ 4` (shielded into `μ₃ w = w`), or `w = v2_orig(u)`
+  under level-`3` `v*(u)` with `rank_w(u) ≤ rank_w(r)` (either `u` rematches to `w`, or `v*(u)`
+  stays matched / shielded so `μ₄ w = w`).
+- **`(1, 3)` and `(1, 4)` (`td6Mu5_no_block_1_34`):** If `¬ avail_12(w)` then `μ₃ w = w`.
+  Otherwise `w ∈ S1Init(u)`: when `μ₁ u = u`, either `w` enters `S1Fin(u)` (so `u` gets a partner
+  at least as good as `w`), or `w` was taken by `r` (satisfying `rank_w(r) < rank_w(u)` or beaten
+  by `v*(u)` / `v2_orig(u)`), or `w` was dropped by `branch2b3 / 2b45 / 3b` (forcing `μ₃ w = w` or
+  `μ₄ w = w`); when `μ₁ u = r`, the fallback condition of `branch1 / 2a3 / 2a45 / 3a` forces `w`
+  to be one of the explicitly excluded vertices, either shielded to `μ₃ w = w` / `μ₄ w = w`, or in
+  `branch2a3` matched to `w' = v*(u)` in Step 4 with `rank_w(w') ≤ rank_w(u)`.
+
+Thus `μ₅` has no `9`-blocking pair, proving `GraphBound G 9` and `K(G) ≤ 9`.
+
+### 55.4 Sharp phase transition at `td(G) = 7`
+
+**Theorem 57c (Unbounded `K(G)` and full `degreeThreshold Δ` attainment at `td(G) = 7`,
+`TreedepthThreshold.lean`).**
+
+1. **(`twoDeg_treedepthLe_seven`):** For every `k ≥ 2` and `withExtra : Bool`, the connected
+   `2`-degenerate, treewidth-`≤ 2` graph `TwoDeg.G k withExtra` of Theorem 37 satisfies
+   `TreedepthLe (TwoDeg.G k withExtra) 7`.
+2. **(`exists_treedepthLe_seven_graphThreshold_eq`,
+   `exists_even_treedepthLe_seven_graphThreshold_eq`,
+   `exists_treedepthLe_seven_attains_degreeThreshold`):**
+   - For every `k ≥ 1`, there exists a connected graph `G` with `TreedepthLe G 7`, `Δ(G) ≤ 2k`,
+     and `K(G) = k + 1` (`K_3` for `k = 1`, `TwoDeg.G k false` for `k ≥ 2`).
+   - For every `k ≥ 2`, there exists a connected **even-order** graph `G` with `TreedepthLe G 7`,
+     `Δ(G) ≤ 2k`, and `K(G) = k + 1` (`TwoDeg.G k true`).
+   - For every `Δ ≥ 0`, there exists a finite graph `G` with `TreedepthLe G 7`, `Δ(G) ≤ Δ`, and
+     `K(G) = degreeThreshold Δ = ⌈(Δ + 1)/2⌉` (`K_1` for `Δ ≤ 1`, `K_3` for `Δ ∈ {2, 3}`, and
+     `TwoDeg.G (Δ / 2) false` for `Δ ≥ 4`).
+
+*Proof.* In `TwoDeg.G k withExtra`, every edge outside the core triangle
+`{core 0, core 1, core 2}` lies inside one of the independent gadget blocks attached to a single
+core vertex `core c` (`c ∈ {0, 1, 2}`), plus the optional parity leaf `Sum.inr ()` (when
+`withExtra = true`) attached to `gad 0 0 (rleaf 0)`. Define `twoDegLevel : TwoDeg.V k withExtra → Fin 7`
+and `twoDegParent` (`twoDegElimForest`) as follows:
+
+- `core c` (`c ∈ {0, 1, 2}`) sits at level `c` (`0, 1, 2`), with `parent (core 0) = none` and
+  `parent (core c) = some (core (c − 1))` for `c > 0`;
+- inside each gadget `g` attached to `core c`: `root` sits at level `c + 1` (parent `core c`),
+  `center` and `rleaf j` sit at level `c + 2` (parent `root`), `spine i` sits at level `c + 3`
+  (parent `center`), and `sleaf i j` sits at level `c + 4` (parent `spine i`) — since `c ≤ 2`,
+  the deepest level is `c + 4 ≤ 6`;
+- when `withExtra = true`, the extra vertex sits at level `3` with parent `gad 0 0 (rleaf 0)`
+  (level `2`).
+
+Every vertex has level in `{0, 1, 2, 3, 4, 5, 6}`, every non-root has a parent at strictly smaller
+level, and every edge joins an ancestor–descendant pair (`root–center`, `root–rleaf`, `root–spine`,
+`center–spine`, `spine–sleaf`, `core–root`, `core–core`, and `rleaf 0–extra`). Combining this
+height-`7` elimination forest with Theorem 37's `K(TwoDeg.G k _) = k + 1` and `Δ ≤ 2k` proves all
+three corollaries.
+
+Lean: `RoommatesGraph/TreedepthThreshold.lean` (`2,572` lines) and `RoommatesGraph/TreedepthSix.lean`
+(`2,973` lines) (`Roommates.TreedepthLe.mono`, `Roommates.TreedepthLe.of_le`,
+`Roommates.treedepthLe_zero_iff`, `Roommates.treedepthLe_one_iff`,
+`Roommates.treedepthLe_completeGraph`, `Roommates.graphBound_one_of_treedepthLe_two`,
+`Roommates.graphThreshold_eq_one_of_treedepthLe_two`,
+`Roommates.graphThreshold_eq_one_of_treedepthLe_one`,
+`Roommates.graphBound_two_of_treedepthLe_three`,
+`Roommates.graphThreshold_le_two_of_treedepthLe_three`,
+`Roommates.exists_treedepthLe_three_graphThreshold_eq_two`,
+`Roommates.graphBound_three_of_treedepthLe_four`,
+`Roommates.graphThreshold_le_three_of_treedepthLe_four`,
+`Roommates.graphBound_five_of_treedepthLe_five`,
+`Roommates.graphThreshold_le_five_of_treedepthLe_five`,
+`Roommates.graphBound_nine_of_treedepthLe_six`,
+`Roommates.graphThreshold_le_nine_of_treedepthLe_six`, `Roommates.twoDeg_treedepthLe_seven`,
+`Roommates.exists_treedepthLe_seven_graphThreshold_eq`,
+`Roommates.exists_even_treedepthLe_seven_graphThreshold_eq`,
+`Roommates.exists_treedepthLe_seven_attains_degreeThreshold`).
