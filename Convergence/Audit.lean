@@ -1371,3 +1371,13 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ShortestPathExpDeg.expDeg_le_length_of_dynamics_to_kStable_succ
 #print axioms Roommates.Convergence.ShortestPathExpDeg.exists_bounded_degree_exp_shortest_path
 #print axioms Roommates.Convergence.ShortestPathExpDeg.exists_deg8_exp_shortest_path
+
+-- `Convergence/ShortestPathExpLow.lean`
+#print axioms Roommates.Convergence.ShortestPathExpLow.card_lowV
+#print axioms Roommates.Convergence.ShortestPathExpLow.lowGraph_degree_le
+#print axioms Roommates.Convergence.ShortestPathExpLow.lowStart_isAcceptable
+#print axioms Roommates.Convergence.ShortestPathExpLow.lowTarget_isAcceptable
+#print axioms Roommates.Convergence.ShortestPathExpLow.lowTarget_isKStable
+#print axioms Roommates.Convergence.ShortestPathExpLow.lowTarget_kReachable
+#print axioms Roommates.Convergence.ShortestPathExpLow.exp_le_length_of_dynamics_to_lowTarget
+#print axioms Roommates.Convergence.ShortestPathExpLow.exists_deg_two_mul_add_one_exp_shortest_path
