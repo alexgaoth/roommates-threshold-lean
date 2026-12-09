@@ -51,6 +51,7 @@ import RoommatesGraph.EdgeBipartization
 import RoommatesGraph.DegreeExceedance
 import RoommatesGraph.TreedepthThreshold
 import RoommatesGraph.TreedepthSix
+import RoommatesGraph.PathwidthThreshold
 
 /-!
 # End statements: the degree bound is attained for every maximum degree

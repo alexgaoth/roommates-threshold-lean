@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-09): hand proofs audited; Lean library `RoommatesGraph/` complete (60 modules,
-80,057 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-09): hand proofs audited; Lean library `RoommatesGraph/` complete (61 modules,
+83,132 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -118,7 +118,7 @@ New in this text (prior-work novelty checked 2026-12-09 17:02 UTC; see `README.m
     `SmallTight.degree_eq`, `SmallTight.not_graphBound`, `SmallTight.graphThreshold_eq`,
     `exists_regular_card_six_mul_sub_nine`, `exists_eight_regular_fifteen_threshold_five`),
     strictly improving `f(k) ≤ 6k − 3` to **`f(k) ≤ 6k − 9`** for every `k ≥ 4` and giving
-    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 51, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
+    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 52, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
     (byte-for-byte identical graph and profile to `SmallTight.lean` on `k = 4, 5, 6`; direct
     trap-hypothesis check on `k = 4..30`; exhaustive `check_witness` verification on `k = 4`,
     `520,206` matchings; and CaDiCaL LRAT UNSAT proofs verified by both `lrat_check` and
@@ -534,7 +534,13 @@ New in this text (prior-work novelty checked 2026-12-09 17:02 UTC; see `README.m
       - `td(G) ≤ 5 ⇒ K(G) ≤ 5` (multi-level rematching across levels `0..4`, making levels `2, 4` and forbidden level-`3` vertices `5`-immune).
     - **Critical Uniform Bound at `td(G) ≤ 6` (`graphBound_nine_of_treedepthLe_six`, `graphThreshold_le_nine_of_treedepthLe_six`):** every finite graph with `td(G) ≤ 6` satisfies **`K(G) ≤ 9`**, regardless of maximum degree `Δ(G)` or order `|V(G)|`, via a 5-stage elimination-forest matching pipeline (`Top_5(v)` / `Z*(v)` level-3 subtree reservation, coordinated 8-branch level-`0`/`1` rematching with `S_u` and `forbid_L3_extra` / `forbid_L4_step4` shielding, level-`2` choice with rank `≤ 7`, and bottom-up level-`3`/`4` completion) ensuring all level-`2`, level-`5`, Step-3-unmatched level-`3`, and Step-4-unmatched level-`4` vertices achieve rank `≤ 9`, and ruling out every remaining blocking pair among `(0, 1), (0, 3), (0, 4), (1, 3), (1, 4), (3, 4)`.
     - **Sharp Phase Transition at `td(G) = 7` (`twoDeg_treedepthLe_seven`, `exists_treedepthLe_seven_graphThreshold_eq`, `exists_even_treedepthLe_seven_graphThreshold_eq`, `exists_treedepthLe_seven_attains_degreeThreshold`):** the connected `2`-degenerate, treewidth-`≤ 2` graphs `TwoDeg.G k` (Theorem 37) all satisfy **`td(G) ≤ 7`** (placing the three core party vertices `core c` at levels `c = 0, 1, 2` and each independent gadget block attached to `core c` in a depth-`4` subtree at levels `c + 1 .. c + 4`, at most `6`). Consequently, for every `k ≥ 1` there is a connected graph with `td(G) ≤ 7`, `Δ(G) ≤ 2k`, and `K(G) = k + 1` (and even-order for `k ≥ 2`), attaining `K(G) = degreeThreshold Δ` for every `Δ ≥ 0`. Thus `td = 6` vs. `td = 7` is the **exact** boundedness phase transition for `K(G)` by treedepth (contrasting `tw = 1 ⇒ K = 1` vs. `tw = 2` unbounded from Theorem 37).
-51. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
+51. **Theorem 58 (Pathwidth stability thresholds and separation from treewidth: uniform `K(G) ≤ 7` for `pw(G) ≤ 2` and `K(G) ≤ 16` for `pw(G) ≤ 3` vs. unbounded `K(G)` and full `degreeThreshold Δ` attainment at `pw(G) ≤ 5`) [LEAN + HAND].** Establishes the first uniform constant bounds and pathwidth-vs-treewidth separation for `K(G)`, with **no cap on `Δ(G)` or `|V(G)|`** (`PathwidthThreshold.lean`):
+    - **Pathwidth API (`PathDecomp`, `PathwidthLe`, `PathwidthLe.mono`, `PathwidthLe.of_le`, `PathDecomp.ofIntervals`, `pathwidthLe_zero_iff`, `pathwidthLe_completeGraph`):** `PathwidthLe G p` certifies a standard Robertson–Seymour path decomposition of width `≤ p` (finite bag sequence of cardinality `≤ p + 1`, covering all vertices and edges, with contiguous vertex intervals); monotone in `p` and under subgraphs, with `pw(G) = 0 ↔ G = ⊥` and `pw(K_n) ≤ n − 1` for `n ≥ 1`.
+    - **Acyclic regime `pw(G) ≤ 1` (`isAcyclic_of_pathwidthLe_one`, `graphThreshold_eq_one_of_pathwidthLe_one`, `graphThreshold_eq_one_of_pathwidthLe_zero`):** every graph of pathwidth `≤ 1` is `1`-degenerate (ordered by interval left endpoint), hence acyclic (a caterpillar forest) and bipartite, so **`K(G) = 1`** (exact).
+    - **Uniform bound `pw(G) ≤ 2 ⇒ K(G) ≤ 7` and separation from treewidth (`graphBound_seven_of_pathwidthLe_two`, `graphThreshold_le_seven_of_pathwidthLe_two`, `exists_pathwidthLe_two_graphThreshold_eq_two`):** every finite graph with `pw(G) ≤ 2` satisfies **`K(G) ≤ 7`** uniformly (no cap on `Δ(G)` or `|V(G)|`), via a two-stage interval-containment greedy matching (`D_0` left-to-right with forbidden set `|pw2Forb| ≤ 4 + 2 = 6` keeping degree-`> 2` targets pairwise non-adjacent, followed by free `D_1` picking private degree-`≤ 2` targets in `D_2` with `|B_2| ≤ 3 + 1 = 4`). Lower bound `K ≥ 2` is attained by `K_3`. Contrasts sharply with Theorem 37 (`tw(G) = 2` is already unbounded).
+    - **Uniform bound `pw(G) ≤ 3 ⇒ K(G) ≤ 16` (`graphBound_sixteen_of_pathwidthLe_three`, `graphThreshold_le_sixteen_of_pathwidthLe_three`, `fvs1Graph_pathwidthLe_three`, `exists_pathwidthLe_three_graphThreshold_eq_three`):** every finite graph with `pw(G) ≤ 3` satisfies **`K(G) ≤ 16`** uniformly (no cap on `Δ(G)` or `|V(G)|`), via a three-stage interval-containment greedy matching (`D_0` left-to-right with `|pw3Forb1| ≤ 6 + 3 · 3 = 15`, free `D_1` left-to-right with `|pw3Forb2| ≤ 5 + 3 + 2 + 2 = 12` keeping all degree-`> 3` targets across Steps 1–2 mutually independent, and free `D_2` picking private degree-`≤ 3` targets in `D_3` with `|B_3| ≤ 4 + 2 = 6`). Lower bound `K ≥ 3` is attained by the connected `21`-vertex witness `fvs1Graph` (`pw ≤ 3`, `K = 3`).
+    - **Unbounded `K(G)` and full `degreeThreshold Δ` attainment at `pw(G) ≤ 5` (`twoDeg_pathwidthLe_five`, `exists_pathwidthLe_five_graphThreshold_eq`, `exists_even_pathwidthLe_five_graphThreshold_eq`, `exists_pathwidthLe_five_attains_degreeThreshold`):** the connected `2`-degenerate, treewidth-`≤ 2` graphs `TwoDeg.G k withExtra` (Theorem 37) admit an explicit `(3C + 1)`-bag interval decomposition of max bag size `6`, so **`pw(TwoDeg.G k withExtra) ≤ 5`**. Hence for every `k ≥ 1` there is a connected graph with `pw(G) ≤ 5`, `Δ(G) ≤ 2k`, and `K(G) = k + 1` (and even-order for `k ≥ 2`), attaining `K(G) = degreeThreshold Δ` for every `Δ ≥ 0`. Thus the pathwidth boundedness phase transition `p* = max { p : sup_{pw(G) ≤ p} K(G) < ∞ }` satisfies **`p* ∈ {3, 4}`** (leaving only `pw = 4` open).
+52. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
     and `12`-vertex `Δ ≤ 8` (`f(4) ≥ 13`) computation [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -827,7 +833,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (60 modules, 80,057 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (61 modules, 83,132 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -888,6 +894,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 55 | `EdgeBipartization` | `GraphBound.induce`, `graphThreshold_induce_le`, `exists_bipartite_of_no_odd_cycle`, `odd_cycle_induce_isTwoConnected_and_ge_two`, `graphThreshold_eq_one_iff_bipartite`, `graphThreshold_eq_one_iff_colorable_two`, `graphThreshold_eq_one_iff_no_odd_cycle`, `oddCycleTransversalLe_of_edgeBipartizationLe`, `edgeBipartizationLe_zero_iff_graphThreshold_eq_one`, `oddCycleTransversalLe_zero_iff_graphThreshold_eq_one`, `blockThresholdLe_one_iff_graphThreshold_eq_one`, `EdgeBip.G_connected`, `EdgeBip.G_degree_le`, `EdgeBip.G_edgeBipartizationLe_one`, `EdgeBip.G_oddCycleTransversalLe_one`, `EdgeBip.G_unique_odd_cycle`, `EdgeBip.G_blockThresholdLe_two`, `EdgeBip.G_not_graphBound`, `EdgeBip.G_threshold_eq`, `EdgeBipEven.G_card_even`, `EdgeBipEven.G_connected`, `EdgeBipEven.G_degree_le`, `EdgeBipEven.G_edgeBipartizationLe_one`, `EdgeBipEven.G_oddCycleTransversalLe_one`, `EdgeBipEven.G_unique_odd_cycle`, `EdgeBipEven.G_blockThresholdLe_two`, `EdgeBipEven.G_threshold_eq`, `exists_connected_edgeBipartization_one_uniqueOddCycle_blockThreshold_two_eq`, `exists_edgeBipartization_one_attains_degreeThreshold`, `exists_connected_even_edgeBipartization_one_blockThreshold_two_eq` |
 | Theorem 56 | `DegreeExceedance` | `graphBound_of_highDeg_degInGt_add_card`, `graphThreshold_le_of_highDeg_degInGt_add_card`, `graphBound_of_card_deg_gt_add_highDeg`, `graphThreshold_le_of_card_deg_gt_add_highDeg`, `graphBound_of_card_deg_gt_le`, `graphThreshold_le_of_card_deg_gt_le`, `graphThreshold_eq_one_of_card_deg_gt_one_le_two`, `graphBound_two_of_card_deg_gt_two_le_three`, `graphThreshold_le_two_of_card_deg_gt_two_le_three`, `graphBound_of_card_edgeFinset_lt_sq`, `graphThreshold_le_of_card_edgeFinset_lt_sq`, `graphThreshold_sq_le_card_edgeFinset`, `graphThreshold_sq_le_card_edgeFinset_add_one`, `graphThreshold_mul_pred_le_card_edgeFinset`, `card_edgeFinset_completeTripartite_three`, `exists_connected_card_edgeFinset_le_two_mul_sq`, `DegExc.connected_G`, `DegExc.card_deg_gt`, `DegExc.card_deg_ge_two_mul`, `DegExc.not_graphBound_G`, `DegExc.graphThreshold_G_eq`, `exists_connected_card_deg_gt_two_mul_add_one` |
 | Theorem 57 | `TreedepthThreshold`, `TreedepthSix` | `TreedepthLe.mono`, `TreedepthLe.of_le`, `treedepthLe_zero_iff`, `treedepthLe_one_iff`, `treedepthLe_completeGraph`, `graphBound_one_of_treedepthLe_two`, `graphThreshold_eq_one_of_treedepthLe_two`, `graphThreshold_eq_one_of_treedepthLe_one`, `graphBound_two_of_treedepthLe_three`, `graphThreshold_le_two_of_treedepthLe_three`, `exists_treedepthLe_three_graphThreshold_eq_two`, `graphBound_three_of_treedepthLe_four`, `graphThreshold_le_three_of_treedepthLe_four`, `graphBound_five_of_treedepthLe_five`, `graphThreshold_le_five_of_treedepthLe_five`, `graphBound_nine_of_treedepthLe_six`, `graphThreshold_le_nine_of_treedepthLe_six`, `twoDeg_treedepthLe_seven`, `exists_treedepthLe_seven_graphThreshold_eq`, `exists_even_treedepthLe_seven_graphThreshold_eq`, `exists_treedepthLe_seven_attains_degreeThreshold` |
+| Theorem 58 | `PathwidthThreshold` | `PathwidthLe.mono`, `PathwidthLe.of_le`, `pathwidthLe_zero_iff`, `pathwidthLe_completeGraph`, `isAcyclic_of_pathwidthLe_one`, `graphThreshold_eq_one_of_pathwidthLe_one`, `graphThreshold_eq_one_of_pathwidthLe_zero`, `graphBound_seven_of_pathwidthLe_two`, `graphThreshold_le_seven_of_pathwidthLe_two`, `exists_pathwidthLe_two_graphThreshold_eq_two`, `graphBound_sixteen_of_pathwidthLe_three`, `graphThreshold_le_sixteen_of_pathwidthLe_three`, `fvs1Graph_pathwidthLe_three`, `exists_pathwidthLe_three_graphThreshold_eq_three`, `twoDeg_pathwidthLe_five`, `exists_pathwidthLe_five_graphThreshold_eq`, `exists_even_pathwidthLe_five_graphThreshold_eq`, `exists_pathwidthLe_five_attains_degreeThreshold` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -6601,3 +6608,204 @@ Lean: `RoommatesGraph/TreedepthThreshold.lean` (`2,572` lines) and `RoommatesGra
 `Roommates.exists_treedepthLe_seven_graphThreshold_eq`,
 `Roommates.exists_even_treedepthLe_seven_graphThreshold_eq`,
 `Roommates.exists_treedepthLe_seven_attains_degreeThreshold`).
+
+## 56. Pathwidth stability thresholds and separation from treewidth (Theorem 58) [LEAN + HAND]
+
+Theorem 37 shows that bounded **treewidth** already fails to bound `K(G)` at `tw(G) = 2` (the
+connected `2`-degenerate, treewidth-`≤ 2` family `TwoDeg.G k` attains `K(G) = k + 1` and the full
+degree threshold `degreeThreshold Δ`), whereas Theorem 57 proves that **treedepth** exhibits an
+exact boundedness phase transition at `td(G) ≤ 6 ⇒ K(G) ≤ 9` vs. `td(G) = 7` unbounded. Between
+treewidth and treedepth sits **pathwidth** (`tw(G) ≤ pw(G) ≤ td(G) − 1`): does bounded pathwidth
+still allow unbounded `K(G)` at `pw = 2`, or does it separate from treewidth by staying uniformly
+bounded?
+
+Theorem 58 resolves this separation completely and pins the pathwidth boundedness phase transition
+to **`p* ∈ {3, 4}`**: `K(G)` is uniformly bounded (with **no cap on `Δ(G)` or `|V(G)|`**) for all
+`pw(G) ≤ 3`, and becomes unbounded—attaining the full degree threshold `degreeThreshold Δ`—by
+`pw(G) ≤ 5`.
+
+### 56.1 Pathwidth definition and interval-containment hierarchy
+
+A **path decomposition** `D : PathDecomp G p` of width at most `p` consists of a finite sequence of
+bags `bag 0, …, bag (numBags − 1) ⊆ V(G)` such that:
+1. every bag has cardinality `|bag t| ≤ p + 1` (`bag_card`),
+2. every vertex `v ∈ V(G)` belongs to at least one bag (`cover_vertex`),
+3. every edge `uv ∈ E(G)` has both endpoints together in at least one bag (`cover_edge`), and
+4. for every vertex `v`, its occurrences form a contiguous interval of bag indices:
+   `t₁ ≤ t₂ ≤ t₃ ∧ v ∈ bag t₁ ∧ v ∈ bag t₃ ⇒ v ∈ bag t₂` (`contiguous`).
+
+We write `PathwidthLe G p` for `Nonempty (PathDecomp G p)`. Basic structural facts proved in
+`PathwidthThreshold.lean`:
+- Width and subgraph monotonicity: `PathwidthLe.mono` (`p ≤ p' ⇒ pw ≤ p'`), `PathwidthLe.of_le`
+  (`G ≤ H ⇒ PathwidthLe G p`).
+- Explicit interval builder: `PathDecomp.ofIntervals` constructs a `PathDecomp G p` from an
+  interval assignment `v ↦ [L(v), R(v)] ⊆ [0, N)` whenever adjacent vertices have overlapping
+  intervals (`max (L u) (L v) ≤ min (R u) (R v)`) and every bag contains at most `p + 1` vertices.
+- Exact `pw = 0` and cliques: `pathwidthLe_zero_iff` (`PathwidthLe G 0 ↔ G = ⊥`) and
+  `pathwidthLe_completeGraph` (`PathwidthLe (⊤ : SimpleGraph (Fin n)) (n − 1)` for `n ≥ 1`).
+
+Fix a path decomposition `D : PathDecomp G p` and a bijection `id : V ≃ Fin |V|`. Every vertex `v`
+has a nonempty contiguous bag interval `[leftEnd v, rightEnd v]` (`mem_bag_iff`) and a **boundary
+set** `bnd v = (bag (leftEnd v) ∪ bag (rightEnd v)) \ {v}`. Define the strict containment relation
+`prec u v` (`u ≺ v`) when `[leftEnd u, rightEnd u] ⊆ [leftEnd v, rightEnd v]` and either the
+containment is strict or the intervals are equal with `id u < id v`. Then `prec` is a strict
+partial order (`prec_irrefl`, `prec_trans`, `prec_asymm`), and the **ancestor set**
+`anc v = {a : v ≺ a}` satisfies:
+- `anc v ∪ {v} ⊆ bag t` for every `t ∈ [leftEnd v, rightEnd v]` (`anc_subset_bag_of_mem`), so
+  `|anc v| ≤ p` (`anc_card_le`), partitioning `V(G)` into `p + 1` levels `D_d = {v : |anc v| = d}`
+  (`0 ≤ d ≤ p`);
+- `u ≺ v ⇒ |anc v| < |anc u|` (`anc_card_lt_of_prec`);
+- any neighbor `y` of `v` with `y ∉ bnd v` satisfies `leftEnd v < leftEnd y ≤ rightEnd y < rightEnd v`
+  (`strict_inside_of_adj_not_mem_bnd`), hence `y ≺ v` (`prec_of_strict_inside`) and
+  `|anc v| < |anc y|`;
+- boundary size bound `|bnd v| ≤ 2p − |anc v|` (`bnd_card_le`);
+- top-level degree cap: if `|anc v| = p` then `N_G(v) ⊆ anc v` and `deg_G(v) ≤ p`
+  (`degree_le_of_anc_card_eq`, `strict_inside_top_level`);
+- same-level monotonicity: within any fixed level `D_d`, intervals are pairwise incomparable, so
+  `leftEnd` is injective on `D_d` (`same_level_leftEnd_inj`) and `leftEnd u < leftEnd v ⇒
+  rightEnd u < rightEnd v` (`same_level_rightEnd_lt_of_leftEnd_lt`);
+- endpoint conflict: if `u₁, u₂` are adjacent vertices both of degree `> p`, then neither interval
+  can lie strictly inside the other, so either `leftEnd u₁ ∈ [leftEnd u₂, rightEnd u₂]` or
+  `rightEnd u₁ ∈ [leftEnd u₂, rightEnd u₂]` (`conflict_endpoint_of_high_degree`).
+
+### 56.2 Acyclic regime (`pw(G) ≤ 1`) and uniform bounds at `pw(G) ≤ 2, 3`
+
+**Theorem 58a (`pw(G) ≤ 1 ⇒ K(G) = 1`, `PathwidthThreshold.lean`).** Every finite graph `G` with
+`PathwidthLe G 1` is acyclic (`isAcyclic_of_pathwidthLe_one`) and therefore has exact stability
+threshold `graphThreshold G = 1` (`graphThreshold_eq_one_of_pathwidthLe_one`,
+`graphThreshold_eq_one_of_pathwidthLe_zero`).
+
+*Proof.* Order the vertices by `ord v = (leftEnd v).val · (|V| + 1) + (id v).val`. Every neighbor
+`u` of `v` with `ord u < ord v` satisfies `leftEnd u ≤ leftEnd v` and therefore lies in
+`bag (leftEnd v) \ {v}` (`mem_bag_leftEnd_of_adj`), which has cardinality at most `(1 + 1) − 1 = 1`.
+Hence `G` is `1`-degenerate, so `isAcyclic_of_oneDegenerate` yields `G.IsAcyclic`, and Theorem 53
+(`graphThreshold_eq_one_of_isAcyclic`) gives `graphThreshold G = 1`.
+
+**Theorem 58b (`pw(G) ≤ 2 ⇒ K(G) ≤ 7`, separating pathwidth from treewidth,
+`PathwidthThreshold.lean`).** Every finite simple graph `G` with `PathwidthLe G 2` satisfies
+`GraphBound G 7` and `graphThreshold G ≤ 7`, with no cap on `Δ(G)` or `|V(G)|`
+(`graphBound_seven_of_pathwidthLe_two`, `graphThreshold_le_seven_of_pathwidthLe_two`). Lower bound
+`K ≥ 2` is attained by `K_3` (`exists_pathwidthLe_two_graphThreshold_eq_two`).
+
+*Proof.* Partition `V(G)` into levels `D_0, D_1, D_2` by `|anc v| ∈ {0, 1, 2}`:
+1. **Step 1 (left-to-right greedy pass on `D_0`, `pw2Step1`).** Sweep timestamps `t = 0, …, numBags − 1`.
+   By `same_level_leftEnd_inj`, at most one `v ∈ D_0` with `deg_G(v) ≥ 7` has `leftEnd v = t`. For
+   that `v`, define the forbidden set
+   `pw2Forb(v) = bnd(v) ∪ ⋃_{v' ∈ bag(leftEnd v) \ {v}} pw2Conflict(v, v')`,
+   where for a previously processed `v'` with `pk1(v') = some u`, `pw2Conflict(v, v')` adds `{u}` if
+   `u ∉ bnd(v)`, and otherwise (if `deg_G(u) > 2` and `leftEnd v ≤ rightEnd u ≤ rightEnd v`) adds
+   `bag(rightEnd u) \ {v, u}`, which has size at most `3 − 2 = 1` (`bag_sdiff_card_le_one`). Thus
+   `|pw2Forb(v)| ≤ 4 + 2 · 1 = 6` (`pw2Forb_card_le_six`), so `v` selects its best-ranked neighbor
+   `u ∈ N_G(v) \ pw2Forb(v)` with `rank(v, u) ≤ 7`. By induction on `t`, all Step-1 targets `u` are
+   pairwise distinct, satisfy `u ∉ bnd(v)` (hence `|anc u| ≥ 1`), and any two Step-1 targets `u₁, u₂`
+   with `deg_G(u₁) > 2` and `deg_G(u₂) > 2` are **non-adjacent** (if `u₁` was picked by an earlier
+   `v₁ ∈ D_0` and `u₂` by `v₂ ∈ D_0`, then `u₁ ~ u₂` forces `v₁ ∈ bag(leftEnd v₂) \ {v₂}` and
+   either `u₁ = u₂` or `u₂ ∈ bag(rightEnd u₁) \ {v₂, u₁}`, both forbidden by `pw2Conflict`).
+2. **Step 2 (unconstrained greedy pass on free `D_1`, `pk2`).** Every `w ∈ D_1` with `deg_G(w) ≥ 5`
+   not already picked as a Step-1 target forbids `B_2(w) = bnd(w) ∪ {pk1(a) : a ∈ anc(w)}`. Since
+   `|bnd(w)| ≤ 3` and `|anc(w)| = 1`, `|B_2(w)| ≤ 4`, so `w` picks its best-ranked neighbor
+   `z ∈ N_G(w) \ B_2(w)` with `rank(w, z) ≤ 5`. Because `z ∉ bnd(w)` and `|anc w| = 1`, we have
+   `|anc z| = 2`, `N_G(z) ⊆ {w} ∪ anc(w)`, and `deg_G(z) ≤ 2` (`strict_inside_top_level`), which
+   makes `z` disjoint from all Step-1 edges and all other Step-2 edges.
+3. **Stability (`matchingOfPick`).** Assemble the matching `μ` from the pairwise disjoint edges of
+   `pk1 ∪ pk2`. Any vertex with `deg_G(v) ≤ 6` (including all of `D_2`) satisfies `rank_self(v) ≤ 7`
+   and cannot participate in any `7`-blocking pair (`rank_le_of_degree_lt`). Every vertex with
+   `deg_G(v) ≥ 7` in `D_0` is matched with rank `≤ 7`, and every vertex with `deg_G(v) ≥ 7` in `D_1`
+   is either matched in Step 2 with rank `≤ 5 ≤ 7` or is a Step-1 target `u` (having `deg_G(u) ≥ 7 > 2`).
+   Since Step-1 targets of degree `> 2` are pairwise non-adjacent, no edge joins two vertices whose
+   match rank exceeds `7`. Hence `μ` is `7`-stable.
+
+**Theorem 58c (`pw(G) ≤ 3 ⇒ K(G) ≤ 16`, `PathwidthThreshold.lean`).** Every finite simple graph `G`
+with `PathwidthLe G 3` satisfies `GraphBound G 16` and `graphThreshold G ≤ 16`, with no cap on
+`Δ(G)` or `|V(G)|` (`graphBound_sixteen_of_pathwidthLe_three`,
+`graphThreshold_le_sixteen_of_pathwidthLe_three`). Lower bound `K ≥ 3` is attained by the connected
+`21`-vertex witness `fvs1Graph` of Theorem 53 (`fvs1Graph_pathwidthLe_three`,
+`exists_pathwidthLe_three_graphThreshold_eq_three`).
+
+*Proof.* Partition `V(G)` into levels `D_0, D_1, D_2, D_3` by `|anc v| ∈ {0, 1, 2, 3}`:
+1. **Step 1 (left-to-right greedy pass on `D_0`, `pw3Step1`).** Each `v ∈ D_0` with `deg_G(v) ≥ 16`
+   forbids `pw3Forb1(v) = bnd(v) ∪ ⋃_{v' ∈ bag(leftEnd v) \ {v}} pw3Conflict1(v, v')`, where each
+   previously picked `u = pk1(v')` contributes at most `3` vertices: `{u}` (if `u ∉ bnd(v)`),
+   `bag(leftEnd u) \ {v', v, u}` (size `≤ 4 − 3 = 1`), and `bag(rightEnd u) \ {v', v, u}`
+   (size `≤ 1`). Thus `|pw3Forb1(v)| ≤ 6 + 3 · 3 = 15` (`pw3Forb1_card_le_fifteen`), giving
+   `rank(v, u) ≤ 16`, pairwise distinct targets `u` with `|anc u| ≥ 1`, and pairwise non-adjacency
+   among all Step-1 targets of degree `> 3`.
+2. **Step 2 (left-to-right greedy pass on free `D_1`, `pw3Step2`).** Each `x ∈ D_1` with
+   `deg_G(x) ≥ 13` not picked in Step 1 has a unique ancestor `p_0 ∈ anc(x)`. It forbids
+   `pw3Forb2(x)` consisting of `bnd(x)` (`≤ 5`), `pw3Conflict2Anc(x, p_0)` (`≤ 3`, from `pk1(p_0)`),
+   at most `1` vertex per left-boundary source `s ∈ bag(leftEnd x) \ {p_0, x}` (`≤ 2 · 1 = 2`,
+   covering both `pk1` and earlier `pk2` picks), and at most `1` vertex per right-boundary source
+   `s ∈ bag(rightEnd x) \ {p_0, x}` (`≤ 2 · 1 = 2`, covering `pk1` picks). Thus
+   `|pw3Forb2(x)| ≤ 5 + 3 + 2 + 2 = 12` (`pw3Forb2_card_le_twelve`), giving `rank(x, y) ≤ 13`,
+   targets `y` with `|anc y| ≥ 2` disjoint from all Step-1 and earlier Step-2 targets, and ensuring
+   that **every two high-degree (`deg_G > 3`) targets across Step 1 and Step 2 together are
+   non-adjacent**.
+3. **Step 3 (unconstrained greedy pass on free `D_2`, `pk3`).** Every `w ∈ D_2` with `deg_G(w) ≥ 7`
+   not picked in Step 1 or Step 2 forbids `B_3(w) = bnd(w) ∪ {pk12(a) : a ∈ anc(w)}` of size at most
+   `4 + 2 = 6`, picking a private target `z ∈ D_3` (`deg_G(z) ≤ 3`, `N_G(z) ⊆ {w} ∪ anc(w)`) with
+   `rank(w, z) ≤ 7`, disjoint from all Step 1–2 edges and other Step-3 edges.
+4. **Stability.** Every vertex of degree `≤ 15` (including all of `D_3`) has `rank_self ≤ 16`.
+   Every vertex of degree `≥ 16` is either a picker in Steps 1–3 (match rank `≤ 16, 13, 7`) or a
+   Step 1/2 target of degree `≥ 16 > 3`; since those targets form an independent set, no `16`-blocking
+   pair exists.
+
+For the lower bound at `pw ≤ 3`, `fvs1Left` and `fvs1Right` assign explicit intervals inside
+`Fin 21` to the `21` vertices of `fvs1Graph` with max bag size `4` (`fvs1Graph_pathwidthLe_three`,
+checked by `decide`), while Theorem 53 already establishes `fvs1Graph_connected` and
+`graphThreshold fvs1Graph = 3`.
+
+### 56.3 Unbounded `K(G)` and full `degreeThreshold Δ` attainment at `pw(G) ≤ 5`
+
+**Theorem 58d (Unbounded stability threshold and full `degreeThreshold Δ` attainment at `pw(G) ≤ 5`,
+`PathwidthThreshold.lean`).**
+1. For every `k : ℕ` and `withExtra : Bool`, `PathwidthLe (TwoDeg.G k withExtra) 5`
+   (`twoDeg_pathwidthLe_five`).
+2. Consequently, for every `k ≥ 1`, there exists a connected graph `G` with `PathwidthLe G 5`,
+   `Δ(G) ≤ 2k`, and `graphThreshold G = k + 1` (`exists_pathwidthLe_five_graphThreshold_eq`), and
+   for every `k ≥ 2` also an even-order connected witness
+   (`exists_even_pathwidthLe_five_graphThreshold_eq`).
+3. For every `Δ : ℕ`, there exists a connected graph `G` with `PathwidthLe G 5`, `Δ(G) ≤ Δ`, and
+   `graphThreshold G = degreeThreshold Δ = ⌈(Δ + 1) / 2⌉`
+   (`exists_pathwidthLe_five_attains_degreeThreshold`).
+
+*Proof.* Set `M = (k − 1) + 1`, `B = M^2 + M`, `Gcnt = 2(k − 1) + 1`, `C = Gcnt · B`, and
+`numBags = 3C + 1` (`TwoDegPW`). Assign intervals `[Lnat v, Rnat v] ⊆ [0, 3C]` as follows:
+- the three core triangle vertices occupy `core 0 ↦ [0, C]`, `core 1 ↦ [C, 2C]`, and
+  `core 2 ↦ [C, 3C]`, meeting simultaneously at the single bag `t = C` (which contains only the
+  `3` core vertices and no gadget vertices);
+- the `2(k − 1)` gadgets attached to `core 0`, `core 1`, `core 2` occupy disjoint `B`-bag blocks
+  inside `[0, C − 1]`, `[C + 1, 2C]`, and `[2C + 1, 3C]` respectively; inside each block
+  `[b, b + B − 1]`, `root` and `center` span `[b, b + B − 1]`, each `rleaf j` sits at the single
+  bag `b + j`, each `spine i` spans `[b + M + i · M, b + M + i · M + (k − 1)]`, and each
+  `sleaf i j` sits at the single bag `b + M + i · M + j`;
+- when `withExtra = true`, the extra parity leaf attached to `gad 0 0 (rleaf 0)` sits at the single
+  bag `0` (where `core 0`, `root`, `center`, `rleaf 0`, and `extra` form a `5`-vertex bag).
+
+Every edge of `TwoDeg.G k withExtra` has overlapping endpoint intervals (`TwoDegPW.edge_overlap`),
+and every bag `t ∈ Fin (3C + 1)` contains at most `6` vertices (`TwoDegPW.bag_card_le_six`: at most
+`5` in `[0, C − 1]` and `[2C + 1, 3C]`, `3` at `t = C`, and at most `2` core vertices
+`{core 1, core 2}` plus `4` active gadget vertices `{root, center, spine i, sleaf i j}` in
+`[C + 1, 2C]`). Thus `PathDecomp.ofIntervals` gives `PathwidthLe (TwoDeg.G k withExtra) 5`.
+Combining this with Theorem 37's `TwoDeg.graphThreshold_G` (and `K_3` for `k = 1`, `K_1` for
+`Δ ≤ 1`) proves all three corollaries.
+
+*Open problem:* Theorems 58c–58d pin the pathwidth boundedness phase transition to `p* ∈ {3, 4}`.
+Determining whether `pw(G) ≤ 4` admits a uniform constant upper bound on `K(G)` or already allows
+unbounded `K(G)` remains open.
+
+Lean: `RoommatesGraph/PathwidthThreshold.lean` (`3,074` lines) (`Roommates.PathwidthLe.mono`,
+`Roommates.PathwidthLe.of_le`, `Roommates.pathwidthLe_zero_iff`,
+`Roommates.pathwidthLe_completeGraph`, `Roommates.isAcyclic_of_pathwidthLe_one`,
+`Roommates.graphThreshold_eq_one_of_pathwidthLe_one`,
+`Roommates.graphThreshold_eq_one_of_pathwidthLe_zero`,
+`Roommates.graphBound_seven_of_pathwidthLe_two`,
+`Roommates.graphThreshold_le_seven_of_pathwidthLe_two`,
+`Roommates.exists_pathwidthLe_two_graphThreshold_eq_two`,
+`Roommates.graphBound_sixteen_of_pathwidthLe_three`,
+`Roommates.graphThreshold_le_sixteen_of_pathwidthLe_three`,
+`Roommates.fvs1Graph_pathwidthLe_three`,
+`Roommates.exists_pathwidthLe_three_graphThreshold_eq_three`,
+`Roommates.twoDeg_pathwidthLe_five`,
+`Roommates.exists_pathwidthLe_five_graphThreshold_eq`,
+`Roommates.exists_even_pathwidthLe_five_graphThreshold_eq`,
+`Roommates.exists_pathwidthLe_five_attains_degreeThreshold`).
