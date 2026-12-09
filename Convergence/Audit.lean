@@ -1504,3 +1504,7 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ShortestPathExpAny.exp_le_length_of_dynamics_to_kStable
 #print axioms Roommates.Convergence.ShortestPathExpAny.exists_deg_two_mul_add_one_exp_shortest_path_any
 #print axioms Roommates.Convergence.ShortestPathExpAny.exists_deg5_exp_shortest_path_any
+
+-- `Convergence/BipartiteShort.lean`
+#print axioms Roommates.Convergence.BipartiteShort.kStable_reached_short_of_two_coloring
+#print axioms Roommates.Convergence.BipartiteShort.kStable_reached_short_of_isBipartite

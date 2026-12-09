@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twelve on 2026-12-09. Fifty-six Lean files (130,357 lines, 1,389 public theorems). They import
+2026-12-06, thirteen on 2026-12-09. Fifty-seven Lean files (130,824 lines, 1,391 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -31,7 +31,8 @@ imports `ReachQBFIff.lean` and `WeakProfileCoNPComp.lean`; `ReachQBFDeg.lean` im
 imports `ShortestPathExp.lean`; `ShortestPathExpLow.lean` imports `Defs.lean` and Mathlib
 only; `ShortestPathExpAnyDefs.lean` imports `Defs.lean` and Mathlib only, and each of
 `ShortestPathExpAnyDead.lean`, `ShortestPathExpAnyCfg.lean`, `ShortestPathExpAnyStep.lean`,
-`ShortestPathExpAny.lean` imports the one before it.
+`ShortestPathExpAny.lean` imports the one before it; `BipartiteShort.lean` imports
+`Defs.lean` and Mathlib only.
 
 | File | Content |
 |---|---|
@@ -39,6 +40,7 @@ only; `ShortestPathExpAnyDefs.lean` imports `Defs.lean` and Mathlib only, and ea
 | `StrongChar.lean` | Theorem 1: the graphs on which each profile converges |
 | `ForestLength.lean` | Theorem 2: the number of moves on a forest |
 | `BipartiteWeak.lean` | Theorem 3: a path to a `k`-stable matching on a bipartite graph |
+| `BipartiteShort.lean` | Theorem 3 with a bound: on a bipartite graph, for each rank function and each `k ≥ 1`, a `k`-stable matching is reached from each acceptable matching by at most `n² / 2` moves (`kStable_reached_short_of_isBipartite`); for `k = 1` this is a known theorem, and the proof is the known proof with `k` added |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
 | `SingleInstance.lean` | Theorem 5: which single instances converge (second pull request, same day) |
@@ -199,6 +201,51 @@ theorem weakConverges_of_isBipartite (G : SimpleGraph α) (hbip : G.IsBipartite)
 
 For `k = 1` this is the theorem of Roth and Vande Vate (1990). The statement for `k ≥ 2` is
 the addition.
+
+**Theorem 3 with a bound on the number of moves (`BipartiteShort.lean`, added on 2026-12-09).**
+On a bipartite graph, for each `rank` function, each `k ≥ 1` and each acceptable matching
+`μ₀`, some sequence of at most `n² / 2` `k`-blocking moves from `μ₀` ends in a `k`-stable
+matching (`n` is the number of vertices).
+
+```lean
+namespace Roommates.Convergence.BipartiteShort
+
+theorem kStable_reached_short_of_isBipartite (G : SimpleGraph α) (hbip : G.IsBipartite)
+    (rank : α → α → ℕ) {k : ℕ} (hk : 1 ≤ k) {μ₀ : Matching α} (hacc : IsAcceptable G μ₀) :
+    ∃ (h : ℕ) (σ : Fin (h + 1) → Matching α),
+      h ≤ Fintype.card α ^ 2 / 2 ∧ IsKDynamics G rank k σ ∧ σ 0 = μ₀ ∧
+      IsKStable G rank k (σ (Fin.last h))
+```
+
+What this is, and what it is not (the judgments of the audit of this file, and what the
+supervisor read):
+
+- **For `k = 1` this is a known theorem.** H. Ackermann, P. W. Goldberg, V. S. Mirrokni,
+  H. Röglin and B. Vöcking, "Uncoordinated two-sided matching markets", SIAM J. Comput.
+  40 (2011), Theorem 4: from each matching a sequence of at most `2nm` best responses
+  (`n` women, `m` men; strict lists) leads to a stable matching; the proof has two
+  phases. M. Hoefer and L. Wagner, "Matching dynamics with constraints", WINE 2014
+  (arXiv:1409.4304), Theorem 3.1, use the same two phases for incomplete lists with
+  ties (at most `|U| · |W|` moves in each phase, in the proof of that theorem).
+- **The file is that proof with `k` added**: the same two phases for `k`-blocking pairs
+  and for each rank function. In each phase the quantity that goes down is a count of
+  the agents of the other colour with a strictly smaller rank than the partner. No
+  earlier statement found for `k ≥ 2` in the audit's search; the step from `k = 1` is
+  small. It is not a corollary of the theorem with ties by a change of the lists: for
+  `k ≥ 2`, "at least `k` ranks better" is not a weak order.
+- It gives Theorem 3 (`BipartiteWeak.lean`) with a bound. The two files have different
+  proofs; no Lean lemma derives one statement from the other.
+- SOME `k`-stable matching, not a given one. Only an upper bound, and not claimed best
+  possible: in the audit's searches the sequence of the two phases has at most 34 moves
+  at `n = 14` (the bound is 98), and the least number of moves is at most 7 for `n ≤ 12`
+  (COMPUTED).
+- Nothing on EACH sequence of moves: for `k = 1`, random moves need exponentially many
+  steps with high probability on some instances (Ackermann et al., Theorems 2 and 6).
+- With `ShortestPathExpAny.lean` (below), each half a Lean statement: on a bipartite
+  graph the nearest `k`-stable matching is at most `n² / 2` moves from each acceptable
+  matching (`k ≥ 1`); on a graph that is not bipartite, of maximum degree `2k + 1`, it
+  can be `2^m` moves away (`k ≥ 2`, `(52m + 7)(2k − 1)` vertices).
+- No statement on the complexity of a decision problem.
 
 **Theorem 4 (`NonMonotone.lean`).** Strong convergence is monotone in `k`. Weak convergence
 is not: a larger `k` can remove the moves that leave a cycle.
@@ -2908,6 +2955,11 @@ statement:
 - `WeakProfileDegPi2.lean`: the earlier work is the one named for `WeakProfilePi2.lean` and
   `WeakProfileDegNP.lean` (the audit of this file made no search of its own; it notes
   that no earlier search used the words "bounded degree" and "`Π₂ᵖ`" together).
+- `BipartiteShort.lean`: for `k = 1` the statement is known (Ackermann, Goldberg, Mirrokni,
+  Röglin and Vöcking 2011, Theorem 4; with ties and incomplete lists: Hoefer and Wagner,
+  arXiv:1409.4304, Theorem 3.1). No earlier statement found for `k ≥ 2` in the search of
+  the audit of this file (30 minutes, 54 rounds: `k`-stability; ties, partial orders and
+  semiorders; switching costs; the papers that cite the works above).
 - `ShortestPathExpAny.lean` and its four parts: the earlier work is the one named for
   `ReachDeg2kShort.lean` and for `ShortestPathExp.lean` (the audit of these files made no
   search of its own).
@@ -3044,7 +3096,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 1,389 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 1,391 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -3727,5 +3779,41 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   least number of moves 23, 81, 211, 485, 1,047, 2,185, 4,475, 9,069 for `m = 1, …, 8` at
   `k = 2`, the same values for `m ≤ 6` at `k = 3`, `m ≤ 4` at `k = 4` and `m ≤ 2` at `k = 5`
   (20 of 20 cases; up to 1,595 vertices).
+- `BipartiteShort.lean`: the thirty-sixth audit judged its statements. Each holds and uses
+  the public definitions; the statement is for each rank function (ties, and any rank for
+  "single"), each `k ≥ 1` and each acceptable start, and it gives SOME `k`-stable matching.
+  The audit read all 429 lines of the frozen file and the hand proof (two phases; in each, a
+  count of the agents of the other colour with a strictly smaller rank than the partner goes
+  down at each move). Its earlier-work search (30 minutes, 54 rounds; the papers that it
+  opened are named in its record): for `k = 1` the statement is KNOWN (Ackermann, Goldberg,
+  Mirrokni, Röglin and Vöcking 2011, Theorem 4, for strict lists; Hoefer and Wagner,
+  arXiv:1409.4304, Theorem 3.1, for incomplete lists with ties, with the same two phases);
+  no earlier result found for `k ≥ 2` in these queries (the literature on `k`-stability, on
+  ties, partial orders and semiorders, and on switching costs); the proof is that known
+  proof with `k` added. The supervisor opened the two named theorems and found them as the
+  audit says. The audit's tests (its own program): 23,967 random bipartite instances
+  (`n = 4, …, 12`; `k = 1, 2, 3`; strict lists, ties, arbitrary rank tables): a matching
+  with no `k`-blocking pair is reached in each; the sequence of the two phases is a sequence
+  of `k`-blocking moves that ends at such a matching, with at most 14 moves (bound 72 at
+  `n = 12`), and the least number of moves is at most 7; hill climbing for a long two-phase
+  sequence: 34 moves at `n = 14`, `k = 1` (bound 98), so the bound is not claimed best
+  possible; changed procedures fail as they must (the worst partner in phase 2 breaks the
+  invariant in 158 of 500 runs; phase 2 before phase 1 ends at a matching that is not
+  `k`-stable in 227 of 500); on a triangle no `k`-stable matching is reached, and at `k = 0`
+  none is reached on a path of 3 vertices with a constant rank, so the two hypotheses are
+  needed; the theorem applied to two instances on 6 vertices compiles; the worker's program
+  gives its numbers again (6,480 instances). 5 findings, none in a proof: the header was a
+  working note and did not name the theorem of Hoefer and Wagner; the two public theorems
+  had no docstring; three errors in the worker's notes on earlier work, which are not a part
+  of this library; the worker's test used the bound `2|E|` and the file proves `2|L||R|`;
+  the statement of `BipartiteWeak.lean` follows from this file but no Lean lemma says so.
+  The public file is the audit's own repaired file, which the audit compiled, with one
+  correction by the supervisor in a comment (the page range of one reference); a program
+  that removes comments found the code identical to the frozen file. A second run of the
+  audit's 8 programs gave the same output files. Tests of the supervisor with no model
+  (complete searches, programs written from the definitions): 36,000 random bipartite
+  instances with random rank tables (ties; any rank for "single"; `n ≤ 10`): a matching with
+  no `k`-blocking pair is reached in each, by at most 4 moves (5 by hill climbing); 31,500
+  with strict lists (`n ≤ 14`): at most 8 moves.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
