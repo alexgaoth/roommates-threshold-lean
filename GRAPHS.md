@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-09 17:02 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-09 19:41 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -6405,10 +6405,16 @@ graph with no restriction on `Δ(G)` or `|V(G)|`.
   favorite `w ∈ td4CandR(r)`, except that if `w` has level `1` and `r` is adjacent to `v*(w)` with
   `rank_r(v*(w)) < rank_r(w)`, `r` matches directly to `v*(w)` instead (`td4Pick0`, `μ₂`). In
   Stage 3, each `μ₂`-unmatched level-`1` vertex `u` picks its favorite remaining unmatched level-`3`
-  neighbor (`μ₃`). Since every matched level-`3` vertex is `3`-immune and every `μ₂`-unmatched `u`
-  gets at least `v*(u)` unless `r` swapped to `v*(u)` (in which case `r` already prefers `v*(u)` to
-  `u` and `u` loses at most `2` neighbors `{r, v*(u)}` so `rank_u(μ₃ u) ≤ 3`), no `(0, 1)`,
-  `(0, 3)`, or `(1, 3)` pair can `3`-block.
+  neighbor (`μ₃`). Since every level-`2` vertex and every matched level-`3` vertex is `3`-immune,
+  only pairs `(0, 1)`, `(0, 3)`, and `(1, 3)` with an unmatched level-`3` vertex need checking
+  (`td4Mu3_no_block`): for `(0, 1)` (`r, u`), if `u ∈ td4CandR(r)` then `r` gets at least `u`
+  (`td4Mu3_rank_r_le_cand`, even when `r` swaps to `v*(w)`), whereas if `u ∉ td4CandR(r)` then
+  `rank_u(v*(u)) ≤ rank_u(r)` and `r` picks neither `u` nor `v*(u)`, so `v*(u) ∈ td4S1Fin(u)` and
+  `u` gets at least `v*(u)`; for `(0, 3)` (`r, x` unmatched in `μ₃`), if `x ∉ td4CandR(r)` then
+  `x = v*(u)` for `x`'s level-`1` ancestor `u`, forcing `μ₂(u) = r` with the swap not triggered so
+  `rank_r(u) ≤ rank_r(x)`; for `(1, 3)` (`u, x` unmatched in `μ₃`), either `u` is unmatched in
+  `μ₂` so `x ∈ td4S1Fin(u)` and `u` gets at least `x`, or `μ₂(u) = r` so `u ∈ td4CandR(r)` and
+  `rank_u(r) < rank_u(v*(u)) ≤ rank_u(x)`.
 - **`td ≤ 5`:** Levels are `{0, 1, 2, 3, 4}`. Every level-`4` leaf has degree `≤ 4`, so `rank ≤ 5`
   even when unmatched (`5`-immune). First, each level-`1` vertex `u` computes its favorite neighbor
   `v*(u)` in levels `{3, 4}` (excluding level `2`) and its second-best neighbor `v2(u)` outside
@@ -6423,8 +6429,9 @@ graph with no restriction on `Δ(G)` or `|V(G)|`.
   picks its favorite remaining `{3, 4}` neighbor (`μ₂`). Then each level-`2` vertex `v` picks its
   favorite still-unmatched `{3, 4}` neighbor outside `td5Forbid(r)` (`μ₃`): since at most `2`
   individual `{3, 4}` vertices are excluded (`{td5Forbid(r), μ₂(u)}` when `td5Forbid(r)` is `some`,
-  in which case `r` matched `u` so neither `μ₁(r)` nor `μ₂(u)` is in `{3, 4}`, or `{μ₁(r), μ₂(u)}`
-  when `td5Forbid(r) = none`), together with at most `2` ancestors `{r, u}`, `rank_v(μ₃ v) ≤ 5`
+  in which case `r` matched some level-`1` child `u'`, so `μ₁(r) = u' ∉ {3, 4}` and only
+  `td5Forbid(r)` and possibly `μ₂(u)` can lie in `{3, 4}`, or `{μ₂(r), μ₂(u)}` when
+  `td5Forbid(r) = none`), together with at most `2` ancestors `{r, u}`, `rank_v(μ₃ v) ≤ 5`
   (`5`-immune). Finally, each `μ₃`-unmatched level-`3` vertex `z` picks its favorite remaining
   level-`4` neighbor (`μ₄`). In particular, every forbidden level-`3` vertex `z` has its root `r`
   matched to `u`, so neither `r` nor `u` takes any level-`4` child of `z`; thus `z` loses at most
@@ -6664,9 +6671,12 @@ partial order (`prec_irrefl`, `prec_trans`, `prec_asymm`), and the **ancestor se
 - same-level monotonicity: within any fixed level `D_d`, intervals are pairwise incomparable, so
   `leftEnd` is injective on `D_d` (`same_level_leftEnd_inj`) and `leftEnd u < leftEnd v ⇒
   rightEnd u < rightEnd v` (`same_level_rightEnd_lt_of_leftEnd_lt`);
-- endpoint conflict: if `u₁, u₂` are adjacent vertices both of degree `> p`, then neither interval
-  can lie strictly inside the other, so either `leftEnd u₁ ∈ [leftEnd u₂, rightEnd u₂]` or
-  `rightEnd u₁ ∈ [leftEnd u₂, rightEnd u₂]` (`conflict_endpoint_of_high_degree`).
+- endpoint conflict: if `p ≥ 1`, `A` is a `(p − 1)`-element vertex set (`u, y ∉ A`, `y ≠ u`) that
+  stays alive throughout `y`'s interval (`∀ t, y ∈ bag t → A ⊆ bag t`), and `y` is adjacent to `u`
+  with `deg_G(y) > p`, then `[leftEnd y, rightEnd y]` cannot be contained in
+  `[leftEnd u, rightEnd u]`, so either `leftEnd u ∈ [leftEnd y, rightEnd y]` (with
+  `y ∈ bag (leftEnd u) \ (A ∪ {u})`) or `rightEnd u ∈ [leftEnd y, rightEnd y]` (with
+  `y ∈ bag (rightEnd u) \ (A ∪ {u})`) (`conflict_endpoint_of_high_degree`).
 
 ### 56.2 Acyclic regime (`pw(G) ≤ 1`) and uniform bounds at `pw(G) ≤ 2, 3`
 
