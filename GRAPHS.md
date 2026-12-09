@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-06 12:54 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-09 09:04 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -5597,7 +5597,7 @@ linear growth up to a constant factor via complete split graphs.
 **(1)** Every nonempty finite subset `U` of an acyclic graph `G` induces a finite forest, so any
 nontrivial connected component of `G[U]` is a finite tree and has a leaf (`exists_deg_le_one_of_isAcyclic`).
 Inductively peeling a vertex of degree `≤ 1` yields a proper `2`-coloring of `G`
-(`exists_two_coloring_of_isAcyclic`), and Theorem 2 (`graphThreshold_eq_one_of_bipartite`) gives
+(`exists_two_coloring_of_isAcyclic`), and bipartite sufficiency (`Bipartite.lean`, `graphThreshold_eq_one_of_bipartite`) gives
 `K(G) = 1`.
 
 **(2)** Fix `S ⊆ V(G)` with `t = |S| ≥ 1`, `G[V \ S]` acyclic, `k ≥ max(2t + 1, 3t − 2)`, and a
@@ -5766,22 +5766,28 @@ inside `S` (edges `{u, v} ⊆ S` with `G.Adj u v`, `rank_u(v) ≤ k`, and `rank_
 `M_S ⊆ S` be its `2m` matched vertices (`0 ≤ 2m ≤ t`) and `R = S \ M_S` the remaining `r = t − 2m`
 vertices of `S`. By maximality of `μ_int`, no edge inside `R` is mutual-top-`k`, so the directed
 relation `A(u, v) :⇔ G.Adj u v ∧ rank_u(v) ≤ k` on `R` is irreflexive and asymmetric. Let
-`d(u) = |{v ∈ R : A(u, v)}|` for `u ∈ R`, and let `R_high = {u ∈ R : d_G(u) ≥ k}` have size `n ≤ r`.
+`R_high = {u ∈ R : d_G(u) ≥ k}` have size `n ≤ r`. By maximality of `μ_int`, no `u ∈ R_high` has a
+top-`k` arc to any `v ∈ R \ R_high` (since `d_G(v) < k` forces `rank_v(u) ≤ d_G(v) ≤ k − 1 < k`,
+which would make `{u, v}` a mutual-top-`k` edge in `R`). Thus for every `u ∈ R_high`, the set of
+top-`k` out-neighbors of `u` inside `R` coincides with its top-`k` out-neighbors inside `R_high`,
+of cardinality `d(u) = |{v ∈ R_high : A(u, v)}|`.
 
-Sort `R_high` in non-increasing order of `d(u)` as `e_0, …, e_{n − 1}` (`d(e_0) ≥ … ≥ d(e_{n − 1})`).
-For any `i < n`, let `P = {e_0, …, e_i}` (`|P| = i + 1`). Because `A` is asymmetric and irreflexive:
+Applying `exists_sorted_oriented_outdeg_bound` directly to `R_high` sorts `R_high` in
+non-increasing order of `d(u)` as `e_0, …, e_{n − 1}` (`d(e_0) ≥ … ≥ d(e_{n − 1})`). For any
+`i < n`, let `P = {e_0, …, e_i}` (`|P| = i + 1`). Because `A` is asymmetric and irreflexive:
 - every unordered pair inside `P` contributes at most `1` arc inside `P`, giving at most
   `i(i + 1) / 2` arcs within `P`;
-- every `u ∈ P` has at most `|R \ P| = r − (i + 1)` arcs into `R \ P`, giving at most
-  `(i + 1)(r − i − 1)` arcs leaving `P`.
+- every `u ∈ P` has at most `|R_high \ P| = n − (i + 1)` arcs into `R_high \ P`, giving at most
+  `(i + 1)(n − i − 1)` arcs leaving `P`.
 Since `d(e_i) ≤ d(u)` for all `u ∈ P`,
-`(i + 1) d(e_i) ≤ ∑_{u ∈ P} d(u) ≤ i(i + 1) / 2 + (i + 1)(r − i − 1)`.
-Doubling and dividing by `i + 1` gives `2 d(e_i) + i + 2 ≤ 2r` (`oriented_sorted_outdeg_bound`).
+`(i + 1) d(e_i) ≤ ∑_{u ∈ P} d(u) ≤ i(i + 1) / 2 + (i + 1)(n − i − 1)`.
+Doubling and dividing by `i + 1` gives `2 d(e_i) + i + 2 ≤ 2n ≤ 2r`
+(`exists_sorted_oriented_outdeg_bound`).
 
 For each `i < n`, let `L(i) ⊆ V \ S` be the neighbors of `e_i` outside `S` of rank `≤ k`. Because
-`e_i ∈ R_high` has `k` neighbors of rank `≤ k`, at most `2m` lie in `M_S`, and exactly `d(e_i)`
-lie in `R`, we have `|L(i)| ≥ k − 2m − d(e_i)`. Using `n ≤ r`, `i ≤ n − 1 ≤ r − 1`,
-`2 d(e_i) ≤ 2r − i − 2`, and `r + 2m = t`,
+`e_i ∈ R_high` has `k` neighbors of rank `≤ k`, at most `2m` lie in `M_S`, none lie in
+`R \ R_high`, and exactly `d(e_i)` lie in `R_high`, we have `|L(i)| ≥ k − 2m − d(e_i)`. Using
+`n ≤ r`, `i ≤ n − 1 ≤ r − 1`, `2 d(e_i) ≤ 2n − i − 2 ≤ 2r − i − 2`, and `r + 2m = t`,
 `2(n + i) + 4m + 2 d(e_i) ≤ 2r + 2i + 4m + (2r − i − 2) = 4r + 4m + i − 2 ≤ 5r + 4m − 3 = 5t − 6m − 3 ≤ 5t − 3`.
 Because the left-hand side is even, it is at most `2 ⌊(5t − 3) / 2⌋ ≤ 2k`, so
 `n + i ≤ k − 2m − d(e_i) ≤ |L(i)|` for every `i < n`.
