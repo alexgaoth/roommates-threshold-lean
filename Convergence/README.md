@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, thirteen on 2026-12-09. Fifty-seven Lean files (130,824 lines, 1,391 public theorems). They import
+2026-12-06, twenty on 2026-12-09. Sixty-four Lean files (135,628 lines, 1,545 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -32,7 +32,11 @@ imports `ShortestPathExp.lean`; `ShortestPathExpLow.lean` imports `Defs.lean` an
 only; `ShortestPathExpAnyDefs.lean` imports `Defs.lean` and Mathlib only, and each of
 `ShortestPathExpAnyDead.lean`, `ShortestPathExpAnyCfg.lean`, `ShortestPathExpAnyStep.lean`,
 `ShortestPathExpAny.lean` imports the one before it; `BipartiteShort.lean` imports
-`Defs.lean` and Mathlib only.
+`Defs.lean` and Mathlib only; `ShortestPathExpBipCore.lean` imports `Defs.lean` and Mathlib
+only, each of `ShortestPathExpBipDead.lean`, `ShortestPathExpBipCfg.lean`,
+`ShortestPathExpBipSteps1.lean` imports the one before it, `ShortestPathExpBipRet.lean` and
+`ShortestPathExpBipFlip.lean` import `ShortestPathExpBipSteps1.lean`, and
+`ShortestPathExpBip.lean` imports these two.
 
 | File | Content |
 |---|---|
@@ -85,6 +89,7 @@ only; `ShortestPathExpAnyDefs.lean` imports `Defs.lean` and Mathlib only, and ea
 | `ShortestPathExpDeg.lean` | The SHORTEST path can be exponentially long at a bounded degree: for each `k ≥ 2`, incomplete lists of maximum degree `4k` (8 for `k = 2`) on `(14m + 3)(4k + 3)` agents and a start from which a `k`-stable matching is reached and each sequence to one has at least `4 · 2^m` moves (a corollary of `ShortestPathExp.lean`) |
 | `ShortestPathExpLow.lean` | The bound of `ReachDeg2kShort.lean` does not hold at one more degree: for each `k ≥ 2`, incomplete lists of maximum degree `2k + 1` (5 for `k = 2`) on `(12m + 7)(2k − 1)` agents, a start and ONE `k`-stable matching that is reached from it, with at least `2^m` moves in each sequence between the two (`exists_deg_two_mul_add_one_exp_shortest_path`) |
 | `ShortestPathExpAny.lean` (with its parts `ShortestPathExpAnyDefs.lean`, `ShortestPathExpAnyDead.lean`, `ShortestPathExpAnyCfg.lean`, `ShortestPathExpAnyStep.lean`) | At maximum degree `2k + 1` the nearest `k`-stable matching can be exponentially far: for each `k ≥ 2`, incomplete lists of maximum degree `2k + 1` (5 for `k = 2`) on `(52m + 7)(2k − 1)` agents and a start from which a `k`-stable matching is reached and each sequence to ANY `k`-stable matching has at least `2^m` moves (`exists_deg_two_mul_add_one_exp_shortest_path_any`) |
+| `ShortestPathExpBip.lean` (with its parts `ShortestPathExpBipCore.lean`, `ShortestPathExpBipDead.lean`, `ShortestPathExpBipCfg.lean`, `ShortestPathExpBipSteps1.lean`, `ShortestPathExpBipRet.lean`, `ShortestPathExpBipFlip.lean`) | On a BIPARTITE graph of maximum degree `2k + 1` ONE given `k`-stable matching can be exponentially far: for each `k ≥ 2`, a graph with a 2-colouring on `(18m + 6)(4k − 3)` agents, a start and one reached `k`-stable matching with exactly `28 · 2^m − 2m − 26` moves in each sequence between them (`exists_bipartite_deg_two_mul_add_one_exp_shortest_path`, `length_eq_of_dynamics_to_bipTarget`); another `k`-stable matching is near |
 | `WeakProfileDeg3kNP.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`): each start converges exactly when the formula is satisfiable (the instance of `WeakProfileDegNP.lean` has maximum degree `4k + 3`); and, with the instance of `WeakProfileEachDeg.lean`, the pair statement (the first formula satisfiable and the second not) at maximum degree `3k` |
 | `WeakProfileDeg3kPi2.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`), two groups of variables: each start converges exactly when for EACH value of the first group SOME value of the second makes the formula true, for each formula (the instance of `WeakProfileDegPi2.lean` has maximum degree `4k + 3` and needs a normal form) |
 
@@ -235,7 +240,9 @@ supervisor read):
   `k ≥ 2`, "at least `k` ranks better" is not a weak order.
 - It gives Theorem 3 (`BipartiteWeak.lean`) with a bound. The two files have different
   proofs; no Lean lemma derives one statement from the other.
-- SOME `k`-stable matching, not a given one. Only an upper bound, and not claimed best
+- SOME `k`-stable matching, not a given one (ONE given reached `k`-stable matching can
+  be exponentially far for `k ≥ 2`: `ShortestPathExpBip.lean`, below, added later on the
+  same day). Only an upper bound, and not claimed best
   possible: in the audit's searches the sequence of the two phases has at most 34 moves
   at `n = 14` (the bound is 98), and the least number of moves is at most 7 for `n ≤ 12`
   (COMPUTED).
@@ -2570,7 +2577,8 @@ What this is, and what it is not (the judgments of the audit of this file):
   sequences between them (`ShortestPathExpLow.lean`, below), and a start with only
   exponentially long sequences to ANY `k`-stable matching (`ShortestPathExpAny.lean`,
   below; at maximum degree `4k`: `ShortestPathExpDeg.lean`; with complete lists:
-  `ShortestPathExp.lean`). Open: the case `k = 1`.
+  `ShortestPathExp.lean`). A start and a reached matching of this kind exist on a
+  bipartite graph too (`ShortestPathExpBip.lean`, below). Open: the case `k = 1`.
 
 **An exponentially long SHORTEST path at maximum degree `4k` (`ShortestPathExpDeg.lean`).**
 A corollary of `ShortestPathExp.lean`, whose lists are complete. Here each agent of the
@@ -2808,6 +2816,117 @@ What this is, and what it is not (the judgments of the audit of these files):
 - Not for `k = 1`: there the construction has degree 4. Not for `m = 0`.
 - 104 of the 113 public theorems are helper lemmas (code, not changed).
 
+**On a BIPARTITE graph of maximum degree `2k + 1`: ONE reached `k`-stable matching that is exponentially far (`ShortestPathExpBip.lean` and six files with its parts, added on 2026-12-09).**
+The statement of `ShortestPathExpLow.lean` on a graph with a 2-colouring. The seven files
+import `Defs.lean` and Mathlib only.
+
+```lean
+namespace Roommates.Convergence.BipExp
+
+-- The vertex type `BipV m k`, the sides `bipSide`, the graph `bipGraph` and the profile `bipProfile`
+-- are defined in `ShortestPathExpBipCore.lean`, the matching `bipTarget` in
+-- `ShortestPathExpBipDead.lean`, the start `bipStart` in `ShortestPathExpBipCfg.lean`.
+theorem bipGraph_bipartite {m : ℕ} (hm : 1 ≤ m) (k : ℕ) (u v : BipV m k)
+    (h : (bipGraph m hm k).Adj u v) : bipSide u ≠ bipSide v
+
+theorem bipGraph_degree_le {m : ℕ} (hm : 1 ≤ m) {k : ℕ} (hk : 2 ≤ k) (v : BipV m k) :
+    (bipGraph m hm k).degree v ≤ 2 * k + 1
+
+end Roommates.Convergence.BipExp
+
+namespace Roommates.Convergence.ShortestPathExpBip
+open Roommates.Convergence.BipExp
+
+theorem bipTarget_kReachable (m : ℕ) (hm : 1 ≤ m) {k : ℕ} (hk : 2 ≤ k) :
+    KReachable (bipGraph m hm k) (bipProfile m hm k).rank k
+      (bipStart m hm k) (bipTarget m k)
+
+theorem length_eq_of_dynamics_to_bipTarget (m : ℕ) (hm : 1 ≤ m) {k : ℕ} (hk : 2 ≤ k)
+    (h : ℕ) (σ : Fin (h + 1) → Matching (BipV m k))
+    (hdyn : IsKDynamics (bipGraph m hm k) (bipProfile m hm k).rank k σ)
+    (h0 : σ 0 = bipStart m hm k)
+    (hlast : σ (Fin.last h) = bipTarget m k) :
+    h = 28 * 2 ^ m - 2 * m - 26
+
+theorem exists_bipartite_deg_two_mul_add_one_exp_shortest_path
+    (m k : ℕ) (hm : 1 ≤ m) (hk : 2 ≤ k) :
+    ∃ (G : SimpleGraph (Fin ((18 * m + 6) * (4 * k - 3)))) (_ : DecidableRel G.Adj)
+      (col : Fin ((18 * m + 6) * (4 * k - 3)) → Bool)
+      (p : GraphProfile G)
+      (μ₀ μ : Matching (Fin ((18 * m + 6) * (4 * k - 3)))),
+      (∀ u v, G.Adj u v → col u ≠ col v) ∧
+      (∀ v, G.degree v ≤ 2 * k + 1) ∧
+      IsAcceptable G μ₀ ∧
+      KReachable G p.rank k μ₀ μ ∧
+      IsKStable G p.rank k μ ∧
+      (∀ (h : ℕ) (σ : Fin (h + 1) → Matching (Fin ((18 * m + 6) * (4 * k - 3)))),
+        IsKDynamics G p.rank k σ → σ 0 = μ₀ → σ (Fin.last h) = μ → 2 ^ m ≤ h)
+```
+
+In words:
+
+- The instance, for `m ≥ 1` and `k ≥ 2`: `m` bits of 18 vertices (9 on each side) and a
+  top of 6 vertices; each of these `18m + 6` vertices has `2(k − 1)` private chains of 2
+  padding vertices: `(18m + 6)(4k − 3)` vertices (`card_bipV`).
+- `bipGraph_bipartite`: each edge joins the two sides. `bipGraph_degree_le`: each vertex
+  has degree at most `2k + 1` (5 for `k = 2`).
+- `bipTarget_isKStable` and `bipTarget_kReachable`: the matching `bipTarget` is `k`-stable
+  and is reached from the start.
+- `length_eq_of_dynamics_to_bipTarget`: EACH sequence of moves from the start to
+  `bipTarget` has exactly `28 · 2^m − 2m − 26` moves, so at least `2^m`
+  (`exp_le_length_of_dynamics_to_bipTarget`).
+- `exists_bipartite_deg_two_mul_add_one_exp_shortest_path`: the same as one statement on
+  `Fin N`, `N = (18m + 6)(4k − 3)`, with the 2-colouring as a function to `Bool`.
+  `exists_bipartite_deg5_exp_shortest_path`: the case `k = 2` (maximum degree 5,
+  `5(18m + 6)` vertices).
+- The proof: on a bipartite graph, a move in which a single agent takes a partner leaves
+  a single agent on the same side; so the counter has TWO single agents, one on each
+  side. A matching of the proof stands for a configuration (`Cfg`); a number of the
+  configuration (`cfgPhi`) is 0 at the start and `28 · 2^m − 2m − 26` at the target; each
+  move from a matching of a configuration leads to a matching of a configuration with
+  the number exactly 1 larger, or to a matching from which the target is NOT reached
+  (`cfg_step`, `IsDead`).
+
+What the files give together, on a bipartite graph, for each `k ≥ 2` (each part is a Lean
+statement): SOME `k`-stable matching is reached from each acceptable matching by at most
+`n² / 2` moves (`BipartiteShort.lean`); at maximum degree `2k`, EACH reached matching is
+reached by at most `n³` moves (`ReachDeg2kShort.lean`); at maximum degree `2k + 1`, ONE
+given reached `k`-stable matching can be `28 · 2^m − 2m − 26` moves away, on
+`(18m + 6)(4k − 3)` vertices. So for a fixed `k ≥ 2`, on bipartite graphs of maximum
+degree `2k + 1`, no bound that is polynomial in the number of vertices holds for the
+number of moves to a GIVEN reached `k`-stable matching.
+
+What this is, and what it is not (the judgments of the audit of these files, and what
+the supervisor read):
+
+- ONE given target. Another `k`-stable matching is 1 move from the start (COMPUTED for
+  `m = 1, …, 7`; not in Lean); by `BipartiteShort.lean` a statement on ANY `k`-stable
+  matching is impossible on a bipartite graph.
+- The statement of `ShortestPathExpLow.lean` with a 2-colouring; that file has fewer
+  vertices, `(12m + 7)(2k − 1)`, and its graph has odd cycles. Not a corollary of it:
+  the seven files import `Defs.lean` and Mathlib only, and the counter with two single
+  agents, the chains of padding vertices and the sets that no move leaves are not in
+  that file (the audit's count of the lines that the two have in common is in the audit
+  record below).
+- ONE profile and ONE start. Nothing for another start of the same instance (in the
+  audit's searches from 400 random starts the target was reached from 1).
+- Earlier work for ordinary blocking pairs (`k = 1`; the supervisor read these
+  statements). M. Hoefer and L. Wagner, "Matching dynamics with constraints", WINE 2014
+  (arXiv:1409.4304), Theorem 2.3: to decide if a GIVEN stable matching is reached from a
+  given matching is NP-hard, also for ordinary two-sided stable matching with strict
+  preferences (the theorem is stated as NP-completeness; its proof for this case is a
+  reduction from 3SAT, and the bound on the number of moves, Theorem 2.2, is stated for
+  correlated preferences). M. Hoefer and L. Wagner, "Locally stable marriage with strict
+  preferences" (arXiv:1207.1265), Theorem 5: a bipartite instance in which each sequence
+  from the empty matching to a locally stable matching is exponentially long, in a model
+  with a visibility rule. No earlier statement found with `k ≥ 2`, or with no visibility
+  rule, in the audit's search.
+- Not for `k = 1`: each theorem has the hypothesis `2 ≤ k`. Open: with `k = 1`, is each
+  reached stable matching reached by a polynomial number of moves (no bound found in the
+  texts above for strict preferences that are not correlated). Not for `m = 0`.
+- No statement on the complexity of a decision problem.
+- 144 of the 154 public theorems are helper lemmas (code, not changed).
+
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
 `weakEmptyConvergenceThreshold G` is the same from the empty matching.
@@ -2955,6 +3074,12 @@ statement:
 - `WeakProfileDegPi2.lean`: the earlier work is the one named for `WeakProfilePi2.lean` and
   `WeakProfileDegNP.lean` (the audit of this file made no search of its own; it notes
   that no earlier search used the words "bounded degree" and "`Π₂ᵖ`" together).
+- `ShortestPathExpBip.lean` and its six parts: for `k = 1`, Hoefer and Wagner (arXiv:1409.4304,
+  Theorem 2.3) show that it is NP-hard to decide if a given stable matching is reached in
+  the two-sided case; their bound on the number of moves (Theorem 2.2) is for correlated
+  preferences. With a visibility rule: Hoefer and Wagner, arXiv:1207.1265, Theorem 5. No
+  earlier statement found for `k ≥ 2` in the search of the audit of these files (30
+  minutes, 52 queries, 15 texts opened).
 - `BipartiteShort.lean`: for `k = 1` the statement is known (Ackermann, Goldberg, Mirrokni,
   Röglin and Vöcking 2011, Theorem 4; with ties and incomplete lists: Hoefer and Wagner,
   arXiv:1409.4304, Theorem 3.1). No earlier statement found for `k ≥ 2` in the search of
@@ -3096,7 +3221,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 1,391 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 1,545 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -3815,5 +3940,58 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   instances with random rank tables (ties; any rank for "single"; `n ≤ 10`): a matching with
   no `k`-blocking pair is reached in each, by at most 4 moves (5 by hill climbing); 31,500
   with strict lists (`n ≤ 14`): at most 8 moves.
+- `ShortestPathExpBip.lean` and its six parts: the thirty-seventh audit judged their
+  statements. Each holds and uses the public definitions; the 2-colouring, the degree
+  statement, the start and the target are on the graph of the end statement; the part "the
+  target is reached" is needed (without it the bound could hold because the target is never
+  reached). The report of the audit says that it read all lines; by the record of its
+  session it opened 3,763 of the 4,716 lines (the Lean kernel checks each proof). Its own
+  tests (a program written from the Lean files): the lists, the sides, the start and the
+  target of the Lean files (`#eval`) equal its lists on 3,402 vertices (`m = 1, 2, 3`;
+  `k = 2, 3, 4`), and the lists of the worker's test program equal them too; a 2-colouring
+  of its own exists; `7m` vertices have degree `2k + 1`; by a COMPLETE search for
+  `m = 1, …, 6` at `k = 2, 3` and `m = 7` at `k = 2`: the target is reached, the least and
+  the largest number of moves to it are equal, 28, 82, 192, 414, 860, 1,754, 3,544
+  `= 28 · 2^m − 2m − 26` (up to 11,736 reached matchings); 9, 26, 60, 128, 264, 536, 1,080
+  reached matchings have no `k`-blocking pair, and the nearest of them is 1 move from the
+  start; for `m ≤ 5` the matchings from which the target is reached are exactly the
+  matchings of the valid configurations (46, 138, 329, 719, 1,508), and each move from one
+  of them raises the number of the proof by exactly 1 or leads to a matching from which the
+  target is not reached; 5 changed instances at `m = 2`, `k = 2` (one padding chain removed,
+  one list changed, one carry edge removed: the target is not reached; the start one move
+  later: 81 moves in place of 82; another reached `k`-stable matching as the target: 1 to
+  86 moves); the construction with `k = 1` and `m = 1`: the target is not 1-stable; from 400
+  random starts of the instances with `m = 2, 3`, `k = 2`, the target was reached from 1
+  (302 of these searches stopped at a limit of 2,000 matchings), so the statement is for the
+  start of the file only; on 2,500 random bipartite instances of maximum degree 4 with at
+  most 12 vertices (`k = 2`) the largest least distance to a reached matching was 8 (the
+  public bound `n³` at maximum degree `2k` holds there); `2^m` is above `n³` from `m = 35`
+  at `k = 2` (3,180 vertices); 147 of the 4,716 lines are word for word in
+  `ShortestPathExpLow.lean` (112 of them carry the instance to `Fin N`). A search for
+  earlier work of 30 minutes (52 queries, 15 texts opened) found no earlier statement of
+  this kind. 5 findings, none in a proof or a statement: a sentence of the worker's report
+  (not a public text) used two words that say more than the files prove; six files had no
+  header, and the header of `ShortestPathExpBip.lean` did not give the limits and the
+  earlier work; 10 comments had a word or a mark that this library does not use; the
+  worker's notes on earlier work had a wrong page range and a theorem number that does not
+  exist, and did not name the paper of Hoefer and Wagner on reaching a given stable
+  matching; the audit counted 148 public theorems and judged 138 of them helper lemmas. Its
+  count (and the supervisor's first count) did not have 6 more public theorems of
+  `ShortestPathExpBipCore.lean` that start with the attribute `@[simp]` on the same line,
+  each a helper lemma: 144 of the 154 public theorems are helper lemmas (code, not changed).
+  Each public file is the audit's own repaired file, which the audit compiled; for
+  `ShortestPathExpBip.lean` with four corrections of the supervisor in the header comment
+  (the entry on the source paper names no theorem number, because the supervisor did not
+  read those theorems itself; "another `k`-stable matching after 1 move" and "the target is
+  not 1-stable at `k = 1`" are said for the computed cases only; the entry on
+  arXiv:1207.1265 names the end of the sequences). A program that removes comments found
+  the code of each of the seven files identical to the frozen file. A rerun of the audit's
+  16 programs from a copy gave the same 16 output files. One more test with no model: Lean
+  printed the list and the side of each vertex, the start and the target, and a complete
+  search on these lists finds the target after 28, 82, 192, 414 moves for `m = 1, …, 4` at
+  `k = 2`, the same values for `m ≤ 3` at `k = 3`, `m ≤ 2` at `k = 4` and `m = 1` at `k = 5`
+  (10 of 10 cases; up to 546 vertices); each move between two matchings from which the
+  target is reached adds exactly 1 to the distance from the start; and with `k = 1`
+  (`m = 1, 2, 3`) the target has a 1-blocking pair.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

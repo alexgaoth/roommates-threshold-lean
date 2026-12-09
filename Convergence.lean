@@ -55,3 +55,10 @@ import Convergence.ShortestPathExpAnyCfg
 import Convergence.ShortestPathExpAnyStep
 import Convergence.ShortestPathExpAny
 import Convergence.BipartiteShort
+import Convergence.ShortestPathExpBipCore
+import Convergence.ShortestPathExpBipDead
+import Convergence.ShortestPathExpBipCfg
+import Convergence.ShortestPathExpBipSteps1
+import Convergence.ShortestPathExpBipRet
+import Convergence.ShortestPathExpBipFlip
+import Convergence.ShortestPathExpBip
