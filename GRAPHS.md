@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-09): hand proofs audited; Lean library `RoommatesGraph/` complete (61 modules,
-83,132 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-09): hand proofs audited; Lean library `RoommatesGraph/` complete (62 modules,
+84,151 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -118,7 +118,7 @@ New in this text (prior-work novelty checked 2026-12-09 19:41 UTC; see `README.m
     `SmallTight.degree_eq`, `SmallTight.not_graphBound`, `SmallTight.graphThreshold_eq`,
     `exists_regular_card_six_mul_sub_nine`, `exists_eight_regular_fifteen_threshold_five`),
     strictly improving `f(k) ≤ 6k − 3` to **`f(k) ≤ 6k − 9`** for every `k ≥ 4` and giving
-    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 52, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
+    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 53, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
     (byte-for-byte identical graph and profile to `SmallTight.lean` on `k = 4, 5, 6`; direct
     trap-hypothesis check on `k = 4..30`; exhaustive `check_witness` verification on `k = 4`,
     `520,206` matchings; and CaDiCaL LRAT UNSAT proofs verified by both `lrat_check` and
@@ -540,7 +540,13 @@ New in this text (prior-work novelty checked 2026-12-09 19:41 UTC; see `README.m
     - **Uniform bound `pw(G) ≤ 2 ⇒ K(G) ≤ 7` and separation from treewidth (`graphBound_seven_of_pathwidthLe_two`, `graphThreshold_le_seven_of_pathwidthLe_two`, `exists_pathwidthLe_two_graphThreshold_eq_two`):** every finite graph with `pw(G) ≤ 2` satisfies **`K(G) ≤ 7`** uniformly (no cap on `Δ(G)` or `|V(G)|`), via a two-stage interval-containment greedy matching (`D_0` left-to-right with forbidden set `|pw2Forb| ≤ 4 + 2 = 6` keeping degree-`> 2` targets pairwise non-adjacent, followed by free `D_1` picking private degree-`≤ 2` targets in `D_2` with `|B_2| ≤ 3 + 1 = 4`). Lower bound `K ≥ 2` is attained by `K_3`. Contrasts sharply with Theorem 37 (`tw(G) = 2` is already unbounded).
     - **Uniform bound `pw(G) ≤ 3 ⇒ K(G) ≤ 16` (`graphBound_sixteen_of_pathwidthLe_three`, `graphThreshold_le_sixteen_of_pathwidthLe_three`, `fvs1Graph_pathwidthLe_three`, `exists_pathwidthLe_three_graphThreshold_eq_three`):** every finite graph with `pw(G) ≤ 3` satisfies **`K(G) ≤ 16`** uniformly (no cap on `Δ(G)` or `|V(G)|`), via a three-stage interval-containment greedy matching (`D_0` left-to-right with `|pw3Forb1| ≤ 6 + 3 · 3 = 15`, free `D_1` left-to-right with `|pw3Forb2| ≤ 5 + 3 + 2 + 2 = 12` keeping all degree-`> 3` targets across Steps 1–2 mutually independent, and free `D_2` picking private degree-`≤ 3` targets in `D_3` with `|B_3| ≤ 4 + 2 = 6`). Lower bound `K ≥ 3` is attained by the connected `21`-vertex witness `fvs1Graph` (`pw ≤ 3`, `K = 3`).
     - **Unbounded `K(G)` and full `degreeThreshold Δ` attainment at `pw(G) ≤ 5` (`twoDeg_pathwidthLe_five`, `exists_pathwidthLe_five_graphThreshold_eq`, `exists_even_pathwidthLe_five_graphThreshold_eq`, `exists_pathwidthLe_five_attains_degreeThreshold`):** the connected `2`-degenerate, treewidth-`≤ 2` graphs `TwoDeg.G k withExtra` (Theorem 37) admit an explicit `(3C + 1)`-bag interval decomposition of max bag size `6`, so **`pw(TwoDeg.G k withExtra) ≤ 5`**. Hence for every `k ≥ 1` there is a connected graph with `pw(G) ≤ 5`, `Δ(G) ≤ 2k`, and `K(G) = k + 1` (and even-order for `k ≥ 2`), attaining `K(G) = degreeThreshold Δ` for every `Δ ≥ 0`. Thus the pathwidth boundedness phase transition `p* = max { p : sup_{pw(G) ≤ p} K(G) < ∞ }` satisfies **`p* ∈ {3, 4}`** (leaving only `pw = 4` open).
-52. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
+52. **Theorem 59 (Local `3`-factor-critical unmatched-set bounds, Ore/Dirac PM, nonemptiness of `M_k(p)`, and odd-order pruning for `n = 13, Δ ≤ 8`) [LEAN + HAND].** Removes Theorem 17's global `|V| − 3 ≤ d_G(v)` minimum-degree requirement and isolates local `3`-factor-criticality of the unmatched set `U` of a maximal `M_k`-matching `μ₀` in arbitrary graphs with `Δ(G) ≤ 2k` (`FactorCriticalBound.lean`):
+    - **Ore's induced-subgraph PM and Dirac local `3`-factor-criticality (`exists_pm_of_ore_subset`, `locally3FC_of_minDeg_subset`):** for even `S`, `∀ u ≠ v ∈ S, ¬G.Adj u v → |S| ≤ deg_{G[S]}(u) + deg_{G[S]}(v)` implies `HasPMOn G S`; for odd `U`, `∀ v ∈ U, |U| + 3 ≤ 2 deg_{G[U]}(v)` implies `IsLocallyThreeFactorCritical G U`.
+    - **Local `3`-factor-critical bijection and induced-degree cap (`locally3FC_unmatched_bijection`, `locally3FC_unmatched_deg_le`):** for any counterexample profile `p` under `Δ(G) ≤ 2k` and maximal `M_k`-matching `μ₀` with `IsLocallyThreeFactorCritical G U`, every `v ∈ U` has `G.degree v = 2k`, **`deg_{G[U]}(v) ≤ k + 1`**, and **`k − 1 ≤ |N_G(v) \ U|`** (so `k − 1 ≤ |V| − |U|`).
+    - **General 1-swap no-cross-`M_k` and cardinality bound (`locally3FC_swap_unmatched_card_bound`):** for a maximum-cardinality `M_k`-matching `μ₀`, if `U` and every 1-swap unmatched set `insert (μ₀ x) (U.erase u)` (`u ∈ U, x ∉ U, G.Adj u x`) are locally `3`-factor-critical, then no cross-`M_k` edge connects `U` to `V \ U` and unconditionally **`|U|(2k − 1) ≤ k|V|`**.
+    - **Nonemptiness of `M_k(p)` under Dirac degree (`exists_goodEdge_of_dirac`):** every counterexample profile under `Δ(G) ≤ 2k` with either even `|V| ≤ 2 δ(G)` or odd `|V| + 3 ≤ 2 δ(G)` and `2 ≤ k` has `M_k(p) ≠ ∅`.
+    - **Pure graph-only pruning theorem (`graphBound_of_locally3FC_prune`, `graphThreshold_le_of_locally3FC_prune`):** combines `MaxDegBound`, `EvenDense5`, the local `3`-FC degree cap, and the 1-swap cardinality bound into a single pure graph criterion implying `K(G) ≤ k`; eliminates `100%` of `|U| ∈ {9, 11, 13}` on all tested regular and non-regular `n = 13, Δ ≤ 8` graphs and settles `9 / 2,177 / 11,035` census graphs on `3 ≤ n ≤ 8` at `k = 1, 2, 3` with `0` violations.
+53. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
     and `12`-vertex `Δ ≤ 8` (`f(4) ≥ 13`) computation [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -833,7 +839,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (61 modules, 83,132 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (62 modules, 84,151 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -895,6 +901,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 56 | `DegreeExceedance` | `graphBound_of_highDeg_degInGt_add_card`, `graphThreshold_le_of_highDeg_degInGt_add_card`, `graphBound_of_card_deg_gt_add_highDeg`, `graphThreshold_le_of_card_deg_gt_add_highDeg`, `graphBound_of_card_deg_gt_le`, `graphThreshold_le_of_card_deg_gt_le`, `graphThreshold_eq_one_of_card_deg_gt_one_le_two`, `graphBound_two_of_card_deg_gt_two_le_three`, `graphThreshold_le_two_of_card_deg_gt_two_le_three`, `graphBound_of_card_edgeFinset_lt_sq`, `graphThreshold_le_of_card_edgeFinset_lt_sq`, `graphThreshold_sq_le_card_edgeFinset`, `graphThreshold_sq_le_card_edgeFinset_add_one`, `graphThreshold_mul_pred_le_card_edgeFinset`, `card_edgeFinset_completeTripartite_three`, `exists_connected_card_edgeFinset_le_two_mul_sq`, `DegExc.connected_G`, `DegExc.card_deg_gt`, `DegExc.card_deg_ge_two_mul`, `DegExc.not_graphBound_G`, `DegExc.graphThreshold_G_eq`, `exists_connected_card_deg_gt_two_mul_add_one` |
 | Theorem 57 | `TreedepthThreshold`, `TreedepthSix` | `TreedepthLe.mono`, `TreedepthLe.of_le`, `treedepthLe_zero_iff`, `treedepthLe_one_iff`, `treedepthLe_completeGraph`, `graphBound_one_of_treedepthLe_two`, `graphThreshold_eq_one_of_treedepthLe_two`, `graphThreshold_eq_one_of_treedepthLe_one`, `graphBound_two_of_treedepthLe_three`, `graphThreshold_le_two_of_treedepthLe_three`, `exists_treedepthLe_three_graphThreshold_eq_two`, `graphBound_three_of_treedepthLe_four`, `graphThreshold_le_three_of_treedepthLe_four`, `graphBound_five_of_treedepthLe_five`, `graphThreshold_le_five_of_treedepthLe_five`, `graphBound_nine_of_treedepthLe_six`, `graphThreshold_le_nine_of_treedepthLe_six`, `twoDeg_treedepthLe_seven`, `exists_treedepthLe_seven_graphThreshold_eq`, `exists_even_treedepthLe_seven_graphThreshold_eq`, `exists_treedepthLe_seven_attains_degreeThreshold` |
 | Theorem 58 | `PathwidthThreshold` | `PathwidthLe.mono`, `PathwidthLe.of_le`, `pathwidthLe_zero_iff`, `pathwidthLe_completeGraph`, `isAcyclic_of_pathwidthLe_one`, `graphThreshold_eq_one_of_pathwidthLe_one`, `graphThreshold_eq_one_of_pathwidthLe_zero`, `graphBound_seven_of_pathwidthLe_two`, `graphThreshold_le_seven_of_pathwidthLe_two`, `exists_pathwidthLe_two_graphThreshold_eq_two`, `graphBound_sixteen_of_pathwidthLe_three`, `graphThreshold_le_sixteen_of_pathwidthLe_three`, `fvs1Graph_pathwidthLe_three`, `exists_pathwidthLe_three_graphThreshold_eq_three`, `twoDeg_pathwidthLe_five`, `exists_pathwidthLe_five_graphThreshold_eq`, `exists_even_pathwidthLe_five_graphThreshold_eq`, `exists_pathwidthLe_five_attains_degreeThreshold` |
+| Theorem 59 | `FactorCriticalBound` | `exists_pm_of_ore_subset`, `locally3FC_of_minDeg_subset`, `locally3FC_unmatched_bijection`, `locally3FC_unmatched_deg_le`, `locally3FC_swap_unmatched_card_bound`, `exists_goodEdge_of_dirac`, `graphBound_of_locally3FC_prune`, `graphThreshold_le_of_locally3FC_prune` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -6819,3 +6826,175 @@ Lean: `RoommatesGraph/PathwidthThreshold.lean` (`3,074` lines) (`Roommates.Pathw
 `Roommates.exists_pathwidthLe_five_graphThreshold_eq`,
 `Roommates.exists_even_pathwidthLe_five_graphThreshold_eq`,
 `Roommates.exists_pathwidthLe_five_attains_degreeThreshold`).
+
+## 57. Local `3`-factor-critical unmatched-set bounds, Ore/Dirac PM, and `n = 13, Δ ≤ 8` pruning (Theorem 59) **[LEAN + HAND]**
+
+Theorem 17 (`OddDenseBound.lean`) proved an unmatched-set bijection and linear cardinality bound
+`|U|(2k − 1) ≤ k|V|` for odd unmatched sets `|U| ≥ 9` under the global minimum-degree assumption
+`|V| − 3 ≤ d_G(v) ≤ 2k`. That global assumption fails for `|V| = 2k + 5` (for example `8`-regular
+`13`-vertex graphs at `k = 4`, where `d_G(v) = 8 = |V| − 5`). Here we remove the global
+minimum-degree hypothesis completely, isolating the exact local graph property used by the core
+bijection — **local `3`-factor-criticality** of `U` — and deriving an induced-degree cap
+`deg_{G[U]}(v) ≤ k + 1`, an outside-degree lower bound `k − 1 ≤ |N_G(v) \ U|`, a general 1-swap
+cardinality bound `|U|(2k − 1) ≤ k|V|`, Ore/Dirac perfect-matching criteria, nonemptiness of
+`M_k(p)` under Dirac degree, and a pure graph-only certification pruning theorem directly targeting
+the odd-order Front A frontier (`n = 13, Δ ≤ 8`).
+
+### 57.1 Definitions and Ore/Dirac perfect-matching criteria
+
+For `S : Finset α`, write `HasPMOn G S` for `∃ ν : Matching α, IsAcceptable G ν ∧ ∀ x, ν.val x ≠ x ↔ x ∈ S`.
+Call `U : Finset α` **locally `3`-factor-critical** (`IsLocallyThreeFactorCritical G U`) if:
+1. `|U|` is odd (`¬(2 ∣ U.card)`),
+2. for every `u ∈ U`, `HasPMOn G (U.erase u)`, and
+3. for every pairwise distinct `u, v, w ∈ U` forming a `2`-path (`G.Adj u v` and `G.Adj v w`),
+   `HasPMOn G (((U.erase u).erase v).erase w)`.
+
+**Theorem 59a (Ore's induced-subgraph PM theorem and Dirac local `3`-factor-criticality;
+`FactorCriticalBound.lean`: `exists_pm_of_ore_subset`, `locally3FC_of_minDeg_subset`).**
+1. *(Ore's PM condition.)* Let `S : Finset α` have even cardinality (`2 ∣ S.card`). If every pair
+   of distinct non-adjacent vertices `u, v ∈ S` satisfies
+   `S.card ≤ (S.filter (G.Adj u)).card + (S.filter (G.Adj v)).card`, then `HasPMOn G S`.
+2. *(Dirac local `3`-factor-criticality.)* Let `U : Finset α` have odd cardinality (`¬(2 ∣ U.card)`).
+   If every `v ∈ U` satisfies `U.card + 3 ≤ 2 * (U.filter (G.Adj v)).card`, then
+   `IsLocallyThreeFactorCritical G U`.
+
+*Proof.*
+(1) Choose a matching `ν` acceptable in `G` and supported inside `S` (`∀ x, ν.val x ≠ x → x ∈ S`)
+maximizing the cardinality of its support `M := {x : ν.val x ≠ x} ⊆ S`. If `R := S \ M = ∅`, then
+`ν` is a perfect matching on `S`. Otherwise `M.card` is even (`even_card_support_matching`, proved
+by strong induction on `|s|` for any `ν`-invariant set `s` of moved points) and `S.card` is even,
+so `R.card ≥ 2`; pick distinct `u, v ∈ R`. No edge of `G` joins two vertices of `R` (otherwise
+`addEdgeMatching` strictly enlarges `M`), so `¬G.Adj u v` and both `Nu := S.filter (G.Adj u)` and
+`Nv := S.filter (G.Adj v)` are subsets of `M`. Moreover, `ν.val` injects `Nu` into `M \ Nv`: if
+some `x ∈ Nu` satisfied `y := ν.val x ∈ Nv`, then `u - x - y - v` would be a length-`3`
+augmenting path (`augmentPath3`), strictly enlarging `M`. Hence
+`|Nu| + |Nv| ≤ |M \ Nv| + |Nv| = |M| ≤ |S| − 2 < |S|`, contradicting Ore's condition on `{u, v}`.
+
+(2) Deleting any `u ∈ U` leaves an even set `U.erase u` of size `|U| − 1` in which every vertex
+retains at least `deg_{G[U]}(a) − 1` neighbours, giving
+`2 deg_{U \ {u}}(a) ≥ |U| + 1 > |U| − 1`; deleting any `2`-path `{u, v, w}` leaves an even set of
+size `|U| − 3` in which every vertex retains at least `deg_{G[U]}(a) − 3` neighbours, giving
+`2 deg_{U \ {u, v, w}}(a) ≥ |U| − 3`. Applying part (1) in both cases gives
+`IsLocallyThreeFactorCritical G U`. □
+
+### 57.2 Local `3`-factor-critical bijection, induced-degree cap, and 1-swap cardinality bound
+
+**Theorem 59b (Local `3`-factor-critical bijection and induced-degree cap;
+`FactorCriticalBound.lean`: `locally3FC_unmatched_bijection`, `locally3FC_unmatched_deg_le`).**
+Let `G` be a finite simple graph with `Δ(G) ≤ 2k`, `p` a profile on `G` with no `k`-stable
+matching, and `μ₀` a maximal `M_k`-matching (`IsMaxGoodMatching G p k μ₀`) whose unmatched set
+`U = {x : μ₀ x = x}` satisfies `IsLocallyThreeFactorCritical G U`. Then:
+1. There exists a bijection `f : α ≃ α` fixing `V \ U` pointwise such that every `v ∈ U` satisfies
+   `f v ∈ U`, `G.degree v = 2k`, `G.Adj v (f v)`, `p.rank v (f v) = k + 1`, `G.Adj v (f.symm v)`,
+   `p.rank v (f.symm v) = 1`, and `k + 1 ≤ p.rank v w` for every `w ∈ U \ {f.symm v}` adjacent to
+   `v`.
+2. Consequently, every `v ∈ U` satisfies **`G.degree v = 2k`**,
+   **`deg_{G[U]}(v) = (U.filter (G.Adj v)).card ≤ k + 1`**, and
+   **`k − 1 ≤ ((Finset.univ \ U).filter (G.Adj v)).card`** (at least `k − 1` neighbours outside
+   `U`, so `k − 1 ≤ |V| − |U|`).
+
+*Proof.*
+(1) For each `u ∈ U`, `HasPMOn G (U.erase u)` and `no_stable_nearPerfect_blocker` (Theorem 16)
+yield `G.degree u = 2k` and a neighbour `v = g(u) ∈ U \ {u}` with `p.rank u v = k + 1` and
+`p.rank v u ≤ k`. For every `w ∈ U \ {u, v}` adjacent to `v`, `u - v - w` is a `2`-path in `G[U]`,
+so `HasPMOn G (((U.erase u).erase v).erase w)` holds by local `3`-factor-criticality and forces
+`p.rank v u + k ≤ p.rank v w` (otherwise `no_stable_nearPerfect_blocker`'s `hno_w` yields a
+`k`-stable matching). Extending `g` by the identity outside `U`, `g` is injective on `α` (if
+`g(u₁) = g(u₂) = v` for distinct `u₁, u₂ ∈ U`, then `p.rank v u₁ + k ≤ p.rank v u₂ ≤ k`,
+contradicting `1 ≤ p.rank v u₁`), hence a bijection `f : α ≃ α` by finiteness. At each `v ∈ U`,
+applying the bound to `w = f v` (which has `p.rank v (f v) = k + 1`) gives
+`p.rank v (f.symm v) = 1`, and then `k + 1 ≤ p.rank v w` for every other `w ∈ N_U(v)`.
+
+(2) For any `v ∈ U`, the map `w ↦ p.rank v w − (k + 1)` injects `(U.filter (G.Adj v)).erase (f.symm v)`
+into `Finset.range k` (since `k + 1 ≤ p.rank v w ≤ G.degree v = 2k`), giving
+`(U.filter (G.Adj v)).card ≤ k + 1`. Splitting `G.neighborFinset v` across `U` and `V \ U` with
+`G.degree v = 2k` immediately yields `k − 1 ≤ ((Finset.univ \ U).filter (G.Adj v)).card`. □
+
+**Theorem 59c (General 1-swap no-cross-`M_k` and cardinality bound;
+`FactorCriticalBound.lean`: `locally3FC_swap_unmatched_card_bound`).**
+Under `Δ(G) ≤ 2k` and `∀ μ, ¬IsKStable G p.rank k μ`, let `μ₀` be a **maximum-cardinality**
+`M_k`-matching (`IsMaximumGoodMatching G p k μ₀`) with unmatched set `U = {x : μ₀ x = x}`. If
+`IsLocallyThreeFactorCritical G U` and for every `u ∈ U`, `x ∉ U` with `G.Adj u x`, the 1-swap
+unmatched set `insert (μ₀ x) (U.erase u)` is also locally `3`-factor-critical, then:
+1. no cross-`M_k` edge joins `U` to `P = V \ U`, and
+2. unconditionally (for arbitrary `Q`), **`U.card * (2k − 1) ≤ k * |V|`**.
+
+*Proof.*
+(1) If `u ∈ U` and `x ∈ P` formed an `M_k`-edge (`p.rank u x ≤ k` and `p.rank x u ≤ k`), then
+replacing `{x, μ₀ x}` by `{u, x}` (`swapOneEdgeFC`) would yield a maximum-cardinality
+`M_k`-matching `μ'` with unmatched set `U' = insert (μ₀ x) (U.erase u)`, which is locally
+`3`-factor-critical by hypothesis. Applying Theorem 59b(1) to `μ₀` (bijection `f`) and `μ'`
+(bijection `f'`) at `v := f u ∈ U \ {u} ⊆ U'` forces `p.rank v u = 1 = p.rank v (f'.symm v)`,
+so `f'.symm v = u` by strictness (`p.rank_inj`), contradicting `u ∉ U'`.
+
+(2) Count `A := {(v, x) ∈ U × P : G.Adj v x ∧ p.rank v x ≤ k}`. By Theorem 59b(1), each `v ∈ U`
+has `G.degree v = 2k` and thus `k` top-`k` neighbours, of which only `f.symm v` lies in `U`; hence
+`|A| = |U|(k − 1)`. By (1), every `(v, x) ∈ A` satisfies `k + 1 ≤ p.rank x v`, so `Prod.swap`
+injects `A` into `{(x, v) ∈ P × V : G.Adj x v ∧ k + 1 ≤ p.rank x v}`, which has size at most
+`|P| · k` (since `Δ(G) ≤ 2k`). Combining `|U|(k − 1) ≤ |P| · k` with `|P| + |U| = |V|` yields
+`|U|(2k − 1) ≤ k|V|`. □
+
+### 57.3 Nonemptiness of `M_k(p)` under Dirac degree and pure graph-only pruning
+
+**Theorem 59d (Nonemptiness of `M_k(p)` under Dirac degree;
+`FactorCriticalBound.lean`: `exists_goodEdge_of_dirac`).**
+Let `G` be a finite simple graph with `Δ(G) ≤ 2k` and `p` a profile on `G` with no `k`-stable
+matching. If either:
+- `|V|` is even and `∀ v, |V| ≤ 2 * G.degree v`, or
+- `|V|` is odd, `2 ≤ k`, and `∀ v, |V| + 3 ≤ 2 * G.degree v`,
+then `M_k(p)` is nonempty (`∃ u v, G.Adj u v ∧ p.rank u v ≤ k ∧ p.rank v u ≤ k`).
+
+*Proof.* If `M_k(p) = ∅`, then `emptyMatching α` is a maximal `M_k`-matching with unmatched set
+`U = Finset.univ`. In the even case, Theorem 59a(1) gives a perfect matching on `Finset.univ`,
+contradicting `hno` via Theorem 9 (`isKStable_union_of_covers_highDeg`). In the odd case,
+Theorem 59a(2) shows `Finset.univ` is locally `3`-factor-critical; picking any `v ∈ V` (`|V| > 0`
+as `|V|` is odd), Theorem 59b(2) gives `G.degree v = 2k` and `G.degree v ≤ k + 1`, contradicting
+`2 ≤ k`. (Notice `2 ≤ k` is sharp: at `k = 1`, `K_3` has `|V| + 3 = 6 > 4 = 2 δ(K_3)`, and even
+its locally `3`-FC cyclic-3-party profile satisfies `M_1(p) = ∅` with `deg = 2 = k + 1`.) □
+
+**Theorem 59e (Pure graph-only local `3`-factor-critical pruning theorem;
+`FactorCriticalBound.lean`: `graphBound_of_locally3FC_prune`,
+`graphThreshold_le_of_locally3FC_prune`).**
+Let `k ≥ 1` and let `G` be a finite simple graph with `Δ(G) ≤ 2k`. Suppose every subset
+`U : Finset α` whose complement `V \ U` admits a perfect matching (`HasPMOn G (Finset.univ \ U)`)
+satisfies at least one of:
+1. `G[U]` admits a matching `ν` leaving no degree-`2k` vertex with a `U`-neighbour unmatched
+   (`MaxDegBound`),
+2. `U` admits a bipartite cover `A ⊆ U` (`U \ A` independent in `G`, every `a ∈ A` with
+   `G.degree a = 2k` and an `A`-neighbour having at least `|A|` neighbours in `U \ A`,
+   `EvenDense5`),
+3. `IsLocallyThreeFactorCritical G U` and some `v ∈ U` has `G.degree v < 2k` or
+   `k + 2 ≤ (U.filter (G.Adj v)).card` (Theorem 59b(2)), or
+4. `IsLocallyThreeFactorCritical G U`, every graph-possible 1-swap `insert y (U.erase u)`
+   (`u ∈ U`, `y ∉ U`, `∃ x ∉ U, x ≠ y ∧ G.Adj u x ∧ G.Adj x y`) is locally `3`-factor-critical,
+   and `k * |V| < U.card * (2k − 1)` (Theorem 59c).
+Then `GraphBound G k` (`graphThreshold G ≤ k`).
+
+*Proof.* Given any counterexample profile `p`, choose a maximum-cardinality `M_k`-matching `μ₀`
+(`exists_maximum_good_matching`) with unmatched set `U = {x : μ₀ x = x}`. Then `μ₀` witnesses
+`HasPMOn G (Finset.univ \ U)`. Cases (1)–(4) are each refuted by `isKStable_union_of_covers_highDeg`,
+`isKStable_union_of_bipartite_cover_edges`, `locally3FC_unmatched_deg_le`, and
+`locally3FC_swap_unmatched_card_bound` (since any `x ∉ U` with `G.Adj u x` has `y = μ₀ x ∉ U`,
+`x ≠ y`, and `G.Adj x y`), respectively. □
+
+*Empirical pruning impact on `n = 13, k = 4, Δ ≤ 8` (Front A feasibility benchmark):*
+- Across all `12,111` certified connected graphs on `3 ≤ n ≤ 8` (`results3..8.jsonl.gz`), Theorem
+  59e settles `9 / 2,177 / 11,035` graphs at `k = 1, 2, 3` with `0` violations (and `exists_pm_of_ore_subset`
+  / `locally3FC_of_minDeg_subset` checked on `1,590` / `12` qualifying subsets on `n ≤ 6` with `0`
+  failures).
+- On all `3` non-isomorphic `8`-regular circulants (`C_{13}(1,2,3,4)`, `C_{13}(1,2,3,5)`,
+  `C_{13}(1,2,4,5)`) and `5` random `8`-regular `13`-vertex graphs (`3,953..4,018` odd subsets `U`
+  with PM on `V \ U`), Theorems 59b–59c eliminate **100%** of `|U| = 13` (`1 → 0`), **100%** of
+  `|U| = 11` (`52 → 0`), and **100%** of `|U| = 9` (`598..663 → 0`, with Theorem 59c's 1-swap
+  bound killing all `13` residual `max deg_U = 5` `|U| = 9` subsets on `C_{13}(1,2,3,5)` and the
+  single residual `|U| = 9` subset on `rand8reg_0` and `rand8reg_3`), plus `13..104` subsets at
+  `|U| = 7`. On `9` sampled non-regular edge-maximal `(n = 13, Δ ≤ 8)` graphs, combining clauses
+  (1)–(4) likewise eliminates **100%** of `|U| ∈ {9, 11, 13}` and up to `90.3%` of all odd subsets
+  (`3,962 → 384`). The remaining frontier for `n = 13, Δ ≤ 8` is concentrated on `|U| ∈ {3, 5, 7}`
+  cubes.
+
+Lean: `RoommatesGraph/FactorCriticalBound.lean` (`1,018` lines) (`Roommates.exists_pm_of_ore_subset`,
+`Roommates.locally3FC_of_minDeg_subset`, `Roommates.locally3FC_unmatched_bijection`,
+`Roommates.locally3FC_unmatched_deg_le`, `Roommates.locally3FC_swap_unmatched_card_bound`,
+`Roommates.exists_goodEdge_of_dirac`, `Roommates.graphBound_of_locally3FC_prune`,
+`Roommates.graphThreshold_le_of_locally3FC_prune`).
