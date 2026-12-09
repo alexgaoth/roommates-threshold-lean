@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06. Forty-four Lean files (103,174 lines, 1,146 public theorems). They import
+2026-12-06, one on 2026-12-09. Forty-five Lean files (110,416 lines, 1,154 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -23,7 +23,8 @@ of its formula type; each other one imports the one before it); `ReachQBFComplet
 imports `ReachQBFIff.lean` and `WeakProfileCoNPComp.lean`; `ReachQBFDeg.lean` imports
 `ReachQBFIff.lean`; `WeakProfileDeg3kNP.lean` imports `WeakProfileDegNP.lean`,
 `WeakProfileDegCoNP.lean`, `WeakProfileEachDeg.lean`, `WeakProfileSum.lean` and
-`Complexity/DegreeRestrictions.lean`.
+`Complexity/DegreeRestrictions.lean`; `WeakProfileDeg3kPi2.lean` imports
+`WeakProfileDeg3kNP.lean` and `WeakProfilePi2.lean`.
 
 | File | Content |
 |---|---|
@@ -71,6 +72,7 @@ imports `ReachQBFIff.lean` and `WeakProfileCoNPComp.lean`; `ReachQBFDeg.lean` im
 | `ReachQBFComplete.lean` | ONE profile from a GIVEN start with COMPLETE lists: a general lemma (a matching with one single agent has the same `k`-blocking pairs after its lists are made complete, under a condition on the end of the list of the single agent), and with it the statement of `ReachQBFIff.lean` for complete lists (`reach_qbfComp_iff`) |
 | `ReachQBFDeg.lean` | ONE profile from a GIVEN start at maximum degree `4k + 2` (10 for `k = 2`): a general lemma (shared padding agents can be replaced by private ones for each agent), and with it the statement of `ReachQBFIff.lean` on graphs of maximum degree `4k + 2` (`reach_qbfDeg_iff`, `qbfDegGraph_degree_le`) |
 | `WeakProfileDeg3kNP.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`): each start converges exactly when the formula is satisfiable (the instance of `WeakProfileDegNP.lean` has maximum degree `4k + 3`); and, with the instance of `WeakProfileEachDeg.lean`, the pair statement (the first formula satisfiable and the second not) at maximum degree `3k` |
+| `WeakProfileDeg3kPi2.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`), two groups of variables: each start converges exactly when for EACH value of the first group SOME value of the second makes the formula true, for each formula (the instance of `WeakProfileDegPi2.lean` has maximum degree `4k + 3` and needs a normal form) |
 
 ## The question
 
@@ -1859,7 +1861,8 @@ What this is, and what it is not (the judgments of the twenty-fourth audit):
   no degree bound, and the public instance of maximum degree `4k + 3` has no vertices
   `p_v, t_v, f_v`. The file uses 14 theorems of `WeakProfileDegNP.lean` and 6 of
   `WeakProfilePi2.lean`; few lines are equal to lines of those files (60 and 170 of 4,038).
-- Open for this statement: maximum degree `2k` to `4k + 2` (always yes below `2k`; for the
+- For this statement at maximum degree `3k` see `WeakProfileDeg3kPi2.lean`, below (added
+  on 2026-12-09). Open: maximum degree `2k` to `3k − 1` (always yes below `2k`; for the
   answer "NOT satisfiable" at maximum degree `2k` see `WeakProfileEachDeg.lean`, below).
   The audit's program finds
   the value `4k + 3` at one vertex of a clause gadget, as in `WeakProfileDegNP.lean`.
@@ -1932,8 +1935,8 @@ What this is, and what it is not (the judgments of the twenty-fifth audit):
 - `2 ≤ k` is needed: at `k = 1` the audit's program finds a vertex of degree 3 and a
   satisfiable instance whose start converges.
 - Open: the exact class at maximum degree `2k` (no upper bound better than PSPACE);
-  NP-hardness and DP-hardness at maximum degree `2k` to `3k − 1` (at `3k`:
-  `WeakProfileDeg3kNP.lean`, below); `Π₂ᵖ`-hardness at maximum degree `2k` to `4k + 2`.
+  NP-hardness, DP-hardness and `Π₂ᵖ`-hardness at maximum degree `2k` to `3k − 1` (at `3k`:
+  `WeakProfileDeg3kNP.lean` and `WeakProfileDeg3kPi2.lean`, below).
 - Incomplete lists. 10 of the 18 public theorems are helper lemmas.
 
 **ONE profile from EACH start at maximum degree `3k`, the answer "satisfiable" (`WeakProfileDeg3kNP.lean`).**
@@ -2019,13 +2022,102 @@ What this is, and what it is not (the judgments of the twenty-ninth audit):
   formula part).
 - `2 ≤ k` is needed: at `k = 1` one vertex has degree 4, and satisfiable instances have no
   1-stable matching (the audit's program).
-- Open: the same two statements at maximum degree `2k` to `3k − 1`; `Π₂ᵖ`-hardness at a
-  maximum degree below `4k + 3`; the exact class (no upper bound better than PSPACE).
+- Open: the same two statements at maximum degree `2k` to `3k − 1`; the exact class (no
+  upper bound better than PSPACE). For `Π₂ᵖ`-hardness at maximum degree `3k` see
+  `WeakProfileDeg3kPi2.lean`, below (added on 2026-12-09).
 - Incomplete lists. 7 of the 23 public theorems are helper lemmas; 4 small private lemmas
   repeat private lemmas of public files.
 - The worker's own test program has another order of the targets along the chain than
   the Lean lists (420 of 28,842 vertices differ). The audit's tests are on the Lean
   lists.
+
+**ONE profile from EACH start at maximum degree `3k`, the answer "for each value of the first group some value of the second" (`WeakProfileDeg3kPi2.lean`).**
+The instance of `WeakProfileDegPi2.lean` has maximum degree `4k + 3` and needs a normal form
+of the formula. This file has an instance of maximum degree `3k` for the same statement,
+for each formula, built on the instance of `WeakProfileDeg3kNP.lean`.
+
+```lean
+namespace Roommates.Convergence.WeakProfileDeg3kPi2
+
+-- `QFormula`, `ForallExists`, `Satisfiable` are the ones of `WeakProfilePi2.lean`. The vertex type
+-- `Deg3kPi2V`, the graph `deg3kPi2Graph` and the profile `deg3kPi2Profile` are defined in the file.
+theorem card_Deg3kPi2V_eq (φ : QFormula) {k : ℕ} (hk : 1 ≤ k) :
+    Fintype.card (Deg3kPi2V φ k) =
+      (4 * k - 1) * (121 * (2 * φ.numX + φ.clauses.length + 1) + 4 + 3 * φ.numX) +
+      (4 * k - 2)
+
+theorem deg3kPi2Graph_degree_le (φ : QFormula) {k : ℕ} (hk : 2 ≤ k) (v : Deg3kPi2V φ k) :
+    ((deg3kPi2Graph φ (by omega)).neighborFinset v).card ≤ 3 * k
+
+theorem weakConverges_deg3kPi2_iff (φ : QFormula) {k : ℕ} (hk : 2 ≤ k) :
+    WeakConverges (deg3kPi2Graph φ (Nat.le_of_succ_le hk))
+      (deg3kPi2Profile φ (Nat.le_of_succ_le hk)).rank k ↔
+      φ.ForallExists
+
+theorem exists_isKStable_deg3kPi2_iff (φ : QFormula) {k : ℕ} (hk : 2 ≤ k) :
+    (∃ μ : Matching (Deg3kPi2V φ k),
+      IsKStable (deg3kPi2Graph φ (Nat.le_of_succ_le hk))
+        (deg3kPi2Profile φ (Nat.le_of_succ_le hk)).rank k μ) ↔
+      φ.Satisfiable
+```
+
+In words:
+
+- The formula (`QFormula` of `WeakProfilePi2.lean`: `numX` variables `x` of the first group,
+  `numY` variables `y` of the second group, clauses of 3 literals) is first changed
+  (`qToDR`): each variable `x_v` gets a copy `z_v`; there is one more variable `d`; for each
+  `v` there are the two clauses `(d ∨ z_v ∨ z_v)` and `(d ∨ ¬z_v ∨ ¬z_v)`; then each clause of
+  the formula, with `z_v` in the place of `x_v`; then `(d ∨ d ∨ d)`.
+- The instance: the instance of `WeakProfileDeg3kNP.lean` for the changed formula, and for
+  each `v` three vertices `p_v, t_v, f_v` with their own pads. In the first clause of `v` the
+  place of the literal `d` is given to `t_v`, and in the second clause to `f_v`.
+  `card_Deg3kPi2V_eq`: `(4k − 1)(121(2·numX + m + 1) + 4 + 3·numX) + (4k − 2)` vertices, `m` =
+  the number of clauses.
+- How a start fixes `x`: `p_v` has `t_v` as its first choice and `f_v` as its second, and
+  `t_v` and `f_v` have `p_v` as their first choice. So both ranks of the edge `p_v t_v`, and of
+  the edge `p_v f_v`, are at most `k` (this needs `k ≥ 2`), and no move removes such an
+  edge. With the edge `p_v t_v` the first clause of `v` cannot use the place of `d`, so
+  `z_v` is true in each `k`-stable matching that is reached; with `p_v f_v`, `z_v` is false.
+- `deg3kPi2Graph_degree_le`: each vertex has degree at most `3k` (`deg3kPi2Graph_k2_degree_le`:
+  at most 6 for `k = 2`). On the Lean lists only `trig 0` has degree `3k`, `p_v` has degree
+  `k + 1`, and `t_v` and `f_v` have degree `2k` (the audit's program; these finer values are
+  not theorems).
+- `weakConverges_deg3kPi2_iff`: for each `k ≥ 2` and each formula `φ` (no normal form is
+  needed), a `k`-stable matching is reached from EACH acceptable matching exactly when for
+  each assignment of `x` some assignment of `y` satisfies each clause (`φ.ForallExists`).
+  `exists_isKStable_deg3kPi2_iff`: a `k`-stable matching exists exactly when the formula is
+  satisfiable.
+- The proof. "Only if": for an `x` with no `y`, the start that has only the pin edges of `x`
+  reaches no `k`-stable matching: the pin edges stay, and a `k`-stable matching with them
+  gives a `y`. "If", in stages: the pads are matched in their own groups; each `p_v` that is
+  single takes `t_v` (the pin edges of the start stay, so `x` is fixed); the chain closes;
+  the core comes to its working state, or the matching is `k`-stable already; each target
+  is made single in turn; the `k`-stable matching of a `y` for this `x` is built; the core
+  and the chain come to rest.
+
+What this gives, with facts that are not in Lean (the problem "for each `x` some `y`" for
+3-CNF formulas is complete for the class `Π₂ᵖ`: Stockmeyer 1976, Wrathall 1976;
+polynomial-time instances for a fixed `k`): for each fixed `k ≥ 2`, "does this profile
+converge weakly from each start?" is `Π₂ᵖ`-hard on graphs of maximum degree `3k` (6 for
+`k = 2`). The instance of `WeakProfileDegPi2.lean` gave this at maximum degree `4k + 3`. No
+upper bound better than PSPACE is shown, so the exact class is open. For `k = 1` the
+question is polynomial.
+
+What this is, and what it is not (the judgments of the thirtieth audit):
+
+- The statement is not a short corollary of public theorems (the audit found no
+  derivation): the pin vertices change lists inside the instance of
+  `WeakProfileDeg3kNP.lean`, and the stages are proved again with the pin edges. 56 private
+  lemmas (3,154 of the 7,216 lines of the audited file) are adaptations of private lemmas
+  of that file; 1,079 of its 5,697 lines of more than 25 characters are equal word for
+  word.
+- `2 ≤ k` is needed: at `k = 1` a vertex has degree 4, the edge `p_v f_v` is not fixed, and
+  the audit's instances have no 1-stable matching (the audit's program).
+- With no variable in the first group the statement agrees with `WeakProfileDeg3kNP.lean`:
+  both say "satisfiable".
+- Open: `Π₂ᵖ`-hardness, NP-hardness and DP-hardness at maximum degree `2k` to `3k − 1`; the
+  exact class (no upper bound better than PSPACE).
+- Incomplete lists. The 8 public theorems are end statements; each helper lemma is private.
 
 **ONE profile from a GIVEN start: quantified formulas (`ReachQBFDefs.lean` to `ReachQBFIff.lean`).**
 `ShortestPathExp.lean` has a start whose shortest path to a `k`-stable matching is
@@ -2363,6 +2455,8 @@ statement:
   way from it to one-to-one matching with ordinal lists.
 - `WeakProfileDeg3kNP.lean`: the earlier work is the one named for `WeakProfileDegNP.lean`
   and `WeakProfileEachDeg.lean` (the audit of this file made no search of its own).
+- `WeakProfileDeg3kPi2.lean`: the earlier work is the one named for `WeakProfilePi2.lean` and
+  `WeakProfileDegPi2.lean` (the audit of this file made no search of its own).
 - `ReachQBFDeg.lean`: the earlier work is the one named for `ReachQBFDefs.lean` to
   `ReachQBFIff.lean` (the audit of this file made no search of its own).
 - `ReachQBFComplete.lean`: the earlier work is the one named for `ReachQBFDefs.lean` to
@@ -2496,15 +2590,15 @@ statement is new.
 - For ONE profile and each start (`WeakProfileEachStart.lean`, `WeakProfileCoNP.lean`,
   `WeakProfileSum.lean`, `WeakProfileDegNP.lean`, `WeakProfilePi2.lean`,
   `WeakProfileDegCoNP.lean`, `WeakProfileDegDP.lean`, `WeakProfileEachDeg.lean`,
-  `WeakProfileDeg3kNP.lean`): an upper bound (the question is
+  `WeakProfileDeg3kNP.lean`, `WeakProfileDeg3kPi2.lean`): an upper bound (the question is
   `Π₂ᵖ`-hard and in PSPACE; it is in `Π₂ᵖ` if, for each profile that converges weakly from
   each start, each start has a path of polynomial length, which is not known:
   `ShortestPathExp.lean` has starts with only long paths, on profiles that do not
   converge weakly from each start); at a bounded degree (always yes below `2k`;
   coNP-hard at `2k`: `WeakProfileEachDeg.lean`; NP-hard and DP-hard at `3k`:
-  `WeakProfileDeg3kNP.lean`; `Π₂ᵖ`-hard at `4k + 3`: `WeakProfileDegPi2.lean`): NP-hardness
-  and DP-hardness at maximum degree `2k` to `3k − 1`, `Π₂ᵖ`-hardness at maximum degree
-  `2k` to `4k + 2`; DP-hardness for complete lists (NP-hard,
+  `WeakProfileDeg3kNP.lean`; `Π₂ᵖ`-hard at `3k`: `WeakProfileDeg3kPi2.lean`): NP-hardness,
+  DP-hardness and `Π₂ᵖ`-hardness at maximum degree `2k` to `3k − 1`; DP-hardness for
+  complete lists (NP-hard,
   coNP-hard and `Π₂ᵖ`-hard there: `WeakProfileEachStart.lean`,
   `WeakProfileCoNPComp.lean`, `WeakProfilePi2Comp.lean`). For ONE profile and a given
   start (PSPACE-hard with incomplete lists: `ReachQBFIff.lean`; with complete lists:
@@ -2520,7 +2614,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 1,146 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 1,154 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -3036,5 +3130,34 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   tests at `k = 4, 5`: maximum degree `3k` at one vertex, "a `k`-stable matching exists"
   equal to "satisfiable" for 6 formulas, and 700 of 700 starts for two satisfiable
   formulas at `k = 4`.
+- `WeakProfileDeg3kPi2.lean`: the thirtieth audit judged its statements. Each holds and
+  uses the public definitions (`QFormula` and `ForallExists` of `WeakProfilePi2.lean`; the
+  instance of `WeakProfileDeg3kNP.lean`); the statement is about the ORIGINAL formula,
+  with no condition on it; the degree statement is on the graph of the end statement.
+  Its own tests (a program written from the Lean definitions): the lists of the Lean
+  file (`#eval`) equal its lists on 100,871 vertices (9 formulas at `k = 2, 3`, one at
+  `k = 1`), and the lists of the worker's test program equal them too; only one vertex
+  has degree `3k`; for each assignment of the first group (11 formulas, `k = 2, 3`: 56
+  of 56) a SAT solver finds a `k`-stable matching with the pin edges of that assignment
+  exactly when the formula with it is satisfiable; for the 12 assignments with no
+  answer, the pin edges have both ranks at most `k` and no `k`-stable matching has them,
+  so that start reaches none; for 6 true formulas, from each of 824 starts (the empty
+  matching; each choice of pin edges; pin vertices matched to pads; a `k`-stable
+  matching of another assignment with the pin edges changed; states of the core;
+  random matchings) and from each of 256 states of the core, a path to a `k`-stable
+  matching was found and replayed move by move: 1,080 of 1,080; four changed
+  instances, each changes an answer; at `k = 1` the statement fails. A complete search
+  is not possible at these sizes (3,443 vertices for one clause at `k = 2`). 4 findings,
+  none in a proof: the header named the class `Π₂ᵖ` with no fact that is not in Lean
+  and no limit (the public file is the audit's own repaired file, which the audit
+  compiled; each changed line is a line of the audit's report; a program that removes
+  comments found the code identical); section numbers in comments; lemmas that repeat
+  private lemmas of a public file (code, not changed); a count of moves in the
+  worker's test that depends on the hash seed of Python. A second run of the audit's
+  tests gave the same counts. The same model at `k = 4, 5`, and for two more formulas
+  with two variables in each group: the Lean lists equal it on 120,047 vertices;
+  maximum degree `3k` at one vertex; 34 of 34 assignments of the first group agree
+  with the SAT solver; 209 of 209 starts (two true formulas at `k = 4`, one at `k = 2`)
+  have a replayed path.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

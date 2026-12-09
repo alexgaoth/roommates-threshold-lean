@@ -42,3 +42,4 @@ import Convergence.ReachQBFIff
 import Convergence.ReachQBFComplete
 import Convergence.ReachQBFDeg
 import Convergence.WeakProfileDeg3kNP
+import Convergence.WeakProfileDeg3kPi2
