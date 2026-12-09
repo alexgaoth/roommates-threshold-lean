@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-06): hand proofs audited; Lean library `RoommatesGraph/` complete (54 modules,
-66,209 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-09): hand proofs audited; Lean library `RoommatesGraph/` complete (56 modules,
+70,007 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -507,7 +507,16 @@ New in this text (prior-work novelty checked 2026-12-06 12:54 UTC; see `README.m
     - **`2`-Core Two-High-Degree Bound (`graphBound_of_twoCore_two_high_degree`, `graphThreshold_le_of_twoCore_two_high_degree`):** for every `k ≥ 2`, if at most `2` vertices of `twoCore G` have `twoCoreDeg G v ≥ 2k`, then `GraphBound G k` (`K(G) ≤ k`), with no restriction on `Δ(G)` or on `twoCoreDeg` at those `≤ 2` vertices.
     - **Improved Linear Feedback-Edge Bound & Exact `fen ≤ 6` (`graphBound_of_feedbackEdgeLe_three_mul`, `graphThreshold_le_of_feedbackEdgeLe_div_three`, `graphThreshold_le_three_of_feedbackEdgeLe_six`):** for every `k ≥ 2`, `FeedbackEdgeLe G (3k − 3) ⇒ GraphBound G k`, giving `K(G) ≤ max(2, ⌈e / 3⌉ + 1)` (`max 2 ((e + 2) / 3 + 1)`) for all `e` and exact `max { K(G) : fen(G) ≤ 6 } = 3` (sharp via `K_5`).
     - **Sharp `fen(G) ≤ 5 ⇒ K(G) ≤ 2` (`graphBound_two_of_feedbackEdgeLe_five`, `graphThreshold_le_two_of_feedbackEdgeLe_five`):** every finite graph with `FeedbackEdgeLe G 5` satisfies `GraphBound G 2` (`K(G) ≤ 2`), proved via an oriented ear decomposition of `D_2 = {w ∈ twoCore G : twoCoreDeg G w = 2}`, a `5`-state deterministic finite automaton on arbitrary-length ears, private-rank excess accounting, and resolution of the unique tight `(|H|, |Q|) = (3, 2)` residual configuration (`Subcase42Data`). Together with `K_5` (`fen = 6, K = 3`), this settles `max { K(G) : fen(G) ≤ e } = 1, 2, 2, 2, 2, 2, 3` for `e = 0, 1, 2, 3, 4, 5, 6`.
-46. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
+46. **Theorem 53 (Linear stability-threshold bounds via feedback vertex set and exact `fvs ≤ 1` threshold) [LEAN + HAND].** Contrasts Theorem 37 (treewidth `≤ 2` / `2`-degenerate unboundedness) by showing that bounding the **feedback vertex set number** `fvs(G)` restores a linear bound with **no cap on `Δ(G)` or `|V(G)|`** (`FeedbackVertexSet.lean`):
+    - **Forests (`graphThreshold_eq_one_of_isAcyclic`):** `G.IsAcyclic ⇒ K(G) = 1`, so `F(0) = 1`.
+    - **Linear `fvs` Upper Bound (`graphBound_of_feedbackVertexSet`, `graphThreshold_le_of_feedbackVertexSet`):** via the Forest Independent Transversal Lemma (`|L_i| ≥ 2r − 1`) and rooted-tree matching recursion on `G − (S ∪ W)`, every nonempty feedback vertex set `S` gives `K(G) ≤ max(2|S| + 1, 3|S| − 2)` with no degree cap.
+    - **Exact `fvs ≤ 1` Maximum Threshold (`graphThreshold_le_three_of_feedbackVertexSet_le_one`, `exists_feedbackVertexSet_one_graphThreshold_eq_three`):** `F(1) = max { K(G) : fvs(G) ≤ 1 } = 3`, attained by an explicit connected `21`-vertex graph (`fvs1Graph`), **refuting Conjecture B** (`fvs ≤ 1 ⇒ K ≤ 2`).
+    - **Linear `fvs` Lower Bound (`exists_feedbackVertexSet_graphThreshold_ge`):** for every `t ≥ 3`, `S_{t + 1, t − 2}` has an `fvs` of size `t` and `K(G) ≥ ⌊(3t − 1) / 4⌋`.
+47. **Theorem 54 (Tighter feedback vertex set bounds `F(t) ∈ [t + 2, max(2t + 1, ⌊(5t − 3) / 2⌋)]`, `F(2) ∈ {4, 5}`, and strict separation `V(t) < F(t)`) [LEAN + HAND].** Strengthens both sides of Theorem 53 with **no cap on `Δ(G)` or `|V(G)|`** (`FeedbackVertexTight.lean`), shrinking the asymptotic slope interval `F(t) / t` from `[3 / 4, 3]` to **`[1, 5 / 2]`**:
+    - **Asymmetric Forest Independent Transversal (`exists_indep_transversal_of_isAcyclic_asym`):** in any finite acyclic graph `G`, `n` lists `L_i` with `|L_i| ≥ n + i` (`0 ≤ i < n`) admit an injective independent transversal.
+    - **Tighter `fvs` Upper Bound (`graphBound_of_feedbackVertexSet_tight`, `graphThreshold_le_of_feedbackVertexSet_tight`, `graphThreshold_le_two_mul_add_one_of_feedbackVertexSet_le_six`):** pairing a maximal mutual-top-`k` matching inside `S`, sorting the residual high-degree vertices by internal top-`k` out-degree (`2 d(e_i) + i + 2 ≤ 2r`), and applying Theorem 54a + rooted-tree recursion gives **`K(G) ≤ max(2|S| + 1, ⌊(5|S| − 3) / 2⌋)`** for every nonempty feedback vertex set `S` (cutting the upper slope from `3` to `5 / 2`) and **`K(G) ≤ 2|S| + 1` for all `1 ≤ |S| ≤ 6`**.
+    - **Connected `F(t) ≥ t + 2` Family, `F(2) ∈ {4, 5}`, & Universal `V(t) < F(t)` Separation (`FvsLower.*`, `exists_connected_feedbackVertexSet_graphThreshold_ge_add_two`, `exists_connected_feedbackVertexSet_two_graphThreshold_in_four_five`, `graphThreshold_vertexCover_add_two_le_fvsLower`, `graphThreshold_vertexCover_add_four_le_fvsLower`):** an explicit connected `3t(2t^2 + 4t + 1)`-vertex family `FvsLower.G t` (`t` disjoint triangles with `2t` `(t + 2)`-vertex gadgets per core vertex) has `fvs(G t) = t` and `K(G t) ≥ t + 2` for every `t ≥ 1` (raising the lower slope from `3 / 4` to `1`, recovering `K(G 1) = 3` on `21` vertices, narrowing `F(2)` to **`{4, 5}`** via a `102`-vertex witness, and proving universal strict separation **`V(t) + 2 ≤ F(t)`** for all `t ≥ 1` and **`V(t) + 4 ≤ F(t)`** for all `t ≥ 5`).
+48. **Certified data, `(n = 11, Δ ≤ 8)` settlement, and `94/94` `8`-regular `12`-vertex
     settlement [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -740,7 +749,7 @@ Observations:
 1. Which graphs have `K(G) ≤ 2`? (Monotone property; all 45 minimal excluded graphs up to 8
    vertices are in the certified dataset, and Theorems 5 and 8 give partial structure. Of the two
    historical sparse-graph conjectures in Section 12, Conjecture A is now **DISPROVED IN LEAN**
-   by Theorem 37, Section 35, while Conjecture B remains open in the public repository. Moreover, Theorem 45 (Section 43) proves **IN LEAN** that for every `k ≥ 1` — in particular `k = 2` — `{G : K(G) ≤ k}` has infinitely many connected `3`-colorable edge- and vertex-minimal forbidden subgraphs of arbitrarily large girth and `Δ ≤ 2k`, and therefore admits **no finite forbidden-subgraph or forbidden-induced-subgraph characterization**.)
+   by Theorem 37, Section 35, and Conjecture B is now **DISPROVED IN LEAN** by Theorem 53, Section 51 (`max { K(G) : fvs(G) ≤ 1 } = 3` on `21` vertices). Moreover, Theorem 45 (Section 43) proves **IN LEAN** that for every `k ≥ 1` — in particular `k = 2` — `{G : K(G) ≤ k}` has infinitely many connected `3`-colorable edge- and vertex-minimal forbidden subgraphs of arbitrarily large girth and `Δ ≤ 2k`, and therefore admits **no finite forbidden-subgraph or forbidden-induced-subgraph characterization**.)
 2. What is the minimum order `f(k)` of a graph with `Δ(G) ≤ 2k` and `K(G) = k + 1`? At `k = 3`,
    `f(3) = 9 = 2k + 3` (all four 6-regular 9-vertex graphs). At `k = 4`, Section 9 proves
    **`K(G) ≤ 4` for every graph on `≤ 11` vertices with `Δ(G) ≤ 8`**, and Section 21 constructs an
@@ -784,10 +793,16 @@ Observations:
    `τ ≥ 5`, together with exact `K(S_{t, m})` for all `t ∈ {5, 6, 7}, m ≥ 0` and all `1 ≤ a ≤ 4`
    (`a + 3 ≤ t, t + a ≥ 7`). Open: determine the exact value of `V(8) ∈ {5, 6}`, the asymptotic
    ratio `lim_{τ → ∞} V(τ) / τ ∈ [3 / 4, 1]`, and `K(S_{t, m})` for `t ≥ 8, m ≥ 5`.
+6. Feedback vertex set threshold function `F(t) = max { K(G) : fvs(G) ≤ t }`: Theorems 53 and 54
+   establish exact `F(0) = 1` and `F(1) = 3`, narrow `F(2) ∈ {4, 5}`, prove
+   `t + 2 ≤ F(t) ≤ max(2t + 1, ⌊(5t − 3) / 2⌋)` for all `t ≥ 1` (with `F(t) ≤ 2t + 1` for
+   `1 ≤ t ≤ 6`), and prove strict separation `V(t) + 2 ≤ F(t)` (`V(t) + 4 ≤ F(t)` for `t ≥ 5`).
+   Open: determine the exact value of `F(2) ∈ {4, 5}` and the asymptotic slope
+   `lim_{t → ∞} F(t) / t ∈ [1, 5 / 2]`.
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (54 modules, 66,209 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (56 modules, 70,007 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -843,6 +858,8 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 50 | `TwoCoreThreshold` | `exists_twoCore_peeling_list`, `exists_two_coloring_of_twoCore_eq_empty`, `twoCore_eq_empty_of_isAcyclic`, `graphBound_one_of_twoCore_eq_empty`, `graphBound_one_of_isAcyclic`, `bestOutRank_le_twoCoreDeg_add_one`, `exists_twoCore_extension`, `graphBound_of_twoCore_highDeg_bipartite_asym`, `graphThreshold_le_of_twoCore_highDeg_bipartite_asym`, `graphBound_of_twoCoreDeg_le`, `graphThreshold_le_of_twoCoreDeg_le`, `graphThreshold_le_of_twoCore_maxDeg_bipartite`, `graphBound_two_of_twoCoreDeg_le_three`, `graphThreshold_le_two_of_twoCoreDeg_le_three`, `graphBound_two_of_isPseudoforest`, `graphThreshold_le_two_of_isPseudoforest`, `card_edgeFinset_add_one_le_of_isAcyclic`, `sum_twoCoreDeg_sub_two_le`, `graphBound_one_of_feedbackEdgeLe_zero`, `graphThreshold_eq_one_of_feedbackEdgeLe_zero`, `isPseudoforest_of_feedbackEdgeLe_one`, `graphBound_of_feedbackEdgeLe_odd`, `graphThreshold_le_two_of_feedbackEdgeLe_three`, `graphThreshold_le_of_feedbackEdgeLe`, `exists_pseudoforest_graphThreshold_eq_two`, `exists_connected_twoCoreDeg_le_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_six_graphThreshold_eq_three` |
 | Theorem 51 | `FeedbackEdgeThreshold` | `graphBound_of_card_deg_gt`, `graphThreshold_le_of_card_deg_gt`, `graphBound_of_card_edgeFinset_sq`, `two_mul_graphThreshold_sq_add_le_six_mul_edges`, `graphThreshold_sq_lt_three_mul_edges`, `graphThreshold_eq_one_of_card_edgeFinset_le_two`, `graphBound_two_of_card_edgeFinset_le_nine`, `graphThreshold_le_two_of_card_edgeFinset_le_nine`, `exists_connected_card_edgeFinset_le_graphThreshold_ge`, `graphBound_of_feedbackEdgeLe_poly`, `graphThreshold_le_of_feedbackEdgeLe_poly`, `graphThreshold_cube_le_eight_mul_feedbackEdge_sq`, `exists_connected_feedbackEdgeLe_twoParam_graphThreshold_ge`, `exists_connected_feedbackEdgeLe_twoParam_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_cubic_graphThreshold_eq`, `exists_connected_feedbackEdgeLe_graphThreshold_cube_ge`, `exists_connected_feedbackEdgeLe_super_sqrt` |
 | Theorem 52 | `SmallFeedbackEdge` | `graphBound_of_twoCore_two_high_degree`, `graphThreshold_le_of_twoCore_two_high_degree`, `graphBound_of_feedbackEdgeLe_three_mul`, `graphThreshold_le_of_feedbackEdgeLe_div_three`, `graphThreshold_le_three_of_feedbackEdgeLe_six`, `graphBound_two_of_feedbackEdgeLe_five`, `graphThreshold_le_two_of_feedbackEdgeLe_five` |
+| Theorem 53 | `FeedbackVertexSet` | `graphThreshold_eq_one_of_isAcyclic`, `graphBound_of_feedbackVertexSet`, `graphThreshold_le_of_feedbackVertexSet`, `graphThreshold_le_three_of_feedbackVertexSet_le_one`, `exists_feedbackVertexSet_one_graphThreshold_eq_three`, `exists_feedbackVertexSet_graphThreshold_ge` |
+| Theorem 54 | `FeedbackVertexTight` | `exists_indep_transversal_of_isAcyclic_asym`, `graphBound_of_feedbackVertexSet_tight`, `graphThreshold_le_of_feedbackVertexSet_tight`, `graphThreshold_le_two_mul_add_one_of_feedbackVertexSet_le_six`, `FvsLower.isAcyclic_induce_compl_S`, `FvsLower.connected_G`, `FvsLower.not_graphBound`, `FvsLower.graphThreshold_ge`, `FvsLower.graphThreshold_one`, `exists_connected_feedbackVertexSet_graphThreshold_ge_add_two`, `exists_connected_feedbackVertexSet_two_graphThreshold_in_four_five`, `graphThreshold_vertexCover_add_two_le_fvsLower`, `graphThreshold_vertexCover_add_four_le_fvsLower` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -1234,12 +1251,15 @@ theorems:
    (`TwoDegenerateUnbounded.lean`, Section 35) proves `K(G)` is unbounded and attains
    `degreeThreshold Δ = ⌈(Δ + 1)/2⌉` for every `Δ ≥ 0` already on connected `2`-degenerate,
    treewidth-`≤ 2`, `3`-colorable graphs.
-2. *Conjecture B (feedback vertex number `≤ 1`) [OPEN / CONJECTURE]:* Every graph with feedback
-   vertex number `≤ 1` (deleting one vertex leaves a forest) has `K(G) ≤ 2`. Evidence for: `0`
-   counterexamples on `n ≤ 8` (**COMPUTED**, `mono_indep.py`) and quick UNSAT probes on `W_8`
-   (`n = 9`) and `K_1 + T_9` (`n = 10`) (**SEARCH**). Boundary: `fvs = 2` fails (`110` graphs on
-   `n ≤ 8`), and odd-cycle transversal `oct = 1` fails (`35` graphs on `n ≤ 8`, starting at
-   `n = 7`; **COMPUTED**, `mono_indep.py`).
+2. *Conjecture B (feedback vertex number `≤ 1`) — **DISPROVED IN LEAN (Theorem 53, Section 51)**:*
+   Conjectured that every graph with feedback vertex number `≤ 1` (deleting one vertex leaves a
+   forest) has `K(G) ≤ 2`. Historical `n ≤ 8` screening found `0` counterexamples on `n ≤ 8`
+   (**COMPUTED**, `mono_indep.py`) and quick UNSAT probes on `W_8` (`n = 9`) and `K_1 + T_9`
+   (`n = 10`) (**SEARCH**), while `fvs = 2` failed on `110` graphs on `n ≤ 8` and odd-cycle
+   transversal `oct = 1` failed on `35` graphs on `n ≤ 8` starting at `n = 7` (**COMPUTED**,
+   `mono_indep.py`). **Refutation**: Theorem 53 (`FeedbackVertexSet.lean`, Section 51) proves
+   `max { K(G) : fvs(G) ≤ 1 } = 3`, attained on an explicit connected `21`-vertex graph
+   (`fvs1Graph`).
 
 ## 13. Factor-critical extension, cocktail party graphs, and independent high-degree sets
 
@@ -5544,3 +5564,318 @@ and the degree-`2` core set `D_2 := {w ∈ twoCore G : twoCoreDeg G w = 2}`. Dec
      overrides.
 
 Every branch yields a `2`-stable matching of `G`, completing the proof. □
+
+## 51. Linear stability-threshold bounds via feedback vertex set and exact `fvs ≤ 1` threshold (Theorem 53) **[LEAN + HAND]**
+
+Theorem 37 showed that `K(G)` is unbounded on `2`-degenerate, treewidth-`≤ 2` (series-parallel,
+planar), `3`-colorable graphs and already attains the full degree threshold
+`degreeThreshold Δ = ⌈(Δ + 1)/2⌉` inside that class. Strengthening the sparsity parameter one
+notch from treewidth to **feedback vertex set number** `fvs(G)` — the minimum cardinality of a
+vertex set `S ⊆ V(G)` such that `G − S` is acyclic (a forest) — restores a linear upper bound
+with **no maximum-degree cap on `G`**, establishes the exact maximum threshold `3` for
+`fvs(G) ≤ 1` (refuting Conjecture B that `fvs(G) ≤ 1` implies `K(G) ≤ 2`), and matches the
+linear growth up to a constant factor via complete split graphs.
+
+**Theorem 53 (feedback vertex set upper bound, exact `fvs ≤ 1` threshold, and linear lower bound) [LEAN + HAND].**
+1. *(Forests / `fvs = 0`)* Every finite acyclic graph `G` is `2`-colorable and satisfies
+   `K(G) = 1`.
+2. *(Linear `fvs` upper bound, no degree cap)* For every finite simple graph `G` with a nonempty
+   feedback vertex set `S` (`(G.induce {v | v ∉ S}).IsAcyclic`, `t = |S| ≥ 1`), every preference
+   profile on `G` admits a `k`-stable matching for every `k ≥ max (2t + 1, 3t − 2)`; hence
+   `K(G) ≤ max (2t + 1, 3t − 2)` with no maximum-degree hypothesis on `G` (giving `K(G) ≤ 3`
+   for `t = 1`, `K(G) ≤ 5` for `t = 2`, `K(G) ≤ 7` for `t = 3`, and `K(G) ≤ 3t − 2` for `t ≥ 3`).
+3. *(Exact `fvs ≤ 1` maximum threshold = `3`)* Every finite simple graph `G` with `fvs(G) ≤ 1`
+   satisfies `K(G) ≤ 3`, and there exists a connected `21`-vertex graph `G_{21}` with a singleton
+   feedback vertex set `S = {0}` (`G_{21} − {0}` is a forest of `3` trees) satisfying
+   `K(G_{21}) = 3`. Consequently,
+   `F(1) = max { K(G) : fvs(G) ≤ 1 } = 3`.
+4. *(Linear `fvs` lower bound)* For every `t ≥ 3`, the complete split graph `S_{t + 1, t − 2}`
+   has a feedback vertex set of exact size `t` (deleting `t` clique vertices leaves a star) and
+   satisfies `K(S_{t + 1, t − 2}) ≥ ⌊(3t − 1) / 4⌋`.
+
+*Proof.*
+**(1)** Every nonempty finite subset `U` of an acyclic graph `G` induces a finite forest, so any
+nontrivial connected component of `G[U]` is a finite tree and has a leaf (`exists_deg_le_one_of_isAcyclic`).
+Inductively peeling a vertex of degree `≤ 1` yields a proper `2`-coloring of `G`
+(`exists_two_coloring_of_isAcyclic`), and Theorem 2 (`graphThreshold_eq_one_of_bipartite`) gives
+`K(G) = 1`.
+
+**(2)** Fix `S ⊆ V(G)` with `t = |S| ≥ 1`, `G[V \ S]` acyclic, `k ≥ max(2t + 1, 3t − 2)`, and a
+strict profile `p` on `G`. To guarantee `k`-stability of an acceptable matching `μ`, it suffices
+that every edge `{u, v}` of `G` satisfies `rank_u(μ(u)) ≤ k` or `rank_v(μ(v)) ≤ k` (since
+`rank_u(v) ≥ 1`, `rank_u(v) + k ≥ k + 1 > rank_u(μ(u))`).
+
+*Step 1 (Forest Independent Transversal Lemma and matching `S` into an independent set `W ⊆ V \ S`).*
+First, in any finite acyclic graph `H`, if a finite family of `r` vertex lists `L_i ⊆ V(H)` each
+satisfy `|L_i| ≥ 2r − 1`, then there exists an injective transversal `f` choosing `f(i) ∈ L_i`
+whose image is an independent set in `H` (`exists_indep_transversal_of_isAcyclic`): by induction
+on `r`, take a vertex `v` of degree `≤ 1` in `H[⋃_i L_i]`, pick an index `i_0` with `v ∈ L_{i_0}`,
+assign `f(i_0) = v`, and delete `B = {v} ∪ (N_H(v) ∩ ⋃_i L_i)` (size `≤ 2`) from all remaining
+lists `L_j`, leaving `|L_j \ B| ≥ 2(r − 1) − 1`.
+
+Let `S_high = {s ∈ S : d_G(s) ≥ k}` and, for each `s ∈ S_high`, let `L(s) ⊆ V \ S` be the set of
+neighbors of `s` outside `S` of rank `≤ k`. Because `s` has `k` neighbors of rank `≤ k` and at
+most `t − 1` of them lie in `S \ {s}`, we have `|L(s)| ≥ k − (t − 1) ≥ (3t − 2) − t + 1 = 2t − 1 ≥ 2|S_high| − 1`.
+Applying the lemma to `H = G[V \ S]` yields an independent set `W ⊆ V \ S` of size `|W| = |S_high| ≤ t`
+and an acceptable matching `μ_S` matching each `s ∈ S_high` into `W` at rank `≤ k` and leaving
+all vertices of `S \ S_high` unmatched (rank `d_G(s) + 1 ≤ k`). Every `s ∈ S` thus satisfies
+`rank_s(μ_S(s)) ≤ k`, and no edge lies inside `W` (`exists_fvs_top_matching`).
+
+*Step 2 (Rooted-tree matching recursion on each connected component of `F' = G[V \ (S ∪ W)]`).*
+Because `F' = G[V \ (S ∪ W)]` embeds into the acyclic graph `H = G[V \ S]`, every connected
+component `C` of `F'` is a finite tree. Moreover, each `w ∈ W` has at most one neighbor in `C`:
+two distinct neighbors `x_1, x_2 ∈ C` of `w` would yield both a path in `F'` (avoiding `w`) and
+the `2`-edge path `x_1 − w − x_2` in `H`, contradicting uniqueness of paths in `H`.
+
+Let `R = {x ∈ C : ∃ w ∈ W, G.Adj x w}`. Root the tree `C` at a vertex `r_0 ∈ R` if `R ≠ ∅`,
+and at an arbitrary vertex `r_0 ∈ C` otherwise. Using the unique path from `r_0` to each `x ∈ C`,
+define depth, parent/child edges, and subtrees (`subtree(u)`). For every `u ∈ C`, let
+`A_u = {w ∈ W : G.Adj u w}` and `B_u = {c ∈ children(u) : c ∈ R}`, and let `F_u` be the set of
+forbidden neighbors of `u`: `S ∪ A_u ∪ parent(u) ∪ B_u`. Because each `w ∈ W` has at most one
+neighbor in `C`, choosing one `W`-neighbor `w(c)` for each `c ∈ B_u` gives an injection
+`A_u ⊔ B_u → W` whose image avoids `w_0` (a `W`-neighbor of `r_0`) whenever `u ≠ r_0` and
+`R ≠ ∅`. Therefore:
+- if `u = r_0`: `|parent(u)| = 0` and `|A_u| + |B_u| ≤ |W| ≤ t`, so `|F_u| ≤ 2t`;
+- if `u ≠ r_0` and `R ≠ ∅`: `|parent(u)| ≤ 1` and `|A_u| + |B_u| ≤ |W| − 1 ≤ t − 1`, so
+  `|F_u| ≤ t + (t − 1) + 1 = 2t`;
+- if `u ≠ r_0` and `R = ∅`: `A_u = B_u = ∅` and `|parent(u)| ≤ 1 ≤ t`, so `|F_u| ≤ t + 1 ≤ 2t`.
+
+By strong induction on `|subtree(u)|`, construct an acceptable matching `μ_u` supported on
+`subtree(u)` such that `rank_u(μ_u(u)) ≤ k`, every `x ∈ subtree(u) ∩ R` has `rank_x(μ_u(x)) ≤ k`,
+and every edge inside `subtree(u)` has an endpoint of rank `≤ k`:
+- If `d_G(u) ≤ 2t`, leave `u` unmatched (`rank_u(u) = d_G(u) + 1 ≤ 2t + 1 ≤ k`) and take the
+  disjoint union of the recursive matchings on `subtree(c)` for all `c ∈ children(u)`.
+- If `d_G(u) ≥ 2t + 1`, among the `2t + 1` neighbors of `u` of rank `≤ 2t + 1`, at least one
+  neighbor `c^*` lies outside `F_u` (since `|F_u| ≤ 2t`). Because `c^* ∉ S ∪ W`, `c^* ∈ C`;
+  because `c^* ∉ parent(u)`, `c^* ∈ children(u)`; and because `c^* ∉ B_u`, `c^* ∉ R`. Match
+  `(u, c^*)` (giving `rank_u(c^*) ≤ 2t + 1 ≤ k`) and combine with the recursive matchings on
+  `subtree(c)` for all `c ∈ children(u) \ {c^*}` and `subtree(d)` for all `d ∈ children(c^*)`.
+  Every edge incident to `u` is covered by `u`; every edge `{c^*, d}` (`d ∈ children(c^*)`) is
+  covered by the root `d` of `subtree(d)`; `c^*` has no neighbor in `W` (`c^* ∉ R`); and all
+  other edges and `R`-vertices lie inside the disjoint recursive subtrees.
+
+Combining `μ_S` with the disjoint union of the component matchings `μ_C` over all connected
+components `C` of `F'` covers every edge of `G`: edges touching `S` are covered by `S`, no edges
+lie inside `W`, edges between `W` and `C` are covered by `R ⊆ C`, and edges inside `C` are covered
+by `μ_C` (`graphBound_of_feedbackVertexSet`, `graphThreshold_le_of_feedbackVertexSet`).
+
+**(3)** For `|S| = 0`, part (1) gives `K(G) = 1 ≤ 3`; for `|S| = 1`, part (2) gives
+`K(G) ≤ max(3, 1) = 3` (`graphThreshold_le_three_of_feedbackVertexSet_le_one`).
+
+For sharpness, let `G_{21}` (`fvs1Graph` on `Fin 21`) consist of a triangle `{0, 1, 2}` plus six
+`3`-vertex gadgets `(a, b, c) ∈ {(3,4,5), (6,7,8), (9,10,11), (12,13,14), (15,16,17), (18,19,20)}`
+with edges `{a, b}, {a, c}, {b, 0}` and `{a, x}` where `x = 0` for the first two, `x = 1` for the
+middle two, and `x = 2` for the last two. Deleting `0` leaves a forest of `3` trees (every vertex
+in `{1, …, 20}` has at most one smaller-indexed neighbor in `{1, …, 20}`, so `isAcyclic_of_oneDegenerate`
+gives acyclicity of `G_{21} − {0}`), and `G_{21}` is connected (`fvs1Graph_connected`), so
+`K(G_{21}) ≤ 3`.
+
+Define the strict preference profile `fvs1Profile` by:
+- `0`: `1, 3, 2, 6, 4, 7, 10, 13, 16, 19`;
+- `1`: `2, 9, 0, 12`;
+- `2`: `0, 15, 1, 18`;
+- each gadget `(a, b, c)` attached to `x`: `a : b, c, x`, `b : a, 0`, `c : a`.
+
+Suppose for contradiction that `μ` is a `2`-stable matching. In any gadget `(a, b, c)` attached
+to `x`, matching `μ(x) = a` (giving `rank_a(x) = 3`) forces `μ(b) ≠ a`; if `b` were unmatched
+(`rank_b(b) = 3`), then `(a, b)` would `2`-block (`1 + 2 ≤ 3` for both `a` and `b`), so `μ(b) = 0`,
+i.e., `μ(0) = b`. Thus `μ(0) = 3 ⇒ μ(0) = 4` and `μ(0) = 6 ⇒ μ(0) = 7` (both impossible),
+`μ(1) = 9 ⇒ μ(0) = 10`, `μ(1) = 12 ⇒ μ(0) = 13`, `μ(2) = 15 ⇒ μ(0) = 16`, and
+`μ(2) = 18 ⇒ μ(0) = 19`.
+- If `μ(0) = 1`, then `μ(1) = 0` (`rank_1(0) = 3`), ruling out `μ(2) ∈ {0, 1, 15, 18}`, so
+  `μ(2) = 2` (`rank_2(2) = 5`) and `(1, 2)` `2`-blocks (`1 + 2 ≤ 3` and `3 + 2 ≤ 5`).
+- If `μ(0) = 2`, then `μ(2) = 0` (`rank_0(2) = 3`), ruling out `μ(1) ∈ {0, 2, 9, 12}`, so
+  `μ(1) = 1` (`rank_1(1) = 5`) and `(0, 1)` `2`-blocks (`1 + 2 ≤ 3` and `3 + 2 ≤ 5`).
+- Otherwise `μ(0) ∉ {1, 2, 3, 6}`, so `rank_0(μ(0)) ≥ 5`. Since `rank_0(2) = 3`, non-blocking of
+  `(0, 2)` forces `rank_2(μ(2)) ≤ 2`, hence `μ(2) = 15` and `μ(0) = 16` (`rank_0(16) = 9`). This
+  rules out `μ(1) ∈ {0, 2, 9, 12}`, leaving `μ(1) = 1` (`rank_1(1) = 5`), whence `(0, 1)`
+  `2`-blocks (`1 + 2 ≤ 9` and `3 + 2 ≤ 5`).
+
+Thus `K(G_{21}) = 3` (`exists_feedbackVertexSet_one_graphThreshold_eq_three`).
+
+**(4)** For `t ≥ 3`, take `G = completeSplit (t + 1) (t − 2)` and let `S` be the `t` clique
+vertices other than `inl 0`. Deleting `S` leaves the star centered at `inl 0` with leaves
+`inr j` (`j ∈ Fin (t − 2)`), which is acyclic by `isAcyclic_of_oneDegenerate`. Applying
+Theorem 36(4) (`graphThreshold_completeSplit_ge_of_clique`) with clique size `t + 1 ≥ 4` and
+independent-set size `t − 2 = (t + 1) − 3` yields `K(G) ≥ ⌊(3(t + 1) − 4) / 4⌋ = ⌊(3t − 1) / 4⌋`
+(`exists_feedbackVertexSet_graphThreshold_ge`). □
+
+Lean: `RoommatesGraph/FeedbackVertexSet.lean`
+(`Roommates.graphThreshold_eq_one_of_isAcyclic`,
+`Roommates.graphBound_of_feedbackVertexSet`,
+`Roommates.graphThreshold_le_of_feedbackVertexSet`,
+`Roommates.graphThreshold_le_three_of_feedbackVertexSet_le_one`,
+`Roommates.exists_feedbackVertexSet_one_graphThreshold_eq_three`,
+`Roommates.exists_feedbackVertexSet_graphThreshold_ge`).
+
+## 52. Tighter feedback vertex set bounds, `F(2) ∈ {4, 5}`, and strict separation `V(t) < F(t)` (Theorem 54) **[LEAN + HAND]**
+
+Theorem 53 placed the feedback vertex set extremal function `F(t) = max { K(G) : fvs(G) ≤ t }` in
+`[⌊(3t − 1) / 4⌋, max(2t + 1, 3t − 2)]`, leaving an asymptotic slope interval `[3 / 4, 3]` and not
+separating `F(t)` from the vertex-cover extremal function `V(t) = max { K(G) : τ(G) ≤ t } ∈ [⌊(3t − 1) / 4⌋, t − 2]`
+beyond `t = 1`. Theorem 54 strengthens **both** sides simultaneously:
+- on the upper side, an asymmetric forest independent transversal theorem combined with internal
+  mutual-top-`k` matching and oriented out-degree sorting cuts the upper bound to
+  `max(2t + 1, ⌊(5t − 3) / 2⌋)` (slope `3 → 5 / 2`, and `K(G) ≤ 2t + 1` for all `1 ≤ t ≤ 6`);
+- on the lower side, an explicit connected gadget-triangle family `FvsLower.G t` proves
+  `F(t) ≥ t + 2` for every `t ≥ 1` (slope `3 / 4 → 1`), narrowing `F(2)` to `{4, 5}` and
+  strictly separating `F(t)` from `V(t)` at every `t ≥ 1` (`V(t) + 2 ≤ F(t)`, and
+  `V(t) + 4 ≤ F(t)` for every `t ≥ 5`).
+
+**Theorem 54 (asymmetric forest transversal, tighter `fvs` upper bound, connected `t + 2` lower bound, `F(2) ∈ {4, 5}`, and `V(t) < F(t)` separation) [LEAN + HAND].**
+1. *(Asymmetric forest independent transversal)* Let `G` be a finite acyclic simple graph and let
+   `L : Fin n → Finset V(G)` satisfy `|L_i| ≥ n + i` for every `i ∈ {0, …, n − 1}`. Then there
+   exists an injective independent transversal `f : Fin n → V(G)` (`f(i) ∈ L_i`, `f` injective,
+   and `¬ G.Adj (f i) (f j)` for all `i, j`).
+2. *(Improved linear `fvs` upper bound, no degree cap)* For every finite simple graph `G` with a
+   nonempty feedback vertex set `S` (`(G.induce {v | v ∉ S}).IsAcyclic`, `t = |S| ≥ 1`), every
+   strict profile on `G` admits a `k`-stable matching for every
+   `k ≥ max (2t + 1, ⌊(5t − 3) / 2⌋)`; hence
+   `K(G) ≤ max (2t + 1, ⌊(5t − 3) / 2⌋)` with no maximum-degree cap on `G`. In particular, for
+   every `1 ≤ t ≤ 6`, `fvs(G) ≤ t ⇒ K(G) ≤ 2t + 1`.
+3. *(Connected linear `fvs` lower bound `F(t) ≥ t + 2`)* For every `t ≥ 1`, the explicit connected
+   `3t(2t^2 + 4t + 1)`-vertex graph `FvsLower.G t` has a `t`-vertex feedback vertex set
+   `FvsLower.S t` (in fact `fvs(G t) = t`, as `G t` contains `t` vertex-disjoint triangles) and
+   satisfies `¬ GraphBound (FvsLower.G t) (t + 1)`, hence `K(FvsLower.G t) ≥ t + 2` (recovering
+   exact `K(FvsLower.G 1) = 3` on `21` vertices).
+4. *(Narrowed `F(2) ∈ {4, 5}`)* At `t = 2`, `FvsLower.G 2` is a connected `102`-vertex graph with
+   `fvs = 2` and `4 ≤ K(FvsLower.G 2) ≤ 5`, proving `F(2) ∈ {4, 5}`.
+5. *(Universal strict separation `V(t) < F(t)`)* For every `t ≥ 1` and every finite simple graph
+   `G` with a vertex cover `C` of size `|C| ≤ t`, `K(G) + 2 ≤ K(FvsLower.G t)`; moreover, for
+   every `t ≥ 5`, `K(G) + 4 ≤ K(FvsLower.G t)`.
+
+*Proof.*
+**(1)** By induction on `n` (`exists_indep_transversal_of_isAcyclic_asym`). The case `n = 0` is
+vacuous. For `n + 1`, set `U = ⋃_{i=0}^{n} L_i`. Since `|L_0| ≥ n + 1 ≥ 1`, `U` is nonempty and
+`G[U]` is acyclic, so there exists `v ∈ U` with `|N_G(v) ∩ U| ≤ 1` (`exists_deg_le_one_of_isAcyclic`).
+Let `B = {v} ∪ (N_G(v) ∩ U)`, so `|B| ≤ 2`. Let `i_0` be the **minimum** index `i ∈ {0, …, n}`
+such that `v ∈ L_i`. Define `n` reduced lists `L'_j` (`j ∈ {0, …, n − 1}`) by deleting `i_0` and
+removing `B`:
+- for `j < i_0`, `L'_j = L_j \ B`: by minimality of `i_0`, `v ∉ L_j`, so
+  `L_j ∩ B ⊆ N_G(v) ∩ U` has size `≤ 1`, giving `|L'_j| ≥ (n + 1 + j) − 1 = n + j`;
+- for `j ≥ i_0`, `L'_j = L_{j + 1} \ B`: since `|B| ≤ 2`,
+  `|L'_j| ≥ (n + 1 + (j + 1)) − 2 = n + j`.
+By the induction hypothesis, `L'` has an injective independent transversal `f'` inside `U \ B`.
+Since `f'(j) ∉ B = {v} ∪ (N_G(v) ∩ U)`, every `f'(j)` is distinct from and non-adjacent to `v`.
+Setting `f(i_0) = v` and `f(k) = f'(j)` on the remaining indices yields an injective independent
+transversal of `L`.
+
+**(2)** Fix a nonempty feedback vertex set `S` (`t = |S| ≥ 1`), `k ≥ max(2t + 1, ⌊(5t − 3) / 2⌋)`,
+and a strict profile `p` on `G`. Take a maximal matching `μ_int` of the mutual-top-`k` subgraph
+inside `S` (edges `{u, v} ⊆ S` with `G.Adj u v`, `rank_u(v) ≤ k`, and `rank_v(u) ≤ k`). Let
+`M_S ⊆ S` be its `2m` matched vertices (`0 ≤ 2m ≤ t`) and `R = S \ M_S` the remaining `r = t − 2m`
+vertices of `S`. By maximality of `μ_int`, no edge inside `R` is mutual-top-`k`, so the directed
+relation `A(u, v) :⇔ G.Adj u v ∧ rank_u(v) ≤ k` on `R` is irreflexive and asymmetric. Let
+`d(u) = |{v ∈ R : A(u, v)}|` for `u ∈ R`, and let `R_high = {u ∈ R : d_G(u) ≥ k}` have size `n ≤ r`.
+
+Sort `R_high` in non-increasing order of `d(u)` as `e_0, …, e_{n − 1}` (`d(e_0) ≥ … ≥ d(e_{n − 1})`).
+For any `i < n`, let `P = {e_0, …, e_i}` (`|P| = i + 1`). Because `A` is asymmetric and irreflexive:
+- every unordered pair inside `P` contributes at most `1` arc inside `P`, giving at most
+  `i(i + 1) / 2` arcs within `P`;
+- every `u ∈ P` has at most `|R \ P| = r − (i + 1)` arcs into `R \ P`, giving at most
+  `(i + 1)(r − i − 1)` arcs leaving `P`.
+Since `d(e_i) ≤ d(u)` for all `u ∈ P`,
+`(i + 1) d(e_i) ≤ ∑_{u ∈ P} d(u) ≤ i(i + 1) / 2 + (i + 1)(r − i − 1)`.
+Doubling and dividing by `i + 1` gives `2 d(e_i) + i + 2 ≤ 2r` (`oriented_sorted_outdeg_bound`).
+
+For each `i < n`, let `L(i) ⊆ V \ S` be the neighbors of `e_i` outside `S` of rank `≤ k`. Because
+`e_i ∈ R_high` has `k` neighbors of rank `≤ k`, at most `2m` lie in `M_S`, and exactly `d(e_i)`
+lie in `R`, we have `|L(i)| ≥ k − 2m − d(e_i)`. Using `n ≤ r`, `i ≤ n − 1 ≤ r − 1`,
+`2 d(e_i) ≤ 2r − i − 2`, and `r + 2m = t`,
+`2(n + i) + 4m + 2 d(e_i) ≤ 2r + 2i + 4m + (2r − i − 2) = 4r + 4m + i − 2 ≤ 5r + 4m − 3 = 5t − 6m − 3 ≤ 5t − 3`.
+Because the left-hand side is even, it is at most `2 ⌊(5t − 3) / 2⌋ ≤ 2k`, so
+`n + i ≤ k − 2m − d(e_i) ≤ |L(i)|` for every `i < n`.
+
+Applying part (1) to the acyclic graph `G[V \ S]` and `L : Fin n → Finset (V \ S)` produces an
+independent set `W ⊆ V \ S` of size `|W| = n ≤ r ≤ t` and an acceptable matching `μ_R` matching
+every `u ∈ R_high` into `W` at rank `≤ k`. Combining `μ_int` (on `M_S`) with `μ_R` (between
+`R_high` and `W`) leaves every `s ∈ S` with `rank_s(μ_S(s)) ≤ k` (vertices in `R \ R_high` have
+`d_G(s) + 1 ≤ k`), with `W` independent in `G[V \ S]` and `|W| ≤ |S|`. Extending `μ_S` to each
+connected component of `G[V \ (S ∪ W)]` by the exact Step 2 rooted-tree recursion of Theorem 53
+(which requires only `|W| ≤ |S|`, `1 ≤ |S|`, `W` independent in `G[V \ S]`, and `2|S| + 1 ≤ k`)
+yields a `k`-stable matching of `G` (`graphBound_of_feedbackVertexSet_tight`,
+`graphThreshold_le_of_feedbackVertexSet_tight`). For `1 ≤ t ≤ 6`, `⌊(5t − 3) / 2⌋ ≤ 2t + 1`, so
+`K(G) ≤ 2t + 1` (`graphThreshold_le_two_mul_add_one_of_feedbackVertexSet_le_six`).
+
+**(3)** For `t ≥ 1`, define `FvsLower.G t` on vertex set `V t` consisting of:
+- `t` disjoint triangles `core r c` (`r ∈ Fin t, c ∈ Fin 3`), with `S t = {core r 0 : r ∈ Fin t}`
+  (`|S t| = t`);
+- for each `(r, c) ∈ Fin t × Fin 3` and each `j ∈ Fin (2t)`, a `(t + 2)`-vertex gadget consisting
+  of `gadA r c j` (adjacent to `core r c`), `gadB r c j` (adjacent to `gadA r c j` and to all
+  `t` vertices `core s 0 ∈ S t`), and `t` pendant leaves `gadL r c j l` (`l ∈ Fin t`, adjacent
+  only to `gadA r c j`).
+
+Then `|V t| = 3t + 3t · 2t · (t + 2) = 3t(2t^2 + 4t + 1)` (`FvsLower.card_V`: `21` for `t = 1`,
+`102` for `t = 2`). Every vertex reaches `core 0 0` via a `gadB` vertex (`FvsLower.connected_G`),
+and ordering `V t \ S t` as `core r 1 < core r 2 < gadA < gadB < gadL` gives each vertex at most
+one smaller neighbor in `V t \ S t`, so `G t − S t` is acyclic (`FvsLower.isAcyclic_induce_compl_S`).
+
+Define the strict preference profile `FvsLower.profile ht` as follows (with `next3 : 0 → 1 → 2 → 0`
+and `prev3 : 0 → 2 → 1 → 0`):
+- each `core r c` ranks `core r (next3 c)` at `1`; `gadA r c 0, …, gadA r c (t − 1)` at `2, …, t + 1`;
+  `core r (prev3 c)` at `t + 2`; `gadA r c t, …, gadA r c (2t − 1)` at `t + 3, …, 2t + 2`; and
+  (when `c = 0`) all `6t^2` vertices `gadB r' c' j'` strictly after rank `2t + 2`
+  (`2t + 3, …, 6t^2 + 2t + 2`);
+- each `gadA r c j` ranks `gadB r c j` at `1`, `gadL r c j 0, …, gadL r c j (t − 1)` at
+  `2, …, t + 1`, and `core r c` at `t + 2`;
+- each `gadB r c j` ranks `gadA r c j` at `1` and `core 0 0, …, core (t − 1) 0` at `2, …, t + 1`
+  (being single has rank `t + 2`);
+- each `gadL r c j l` ranks its unique neighbor `gadA r c j` at `1`.
+
+Suppose for contradiction that `μ` is a `(t + 1)`-stable matching of `FvsLower.G t`. Set
+`Q = {r' ∈ Fin t : ∃ r c j, μ(core r' 0) = gadB r c j}` and
+`Acore = {(r, c, j) : μ(gadA r c j) = core r c}`.
+- *Step 1 (`|Acore| ≤ |Q|`).* Whenever `(r, c, j) ∈ Acore`, we have `rank_{gadA}(core r c) = t + 2`
+  and `μ(gadB r c j) ≠ gadA r c j`. Since `rank_{gadA}(gadB) = rank_{gadB}(gadA) = 1` and
+  `1 + (t + 1) = t + 2`, non-`(t + 1)`-blocking of `(gadA r c j, gadB r c j)` forces
+  `rank_{gadB}(μ(gadB r c j)) < t + 2`. Thus `gadB r c j` cannot be unmatched (rank `t + 2`), so
+  `μ(gadB r c j) = core r' 0` for a unique `r' ∈ Q`. Because `μ` is an involution, `(r, c, j) ↦ r'`
+  is injective from `Acore` into `Q`, giving `|Acore| ≤ |Q|`.
+- *Step 2 (`2 |Q| ≤ |Acore|`).* Take any `r' ∈ Q`, so `μ(core r' 0) = gadB ...` has rank
+  `≥ 2t + 3` for `core r' 0`. Since `rank_{core r' 0}(core r' 2) = t + 2` and
+  `(t + 2) + (t + 1) = 2t + 3`, non-`(t + 1)`-blocking of `(core r' 0, core r' 2)` forces
+  `rank_{core r' 2}(μ(core r' 2)) < t + 2`. Because `core r' 0` is already matched to a `gadB`
+  vertex and `rank_{core r' 2}(core r' 1) = t + 2`, `core r' 2` cannot match `core r' 0`,
+  `core r' 1`, or itself (rank `2t + 3`), so `μ(core r' 2) = gadA r' 2 j_2` for some `j_2`.
+  Then `core r' 1` cannot match `core r' 0` or `core r' 2`, and cannot remain unmatched (rank
+  `2t + 3`, since `(core r' 0, core r' 1)` would `(t + 1)`-block via `1 + (t + 1) ≤ 2t + 3` and
+  `(t + 2) + (t + 1) = 2t + 3`), so `μ(core r' 1) = gadA r' 1 j_1` for some `j_1`. Thus every
+  `r' ∈ Q` contributes two distinct triples `(r', 1, j_1), (r', 2, j_2) ∈ Acore`, giving
+  `2 |Q| ≤ |Acore|`.
+- *Step 3 (Pure-triangle contradiction).* From `2 |Q| ≤ |Acore| ≤ |Q|` we get `Q = ∅` and
+  `Acore = ∅`. Hence `μ` matches no vertex of triangle `r_0 = 0` to any `gadA` or `gadB`, so `μ`
+  restricts to a matching on `{core 0 0, core 0 1, core 0 2}`. Any matching on `3` vertices leaves
+  some `core 0 c` unmatched (rank `≥ 2t + 3`). Then `core 0 (prev3 c)` ranks `core 0 c` at `1`
+  and its partner (itself or `core 0 (next3 c)`) at `≥ t + 2`, while `core 0 c` ranks
+  `core 0 (prev3 c)` at `t + 2`. Thus `(core 0 c, core 0 (prev3 c))` `(t + 1)`-blocks `μ`,
+  contradiction (`FvsLower.not_graphBound`, `FvsLower.graphThreshold_ge`,
+  `exists_connected_feedbackVertexSet_graphThreshold_ge_add_two`). At `t = 1`, Theorem 53(3) gives
+  `K(FvsLower.G 1) ≤ 3`, hence `K(FvsLower.G 1) = 3` (`FvsLower.graphThreshold_one`).
+
+**(4)** Transporting `FvsLower.G 2` to `Fin 102` via `Fintype.equivFin` gives a connected
+`102`-vertex graph with a `2`-vertex feedback vertex set `S'` (`fvs = 2` since `K ≥ 4 > 3 = F(1)`),
+`4 ≤ K(G')` by part (3), and `K(G') ≤ 5` by part (2)
+(`exists_connected_feedbackVertexSet_two_graphThreshold_in_four_five`).
+
+**(5)** For any graph `G` with a vertex cover `C` of size `|C| ≤ t`: for `t ≥ 1`, Theorem 34
+(`graphThreshold_le_of_vertexCover_le`) gives `K(G) ≤ t`, while part (3) gives
+`t + 2 ≤ K(FvsLower.G t)`, so `K(G) + 2 ≤ K(FvsLower.G t)`
+(`graphThreshold_vertexCover_add_two_le_fvsLower`). For `t ≥ 5`, Theorem 44
+(`graphThreshold_le_vertexCover_sub_two` for `|C| ≥ 5`, and `graphThreshold_le_three_of_vertexCover_le_five`
+for `|C| ≤ 5`) gives `K(G) ≤ t − 2`, hence `K(G) + 4 ≤ K(FvsLower.G t)`
+(`graphThreshold_vertexCover_add_four_le_fvsLower`). □
+
+Lean: `RoommatesGraph/FeedbackVertexTight.lean`
+(`Roommates.exists_indep_transversal_of_isAcyclic_asym`,
+`Roommates.graphBound_of_feedbackVertexSet_tight`,
+`Roommates.graphThreshold_le_of_feedbackVertexSet_tight`,
+`Roommates.graphThreshold_le_two_mul_add_one_of_feedbackVertexSet_le_six`,
+`Roommates.FvsLower.isAcyclic_induce_compl_S`,
+`Roommates.FvsLower.connected_G`,
+`Roommates.FvsLower.not_graphBound`,
+`Roommates.FvsLower.graphThreshold_ge`,
+`Roommates.FvsLower.graphThreshold_one`,
+`Roommates.exists_connected_feedbackVertexSet_graphThreshold_ge_add_two`,
+`Roommates.exists_connected_feedbackVertexSet_two_graphThreshold_in_four_five`,
+`Roommates.graphThreshold_vertexCover_add_two_le_fvsLower`,
+`Roommates.graphThreshold_vertexCover_add_four_le_fvsLower`).
