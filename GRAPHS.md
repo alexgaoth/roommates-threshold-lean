@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-09): hand proofs audited; Lean library `RoommatesGraph/` complete (57 modules,
-72,294 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-09): hand proofs audited; Lean library `RoommatesGraph/` complete (58 modules,
+74,507 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-09 10:54 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-09 13:49 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -118,7 +118,7 @@ New in this text (prior-work novelty checked 2026-12-09 10:54 UTC; see `README.m
     `SmallTight.degree_eq`, `SmallTight.not_graphBound`, `SmallTight.graphThreshold_eq`,
     `exists_regular_card_six_mul_sub_nine`, `exists_eight_regular_fifteen_threshold_five`),
     strictly improving `f(k) ≤ 6k − 3` to **`f(k) ≤ 6k − 9`** for every `k ≥ 4` and giving
-    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 49, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
+    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 50, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
     (byte-for-byte identical graph and profile to `SmallTight.lean` on `k = 4, 5, 6`; direct
     trap-hypothesis check on `k = 4..30`; exhaustive `check_witness` verification on `k = 4`,
     `520,206` matchings; and CaDiCaL LRAT UNSAT proofs verified by both `lrat_check` and
@@ -520,7 +520,12 @@ New in this text (prior-work novelty checked 2026-12-09 10:54 UTC; see `README.m
     - **Induced-Subgraph Monotonicity & Full `K(G) = 1` Characterization (`GraphBound.induce`, `graphThreshold_induce_le`, `exists_bipartite_of_no_odd_cycle`, `odd_cycle_induce_isTwoConnected_and_ge_two`, `graphThreshold_eq_one_iff_bipartite`, `graphThreshold_eq_one_iff_colorable_two`, `graphThreshold_eq_one_iff_no_odd_cycle`):** `K(G[S]) ≤ K(G)` for every induced subgraph, and `K(G) = 1 ↔ G is bipartite ↔ G is 2-colorable ↔ every simple cycle of G has even length` (classical characterization; both directions now formalized in Lean).
     - **Zero-Parameter Equivalences (`oddCycleTransversalLe_of_edgeBipartizationLe`, `edgeBipartizationLe_zero_iff_graphThreshold_eq_one`, `oddCycleTransversalLe_zero_iff_graphThreshold_eq_one`, `blockThresholdLe_one_iff_graphThreshold_eq_one`):** always `oct(G) ≤ eb(G)`, and `eb(G) = 0 ↔ oct(G) = 0 ↔ BlockThresholdLe G 1 ↔ K(G) = 1`.
     - **Sharp Phase Transition at `eb = 1`, `oct = 1`, Unique Odd Cycle `C_{2s+1}`, and `BlockThresholdLe G 2` (`EdgeBip.*`, `EdgeBipEven.*`, `exists_connected_edgeBipartization_one_uniqueOddCycle_blockThreshold_two_eq`, `exists_edgeBipartization_one_attains_degreeThreshold`, `exists_connected_even_edgeBipartization_one_blockThreshold_two_eq`):** for every `k ≥ 1` and `s ≥ 1`, the explicit connected `(2s + 1)(6k^2 − 8k + 3)`-vertex graph `EdgeBip.G k s` (a core odd cycle `C_{2s+1}` with `2k − 2` bipartite `K_{k,k}` + `(k − 1)`-leaf gadgets attached to each core vertex by single bridges) satisfies `Δ ≤ 2k`, `eb(G) = 1`, `oct(G) = 1`, `BlockThresholdLe G 2` (every `2`-connected block is either the unique core `C_{2s+1}` with `K = 2` or bipartite with `K = 1`), a unique simple odd cycle of length `2s + 1`, and **`K(G) = k + 1`**. In particular, `EdgeBip.G ⌊Δ / 2⌋ s` attains `K(G) = degreeThreshold Δ` for every `Δ ≥ 2` and every `s ≥ 1` (with `K_1`, which has `eb = oct = 0 ≤ 1` and no odd cycle, handling `Δ ≤ 1`; contrasting Theorem 53–54 where `fvs(G) ≤ t` keeps `K(G)` linearly bounded and Theorem 47 where bounding block degree or block order caps `K(G)`). Attaching one pendant leaf on a `right` vertex gives the connected **even-order** family `EdgeBipEven.G k s` (`k ≥ 2`, `s ≥ 1`, `(2s + 1)(6k^2 − 8k + 3) + 1` vertices) with the exact same properties and `K(G) = k + 1` (`k ≥ 2` is sharp because every connected even-order graph with `Δ ≤ 2` is bipartite).
-49. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
+49. **Theorem 56 (Sharp two-tier degree-exceedance bounds, exact `K(G)^2 ≤ |E(G)|` edge-count law, `[1/√2, 1]` asymptotic constant, and connected shared-blocker extremals) [LEAN + HAND].** Substantially sharpens the degree-exceedance and edge-count theory of Theorem 51 (`FeedbackEdgeThreshold.lean`) with **no cap on `Δ(G)` or `|V(G)|`** (`DegreeExceedance.lean`):
+    - **Master Local & Global Two-Tier Degree-Exceedance Bounds (`graphBound_of_highDeg_degInGt_add_card`, `graphThreshold_le_of_highDeg_degInGt_add_card`, `graphBound_of_card_deg_gt_add_highDeg`, `graphThreshold_le_of_card_deg_gt_add_highDeg`, `graphBound_of_card_deg_gt_le`, `graphThreshold_le_of_card_deg_gt_le`):** for `k ≥ 1`, letting `S = {v : k < d_G(v)}` and `H = {v : 2k ≤ d_G(v)} ⊆ S`, if every `u ∈ H` satisfies `|N_G(u) ∩ S| + |H| ≤ 2k`, then `K(G) ≤ k` (with no cap on `|S|` outside `N_G(H)`). In particular, **`|S| + |H| ≤ 2k + 1 ⇒ K(G) ≤ k`** and **`|S| ≤ k ⇒ K(G) ≤ k`** (`1.5×` sharper than Theorem 51a's `3|S| ≤ 2k + 2` for every `k ≥ 2`, and up to `3×` when `|H|` is small).
+    - **Small-`k` Degree-Exceedance Thresholds (`graphThreshold_eq_one_of_card_deg_gt_one_le_two`, `graphBound_two_of_card_deg_gt_two_le_three`, `graphThreshold_le_two_of_card_deg_gt_two_le_three`):** `D(1) = min { |{v : 1 < d_G(v)}| : K(G) > 1 } = 3` (sharp at `K_3`), and **`|{v : 2 < d_G(v)}| ≤ 3 ⇒ K(G) ≤ 2`**, narrowing `D(2)` from `[3, 5]` to **`{4, 5}`**.
+    - **Exact `K(G)^2 ≤ |E(G)|` Edge-Count Law & `[1/√2, 1]` Asymptotic Constant (`graphBound_of_card_edgeFinset_lt_sq`, `graphThreshold_le_of_card_edgeFinset_lt_sq`, `graphThreshold_sq_le_card_edgeFinset`, `graphThreshold_sq_le_card_edgeFinset_add_one`, `graphThreshold_mul_pred_le_card_edgeFinset`, `card_edgeFinset_completeTripartite_three`, `exists_connected_card_edgeFinset_le_two_mul_sq`):** for every `k ≥ 2`, **`|E(G)| < (k + 1)^2 ⇒ K(G) ≤ k`** (in particular `|E(G)| ≤ 15 ⇒ K(G) ≤ 3`, tripling Theorem 51b's `|E(G)| ≤ 5` and bounding `16 ≤ e(4) ≤ 27`, where `|E(K_{3,3,3})| = 27` and `K(K_{3,3,3}) = 4`). Consequently, **`K(G)^2 ≤ |E(G)|`** whenever `K(G) ≥ 3` (`3×` sharper than Theorem 51b's `K(G)^2 < 3|E(G)|`), and unconditionally **`K(G)^2 ≤ |E(G)| + 1`** (exact equality at `K_1` and `K_3`) and **`K(G)(K(G) − 1) ≤ |E(G)|`**. Conversely, for every `m ≥ 3` there is a connected graph (`K_3`, `K_5`, `K_{3,3,3}`, or `K_{2r+1}`) with `|E(G)| ≤ m` and `m < 2 K(G)^2 + 5 K(G) + 3`, shrinking the asymptotic edge-count constant `max { K(G) : |E(G)| ≤ m } / √m` from `[1/2, √3]` to **`[1/√2, 1]`**.
+    - **Explicit Connected Shared-Blocker Extremals `DegExc.G k` (`DegExc.connected_G`, `DegExc.card_deg_gt`, `DegExc.card_deg_ge_two_mul`, `DegExc.not_graphBound_G`, `DegExc.graphThreshold_G_eq`, `exists_connected_card_deg_gt_two_mul_add_one`):** for every `k ≥ 2`, the connected `(3 + (2k − 2)(3k − 1))`-vertex shared-blocker graph `DegExc.G k` (a core triangle `K_3` completely joined to `2k − 2` shared hubs of degree `2k + 2`, each carrying a `K_{k, k−1}` gadget plus `k − 1` rank-padding leaves) has `|{v : k < d_G(v)}| = |{v : 2k ≤ d_G(v)}| = 2k + 1` and exact threshold **`K(DegExc.G k) = k + 1`** (strictly beating `K_{2k+3}`'s `2k + 3` for every `k ≥ 2`, with the upper bound proved directly from Theorem 56a). Pairing with `K_3` at `k = 1` pins `D(k) ∈ [k + 1, 2k + 1]` for all `k ≥ 1`.
+50. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
     and `12`-vertex `Δ ≤ 8` (`f(4) ≥ 13`) computation [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -813,7 +818,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (57 modules, 72,294 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (58 modules, 74,507 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -872,6 +877,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 53 | `FeedbackVertexSet` | `graphThreshold_eq_one_of_isAcyclic`, `graphBound_of_feedbackVertexSet`, `graphThreshold_le_of_feedbackVertexSet`, `graphThreshold_le_three_of_feedbackVertexSet_le_one`, `exists_feedbackVertexSet_one_graphThreshold_eq_three`, `exists_feedbackVertexSet_graphThreshold_ge` |
 | Theorem 54 | `FeedbackVertexTight` | `exists_indep_transversal_of_isAcyclic_asym`, `graphBound_of_feedbackVertexSet_tight`, `graphThreshold_le_of_feedbackVertexSet_tight`, `graphThreshold_le_two_mul_add_one_of_feedbackVertexSet_le_six`, `FvsLower.isAcyclic_induce_compl_S`, `FvsLower.connected_G`, `FvsLower.not_graphBound`, `FvsLower.graphThreshold_ge`, `FvsLower.graphThreshold_one`, `exists_connected_feedbackVertexSet_graphThreshold_ge_add_two`, `exists_connected_feedbackVertexSet_two_graphThreshold_in_four_five`, `graphThreshold_vertexCover_add_two_le_fvsLower`, `graphThreshold_vertexCover_add_four_le_fvsLower` |
 | Theorem 55 | `EdgeBipartization` | `GraphBound.induce`, `graphThreshold_induce_le`, `exists_bipartite_of_no_odd_cycle`, `odd_cycle_induce_isTwoConnected_and_ge_two`, `graphThreshold_eq_one_iff_bipartite`, `graphThreshold_eq_one_iff_colorable_two`, `graphThreshold_eq_one_iff_no_odd_cycle`, `oddCycleTransversalLe_of_edgeBipartizationLe`, `edgeBipartizationLe_zero_iff_graphThreshold_eq_one`, `oddCycleTransversalLe_zero_iff_graphThreshold_eq_one`, `blockThresholdLe_one_iff_graphThreshold_eq_one`, `EdgeBip.G_connected`, `EdgeBip.G_degree_le`, `EdgeBip.G_edgeBipartizationLe_one`, `EdgeBip.G_oddCycleTransversalLe_one`, `EdgeBip.G_unique_odd_cycle`, `EdgeBip.G_blockThresholdLe_two`, `EdgeBip.G_not_graphBound`, `EdgeBip.G_threshold_eq`, `EdgeBipEven.G_card_even`, `EdgeBipEven.G_connected`, `EdgeBipEven.G_degree_le`, `EdgeBipEven.G_edgeBipartizationLe_one`, `EdgeBipEven.G_oddCycleTransversalLe_one`, `EdgeBipEven.G_unique_odd_cycle`, `EdgeBipEven.G_blockThresholdLe_two`, `EdgeBipEven.G_threshold_eq`, `exists_connected_edgeBipartization_one_uniqueOddCycle_blockThreshold_two_eq`, `exists_edgeBipartization_one_attains_degreeThreshold`, `exists_connected_even_edgeBipartization_one_blockThreshold_two_eq` |
+| Theorem 56 | `DegreeExceedance` | `graphBound_of_highDeg_degInGt_add_card`, `graphThreshold_le_of_highDeg_degInGt_add_card`, `graphBound_of_card_deg_gt_add_highDeg`, `graphThreshold_le_of_card_deg_gt_add_highDeg`, `graphBound_of_card_deg_gt_le`, `graphThreshold_le_of_card_deg_gt_le`, `graphThreshold_eq_one_of_card_deg_gt_one_le_two`, `graphBound_two_of_card_deg_gt_two_le_three`, `graphThreshold_le_two_of_card_deg_gt_two_le_three`, `graphBound_of_card_edgeFinset_lt_sq`, `graphThreshold_le_of_card_edgeFinset_lt_sq`, `graphThreshold_sq_le_card_edgeFinset`, `graphThreshold_sq_le_card_edgeFinset_add_one`, `graphThreshold_mul_pred_le_card_edgeFinset`, `card_edgeFinset_completeTripartite_three`, `exists_connected_card_edgeFinset_le_two_mul_sq`, `DegExc.connected_G`, `DegExc.card_deg_gt`, `DegExc.card_deg_ge_two_mul`, `DegExc.not_graphBound_G`, `DegExc.graphThreshold_G_eq`, `exists_connected_card_deg_gt_two_mul_add_one` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -6080,3 +6086,224 @@ Lean: `RoommatesGraph/EdgeBipartization.lean`
 `Roommates.exists_connected_edgeBipartization_one_uniqueOddCycle_blockThreshold_two_eq`,
 `Roommates.exists_edgeBipartization_one_attains_degreeThreshold`,
 `Roommates.exists_connected_even_edgeBipartization_one_blockThreshold_two_eq`).
+
+## 54. Sharp two-tier degree-exceedance bounds, exact `K(G)^2 ≤ |E(G)|` edge-count law, and connected shared-blocker extremals (Theorem 56) [LEAN + HAND]
+
+Theorem 51 (`FeedbackEdgeThreshold.lean`) established the first degree-exceedance and edge-count
+stability bounds without any maximum-degree cap:
+`3 · |{v : k < d_G(v)}| ≤ 2k + 2 ⇒ K(G) ≤ k`, `K(G)^2 < 3 |E(G)|`, and `|E(G)| ≤ m` admitting
+connected graphs with `m < 4 K(G)^2`, placing the asymptotic constant
+`lim sup_{m → ∞} max { K(G) : |E(G)| ≤ m } / √m` in `[1 / 2, √3]`.
+
+Two natural questions arise immediately:
+
+1. **Degree-exceedance threshold `D(k) := min { |{v : k < d_G(v)}| : K(G) > k }`.** Can the
+   upper slope `2 / 3` from Theorem 51a be raised (and separated across the two critical degree
+   tiers `d > k` vs. `d ≥ 2k`), and can an explicit connected family beat the trivial complete
+   graph `K_{2k+3}` (which has `2k + 3` vertices of degree `2k + 2`)?
+2. **Exact edge-count constant.** Can the upper bound `K(G)^2 < 3 |E(G)|` be improved to
+   `K(G)^2 ≤ |E(G)|` (a `3×` reduction in the required edge count, corresponding to `|E(G)| ≤ 15 ⇒ K(G) ≤ 3`),
+   and how tightly can we bracket `max { K(G) : |E(G)| ≤ m } / √m`?
+
+Theorem 56 resolves both questions sharply, with **no cap on `Δ(G)` or `|V(G)|`**.
+
+**Theorem 56 (Part 1: Master Local & Global Two-Tier Degree-Exceedance Bounds and `D(2) ≥ 4`).**
+Let `G` be a finite simple graph on `V`, let `k ≥ 1`, and define the two degree tiers
+`S := {v ∈ V : k < d_G(v)}` and `H := {v ∈ V : 2k ≤ d_G(v)} ⊆ S`.
+
+1. **Master Local Bound (`graphBound_of_highDeg_degInGt_add_card`,
+   `graphThreshold_le_of_highDeg_degInGt_add_card`):** If every `u ∈ H` satisfies
+   `|N_G(u) ∩ S| + |H| ≤ 2k`, then `GraphBound G k` (hence `K(G) ≤ k`), with no restriction on
+   `|S|` outside the neighbourhoods of `H`.
+2. **Global Two-Tier Bound (`graphBound_of_card_deg_gt_add_highDeg`,
+   `graphThreshold_le_of_card_deg_gt_add_highDeg`):** If `|S| + |H| ≤ 2k + 1`, then
+   `GraphBound G k` (hence `K(G) ≤ k`).
+3. **Pure `|S|` Bound (`graphBound_of_card_deg_gt_le`, `graphThreshold_le_of_card_deg_gt_le`):**
+   If `|S| ≤ k`, then `GraphBound G k` (hence `K(G) ≤ k`), improving Theorem 51a by `1.5×` for
+   every `k ≥ 2` and proving `D(k) ≥ k + 1` for all `k ≥ 1`.
+4. **Small-`k` Exact/Sharp Values (`graphThreshold_eq_one_of_card_deg_gt_one_le_two`,
+   `graphBound_two_of_card_deg_gt_two_le_three`, `graphThreshold_le_two_of_card_deg_gt_two_le_three`):**
+   - If `|{v : 1 < d_G(v)}| ≤ 2`, then `K(G) = 1` (sharp at `K_3`, so `D(1) = 3`).
+   - If `|{v : 2 < d_G(v)}| ≤ 3`, then `GraphBound G 2` (`K(G) ≤ 2`), narrowing `D(2)` from
+     `[3, 5]` to **`{4, 5}`** (upper bound `5` attained by `K_5` and `DegExc.G 2`).
+
+*Proof of Part 1.*
+
+- *Local Bound (1).* Fix any strict preference profile `p` on `G`. Build a matching in three
+  stages:
+  1. Take a maximal mutual-top-`k` matching `ν_1` inside `G[S]` (every matched pair `{a, b} ⊆ S`
+     satisfies `rank_a(b) ≤ k` and `rank_b(a) ≤ k`). Let `H_1 := {u ∈ H : ν_1(u) = u}`.
+  2. Restrict `p` to the bipartite subgraph between `H_1` and `O := V \ S` (disjoint because
+     `H_1 ⊆ H ⊆ S`), and take an `H_1`-proposing `1`-stable Gale–Shapley matching `μ_B` between
+     `H_1` and `O`. For every `u ∈ H_1` and every `x ∈ N_G(u) ∩ O` strictly preferred by `u` over
+     `μ_B(u)` (in `G`), stability of `μ_B` ensures `x` is matched by `μ_B` to some
+     `μ_B(x) ∈ H_1 \ {u}` that `x` prefers to `u`. Since `μ_B` is injective, at most `|H_1| − 1`
+     neighbours of `u` in `O` can rank above `μ_B(u)`. Counting `u`'s strictly preferred
+     neighbours inside `S` (at most `|N_G(u) ∩ S|`) and inside `O` (at most `|H_1| − 1`) yields
+     `rank_u(μ_B(u)) ≤ |N_G(u) ∩ S| + (|H_1| − 1) + 1 = |N_G(u) ∩ S| + |H_1| ≤ |N_G(u) ∩ S| + |H| ≤ 2k`.
+  3. Let `R := {v ∈ V : ν_1(v) = v ∧ μ_B(v) = v ∧ d_G(v) < 2k}` be the remaining vertices of
+     degree `< 2k` (note `H_1` is disjoint from `R`, while vertices in `S \ H` fixed by `ν_1`
+     and vertices in `O` fixed by `μ_B` belong to `R`). Take a maximal mutual-top-`k` matching
+     `ν_2` inside `G[R]`, and form the disjoint union `μ := ν_1 ∪ μ_B ∪ ν_2`.
+
+  We verify that `μ` is `k`-stable. Suppose `{a, b} ∈ E(G)` `k`-blocks `μ`. Every vertex moved
+  by `ν_1` or `ν_2` has partner rank `≤ k`, and every vertex in `O` moved by `μ_B` has degree
+  `≤ k`, so in all those cases its partner rank is `≤ k` and it cannot improve by `k` (since
+  every neighbour has rank `≥ 1`). Thus both `a` and `b` are fixed by `ν_1` and `ν_2`, and
+  neither is a moved vertex of `O`.
+  - If `a ∈ H_1`: since `rank_a(μ(a)) = rank_a(μ_B(a)) ≤ 2k`, improving by `k` forces
+    `rank_a(b) ≤ k`. If `b ∈ S`, then `b` is fixed by `ν_1` and either `b ∈ H_1` (giving
+    `rank_b(a) ≤ k` similarly) or `b ∈ S \ H` (so `d_G(b) ≤ 2k − 1`, hence `rank_b(μ(b)) ≤ 2k`
+    and `rank_b(a) ≤ k`); either way `{a, b}` is a mutual-top-`k` edge inside `S` fixed by
+    `ν_1`, contradicting maximality of `ν_1`. If `b ∈ O`, then `b` is fixed by `μ_B` while
+    `rank_a(b) < rank_a(μ_B(a))`, contradicting `1`-stability of `μ_B`.
+  - By symmetry `b ∉ H_1`. Hence both `a` and `b` lie in `R` and are fixed by `ν_2`, with
+    degrees `≤ 2k − 1`, so `rank_a(μ(a)), rank_b(μ(b)) ≤ 2k` forces `rank_a(b) ≤ k` and
+    `rank_b(a) ≤ k`, contradicting maximality of `ν_2`. Thus `μ` is `k`-stable.
+
+- *Global Two-Tier (2) and Pure `|S|` (3).* Since `G` is loopless, every `u ∈ H ⊆ S` has
+  `|N_G(u) ∩ S| ≤ |S| − 1`, so `|S| + |H| ≤ 2k + 1` implies `|N_G(u) ∩ S| + |H| ≤ 2k`. Since
+  `H ⊆ S`, `|S| ≤ k` implies `|S| + |H| ≤ 2|S| ≤ 2k < 2k + 1`.
+
+- *`D(1) = 3` and `D(2) ≥ 4` (4).* For `k = 1`, `|{v : 1 < d_G(v)}| ≤ 2` says `|{v : 2 ≤ d_G(v)}| ≤ 2`,
+  so Theorem 8 (`graphBound_of_two_high_degree`) gives `K(G) = 1`.
+  For `k = 2` with `|S| ≤ 3` (`S = {v : d_G(v) ≥ 3}`, `H = {v : d_G(v) ≥ 4} ⊆ S`): if `|H| ≤ 2`,
+  Theorem 8 immediately gives `GraphBound G 2`. Otherwise `|H| = |S| = 3`, so `H = S` and every
+  `x ∉ S` has `d_G(x) ≤ 2`. Run Stages 1–2 (`ν_1` on `S`, Gale–Shapley `μ_B` between `H_1` and
+  `O = V \ S`). If every `u ∈ H_1` already satisfies `rank_u(μ_B(u)) ≤ 4`, Stage 3 (`ν_2` on
+  `R`) produces a `2`-stable matching directly. Otherwise some `u ∈ H_1` has
+  `rank_u(μ_B(u)) ≥ 5`. By the Stage-2 bound `rank_u(μ_B(u)) ≤ |N_G(u) ∩ S| + |H_1| ≤ 2 + 3 = 5`,
+  equality holds everywhere: `H_1 = S = {u, v, w}`, `ν_1 = id` (no mutual-top-`2` edge inside
+  `S`), `rank_u(μ_B(u)) = 5`, and `u` has exactly `4` strictly preferred neighbours: both `v, w`
+  in `S` and both `μ_B(v), μ_B(w)` in `O`. Because `μ_B(v) ∈ O` has degree `≤ 2` and is already
+  adjacent to the two distinct vertices `u` and `v`, `μ_B(v)` cannot be adjacent to `w`;
+  symmetrically, `μ_B(w)` cannot be adjacent to `v`. Therefore, in the Stage-2 rank count for `v`
+  (resp. `w`), at most one vertex of `O` (`μ_B(u)`) can rank above `μ_B(v)` (resp. `μ_B(w)`),
+  forcing `rank_v(μ_B(v)) ≤ 2 + 1 + 1 = 4` and `rank_w(μ_B(w)) ≤ 4`!
+  Now split into two cases:
+  - *Swap case:* some `y ∈ {v, w}` satisfies `G.Adj u y`, `rank_u(y) = 3`, and `rank_y(u) ≤ 2`.
+    Let `z` be the remaining vertex of `{v, w} \ {y}`. Match `u` with `y`, run `1`-stable
+    Gale–Shapley `μ_B'` between `{z}` and `O` (giving `z` its best neighbour in `O`, so
+    `rank_z(μ_B'(z)) ≤ |N_G(z) ∩ S| + 1 ≤ 3`), and extend on the residual `O`-vertices by a
+    maximal mutual-top-`2` matching `ν_2'`. Why can `{u, q}` with `q ∈ O` fixed by `μ_B'` and
+    `ν_2'` not `2`-block? Because `rank_u(y) = 3` forces `rank_u(q) = 1 < 5 = rank_u(μ_B(u))`,
+    so `q` was matched by `μ_B` to some `s ∈ S \ {u}` preferring `s` over `u` (`rank_q(s) < rank_q(u)`),
+    which with `d_G(q) ≤ 2` forces `rank_q(u) = 2`, so `q` cannot gain `2` even when single
+    (`rank_q(q) = d_G(q) + 1 ≤ 3 < 2 + 2`). Neither can `{u, z}` `2`-block (since
+    `rank_u(z) + 2 ≤ 3` and `rank_z(u) + 2 ≤ 3` would give a mutual-top-`2` edge in `S`,
+    impossible). Every other edge is blocked by `rank_y(u) ≤ 2`, `μ_B'`-stability, `d_G(O) ≤ 2`,
+    or maximality of `ν_2'`.
+  - *No-swap case:* neither `y ∈ {v, w}` has `(rank_u(y), rank_y(u)) = (3, ≤ 2)`. Then the
+    original matching `μ = μ_B ∪ ν_2` (with `ν_2` maximal mutual-top-`2` on `O \ dom(μ_B)`) is
+    *already* `2`-stable: the only vertex with partner rank `> 4` is `u` (`rank_u(μ_B(u)) = 5`),
+    so a blocking edge `{u, y}` with `y ∈ {v, w}` would need `rank_u(y) ≤ 3` and
+    `rank_y(u) ≤ rank_y(μ_B(y)) − 2 ≤ 2`, forcing either a forbidden mutual-top-`2` edge
+    (`rank_u(y) ≤ 2`) or the excluded `(3, ≤ 2)` configuration!
+
+**Theorem 56 (Part 2: Exact `K(G)^2 ≤ |E(G)|` Edge-Count Law and `[1/√2, 1]` Asymptotic Constant).**
+Let `G` be a finite simple graph on `V`.
+
+1. **Quadratic Edge-Count Bound (`graphBound_of_card_edgeFinset_lt_sq`,
+   `graphThreshold_le_of_card_edgeFinset_lt_sq`):** For every `k ≥ 2`, if `|E(G)| < (k + 1)^2`,
+   then `GraphBound G k` (`K(G) ≤ k`). In particular, `|E(G)| ≤ 15 ⇒ K(G) ≤ 3`, so the minimum
+   edge count `e(4)` of a graph with `K(G) ≥ 4` satisfies **`16 ≤ e(4) ≤ 27`** (with upper bound
+   witnessed by `K_{3,3,3}`, which has `27` edges by `card_edgeFinset_completeTripartite_three`
+   and `K(K_{3,3,3}) = 4` by Theorem 30).
+2. **Exact Square Laws (`graphThreshold_sq_le_card_edgeFinset`,
+   `graphThreshold_sq_le_card_edgeFinset_add_one`, `graphThreshold_mul_pred_le_card_edgeFinset`):**
+   - If `K(G) ≥ 3`, then **`K(G)^2 ≤ |E(G)|`** (`3×` sharper than Theorem 51b's `K(G)^2 < 3|E(G)|`).
+   - Unconditionally for every finite simple graph `G`: **`K(G)^2 ≤ |E(G)| + 1`** (exact equality
+     at `K_1` and `K_3`) and **`K(G)(K(G) − 1) ≤ |E(G)|`**.
+3. **Matching Connected Lower Bound (`exists_connected_card_edgeFinset_le_two_mul_sq`):** For
+   every `m ≥ 3`, there exists a connected graph `G` with `|E(G)| ≤ m` and
+   `m < 2 K(G)^2 + 5 K(G) + 3` (`K_3` for `3 ≤ m ≤ 9`, `K_5` for `10 ≤ m ≤ 26`, `K_{3,3,3}` for
+   `27 ≤ m ≤ 54`, and `K_{2r+1}` with `r ≥ 5` for `m ≥ 55`). Combined with Part 2(2), the
+   asymptotic edge-count constant `max { K(G) : |E(G)| ≤ m } / √m` lies in **`[1 / √2, 1]`**
+   (shrinking Theorem 51b's `[1 / 2, √3]`).
+
+*Proof of Part 2.* Assume for contradiction that `k ≥ 2`, `|E(G)| < (k + 1)^2`, and
+`¬ GraphBound G k`. Let `S = {v : k < d_G(v)}`, `H = {v : 2k ≤ d_G(v)} ⊆ S`, `O = V \ S`,
+`s = |S|`, and `h = |H| ≤ s`. By Theorem 8 (`graphBound_of_two_high_degree`), `h ≥ 3`; by
+Part 1(2) (`graphBound_of_card_deg_gt_add_highDeg`), `s + h ≥ 2k + 2`. Split the handshake sum
+`2 |E(G)| = ∑_{v ∈ H} d_G(v) + ∑_{v ∈ S \ H} d_G(v) + ∑_{v ∈ O} d_G(v)`.
+- If `s ≥ 2k + 1`, then already
+  `2 |E(G)| ≥ 2k · h + (k + 1)(s − h) = (k + 1) s + (k − 1) h ≥ (k + 1)(2k + 1) + 3(k − 1) = 2k^2 + 6k − 2 ≥ 2(k + 1)^2`
+  since `k ≥ 2`, contradicting `|E(G)| < (k + 1)^2`.
+- If `s ≤ 2k`, set `d := 2k + 1 − s ≥ 1`. Every `u ∈ H` has at most `s − 1` neighbours inside
+  `S`, so `u` sends at least `2k − (s − 1) = d` edges into `O`. Double-counting `H`–`O` edges
+  gives `∑_{v ∈ O} d_G(v) ≥ h · d`. Thus
+  `2 |E(G)| ≥ 2k · h + (k + 1)(s − h) + h · d = (k + 1) s + (3k − s) h`.
+  - If `s = 2k`, then `h ≥ 3` gives `2 |E(G)| ≥ (k + 1)(2k) + 3k = 2k^2 + 5k ≥ 2(k + 1)^2` for `k ≥ 2`.
+  - If `s ≤ 2k − 1`, then `d ≥ 2` and `h ≥ 2k + 2 − s = d + 1`, so
+    `2 |E(G)| ≥ (k + 1)(2k + 1 − d) + (k − 1 + d)(d + 1) = 2(k + 1)^2 + (d − 2) d + (k − 2) ≥ 2(k + 1)^2`
+    for all `k ≥ 2, d ≥ 2`, again contradicting `|E(G)| < (k + 1)^2`.
+
+Applying Part 2(1) to `k = K(G) − 1 ≥ 2` yields `K(G)^2 ≤ |E(G)|` for `K(G) ≥ 3`; combining with
+`K(G) = 1` (`|E| ≥ 0`) and `K(G) = 2` (`|E| ≥ 3` by Theorem 51b's `|E| ≤ 2 ⇒ K = 1`) gives
+`K(G)^2 ≤ |E(G)| + 1` and `K(G)(K(G) − 1) ≤ |E(G)|` unconditionally. For Part 2(3), for `m ≥ 55`
+pick the largest `r ≥ 5` with `r(2r + 1) ≤ m < (r + 1)(2r + 3) = 2r^2 + 5r + 3`, and take
+`G = K_{2r+1}` (`|E(K_{2r+1})| = r(2r + 1)` and `K(K_{2r+1}) = r` by `graphThreshold_top_eq`);
+for `3 ≤ m ≤ 54`, check `K_3` (`3` edges, `K = 2`, `2·4 + 10 + 3 = 21 > 9`), `K_5` (`10` edges,
+`K = 3`, `2·9 + 15 + 3 = 36 > 26`), and `K_{3,3,3}` (`27` edges, `K = 4`, `2·16 + 20 + 3 = 55 > 54`).
+
+**Theorem 56 (Part 3: Explicit Connected Shared-Blocker Extremals `DegExc.G k` and `D(k) ∈ [k + 1, 2k + 1]`).**
+For every `k ≥ 2`, let `DegExc.G k` be the graph on `3 + (2k − 2)(3k − 1)` vertices consisting of:
+- a core triangle `core(0), core(1), core(2)`,
+- `2k − 2` shared hubs `hub(m)` (`m ∈ Fin (2k − 2)`), each adjacent to all three core vertices,
+- for each `m`, a private `K_{k, k−1}` gadget on `bi(m, i)` (`i ∈ Fin k`, adjacent to `hub(m)`)
+  and `di(m, j)` (`j ∈ Fin (k − 1)`), plus `k − 1` pendant leaves `leaf(m, r)` attached to `hub(m)`.
+
+Then `DegExc.G k` is connected (`DegExc.connected_G`), every `core(c)` has degree `2k`, every
+`hub(m)` has degree `2k + 2`, every `bi(m, i)` has degree `k`, every `di(m, j)` has degree `k`,
+and every `leaf(m, r)` has degree `1`; hence
+`|{v : k < d_G(v)}| = |{v : 2k ≤ d_G(v)}| = 2k + 1` (`DegExc.card_deg_gt`,
+`DegExc.card_deg_ge_two_mul`), and **`K(DegExc.G k) = k + 1`** (`DegExc.not_graphBound_G`,
+`DegExc.graphThreshold_G_eq`). Together with `K_3` at `k = 1`, for every `k ≥ 1` there is a
+connected graph with `|S| = |H| = 2k + 1` and `K(G) = k + 1`
+(`exists_connected_card_deg_gt_two_mul_add_one`), pinning `D(k) ∈ [k + 1, 2k + 1]` for all `k ≥ 1`.
+
+*Proof of Part 3.*
+- *Lower bound `K(DegExc.G k) ≥ k + 1`.* Define the strict preference profile `p`:
+  - `core(c)` ranks `core(c + 1)` at `1`, `hub(0), …, hub(k − 2)` at `2, …, k`, `core(c + 2)` at
+    `k + 1`, and `hub(k − 1), …, hub(2k − 3)` at `k + 2, …, 2k`;
+  - `hub(m)` ranks `bi(m, 0), …, bi(m, k − 1)` at `1, …, k`, `leaf(m, 0), …, leaf(m, k − 2)` at
+    `k + 1, …, 2k − 1`, and `core(0), core(1), core(2)` at `2k, 2k + 1, 2k + 2`;
+  - each `bi(m, i)` ranks `hub(m)` at `1` and `di(m, 0), …, di(m, k − 2)` at `2, …, k`;
+  - each `di(m, j)` ranks `bi(m, 0), …, bi(m, k − 1)` at `1, …, k`; each `leaf(m, r)` ranks
+    `hub(m)` at `1`.
+
+  Suppose `μ` is a `k`-stable matching. No `core(c)` can match any `hub(m)`: otherwise `hub(m)`
+  has partner rank `≥ 2k`, and all `k` vertices `bi(m, i)` can match only among the `k − 1`
+  vertices `di(m, j)`, leaving some `bi(m, i_0)` unmatched (rank `k + 1`), so
+  `{hub(m), bi(m, i_0)}` `k`-blocks `μ` (`rank_{hub}(bi) + k ≤ 2k ≤ rank_{hub}(core)` and
+  `rank_{bi}(hub) + k = k + 1 = rank_{bi}(self)`). Therefore `μ` maps the `3`-element core into
+  itself, leaving some `core(c_0)` unmatched (rank `2k + 1`), and checking `μ(core(c_0 + 1))`
+  immediately yields a `k`-blocking pair inside the core triangle (`{core(c_0), core(c_0 + 1)}`
+  if fixed, or `{core(c_0 + 2), core(c_0)}` if paired with `core(c_0 + 2)`).
+- *Upper bound `K(DegExc.G k) ≤ k + 1`.* At threshold `k' = k + 1`, the vertices of degree
+  `≥ 2k' = 2k + 2` are solely the `2k − 2` hubs (`|H'| = 2k − 2`), and every `hub(m)` has only
+  the `3` core vertices as neighbours of degree `> k + 1` (`|N(hub(m)) ∩ S'| = 3`). Since
+  `3 + (2k − 2) = 2k + 1 < 2(k + 1) = 2k'`, our Master Local Bound (Part 1(1)) immediately gives
+  `K(DegExc.G k) ≤ k + 1`! □
+
+Lean: `RoommatesGraph/DegreeExceedance.lean`
+(`Roommates.graphBound_of_highDeg_degInGt_add_card`,
+`Roommates.graphThreshold_le_of_highDeg_degInGt_add_card`,
+`Roommates.graphBound_of_card_deg_gt_add_highDeg`,
+`Roommates.graphThreshold_le_of_card_deg_gt_add_highDeg`,
+`Roommates.graphBound_of_card_deg_gt_le`,
+`Roommates.graphThreshold_le_of_card_deg_gt_le`,
+`Roommates.graphThreshold_eq_one_of_card_deg_gt_one_le_two`,
+`Roommates.graphBound_two_of_card_deg_gt_two_le_three`,
+`Roommates.graphThreshold_le_two_of_card_deg_gt_two_le_three`,
+`Roommates.graphBound_of_card_edgeFinset_lt_sq`,
+`Roommates.graphThreshold_le_of_card_edgeFinset_lt_sq`,
+`Roommates.graphThreshold_sq_le_card_edgeFinset`,
+`Roommates.graphThreshold_sq_le_card_edgeFinset_add_one`,
+`Roommates.graphThreshold_mul_pred_le_card_edgeFinset`,
+`Roommates.card_edgeFinset_completeTripartite_three`,
+`Roommates.exists_connected_card_edgeFinset_le_two_mul_sq`,
+`Roommates.DegExc.connected_G`, `Roommates.DegExc.card_deg_gt`,
+`Roommates.DegExc.card_deg_ge_two_mul`, `Roommates.DegExc.not_graphBound_G`,
+`Roommates.DegExc.graphThreshold_G_eq`,
+`Roommates.exists_connected_card_deg_gt_two_mul_add_one`).
