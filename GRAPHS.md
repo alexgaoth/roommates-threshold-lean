@@ -25,8 +25,8 @@ Known before this text:
 - `K(G) ≤ ⌈(Δ + 1)/2⌉`, `Δ` = maximum degree (Fanelli–Moscardelli, Theorem 1; static form:
   Y. Chen, preprint 2026, doi:10.5281/zenodo.24593322, "General Graph Degree Bound").
 - `K(G) = 1` if and only if `G` is bipartite (Gale and Shapley, 1962; Abeledo and Isaak, Math.
-  Social Sci. 22, 1991). The bipartite sufficiency `K(G) = 1` is formalized here in
-  `RoommatesGraph/Bipartite.lean` (**LEAN**).
+  Social Sci. 22, 1991). Both directions are formalized here (`RoommatesGraph/Bipartite.lean` and
+  `RoommatesGraph/EdgeBipartization.lean`, **LEAN**).
 - `K = 2` for odd cycles (Chen).
 - Complete graphs: `K(K_N) = ⌈N/2⌉` for `N ≤ 6` and `⌊(N − 1)/2⌋` for `N ≥ 7` (five groups,
   November 2026; see the README of `alexgaoth/roommates-threshold-lean`). Thus `K_{Δ+1}` attains
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-09 09:04 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-09 10:54 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -118,7 +118,7 @@ New in this text (prior-work novelty checked 2026-12-09 09:04 UTC; see `README.m
     `SmallTight.degree_eq`, `SmallTight.not_graphBound`, `SmallTight.graphThreshold_eq`,
     `exists_regular_card_six_mul_sub_nine`, `exists_eight_regular_fifteen_threshold_five`),
     strictly improving `f(k) ≤ 6k − 3` to **`f(k) ≤ 6k − 9`** for every `k ≥ 4` and giving
-    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 48, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
+    `f(4) ≤ 15` (combined with the `12`-vertex `Δ ≤ 8` computation in item 49, **`13 ≤ f(4) ≤ 15`** [**COMPUTED**]). Independently corroborated by `tools/smalltight.py`
     (byte-for-byte identical graph and profile to `SmallTight.lean` on `k = 4, 5, 6`; direct
     trap-hypothesis check on `k = 4..30`; exhaustive `check_witness` verification on `k = 4`,
     `520,206` matchings; and CaDiCaL LRAT UNSAT proofs verified by both `lrat_check` and
@@ -516,7 +516,11 @@ New in this text (prior-work novelty checked 2026-12-09 09:04 UTC; see `README.m
     - **Asymmetric Forest Independent Transversal (`exists_indep_transversal_of_isAcyclic_asym`):** in any finite acyclic graph `G`, `n` lists `L_i` with `|L_i| ≥ n + i` (`0 ≤ i < n`) admit an injective independent transversal.
     - **Tighter `fvs` Upper Bound (`graphBound_of_feedbackVertexSet_tight`, `graphThreshold_le_of_feedbackVertexSet_tight`, `graphThreshold_le_two_mul_add_one_of_feedbackVertexSet_le_six`):** pairing a maximal mutual-top-`k` matching inside `S`, sorting the residual high-degree vertices by internal top-`k` out-degree (`2 d(e_i) + i + 2 ≤ 2r`), and applying Theorem 54a + rooted-tree recursion gives **`K(G) ≤ max(2|S| + 1, ⌊(5|S| − 3) / 2⌋)`** for every nonempty feedback vertex set `S` (cutting the upper slope from `3` to `5 / 2`) and **`K(G) ≤ 2|S| + 1` for all `1 ≤ |S| ≤ 6`**.
     - **Connected `F(t) ≥ t + 2` Family, `F(2) ∈ {4, 5}`, & Universal `V(t) < F(t)` Separation (`FvsLower.*`, `exists_connected_feedbackVertexSet_graphThreshold_ge_add_two`, `exists_connected_feedbackVertexSet_two_graphThreshold_in_four_five`, `graphThreshold_vertexCover_add_two_le_fvsLower`, `graphThreshold_vertexCover_add_four_le_fvsLower`):** an explicit connected `3t(2t^2 + 4t + 1)`-vertex family `FvsLower.G t` (`t` disjoint triangles with `2t` `(t + 2)`-vertex gadgets per core vertex) has `fvs(G t) = t` and `K(G t) ≥ t + 2` for every `t ≥ 1` (raising the lower slope from `3 / 4` to `1`, recovering `K(G 1) = 3` on `21` vertices, narrowing `F(2)` to **`{4, 5}`** via a `102`-vertex witness, and proving universal strict separation **`V(t) + 2 ≤ F(t)`** for all `t ≥ 1` and **`V(t) + 4 ≤ F(t)`** for all `t ≥ 5`).
-48. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
+48. **Theorem 55 (Exact `K(G) = 1` equivalence and sharp `0 → 1` phase transition for edge-bipartization `eb(G)`, odd-cycle transversal `oct(G)`, unique odd cycle, and block-threshold `BlockThresholdLe G b`) [LEAN + HAND].** Formalizes both directions of the classical Gale–Shapley / Abeledo–Isaak characterization and proves that relaxing bipartiteness by even a single edge (`eb(G) = 1`), a single vertex (`oct(G) = 1`), a single odd cycle of arbitrary odd length `2s + 1`, or raising every `2`-connected block's threshold from `1` to `2` immediately drives `K(G)` to infinity and attains `degreeThreshold Δ` for every `Δ` (`EdgeBipartization.lean`):
+    - **Induced-Subgraph Monotonicity & Full `K(G) = 1` Characterization (`GraphBound.induce`, `graphThreshold_induce_le`, `exists_bipartite_of_no_odd_cycle`, `odd_cycle_induce_isTwoConnected_and_ge_two`, `graphThreshold_eq_one_iff_bipartite`, `graphThreshold_eq_one_iff_colorable_two`, `graphThreshold_eq_one_iff_no_odd_cycle`):** `K(G[S]) ≤ K(G)` for every induced subgraph, and `K(G) = 1 ↔ G is bipartite ↔ G is 2-colorable ↔ every simple cycle of G has even length` (classical characterization; both directions now formalized in Lean).
+    - **Zero-Parameter Equivalences (`oddCycleTransversalLe_of_edgeBipartizationLe`, `edgeBipartizationLe_zero_iff_graphThreshold_eq_one`, `oddCycleTransversalLe_zero_iff_graphThreshold_eq_one`, `blockThresholdLe_one_iff_graphThreshold_eq_one`):** always `oct(G) ≤ eb(G)`, and `eb(G) = 0 ↔ oct(G) = 0 ↔ BlockThresholdLe G 1 ↔ K(G) = 1`.
+    - **Sharp Phase Transition at `eb = 1`, `oct = 1`, Unique Odd Cycle `C_{2s+1}`, and `BlockThresholdLe G 2` (`EdgeBip.*`, `EdgeBipEven.*`, `exists_connected_edgeBipartization_one_uniqueOddCycle_blockThreshold_two_eq`, `exists_edgeBipartization_one_attains_degreeThreshold`, `exists_connected_even_edgeBipartization_one_blockThreshold_two_eq`):** for every `k ≥ 1` and `s ≥ 1`, the explicit connected `(2s + 1)(6k^2 − 8k + 3)`-vertex graph `EdgeBip.G k s` (a core odd cycle `C_{2s+1}` with `2k − 2` bipartite `K_{k,k}` + `(k − 1)`-leaf gadgets attached to each core vertex by single bridges) satisfies `Δ ≤ 2k`, `eb(G) = 1`, `oct(G) = 1`, `BlockThresholdLe G 2` (every `2`-connected block is either the unique core `C_{2s+1}` with `K = 2` or bipartite with `K = 1`), a unique simple odd cycle of length `2s + 1`, and **`K(G) = k + 1`**. In particular, these graphs attain `K(G) = degreeThreshold Δ` for every `Δ : ℕ` and every `s ≥ 1` (contrasting Theorem 53–54 where `fvs(G) ≤ t` keeps `K(G)` linearly bounded and Theorem 47 where bounding block degree or block order caps `K(G)`). Attaching one pendant leaf on a `right` vertex gives the connected **even-order** family `EdgeBipEven.G k s` (`k ≥ 2`, `s ≥ 1`, `(2s + 1)(6k^2 − 8k + 3) + 1` vertices) with the exact same properties and `K(G) = k + 1` (`k ≥ 2` is sharp because every connected even-order graph with `Δ ≤ 2` is bipartite).
+49. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
     and `12`-vertex `Δ ≤ 8` (`f(4) ≥ 13`) computation [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -867,6 +871,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 52 | `SmallFeedbackEdge` | `graphBound_of_twoCore_two_high_degree`, `graphThreshold_le_of_twoCore_two_high_degree`, `graphBound_of_feedbackEdgeLe_three_mul`, `graphThreshold_le_of_feedbackEdgeLe_div_three`, `graphThreshold_le_three_of_feedbackEdgeLe_six`, `graphBound_two_of_feedbackEdgeLe_five`, `graphThreshold_le_two_of_feedbackEdgeLe_five` |
 | Theorem 53 | `FeedbackVertexSet` | `graphThreshold_eq_one_of_isAcyclic`, `graphBound_of_feedbackVertexSet`, `graphThreshold_le_of_feedbackVertexSet`, `graphThreshold_le_three_of_feedbackVertexSet_le_one`, `exists_feedbackVertexSet_one_graphThreshold_eq_three`, `exists_feedbackVertexSet_graphThreshold_ge` |
 | Theorem 54 | `FeedbackVertexTight` | `exists_indep_transversal_of_isAcyclic_asym`, `graphBound_of_feedbackVertexSet_tight`, `graphThreshold_le_of_feedbackVertexSet_tight`, `graphThreshold_le_two_mul_add_one_of_feedbackVertexSet_le_six`, `FvsLower.isAcyclic_induce_compl_S`, `FvsLower.connected_G`, `FvsLower.not_graphBound`, `FvsLower.graphThreshold_ge`, `FvsLower.graphThreshold_one`, `exists_connected_feedbackVertexSet_graphThreshold_ge_add_two`, `exists_connected_feedbackVertexSet_two_graphThreshold_in_four_five`, `graphThreshold_vertexCover_add_two_le_fvsLower`, `graphThreshold_vertexCover_add_four_le_fvsLower` |
+| Theorem 55 | `EdgeBipartization` | `GraphBound.induce`, `graphThreshold_induce_le`, `exists_bipartite_of_no_odd_cycle`, `odd_cycle_induce_isTwoConnected_and_ge_two`, `graphThreshold_eq_one_iff_bipartite`, `graphThreshold_eq_one_iff_colorable_two`, `graphThreshold_eq_one_iff_no_odd_cycle`, `oddCycleTransversalLe_of_edgeBipartizationLe`, `edgeBipartizationLe_zero_iff_graphThreshold_eq_one`, `oddCycleTransversalLe_zero_iff_graphThreshold_eq_one`, `blockThresholdLe_one_iff_graphThreshold_eq_one`, `EdgeBip.G_connected`, `EdgeBip.G_degree_le`, `EdgeBip.G_edgeBipartizationLe_one`, `EdgeBip.G_oddCycleTransversalLe_one`, `EdgeBip.G_unique_odd_cycle`, `EdgeBip.G_blockThresholdLe_two`, `EdgeBip.G_not_graphBound`, `EdgeBip.G_threshold_eq`, `EdgeBipEven.G_card_even`, `EdgeBipEven.G_connected`, `EdgeBipEven.G_degree_le`, `EdgeBipEven.G_edgeBipartizationLe_one`, `EdgeBipEven.G_oddCycleTransversalLe_one`, `EdgeBipEven.G_unique_odd_cycle`, `EdgeBipEven.G_blockThresholdLe_two`, `EdgeBipEven.G_threshold_eq`, `exists_connected_edgeBipartization_one_uniqueOddCycle_blockThreshold_two_eq`, `exists_edgeBipartization_one_attains_degreeThreshold`, `exists_connected_even_edgeBipartization_one_blockThreshold_two_eq` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -5892,3 +5897,186 @@ Lean: `RoommatesGraph/FeedbackVertexTight.lean`
 `Roommates.exists_connected_feedbackVertexSet_two_graphThreshold_in_four_five`,
 `Roommates.graphThreshold_vertexCover_add_two_le_fvsLower`,
 `Roommates.graphThreshold_vertexCover_add_four_le_fvsLower`).
+
+## 53. Exact threshold-1 characterization, edge-bipartization, odd-cycle transversal, unique-odd-cycle, and block-threshold dichotomy (Theorem 55) [LEAN + HAND]
+
+Theorems 53–54 show that bounding the **feedback vertex set number** `fvs(G)` (minimum vertices
+whose removal destroys *all* cycles) bounds `K(G)` linearly with no cap on `Δ(G)` or `|V(G)|`.
+Theorem 47 shows that bounding the maximum degree or order of every `2`-connected block also caps
+`K(G)`. Two natural questions arise immediately:
+
+1. Does bounding the **odd-cycle transversal number** `oct(G)` (minimum vertices whose removal
+   destroys only *odd* cycles, leaving a bipartite graph) or even the stronger **edge-bipartization
+   number** (Harary frustration index) `eb(G)` (minimum edges whose removal leaves a bipartite
+   graph) bound `K(G)`?
+2. Does bounding the stability threshold `K(B)` of every `2`-connected block `B` of `G`
+   (`BlockThresholdLe G b`, meaning `K(G[S]) ≤ b` for every `2`-connected induced subgraph `G[S]`)
+   bound `K(G)`?
+
+Theorem 55 settles both questions with an exact, sharp phase transition between `0` and `1` (for
+`eb` and `oct`) and between `1` and `2` (for `BlockThresholdLe`), while also formalizing both
+directions of the classical `K(G) = 1 ↔ G is bipartite` characterization (Gale–Shapley 1962;
+Abeledo–Isaak 1991).
+
+### 53.1. Definitions and base-case equivalences
+
+For a finite simple graph `G = (V, E)`:
+- `EdgeBipartizationLe G r` (`eb(G) ≤ r`): there exists a set `E' ⊆ E` of at most `r` edges and a
+  map `col : V → Bool` such that every edge `uv ∈ E \ E'` satisfies `col u ≠ col v`.
+- `OddCycleTransversalLe G r` (`oct(G) ≤ r`): there exists a set `S ⊆ V` of at most `r` vertices
+  and a map `col : V → Bool` such that every edge `uv ∈ E` with `u, v ∉ S` satisfies `col u ≠ col v`.
+- `BlockThresholdLe G b`: every `2`-connected induced subgraph `G[S]` (in the sense of
+  `IsTwoConnected (G.induce S)`, i.e. `|S| ≥ 3` and deleting any single vertex leaves a connected
+  graph) satisfies `K(G[S]) ≤ b`.
+
+**Theorem 55 (Part 1: induced-subgraph monotonicity and exact `K(G) = 1` equivalences).**
+1. *(Induced-subgraph monotonicity.)* For every vertex subset `S ⊆ V`, `K(G[S]) ≤ K(G)`
+   (`GraphBound.induce`, `graphThreshold_induce_le`).
+2. *(Classical `K(G) = 1` characterization, both directions.)* The following are equivalent:
+   `K(G) = 1` `↔` `G` is bipartite (`∃ col : V → Bool`, proper `2`-coloring) `↔` `G.Colorable 2`
+   `↔` every simple cycle of `G` has even length (`exists_bipartite_of_no_odd_cycle`,
+   `odd_cycle_induce_isTwoConnected_and_ge_two`, `graphThreshold_eq_one_iff_bipartite`,
+   `graphThreshold_eq_one_iff_colorable_two`, `graphThreshold_eq_one_iff_no_odd_cycle`).
+3. *(Zero-parameter equivalences.)* Always `oct(G) ≤ eb(G)` (`oddCycleTransversalLe_of_edgeBipartizationLe`),
+   and
+   `eb(G) = 0  ↔  oct(G) = 0  ↔  BlockThresholdLe G 1  ↔  K(G) = 1`
+   (`edgeBipartizationLe_zero_iff_graphThreshold_eq_one`,
+   `oddCycleTransversalLe_zero_iff_graphThreshold_eq_one`,
+   `blockThresholdLe_one_iff_graphThreshold_eq_one`).
+
+*Proof.*
+1. Any strict profile `p_S` on `G[S]` extends to a strict profile `p` on `G` by ranking all
+   neighbors in `S` in their `p_S`-order strictly before neighbors outside `S` (and ranking
+   `S`-neighbors arbitrarily at the top of vertices outside `S`). Restricting a `k`-stable matching
+   `μ` of `(G, p)` to `S` (unmatching any `u ∈ S` whose `μ`-partner lies outside `S`) yields a
+   `k`-stable matching on `G[S]`, since every `u ∈ S` matched outside `S` has `rank_p(u, μ u) > d_{G[S]}(u) = rank_{p_S}(u, u) − 1`, so unmatching `u` does not worsen its rank relative to `p_S` (`GraphBound.induce`, `graphThreshold_induce_le`).
+2. `G` bipartite `⇒ K(G) = 1` is `Bipartite.lean` (`graphThreshold_eq_one_of_bipartite`). Conversely,
+   if `G` has a simple odd cycle `p` of length `2s + 1 ≥ 3`, then its vertex set `S = V(p)` induces a
+   `2`-connected subgraph `G[S]` (`odd_cycle_induce_isTwoConnected_and_ge_two`) containing a spanning
+   odd cycle; placing the cyclic-preference profile on the cycle edges at ranks `1, 2` and all chords
+   after rank `2` yields a profile on `G[S]` with no `1`-stable matching, so `K(G[S]) ≥ 2` and hence
+   `K(G) ≥ 2` by Part 1. Finally, if `G` has no simple odd cycle, then every closed walk has even
+   length (by strong induction on walk length: a shortest odd closed walk must be a simple cycle),
+   so fixing a root in each connected component and coloring each vertex by the parity of walk
+   lengths from its root yields a proper `2`-coloring (`exists_bipartite_of_no_odd_cycle`).
+3. Picking one endpoint per deleted edge converts `EdgeBipartizationLe G r` into
+   `OddCycleTransversalLe G r`. At `r = 0`, both coincide with `2`-colorability and hence `K(G) = 1`.
+   If `K(G) = 1`, then `K(G[S]) ≤ 1` for every `S` by Part 1, giving `BlockThresholdLe G 1`.
+   Conversely, if `G` had a simple odd cycle `p`, then `S = V(p)` would be a `2`-connected induced
+   subgraph with `K(G[S]) ≥ 2`, contradicting `BlockThresholdLe G 1`. □
+
+### 53.2. Sharp phase transition at `eb = 1`, `oct = 1`, unique odd cycle `C_{2s+1}`, and `BlockThresholdLe G 2`
+
+**Theorem 55 (Part 2: explicit connected odd- and even-order extremal families).**
+1. *(Odd-order family `EdgeBip.G k s`.)* For every `k ≥ 1` and `s ≥ 1`, there exists a finite
+   connected graph `G = EdgeBip.G k s` on `(2s + 1)(6k^2 − 8k + 3)` vertices satisfying:
+   - `Δ(G) ≤ 2k` (`EdgeBip.G_degree_le`),
+   - `EdgeBipartizationLe G 1` and `OddCycleTransversalLe G 1` (`EdgeBip.G_edgeBipartizationLe_one`,
+     `EdgeBip.G_oddCycleTransversalLe_one`),
+   - `BlockThresholdLe G 2` (`EdgeBip.G_blockThresholdLe_two`),
+   - a **unique simple odd cycle** of length `2s + 1` (every simple odd cycle of `G` has the exact
+     same `(2s + 1)`-element vertex set and length `2s + 1`, `EdgeBip.G_unique_odd_cycle`), and
+   - exact stability threshold **`K(G) = k + 1`** (`EdgeBip.G_not_graphBound`, `EdgeBip.G_threshold_eq`,
+     `exists_connected_edgeBipartization_one_uniqueOddCycle_blockThreshold_two_eq`).
+2. *(Full degree-threshold attainment.)* For every `Δ : ℕ` and every `s ≥ 1`, there exists a finite
+   connected graph `G` with `Δ(G) ≤ Δ`, `EdgeBipartizationLe G 1`, `OddCycleTransversalLe G 1`,
+   `BlockThresholdLe G 2`, and `K(G) = degreeThreshold Δ = ⌊(Δ + 2) / 2⌋`
+   (`exists_edgeBipartization_one_attains_degreeThreshold`).
+3. *(Even-order family `EdgeBipEven.G k s`.)* For every `k ≥ 2` and `s ≥ 1`, there exists a finite
+   connected **even-order** graph `G = EdgeBipEven.G k s` on `(2s + 1)(6k^2 − 8k + 3) + 1` vertices
+   satisfying `Δ(G) ≤ 2k`, `EdgeBipartizationLe G 1`, `OddCycleTransversalLe G 1`,
+   `BlockThresholdLe G 2`, a unique simple odd cycle of length `2s + 1`, and **`K(G) = k + 1`**
+   (`EdgeBipEven.*`, `exists_connected_even_edgeBipartization_one_blockThreshold_two_eq`). The
+   hypothesis `k ≥ 2` is sharp because every connected even-order graph with `Δ ≤ 2` is a path or
+   even cycle and hence bipartite with `K(G) = 1`.
+
+*Proof.*
+**Construction (`EdgeBip.G k s`).** Start with a core odd cycle `C_{2s+1}` on vertices
+`core(c)` (`c ∈ ℤ/(2s + 1)ℤ`). To each core vertex `core(c)`, attach `2k − 2` disjoint bipartite
+gadgets indexed by `j ∈ {0, …, 2k − 3}`. Each gadget `(c, j)` has `3k − 1` vertices:
+- one `root(c, j)`, joined to `core(c)` by a single bridge edge;
+- `k` vertices `left(c, j, i)` (`0 ≤ i < k`) and `k − 1` vertices `right(c, j, r)` (`0 ≤ r < k − 1`),
+  such that `{root(c, j)} ∪ {right(c, j, r)}` (`k` vertices) and `{left(c, j, i)}` (`k` vertices)
+  induce a complete bipartite graph `K_{k, k}`;
+- `k − 1` pendant leaves `leaf(c, j, l)` (`0 ≤ l < k − 1`) adjacent only to `root(c, j)`.
+
+Total vertices: `(2s + 1) · (1 + (2k − 2)(3k − 1)) = (2s + 1)(6k^2 − 8k + 3)`, which is odd.
+Clearly `G` is connected (`EdgeBip.G_connected`). Degrees are `d(core) = 2 + (2k − 2) = 2k`,
+`d(root) = k + (k − 1) + 1 = 2k`, `d(left) = 1 + (k − 1) = k`, `d(right) = k`, `d(leaf) = 1`,
+so `Δ(G) ≤ 2k` (`EdgeBip.G_degree_le`), giving `K(G) ≤ k + 1` by Theorem 1.
+
+**Bipartization, unique odd cycle, and block threshold.** Color `core(c)` by parity `c.val % 2 = 1`,
+and color every gadget `(c, j)` properly with `root(c, j)` and `right(c, j, r)` opposite to
+`core(c)`, and `left(c, j, i)` and `leaf(c, j, l)` matching `core(c)`. Every edge of `G` except the
+single core edge `e* = {core(0), core(2s)}` joins opposite colors. Deleting `e*` leaves a bipartite
+graph, so `EdgeBipartizationLe G 1` and `OddCycleTransversalLe G 1`.
+
+Moreover, every edge between `core(c)` and `root(c, j)` is a bridge separating gadget `(c, j)` from
+the rest of `G`. Therefore:
+- No simple cycle can use a bridge edge, so every simple cycle lies either entirely inside the core
+  `C_{2s+1}` or entirely inside a single bipartite gadget `(c, j)` (which contains no odd cycle).
+  Hence every simple odd cycle of `G` has vertex set `{core(c) : c ∈ ℤ/(2s + 1)ℤ}` and length
+  `2s + 1` (`EdgeBip.G_unique_odd_cycle`).
+- Likewise, no `2`-connected induced subgraph `G[S]` can contain vertices on both sides of any
+  bridge. Thus either `S ⊆ {core(c)}` (so `G[S]` is a subgraph of `C_{2s+1}`, hence `K(G[S]) ≤ 2`
+  since `Δ(G[S]) ≤ 2`) or `S` lies inside a single bipartite gadget (hence `G[S]` is bipartite and
+  `K(G[S]) = 1 ≤ 2`). Therefore `BlockThresholdLe G 2` (`EdgeBip.G_blockThresholdLe_two`).
+
+**Lower bound `K(G) ≥ k + 1` (`EdgeBip.G_not_graphBound`).** Define the strict preference profile
+`EdgeBip.profile k s`:
+- `core(c)`: `core(c + 1)` at rank `1`; `root(c, 0), …, root(c, k − 2)` at ranks `2, …, k`;
+  `core(c − 1)` at rank `k + 1`; `root(c, k − 1), …, root(c, 2k − 3)` at ranks `k + 2, …, 2k`;
+  self at `2k + 1`.
+- `root(c, j)`: `left(c, j, 0), …, left(c, j, k − 1)` at ranks `1, …, k`;
+  `leaf(c, j, 0), …, leaf(c, j, k − 2)` at ranks `k + 1, …, 2k − 1`; `core(c)` at rank `2k`;
+  self at `2k + 1`.
+- `left(c, j, i)`: `root(c, j)` at rank `1`; `right(c, j, 0), …, right(c, j, k − 2)` at ranks
+  `2, …, k`; self at `k + 1`.
+- `right(c, j, r)`: `left(c, j, 0), …, left(c, j, k − 1)` at ranks `1, …, k`; self at `k + 1`.
+- `leaf(c, j, l)`: `root(c, j)` at rank `1`; self at `2`.
+
+Suppose for contradiction that `μ` is a `k`-stable matching on `(G, p)`:
+1. *No bridge edge is matched.* Suppose `μ(root(c, j)) = core(c)`. Then none of the `k` vertices
+   `left(c, j, i)` is matched to `root(c, j)`, so every matched `left(c, j, i)` must be paired with
+   one of the `k − 1` vertices `right(c, j, r)`. By the pigeonhole principle, some `left(c, j, i_0)`
+   is unmatched (`rank = k + 1`). Then `{root(c, j), left(c, j, i_0)}` `k`-blocks `μ`:
+   `rank_{root}(left i_0) + k ≤ k + k = 2k = rank_{root}(core c)` and
+   `rank_{left i_0}(root) + k = 1 + k = rank_{left i_0}(left i_0)`. Contradiction.
+2. *Core odd-cycle contradiction.* By Step 1, `μ` maps the `(2s + 1)`-element core set `{core(c)}`
+   into itself as an involution. Because `2s + 1` is odd, some `core(c_0)` is fixed (unmatched,
+   `rank = 2k + 1`). Then `{core(c_0), core(c_0 − 1)}` `k`-blocks `μ`:
+   - For `core(c_0)`: `rank(core(c_0 − 1)) + k = (k + 1) + k = 2k + 1 = rank(self)`.
+   - For `core(c_0 − 1)`: `rank(core(c_0)) = 1`, while `μ(core(c_0 − 1)) = core(c')` for some
+     `c' ≠ c_0` (as `core(c_0)` is unmatched), so either `c' = c_0 − 2` (rank `k + 1`) or
+     `c' = c_0 − 1` (rank `2k + 1`); in both cases `1 + k ≤ rank(μ(core(c_0 − 1)))`.
+   Contradiction. Thus `¬ GraphBound G k`, and combined with `K(G) ≤ k + 1` we get `K(G) = k + 1`.
+
+**Degree-threshold attainment & even-order variant.** For `Δ ≤ 1`, the single-vertex graph `K_1`
+has `K = 1 = degreeThreshold Δ`; for `Δ ≥ 2`, taking `k = ⌊Δ / 2⌋ ≥ 1` gives `EdgeBip.G k s` with
+`Δ(G) ≤ 2k ≤ Δ` and `K(G) = k + 1 = ⌊(Δ + 2) / 2⌋ = degreeThreshold Δ`. For `k ≥ 2`, attaching one
+pendant leaf `none` to `anchor = right(0, 0, 0)` (which had degree `k`, so now has degree
+`k + 1 ≤ 2k`) yields the connected even-order graph `EdgeBipEven.G k s`. Since `anchor — none` is a
+bridge leaf edge, `eb = 1`, `oct = 1`, `BlockThresholdLe G 2`, and the unique odd cycle are all
+preserved, while `K(EdgeBipEven.G k s) ≥ K(EdgeBip.G k s) = k + 1` follows immediately from
+induced-subgraph monotonicity (`graphThreshold_induce_le`)! □
+
+Lean: `RoommatesGraph/EdgeBipartization.lean`
+(`Roommates.GraphBound.induce`, `Roommates.graphThreshold_induce_le`,
+`Roommates.exists_bipartite_of_no_odd_cycle`, `Roommates.odd_cycle_induce_isTwoConnected_and_ge_two`,
+`Roommates.graphThreshold_eq_one_iff_bipartite`, `Roommates.graphThreshold_eq_one_iff_colorable_two`,
+`Roommates.graphThreshold_eq_one_iff_no_odd_cycle`,
+`Roommates.oddCycleTransversalLe_of_edgeBipartizationLe`,
+`Roommates.edgeBipartizationLe_zero_iff_graphThreshold_eq_one`,
+`Roommates.oddCycleTransversalLe_zero_iff_graphThreshold_eq_one`,
+`Roommates.blockThresholdLe_one_iff_graphThreshold_eq_one`,
+`Roommates.EdgeBip.G_connected`, `Roommates.EdgeBip.G_degree_le`,
+`Roommates.EdgeBip.G_edgeBipartizationLe_one`, `Roommates.EdgeBip.G_oddCycleTransversalLe_one`,
+`Roommates.EdgeBip.G_unique_odd_cycle`, `Roommates.EdgeBip.G_blockThresholdLe_two`,
+`Roommates.EdgeBip.G_not_graphBound`, `Roommates.EdgeBip.G_threshold_eq`,
+`Roommates.EdgeBipEven.G_card_even`, `Roommates.EdgeBipEven.G_connected`,
+`Roommates.EdgeBipEven.G_degree_le`, `Roommates.EdgeBipEven.G_edgeBipartizationLe_one`,
+`Roommates.EdgeBipEven.G_oddCycleTransversalLe_one`, `Roommates.EdgeBipEven.G_unique_odd_cycle`,
+`Roommates.EdgeBipEven.G_blockThresholdLe_two`, `Roommates.EdgeBipEven.G_threshold_eq`,
+`Roommates.exists_connected_edgeBipartization_one_uniqueOddCycle_blockThreshold_two_eq`,
+`Roommates.exists_edgeBipartization_one_attains_degreeThreshold`,
+`Roommates.exists_connected_even_edgeBipartization_one_blockThreshold_two_eq`).
