@@ -526,14 +526,14 @@ New in this text (prior-work novelty checked 2026-12-09 17:02 UTC; see `README.m
     - **Exact `K(G)^2 ≤ |E(G)|` Edge-Count Law & `[1/√2, 1]` Asymptotic Constant (`graphBound_of_card_edgeFinset_lt_sq`, `graphThreshold_le_of_card_edgeFinset_lt_sq`, `graphThreshold_sq_le_card_edgeFinset`, `graphThreshold_sq_le_card_edgeFinset_add_one`, `graphThreshold_mul_pred_le_card_edgeFinset`, `card_edgeFinset_completeTripartite_three`, `exists_connected_card_edgeFinset_le_two_mul_sq`):** for every `k ≥ 2`, **`|E(G)| < (k + 1)^2 ⇒ K(G) ≤ k`** (in particular `|E(G)| ≤ 15 ⇒ K(G) ≤ 3`, tripling Theorem 51b's `|E(G)| ≤ 5` and bounding `16 ≤ e(4) ≤ 27`, where `|E(K_{3,3,3})| = 27` and `K(K_{3,3,3}) = 4`). Consequently, **`K(G)^2 ≤ |E(G)|`** whenever `K(G) ≥ 3` (`3×` sharper than Theorem 51b's `K(G)^2 < 3|E(G)|`), and unconditionally **`K(G)^2 ≤ |E(G)| + 1`** (exact equality at `K_1` and `K_3`) and **`K(G)(K(G) − 1) ≤ |E(G)|`**. Conversely, for every `m ≥ 3` there is a connected graph (`K_3`, `K_5`, `K_{3,3,3}`, or `K_{2r+1}`) with `|E(G)| ≤ m` and `m < 2 K(G)^2 + 5 K(G) + 3`, shrinking the asymptotic edge-count constant `max { K(G) : |E(G)| ≤ m } / √m` from `[1/2, √3]` to **`[1/√2, 1]`**.
     - **Explicit Connected Shared-Blocker Extremals `DegExc.G k` (`DegExc.connected_G`, `DegExc.card_deg_gt`, `DegExc.card_deg_ge_two_mul`, `DegExc.not_graphBound_G`, `DegExc.graphThreshold_G_eq`, `exists_connected_card_deg_gt_two_mul_add_one`):** for every `k ≥ 2`, the connected `(3 + (2k − 2)(3k − 1))`-vertex shared-blocker graph `DegExc.G k` (a core triangle `K_3` completely joined to `2k − 2` shared hubs of degree `2k + 2`, each carrying a `K_{k, k−1}` gadget plus `k − 1` rank-padding leaves) has `|{v : k < d_G(v)}| = |{v : 2k ≤ d_G(v)}| = 2k + 1` and exact threshold **`K(DegExc.G k) = k + 1`** (strictly beating `K_{2k+3}`'s `2k + 3` for every `k ≥ 2`, with the upper bound proved directly from Theorem 56a). Pairing with `K_3` at `k = 1` pins `D(k) ∈ [k + 1, 2k + 1]` for all `k ≥ 1`.
 50. **Theorem 57 (Exact treedepth boundedness phase transition: uniform `K(G) ≤ 9` for `td(G) ≤ 6` vs. unbounded `K(G)` and full `degreeThreshold Δ` attainment at `td(G) = 7`) [LEAN + HAND].** Settles the exact treedepth boundary between uniformly bounded and unbounded stability thresholds, with **no cap on `Δ(G)` or `|V(G)|`** (`TreedepthThreshold.lean`, `TreedepthSix.lean`):
-    - **Elimination-Forest Treedepth API (`ElimForest`, `TreedepthLe`, `TreedepthLe.mono`, `TreedepthLe.of_le`, `treedepthLe_zero_iff`, `treedepthLe_one_iff`, `treedepthLe_completeGraph`):** `TreedepthLe G d` certifies an elimination forest of height `≤ d` (every vertex has a level in `{0, …, d − 1}`, every non-root has a parent at strictly smaller level, and every edge joins an ancestor–descendant pair); monotone in `d` and under subgraphs, with `td(K_d) ≤ d`.
+    - **Elimination-Forest Treedepth API (`ElimForest`, `TreedepthLe`, `TreedepthLe.mono`, `TreedepthLe.of_le`, `treedepthLe_zero_iff`, `treedepthLe_one_iff`, `treedepthLe_completeGraph`):** `TreedepthLe G d` certifies an elimination forest of height `≤ d` (every vertex has a level in `{0, …, d − 1}`, every non-root has a parent one level above with `(level p).val + 1 = (level v).val`, and every edge joins an ancestor–descendant pair); monotone in `d` and under subgraphs, with `td(K_d) ≤ d`.
     - **Small Treedepth `td(G) ≤ 5` (`graphBound_one_of_treedepthLe_two`, `graphThreshold_eq_one_of_treedepthLe_two`, `graphThreshold_eq_one_of_treedepthLe_one`, `graphBound_two_of_treedepthLe_three`, `graphThreshold_le_two_of_treedepthLe_three`, `exists_treedepthLe_three_graphThreshold_eq_two`, `graphBound_three_of_treedepthLe_four`, `graphThreshold_le_three_of_treedepthLe_four`, `graphBound_five_of_treedepthLe_five`, `graphThreshold_le_five_of_treedepthLe_five`):**
       - `td(G) ≤ 2 ⇒ K(G) = 1` (bipartite: levels `0` and `1` form a proper `2`-coloring; exact).
       - `td(G) ≤ 3 ⇒ K(G) ≤ 2` (exact maximum `2`, attained by `K_3`).
-      - `td(G) ≤ 4 ⇒ K(G) ≤ 3` (bottom-up leaf pre-matching + level-0/level-1 tie-breaking with immunity for levels `2, 3`).
-      - `td(G) ≤ 5 ⇒ K(G) ≤ 5` (multi-level rematching across levels `0..4`, making levels `2, 4` and unmatched level-`3` vertices `5`-immune).
+      - `td(G) ≤ 4 ⇒ K(G) ≤ 3` (bottom-up leaf pre-matching + level-0/level-1 `v*(u)` tie-breaking with swap-to-`v*(w)` and immunity for levels `2, 3`).
+      - `td(G) ≤ 5 ⇒ K(G) ≤ 5` (multi-level rematching across levels `0..4`, making levels `2, 4` and forbidden level-`3` vertices `5`-immune).
     - **Critical Uniform Bound at `td(G) ≤ 6` (`graphBound_nine_of_treedepthLe_six`, `graphThreshold_le_nine_of_treedepthLe_six`):** every finite graph with `td(G) ≤ 6` satisfies **`K(G) ≤ 9`**, regardless of maximum degree `Δ(G)` or order `|V(G)|`, via a 5-stage elimination-forest matching pipeline (`Top_5(v)` / `Z*(v)` level-3 subtree reservation, coordinated 8-branch level-`0`/`1` rematching with `S_u` and `forbid_L3_extra` / `forbid_L4_step4` shielding, level-`2` choice with rank `≤ 7`, and bottom-up level-`3`/`4` completion) ensuring all level-`2`, level-`5`, Step-3-unmatched level-`3`, and Step-4-unmatched level-`4` vertices achieve rank `≤ 9`, and ruling out every remaining blocking pair among `(0, 1), (0, 3), (0, 4), (1, 3), (1, 4), (3, 4)`.
-    - **Sharp Phase Transition at `td(G) = 7` (`twoDeg_treedepthLe_seven`, `exists_treedepthLe_seven_graphThreshold_eq`, `exists_even_treedepthLe_seven_graphThreshold_eq`, `exists_treedepthLe_seven_attains_degreeThreshold`):** the connected `2`-degenerate, treewidth-`≤ 2` graphs `TwoDeg.G k` (Theorem 37) all satisfy **`td(G) ≤ 7`** (placing the three core party vertices at levels `0, 1, 2` and each independent gadget block in a depth-`4` subtree at levels `3, 4, 5, 6`). Consequently, for every `k ≥ 1` there is a connected graph with `td(G) ≤ 7`, `Δ(G) ≤ 2k`, and `K(G) = k + 1` (and even-order for `k ≥ 2`), attaining `K(G) = degreeThreshold Δ` for every `Δ ≥ 0`. Thus `td = 6` vs. `td = 7` is the **exact** boundedness phase transition for `K(G)` by treedepth (contrasting `tw = 1 ⇒ K = 1` vs. `tw = 2` unbounded from Theorem 37).
+    - **Sharp Phase Transition at `td(G) = 7` (`twoDeg_treedepthLe_seven`, `exists_treedepthLe_seven_graphThreshold_eq`, `exists_even_treedepthLe_seven_graphThreshold_eq`, `exists_treedepthLe_seven_attains_degreeThreshold`):** the connected `2`-degenerate, treewidth-`≤ 2` graphs `TwoDeg.G k` (Theorem 37) all satisfy **`td(G) ≤ 7`** (placing the three core party vertices `core c` at levels `c = 0, 1, 2` and each independent gadget block attached to `core c` in a depth-`4` subtree at levels `c + 1 .. c + 4`, at most `6`). Consequently, for every `k ≥ 1` there is a connected graph with `td(G) ≤ 7`, `Δ(G) ≤ 2k`, and `K(G) = k + 1` (and even-order for `k ≥ 2`), attaining `K(G) = degreeThreshold Δ` for every `Δ ≥ 0`. Thus `td = 6` vs. `td = 7` is the **exact** boundedness phase transition for `K(G)` by treedepth (contrasting `tw = 1 ⇒ K = 1` vs. `tw = 2` unbounded from Theorem 37).
 51. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
     and `12`-vertex `Δ ≤ 8` (`f(4) ≥ 13`) computation [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
@@ -6341,7 +6341,7 @@ elimination forest `f : ElimForest G d`, consisting of:
 
 - a level function `level : V → Fin d` (0-indexed levels `0, 1, …, d − 1`),
 - a parent map `parent : V → Option V` such that `parent v = none ↔ level v = 0`, and whenever
-  `parent v = some p`, `level p < level v`,
+  `parent v = some p`, `(level p).val + 1 = (level v).val` (parent one level above),
 - the ancestor–descendant edge property: whenever `G.Adj u v`, one of `u, v` is an iterated
   parent (`parentIter parent m`) of the other.
 
@@ -6376,39 +6376,54 @@ graph with no restriction on `Δ(G)` or `|V(G)|`.
 
 - **`td ≤ 2`:** Every edge connects level `0` to level `1`, so `level` gives a proper `2`-coloring
   and `graphBound_one_of_bipartite` yields `K(G) = 1`.
-- **`td ≤ 3`:** Every level-`2` vertex has degree `≤ 2` (so being matched gives rank `≤ 2`, hence
-  `2`-immunity). For each level-`1` vertex `u`, let `v*(u)` be its favorite level-`2` neighbor (if
-  any). Each level-`0` root `r` forms candidate set `Cand(r)` consisting of: (i) level-`1`
-  neighbors `u` preferring `r` to `v*(u)`, and (ii) level-`2` neighbors `w` whose level-`1` parent
-  `u` either has `v*(u) ≠ w` or satisfies `rank_w(r) < rank_w(u)`. Root `r` picks its favorite
-  `w ∈ Cand(r)`; if `w` is a level-`1` vertex whose `v*(w)` is also adjacent to `r` and preferred
-  by `r` over `w`, `r` matches directly to `v*(w)` instead (leaving `w` unmatched only when
-  `rank_w(r) < rank_w(v*(w))`). Next, every remaining unmatched level-`1` vertex `u` picks its
-  favorite still-unmatched level-`2` neighbor. One checks directly that no pair across `(0, 1)`,
-  `(0, 2)`, or `(1, 2)` can `2`-block: every matched level-`2` vertex has rank `≤ 2` (immune), and
-  every unmatched level-`2` vertex was either excluded from `Cand(r)` for a valid reason or beaten
-  by a strictly better pick of its ancestors.
+- **`td ≤ 3`:** Every level-`2` vertex has degree `≤ 2`, so any matched level-`2` vertex has rank
+  `≤ 2` (`2`-immune). In Stage 1, each level-`0` root `r` forms candidate set `cand0 r` consisting
+  of all level-`2` neighbors of `r` together with all level-`1` neighbors `x` satisfying
+  `rank_x(r) ≤ 2`, and picks its favorite `w ∈ cand0 r` (`μ₁`). In Stage 2, every remaining
+  unmatched level-`1` vertex `u` picks its favorite still-unmatched level-`2` neighbor (`μ₂`).
+  No pair across `(0, 1)`, `(0, 2)`, or `(1, 2)` can `2`-block: every level-`2` neighbor of `r`
+  lies in `cand0 r` (so `r` got a partner at least as good as any unmatched level-`2` neighbor),
+  every unmatched level-`1` vertex `u` loses at most `2` neighbors `{r, μ₁(r)}` from its Stage-2
+  pool (so `rank_u(μ₂ u) ≤ 3`, blocking `r` only if `rank_u(r) ≤ 1`, which would have placed `u`
+  in `cand0 r`!), and every matched level-`2` vertex is `2`-immune.
 - **`td ≤ 4`:** Levels are `{0, 1, 2, 3}`. Every level-`3` leaf has degree `≤ 3`, so any matched
-  level-`3` vertex has rank `≤ 3` (hence `3`-immune). Stage 1 lets each level-`2` vertex `v` pick
-  its favorite level-`3` neighbor `z*(v)` (`μ₁`); every unmatched level-`2` vertex then has no
-  level-`3` neighbors, so its total degree is `≤ 2` (rank `≤ 3` even if unmatched!), and every
-  matched level-`2` vertex has at most `2` ancestors `{r, u}` ranked ahead of its partner `z*(v)`,
-  giving rank `≤ 3` (`3`-immune in ALL cases!). Removing the level-`2` vertices and the matched
-  level-`3` vertices leaves a depth-`3` subproblem on levels `{0, 1}` plus the remaining unmatched
-  level-`3` vertices, on which the `td ≤ 3` tie-breaking construction (Stages 2–3) guarantees no
-  `3`-blocking pair among `(0, 1)`, `(0, 3)`, or `(1, 3)`.
+  level-`3` vertex has rank `≤ 3` (`3`-immune). Stage 1 lets each level-`2` vertex `v` pick its
+  favorite level-`3` neighbor `z*(v)` (`μ₁`); every unmatched level-`2` vertex has no level-`3`
+  neighbors (degree `≤ 2`, rank `≤ 3` even unmatched), and every matched level-`2` vertex has at
+  most `2` ancestors `{r, u}` ahead of `z*(v)` (rank `≤ 3`, so every level-`2` vertex is `3`-immune
+  in all cases). For each level-`1` vertex `u`, let `v*(u)` be its favorite remaining `μ₁`-unmatched
+  level-`3` neighbor (`td4Vstar`). In Stage 2, each level-`0` root `r` forms `td4CandR(r)`
+  containing: (i) level-`1` neighbors `u` with `rank_u(r) < rank_u(v*(u))`, and (ii) `μ₁`-unmatched
+  level-`3` neighbors `z` whose level-`1` ancestor `u` has `v*(u) ≠ some z`. Root `r` picks its
+  favorite `w ∈ td4CandR(r)`, except that if `w` has level `1` and `r` is adjacent to `v*(w)` with
+  `rank_r(v*(w)) < rank_r(w)`, `r` matches directly to `v*(w)` instead (`td4Pick0`, `μ₂`). In
+  Stage 3, each `μ₂`-unmatched level-`1` vertex `u` picks its favorite remaining unmatched level-`3`
+  neighbor (`μ₃`). Since every matched level-`3` vertex is `3`-immune and every `μ₂`-unmatched `u`
+  gets at least `v*(u)` unless `r` swapped to `v*(u)` (in which case `r` already prefers `v*(u)` to
+  `u` and `u` loses at most `2` neighbors `{r, v*(u)}` so `rank_u(μ₃ u) ≤ 3`), no `(0, 1)`,
+  `(0, 3)`, or `(1, 3)` pair can `3`-block.
 - **`td ≤ 5`:** Levels are `{0, 1, 2, 3, 4}`. Every level-`4` leaf has degree `≤ 4`, so `rank ≤ 5`
-  even when unmatched (`5`-immune!). First, each level-`1` vertex `u` computes its favorite
-  neighbor `v*(u)` in levels `{3, 4}` (excluding level `2`), and each level-`0` root `r` builds
-  `Cand(r)` over level-`1` and `{3, 4}` neighbors using coordinated rematching rules when `r`
-  selects `v*(u)` or a level-`4` child of a level-`3` `v*(u)` (preventing `(0, 1)` and `(3, 4)`
-  collisions). After levels `0` and `1` commit (`μ₁`, `μ₂`), each level-`2` vertex `v` picks its
-  favorite still-unmatched neighbor in `{3, 4}` while avoiding at most `2` forbidden vertices/subtrees
-  touched by `r` and `u` (`μ₃`), guaranteeing `rank_v(μ₃ v) ≤ 5` (`5`-immune!). Finally, each
-  unmatched level-`3` vertex `z` picks its favorite still-unmatched level-`4` neighbor (`μ₄`),
-  guaranteeing `rank_z(μ₄ z) ≤ 5` whenever `μ₃ z = z` (`5`-immune!). The remaining non-immune
-  pairs `(0, 1)`, `(0, 3)`, `(1, 3)` are ruled out by the exact case structure of `Cand(r)` and
-  level-`0`/`1` rematching.
+  even when unmatched (`5`-immune). First, each level-`1` vertex `u` computes its favorite neighbor
+  `v*(u)` in levels `{3, 4}` (excluding level `2`) and its second-best neighbor `v2(u)` outside
+  `{v*(u)}`. Each level-`0` root `r` forms `td5CandR(r)` containing: (i) level-`1` neighbors `u`
+  with `rank_u(r) < rank_u(v*(u))`, and (ii) `{3, 4}` neighbors `z` such that if `z = v*(u)` (for
+  its level-`1` ancestor `u`) then `rank_z(r) < rank_z(u)`. Let `w` be `r`'s favorite in
+  `td5CandR(r)`: if `w` has level `1`, `r` takes `w` and records the single forbidden vertex
+  `td5Forbid(r) := v*(w)`; if `w` has level `≥ 3` and equals `v*(u)` with `G.Adj r u`,
+  `rank_r(u) < rank_r(w)`, and `rank_u(r) < rank_u(v2(u))`, `r` falls back to matching `u`
+  (`td5Fallback`) and records the single forbidden vertex `td5Forbid(r) := some w`; otherwise `r`
+  takes `w` with `td5Forbid(r) := none` (`μ₁`). Next, each `μ₁`-unmatched level-`1` vertex `u`
+  picks its favorite remaining `{3, 4}` neighbor (`μ₂`). Then each level-`2` vertex `v` picks its
+  favorite still-unmatched `{3, 4}` neighbor outside `td5Forbid(r)` (`μ₃`): since at most `2`
+  individual `{3, 4}` vertices are excluded (`{td5Forbid(r), μ₂(u)}` when `td5Forbid(r)` is `some`,
+  in which case `r` matched `u` so neither `μ₁(r)` nor `μ₂(u)` is in `{3, 4}`, or `{μ₁(r), μ₂(u)}`
+  when `td5Forbid(r) = none`), together with at most `2` ancestors `{r, u}`, `rank_v(μ₃ v) ≤ 5`
+  (`5`-immune). Finally, each `μ₃`-unmatched level-`3` vertex `z` picks its favorite remaining
+  level-`4` neighbor (`μ₄`). In particular, every forbidden level-`3` vertex `z` has its root `r`
+  matched to `u`, so neither `r` nor `u` takes any level-`4` child of `z`; thus `z` loses at most
+  `3` ancestors `{r, u, v}` plus at most `1` child matched to `v`, guaranteeing `rank_z(μ₄ z) ≤ 5`
+  (`td5Mu4_rank_forbid_level3_le_five`). The remaining non-immune pairs `(0, 1)`, `(0, 3)`, and
+  `(1, 3)` are ruled out directly by `td5CandR`, `td5Fallback`, and `td5Forbid`.
 
 ### 55.3 Critical uniform bound at `td(G) ≤ 6`: `K(G) ≤ 9`
 
@@ -6428,9 +6443,11 @@ guided by a pre-processing step (`Step 0`) and a unified 8-branch per-root actio
    subtrees hit by `Top_5(v)`. If `|Subtrees_5(v)| ≤ 2`, set `Z*(v) := Subtrees_5(v)`; otherwise
    set `Z*(v) := ∅`. Define `avail_12` to be all vertices at levels `{3, 4, 5}` except the
    level-`3` roots belonging to `Z*(v)` (`forbid_L3`). Notice that every level-`2` vertex `v` now
-   either has all `Top_5(v)` subtrees protected from level-`0`/`1` picks (when `Z*(v) ≠ ∅`) or has
-   `Top_5(v)` spread across at least `3` distinct level-`3` subtrees (so even blocking `2` whole
-   level-`3` subtrees still leaves a `Top_5(v)` neighbor available!).
+   either has the level-`3` roots of `Z*(v)` protected from level-`0`/`1` picks (when `Z*(v) ≠ ∅`,
+   while level-`4`/`5` picks by `r, u` add at most `2` vertices to `bad_verts ∩ L_{4,5}`, leaving at
+   least `5 − (2 + 2) = 1` vertex of `Top_5(v)` surviving) or has `Top_5(v)` spread across at least
+   `3` distinct level-`3` subtrees (so even blocking `2` whole level-`3` subtrees still leaves a
+   `Top_5(v)` neighbor available!).
 2. **Steps 1–2 (Coordinated level-`0` and level-`1` rematching: `μ₁`, `μ₂`):**
    - For each level-`1` vertex `u`, let `S1Init(u)` be its `avail_12` neighbors in its subtree,
      `v*(u) = minRank_u(S1Init(u))`, and `v2_orig(u) = minRank_u(S1Init(u) \ {v*(u)})`.
@@ -6441,8 +6458,9 @@ guided by a pre-processing step (`Step 0`) and a unified 8-branch per-root actio
          - if `level vs ≥ 4` and `z = anc_3(vs)`, then `z` is excluded;
          - if `level vs = 3` and `anc_3(z) = vs`, then if `v2_orig(u) = some z` we require
            `rank_z(r) < rank_z(u)`.
-   - Let `w = minRank_r(Cand(r))`. `td6Action f p r` dispatches across 8 cases (`none`, `branch1`,
-     `branch2a3`, `branch2b3`, `branch2a45`, `branch2b45`, `branch3a`, `branch3b`, `branch4`):
+   - Let `w = minRank_r(Cand(r))`. `td6Action f p r` dispatches across `none` plus 8 active branches
+     (`none`, `branch1`, `branch2a3`, `branch2b3`, `branch2a45`, `branch2b45`, `branch3a`,
+     `branch3b`, `branch4`):
      - When `w = vs` has level `3`, `u`'s custom rematch set is `S_u := {x ∈ S1Init(u) \ {w} : anc_3(x) ≠ w ∨ ¬ G.Adj x w ∨ rank_x(u) < rank_x(w)}`
        (preventing a `(3, 4)` block between `w` and a child picked by `u`). If `r` prefers `u` to
        `w` and `u` prefers `r` to `minRank_u(S_u)`, `r` falls back to matching `u` (`branch2a3`),
@@ -6476,16 +6494,22 @@ guided by a pre-processing step (`Step 0`) and a unified 8-branch per-root actio
   matched in `μ₃` (to `{r, u, v}`), and at most `2` descendants in `forbid_L4_step4(r)` (by
   inspection of all 8 branches of `td6ForbidL4Step4`). Thus at most `3 + 3 + 2 = 8` neighbors of
   `z` are excluded from `z`'s Step-4 pool, giving `rank_z(μ₅ z) ≤ 9`.
-- *Level `2`:* `v` has at most `2` ancestors `{r, u}`.
+- *Level `2`:* `v` has at most `2` ancestors `{r, u}`. If `|T(v)| < 5`, then `deg(v) ≤ 2 + 4 = 6`,
+  giving `rank_v(μ₅ v) ≤ 7 ≤ 9` immediately. Otherwise `|Top_5(v)| = 5`, and a vertex
+  `x ∈ Top_5(v)` **always** survives into `v`'s Step-3 candidate pool `td6S2 f p v` (yielding
+  `rank_v(μ₅ v) ≤ rank_v(x) ≤ 7 ≤ 9` in **both** cases):
   - If `Z*(v) = ∅` (`|Subtrees_5(v)| ≥ 3`): `bad_subtrees_all(r, u)` contains at most `2` distinct
     level-`3` subtrees (crucial structural lemma `td6BadSubtreesAll_card_le_two`, verified across
-    all 8 branches of `td6Action`!), and `bad_verts` only blocks vertices whose level-`3` ancestor
-    already lies in `bad_subtrees_all`. Hence at least one vertex `x ∈ Top_5(v)` survives into
-    `v`'s Step-3 candidate pool, giving `rank_v(μ₅ v) ≤ rank_v(x) ≤ 7 ≤ 9`.
-  - If `Z*(v) ≠ ∅`: `|Z*(v)| ≤ 2`, and `bad_verts ∪ (bad_subtrees_eff` vertices`)` eliminates at
-    most `2` roots in `Z*(v)` plus at most `4` non-`Z*(v)` vertices/subtrees from `v`'s neighbors,
-    so either a surviving `Top_5(v)` vertex gives `rank ≤ 7`, or all excluded neighbors total at
-    most `2 + 6 = 8`, giving `rank_v(μ₅ v) ≤ 9`.
+    all 8 active branches of `td6Action`), and `bad_verts` only blocks vertices whose level-`3`
+    ancestor already lies in `bad_subtrees_all`. Hence at least one `x ∈ Top_5(v)` survives.
+  - If `Z*(v) ≠ ∅` (`Z*(v) = Subtrees_5(v)` with `|Z*(v)| ≤ 2`): every `x ∈ Top_5(v)` satisfies
+    `anc_3(x) ∈ Z*(v)`, which is disjoint from `bad_subtrees_eff(r, u, v)` (because `μ₂(r), μ₂(u)`
+    belong to `avail_12`, excluding level-`3` roots in `Z*(v)`, and `bad_subtrees_eff` explicitly
+    subtracts `Z*(v)` from the extra forbidden subtrees). Moreover,
+    `Top_5(v) ∩ bad_verts(r, u, v) ⊆ Z*(v) ∪ {x ∈ bad_verts(r, u, v) : level x ≥ 4}`, whose
+    cardinality is at most `|Z*(v)| + 2 ≤ 2 + 2 = 4 < 5` (via `td6ZStar_card_le_two` and
+    `td6BadVerts_ge4_card_le_two`). Hence at least one `x ∈ Top_5(v)` survives into `td6S2 f p v`,
+    giving `rank_v(μ₅ v) ≤ rank_v(x) ≤ 7 ≤ 9`.
 
 **Eliminating the six non-immune pairs:** Any `9`-blocking pair `{a, b}` with `level a < level b`
 cannot involve level `5`, level `2`, Step-3-unmatched level `3`, or Step-4-unmatched level `4`.
@@ -6534,9 +6558,9 @@ Thus `μ₅` has no `9`-blocking pair, proving `GraphBound G 9` and `K(G) ≤ 9`
      and `K(G) = k + 1` (`K_3` for `k = 1`, `TwoDeg.G k false` for `k ≥ 2`).
    - For every `k ≥ 2`, there exists a connected **even-order** graph `G` with `TreedepthLe G 7`,
      `Δ(G) ≤ 2k`, and `K(G) = k + 1` (`TwoDeg.G k true`).
-   - For every `Δ ≥ 0`, there exists a finite graph `G` with `TreedepthLe G 7`, `Δ(G) ≤ Δ`, and
-     `K(G) = degreeThreshold Δ = ⌈(Δ + 1)/2⌉` (`K_1` for `Δ ≤ 1`, `K_3` for `Δ ∈ {2, 3}`, and
-     `TwoDeg.G (Δ / 2) false` for `Δ ≥ 4`).
+   - For every `Δ ≥ 0`, there exists a finite connected graph `G` with `TreedepthLe G 7`,
+     `Δ(G) ≤ Δ`, and `K(G) = degreeThreshold Δ = ⌈(Δ + 1)/2⌉` (`K_1` for `Δ ≤ 1`, `K_3` for
+     `Δ ∈ {2, 3}`, and `TwoDeg.G (Δ / 2) false` for `Δ ≥ 4`).
 
 *Proof.* In `TwoDeg.G k withExtra`, every edge outside the core triangle
 `{core 0, core 1, core 2}` lies inside one of the independent gadget blocks attached to a single
@@ -6553,8 +6577,8 @@ and `twoDegParent` (`twoDegElimForest`) as follows:
 - when `withExtra = true`, the extra vertex sits at level `3` with parent `gad 0 0 (rleaf 0)`
   (level `2`).
 
-Every vertex has level in `{0, 1, 2, 3, 4, 5, 6}`, every non-root has a parent at strictly smaller
-level, and every edge joins an ancestor–descendant pair (`root–center`, `root–rleaf`, `root–spine`,
+Every vertex has level in `{0, 1, 2, 3, 4, 5, 6}`, every non-root has a parent one level above
+(`(level p).val + 1 = (level v).val`), and every edge joins an ancestor–descendant pair (`root–center`, `root–rleaf`, `root–spine`,
 `center–spine`, `spine–sleaf`, `core–root`, `core–core`, and `rleaf 0–extra`). Combining this
 height-`7` elimination forest with Theorem 37's `K(TwoDeg.G k _) = k + 1` and `Δ ≤ 2k` proves all
 three corollaries.
