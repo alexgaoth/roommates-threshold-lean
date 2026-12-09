@@ -755,8 +755,8 @@ Also proved in Lean:
   Theorem 51. Proves the Master Local Two-Tier Bound (`∀ u ∈ H, |N(u) ∩ S| + |H| ≤ 2k ⇒ K(G) ≤ k`,
   `graphBound_of_highDeg_degInGt_add_card`, `graphThreshold_le_of_highDeg_degInGt_add_card`), global
   two-tier bound `|S| + |H| ≤ 2k + 1 ⇒ K(G) ≤ k` (`graphBound_of_card_deg_gt_add_highDeg`,
-  `graphThreshold_le_of_card_deg_gt_add_highDeg`), pure `|S| ≤ k ⇒ K(G) ≤ k` (`1.5×` sharper than
-  Theorem 51a, `graphBound_of_card_deg_gt_le`, `graphThreshold_le_of_card_deg_gt_le`), exact
+  `graphThreshold_le_of_card_deg_gt_add_highDeg`), pure `|S| ≤ k ⇒ K(G) ≤ k` (`1.5×` asymptotic constant
+  gain over Theorem 51a, strictly sharper for all `k ≥ 3`, `graphBound_of_card_deg_gt_le`, `graphThreshold_le_of_card_deg_gt_le`), exact
   `D(1) = 3` (`graphThreshold_eq_one_of_card_deg_gt_one_le_two`), and `|{v : 2 < d(v)}| ≤ 3 ⇒ K(G) ≤ 2`
   narrowing `D(2)` to `{4, 5}` (`graphBound_two_of_card_deg_gt_two_le_three`,
   `graphThreshold_le_two_of_card_deg_gt_two_le_three`). Proves the exact quadratic edge-count law:
@@ -1701,7 +1701,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 58 files and 74,507 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 58 files and 74,510 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
