@@ -26,8 +26,9 @@ This file substantially sharpens the degree-exceedance and edge-count theory of 
    * **Global two-tier form (`graphBound_of_card_deg_gt_add_highDeg`):** if `|S| + |H| ≤ 2 * k + 1`,
      then `GraphBound G k`.
    * **Pure `|S|` form (`graphBound_of_card_deg_gt_le`):** if `|S| ≤ k`, then `GraphBound G k`
-     (improving Theorem 51a's `3 * |S| ≤ 2 * k + 2` by `1.5×` for every `k ≥ 2`, and up to `3×`
-     when `|H|` is small).
+     (raising Theorem 51a's `3 * |S| ≤ 2 * k + 2` asymptotic constant by `1.5×` from `2 / 3` to
+     `1`, strictly improving Theorem 51a for every `k ≥ 3`, and up to `3×` when `|H|` is small;
+     at `k = 2`, the separate theorem below raises `2` to `3`).
    * **Small-`k` sharpenings:** `D(1) = 3` (`|{v : 1 < G.degree v}| ≤ 2 → K(G) = 1`, sharp at `K_3`)
      and `|{v : 2 < G.degree v}| ≤ 3 → K(G) ≤ 2` (`graphBound_two_of_card_deg_gt_two_le_three`),
      narrowing `D(2) = min { |{v : 2 < G.degree v}| : K(G) > 2 }` to `{4, 5}`.
@@ -603,7 +604,9 @@ theorem graphThreshold_le_of_card_deg_gt_add_highDeg {G : SimpleGraph V} [Decida
 
 /-- **Improved Pure Degree-Exceedance Bound (Theorem 56a):**
 for every `k ≥ 1`, if at most `k` vertices have degree `> k`, then `GraphBound G k`
-(improving Theorem 51a's `|S| ≤ (2 * k + 2) / 3` by a factor of `3 / 2` for every `k ≥ 2`). -/
+(raising Theorem 51a's asymptotic constant from `2 / 3` to `1` — a factor of `3 / 2`
+asymptotically, strictly improving Theorem 51a for every `k ≥ 3`; at `k = 2`,
+`graphBound_two_of_card_deg_gt_two_le_three` separately raises `2` to `3`). -/
 theorem graphBound_of_card_deg_gt_le {G : SimpleGraph V} [DecidableRel G.Adj]
     {k : ℕ} (hk : 1 ≤ k)
     (hcard : (Finset.univ.filter fun v : V ↦ k < G.degree v).card ≤ k) :
