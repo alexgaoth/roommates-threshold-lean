@@ -6990,7 +6990,7 @@ Then `GraphBound G k` (`graphThreshold G ≤ k`).
   single residual `|U| = 9` subset on `rand8reg_0` and `rand8reg_3`), plus `13..104` subsets at
   `|U| = 7`. On `9` sampled non-regular edge-maximal `(n = 13, Δ ≤ 8)` graphs, combining clauses
   (1)–(4) likewise eliminates **100%** of `|U| ∈ {9, 11, 13}` and up to `90.3%` of all odd subsets
-  (`3,962 → 384`). The remaining frontier for `n = 13, Δ ≤ 8` is concentrated on `|U| ∈ {3, 5, 7}`
+  (`3,962 → 383`). The remaining frontier for `n = 13, Δ ≤ 8` is concentrated on `|U| ∈ {3, 5, 7}`
   cubes.
 
 Lean: `RoommatesGraph/FactorCriticalBound.lean` (`1,018` lines) (`Roommates.exists_pm_of_ore_subset`,
