@@ -23,7 +23,7 @@ parameterized by **treedepth** `td(G)` (Nešetřil & Ossona de Mendez, *Sparsity
 
 Thus the exact finite-to-infinite treedepth phase transition occurs between **`td = 6`**
 (uniformly bounded, `K(G) ≤ 9`) and **`td = 7`** (unbounded, attaining `degreeThreshold Δ`),
-reflecting the threshold decomposition `7 = 3 + 4 = td(K_3) + td(B_k)`.
+reflecting the threshold decomposition `7 = 3 + 4 = td(K_3) + td(B_k)` (for `k ≥ 3`).
 -/
 
 namespace Roommates
