@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, five on 2026-12-09. Forty-nine Lean files (119,379 lines, 1,248 public theorems). They import
+2026-12-06, six on 2026-12-09. Fifty Lean files (120,549 lines, 1,268 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -27,7 +27,8 @@ imports `ReachQBFIff.lean` and `WeakProfileCoNPComp.lean`; `ReachQBFDeg.lean` im
 `WeakProfileDeg3kNP.lean` and `WeakProfilePi2.lean`; `ReachQBFLowSplit.lean` imports
 `ReachQBFDeg.lean`, `ReachQBFLowInst.lean` imports it and `ReachQBFIff.lean`, and
 `ReachQBFLow.lean` imports `ReachQBFLowInst.lean` and `ReachQBFDeg.lean`;
-`ReachDeg2kShort.lean` imports `Defs.lean` and Mathlib only.
+`ReachDeg2kShort.lean` imports `Defs.lean` and Mathlib only; `ShortestPathExpDeg.lean`
+imports `ShortestPathExp.lean`.
 
 | File | Content |
 |---|---|
@@ -76,6 +77,7 @@ imports `ReachQBFIff.lean` and `WeakProfileCoNPComp.lean`; `ReachQBFDeg.lean` im
 | `ReachQBFDeg.lean` | ONE profile from a GIVEN start at maximum degree `4k + 2` (10 for `k = 2`): a general lemma (shared padding agents can be replaced by private ones for each agent), and with it the statement of `ReachQBFIff.lean` on graphs of maximum degree `4k + 2` (`reach_qbfDeg_iff`, `qbfDegGraph_degree_le`) |
 | `ReachQBFLowSplit.lean`, `ReachQBFLowInst.lean`, `ReachQBFLow.lean` | ONE profile from a GIVEN start at maximum degree `3k` (6 for `k = 2`): a general lemma (under an invariant, an agent with too many neighbours can be replaced by a chain of vertices), its conditions for the instance of the seven files, and with it the statement of `ReachQBFIff.lean` on graphs of maximum degree `3k` (`reach_qbfLow_iff`, `qbfLowGraph_degree_le`) |
 | `ReachDeg2kShort.lean` | An UPPER bound at maximum degree `2k`, for each `k ≥ 1`: each matching that `k`-blocking moves reach from an acceptable start is reached by at most `n³` moves (`kReachable_short_of_degree_le_two_mul`) |
+| `ShortestPathExpDeg.lean` | The SHORTEST path can be exponentially long at a bounded degree: for each `k ≥ 2`, incomplete lists of maximum degree `4k` (8 for `k = 2`) on `(14m + 3)(4k + 3)` agents and a start from which a `k`-stable matching is reached and each sequence to one has at least `4 · 2^m` moves (a corollary of `ShortestPathExp.lean`) |
 | `WeakProfileDeg3kNP.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`): each start converges exactly when the formula is satisfiable (the instance of `WeakProfileDegNP.lean` has maximum degree `4k + 3`); and, with the instance of `WeakProfileEachDeg.lean`, the pair statement (the first formula satisfiable and the second not) at maximum degree `3k` |
 | `WeakProfileDeg3kPi2.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`), two groups of variables: each start converges exactly when for EACH value of the first group SOME value of the second makes the formula true, for each formula (the instance of `WeakProfileDegPi2.lean` has maximum degree `4k + 3` and needs a normal form) |
 
@@ -2511,11 +2513,82 @@ What this is, and what it is not (the judgments of the audit of this file):
   so the growth is at least quadratic there.
 - Only a bound on the length. It gives no polynomial-time algorithm for the question.
 - Nothing at maximum degree `2k + 1` or more: there the sum of the proof can go down
-  (the audit's example: `k = 1` on 4 vertices). Open: at a bounded maximum degree
-  `2k + 1` or more, a polynomial bound or a start with only exponentially long
-  sequences (at `3k` a polynomial bound would put a PSPACE-hard question in NP). With
-  complete lists some starts have only exponentially long sequences
-  (`ShortestPathExp.lean`).
+  (the audit's example: `k = 1` on 4 vertices). At maximum degree `4k` a start has
+  only exponentially long sequences to a `k`-stable matching (`ShortestPathExpDeg.lean`,
+  below; with complete lists: `ShortestPathExp.lean`). Open: a polynomial bound or such
+  a start at maximum degree `2k + 1` to `4k − 1` (at `3k` a polynomial bound would put
+  a PSPACE-hard question in NP).
+
+**An exponentially long SHORTEST path at maximum degree `4k` (`ShortestPathExpDeg.lean`).**
+A corollary of `ShortestPathExp.lean`, whose lists are complete. Here each agent of the
+counter keeps only the first part of its list (the part that the moves of the counter
+use: at most `4k` entries) and has its OWN padding agents.
+
+```lean
+namespace Roommates.Convergence.ShortestPathExpDeg
+
+-- The vertex type `ExpDegV r k`, the graph `expDegGraph`, the profile `expDegProfile` and the start
+-- `expDegStart` are defined in the file (`m = r + 1` bits).
+theorem expDegGraph_degree_le (r k : ℕ) (hk : 2 ≤ k) (u : ExpDegV r k) :
+    (expDegGraph r k hk).degree u ≤ 4 * k
+
+theorem exists_expDeg_kStable_reachable_succ (r k : ℕ) (hk : 2 ≤ k) :
+    ∃ ν', KReachable (expDegGraph r k hk) (expDegProfile r k hk).rank k (expDegStart r k) ν' ∧
+      IsKStable (expDegGraph r k hk) (expDegProfile r k hk).rank k ν'
+
+theorem expDeg_le_length_of_dynamics_to_kStable_succ (r k : ℕ) (hk : 2 ≤ k)
+    (h : ℕ) (σ : Fin (h + 1) → Matching (ExpDegV r k)) :
+    IsKDynamics (expDegGraph r k hk) (expDegProfile r k hk).rank k σ →
+      σ 0 = expDegStart r k →
+      IsKStable (expDegGraph r k hk) (expDegProfile r k hk).rank k (σ (Fin.last h)) →
+      4 * 2 ^ (r + 1) ≤ h
+
+theorem exists_bounded_degree_exp_shortest_path (m k : ℕ) (hm : 1 ≤ m) (hk : 2 ≤ k) :
+    ∃ (G : SimpleGraph (Fin ((14 * m + 3) * (4 * k + 3)))) (_ : DecidableRel G.Adj)
+      (p : GraphProfile G) (μ₀ : Matching (Fin ((14 * m + 3) * (4 * k + 3)))),
+      (∀ v, G.degree v ≤ 4 * k) ∧
+      IsAcceptable G μ₀ ∧
+      (∃ μ', KReachable G p.rank k μ₀ μ' ∧ IsKStable G p.rank k μ') ∧
+      (∀ (h : ℕ) (σ : Fin (h + 1) → Matching (Fin ((14 * m + 3) * (4 * k + 3)))),
+        IsKDynamics G p.rank k σ → σ 0 = μ₀ →
+          IsKStable G p.rank k (σ (Fin.last h)) → 4 * 2 ^ m ≤ h)
+```
+
+In words:
+
+- The instance: the `14m + 3` agents of the counter of `ShortestPathExp.lean` (`m` bits),
+  each with `4k + 2` private padding agents: `(14m + 3)(4k + 3)` vertices (`card_ExpDegV`).
+  The list of an agent of the counter is the first part of its public list, with each
+  padding agent replaced by the private copy. A private padding agent has its mate
+  first, and then its owner when the owner has it in its list. The start has the pairs
+  of the public start, and each private padding agent is with its mate.
+- `expDegGraph_degree_le`: each vertex has degree at most `4k` (8 for `k = 2`).
+- `exists_expDeg_kStable_reachable_succ` and `expDeg_le_length_of_dynamics_to_kStable_succ`:
+  some `k`-stable matching is reached from the start, and each sequence of moves from
+  the start to a `k`-stable matching has at least `4 · 2^m` moves (`m = r + 1`).
+- `exists_bounded_degree_exp_shortest_path`: the same as one statement on `Fin N`,
+  `N = (14m + 3)(4k + 3)` (`exists_deg8_exp_shortest_path` for `k = 2`).
+- The proof: in each matching that is reached in the public instance, each padding
+  agent is with its mate, each other matched agent is with a neighbour from the first
+  part of its list, and exactly one agent is single (`CoreInv`). Under this invariant
+  the `k`-blocking pairs of the two instances are the same, so a sequence of one
+  instance is a sequence of the other, of the same length.
+
+What this is, and what it is not (the judgments of the audit of this file):
+
+- A short corollary of `ShortestPathExp.lean` by design; no part of it is in the other
+  files of this library.
+- Only a LOWER bound on the length of the sequences that end in a `k`-stable matching,
+  for ONE start. No statement on the complexity of a decision problem.
+- With `ReachDeg2kShort.lean`: at maximum degree `2k` each matching that is reached is
+  reached by at most `n³` moves; at maximum degree `4k` this start needs exponentially
+  many moves to reach any `k`-stable matching. Open: maximum degree `2k + 1` to `4k − 1`.
+- The degree `4k` is attained at one agent of bit 0; the next largest degree is
+  `3k + 1` (`3k` for `m = 1`). In THIS instance that agent needs `4k` (the audit's test
+  for `k = 2`: no shorter list of that agent keeps the bound). Another instance may
+  need less.
+- 13 of the 20 public theorems are helper lemmas (code, not changed).
+- `2 ≤ k` and `m ≥ 1`, as in `ShortestPathExp.lean`.
 
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
@@ -2664,6 +2737,9 @@ statement:
 - `WeakProfileDegPi2.lean`: the earlier work is the one named for `WeakProfilePi2.lean` and
   `WeakProfileDegNP.lean` (the audit of this file made no search of its own; it notes
   that no earlier search used the words "bounded degree" and "`Π₂ᵖ`" together).
+- `ShortestPathExpDeg.lean`: the earlier work is the one named for `ShortestPathExp.lean`
+  (the audit of this file read the paper of Hoefer and Wagner again and made no
+  other search).
 - `ShortestPathExp.lean`: no earlier result found for exponentially long SHORTEST paths
   to a stable matching in a model with ordinal lists and moves of pairs that can see
   each agent (an audit before the Lean file: 18 queries and 8 texts read). The closest
@@ -2792,7 +2868,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 1,248 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 1,268 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -3384,5 +3460,28 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   gave the same counts. One more test, a program of the supervisor: 12,000 random systems
   (`k = 1, 2, 3`; 2 to 10 vertices): no distance above `n³` (the largest is 9); the cycle
   family for `k = 2` and `n = 8, 10, 12, 14, 16, 18`: `n(n + 2) / 8` each time.
+- `ShortestPathExpDeg.lean`: the thirty-third audit judged its statements. Each holds and
+  uses the public definitions; the degree statement is on the graph of the end statements,
+  for each vertex; the equality of the moves is proved on each matching that is reached, not
+  only on the start. Its own tests (its own construction from the public lists): the lists
+  and the start of the Lean file (`#eval`) equal its lists on 2,418 vertices (`m = 1, 2, 3`;
+  `k = 2, 3`), and the lists of the worker's test program equal them too; by a COMPLETE
+  search for `m = 1, …, 6` and `k = 2, 3`: the numbers of reached matchings, of moves and of
+  `k`-stable matchings and the least distance to a `k`-stable matching are the same as in
+  the instance of `ShortestPathExp.lean` (least distance 24, 58, 118, 230, 446, 870, against
+  `4 · 2^m` = 8 to 256), and in each reached matching each padding agent is with its mate
+  and exactly one agent is single; 4 changed instances (three change the least distance;
+  one, with one more entry of the public list, changes only the maximum degree); each of the
+  1,344 shorter lists of the one agent of degree `4k` (`k = 2`) gives a least distance of at
+  most 9. 6 findings, all notes: the header did not say plainly that the file is a
+  corollary, did not name `ReachDeg2kShort.lean` and did not say that only a lower bound is
+  proved; one docstring (the public file is the frozen file with the audit's passages, equal
+  to the audit's own repaired file, which the audit compiled; a program that removes
+  comments found the code identical); 13 public helper lemmas and one private lemma that is
+  not used (code, not changed). A second run of the audit's tests gave the same counts. One
+  more test with no model: Lean printed the list of each vertex and the start, and a
+  complete search on these lists gives the least distance 24, 58, 118, 230, 446, 870, 1,710
+  for `m = 1, …, 7` at `k = 2`, the same values for `m ≤ 5` at `k = 3` and `m ≤ 4` at
+  `k = 4` (16 of 16 cases; up to 1,121 vertices).
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
