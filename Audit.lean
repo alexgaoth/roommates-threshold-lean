@@ -894,3 +894,11 @@ import RoommatesGraph
 #print axioms Roommates.exists_pathwidthLe_five_graphThreshold_eq
 #print axioms Roommates.exists_even_pathwidthLe_five_graphThreshold_eq
 #print axioms Roommates.exists_pathwidthLe_five_attains_degreeThreshold
+#print axioms Roommates.exists_pm_of_ore_subset
+#print axioms Roommates.locally3FC_of_minDeg_subset
+#print axioms Roommates.locally3FC_unmatched_bijection
+#print axioms Roommates.locally3FC_unmatched_deg_le
+#print axioms Roommates.locally3FC_swap_unmatched_card_bound
+#print axioms Roommates.exists_goodEdge_of_dirac
+#print axioms Roommates.graphBound_of_locally3FC_prune
+#print axioms Roommates.graphThreshold_le_of_locally3FC_prune
