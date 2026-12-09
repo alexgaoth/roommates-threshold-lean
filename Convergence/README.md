@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, one on 2026-12-09. Forty-five Lean files (110,416 lines, 1,154 public theorems). They import
+2026-12-06, four on 2026-12-09. Forty-eight Lean files (116,679 lines, 1,246 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -24,7 +24,9 @@ imports `ReachQBFIff.lean` and `WeakProfileCoNPComp.lean`; `ReachQBFDeg.lean` im
 `ReachQBFIff.lean`; `WeakProfileDeg3kNP.lean` imports `WeakProfileDegNP.lean`,
 `WeakProfileDegCoNP.lean`, `WeakProfileEachDeg.lean`, `WeakProfileSum.lean` and
 `Complexity/DegreeRestrictions.lean`; `WeakProfileDeg3kPi2.lean` imports
-`WeakProfileDeg3kNP.lean` and `WeakProfilePi2.lean`.
+`WeakProfileDeg3kNP.lean` and `WeakProfilePi2.lean`; `ReachQBFLowSplit.lean` imports
+`ReachQBFDeg.lean`, `ReachQBFLowInst.lean` imports it and `ReachQBFIff.lean`, and
+`ReachQBFLow.lean` imports `ReachQBFLowInst.lean` and `ReachQBFDeg.lean`.
 
 | File | Content |
 |---|---|
@@ -71,6 +73,7 @@ imports `ReachQBFIff.lean` and `WeakProfileCoNPComp.lean`; `ReachQBFDeg.lean` im
 | `ReachQBFIff.lean` | file 7: with incomplete lists and each `k ≥ 2`, a `k`-stable matching is reached from the given start exactly when the quantified formula is true (`reach_qbf_iff`) |
 | `ReachQBFComplete.lean` | ONE profile from a GIVEN start with COMPLETE lists: a general lemma (a matching with one single agent has the same `k`-blocking pairs after its lists are made complete, under a condition on the end of the list of the single agent), and with it the statement of `ReachQBFIff.lean` for complete lists (`reach_qbfComp_iff`) |
 | `ReachQBFDeg.lean` | ONE profile from a GIVEN start at maximum degree `4k + 2` (10 for `k = 2`): a general lemma (shared padding agents can be replaced by private ones for each agent), and with it the statement of `ReachQBFIff.lean` on graphs of maximum degree `4k + 2` (`reach_qbfDeg_iff`, `qbfDegGraph_degree_le`) |
+| `ReachQBFLowSplit.lean`, `ReachQBFLowInst.lean`, `ReachQBFLow.lean` | ONE profile from a GIVEN start at maximum degree `3k` (6 for `k = 2`): a general lemma (under an invariant, an agent with too many neighbours can be replaced by a chain of vertices), its conditions for the instance of the seven files, and with it the statement of `ReachQBFIff.lean` on graphs of maximum degree `3k` (`reach_qbfLow_iff`, `qbfLowGraph_degree_le`) |
 | `WeakProfileDeg3kNP.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`): each start converges exactly when the formula is satisfiable (the instance of `WeakProfileDegNP.lean` has maximum degree `4k + 3`); and, with the instance of `WeakProfileEachDeg.lean`, the pair statement (the first formula satisfiable and the second not) at maximum degree `3k` |
 | `WeakProfileDeg3kPi2.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`), two groups of variables: each start converges exactly when for EACH value of the first group SOME value of the second makes the formula true, for each formula (the instance of `WeakProfileDegPi2.lean` has maximum degree `4k + 3` and needs a normal form) |
 
@@ -2223,7 +2226,8 @@ What this is, and what it is not (the judgments of the two audits of these files
   degree: an agent that is not a padding agent has
   degree at most `4k + 2`, and the `4(k − 1)` padding agents are shared, so their degree
   grows with the formula (the audits' programs); for an instance of maximum degree
-  `4k + 2` see `ReachQBFDeg.lean`, below.
+  `4k + 2` see `ReachQBFDeg.lean`, and for one of maximum degree `3k` see
+  `ReachQBFLow.lean`, below.
 - `2 ≤ k` is needed: at `k = 1` there is no padding agent and both directions fail on the
   audit's instances. `k` is fixed: the number of agents grows with `k`, so `k` written in
   binary is not covered.
@@ -2351,7 +2355,90 @@ What this is, and what it is not (the judgments of the audit of this file):
   padding agents for that reason.
 - The value `4k + 2` is attained at one agent of the module of a `∀` variable; with no `∀`
   the maximum degree is at most `4k`.
-- Open: the same statement at a maximum degree `2k` to `4k + 1` (below `2k` each profile
+- For maximum degree `3k` see `ReachQBFLow.lean`, below (added on 2026-12-09). Open: the
+  same statement at a maximum degree `2k` to `3k − 1` (below `2k` each profile
+  converges weakly from each start); `k` written in binary. Incomplete lists (complete
+  lists and a bounded degree are not both possible).
+
+**ONE profile from a GIVEN start at maximum degree `3k` (`ReachQBFLowSplit.lean`, `ReachQBFLowInst.lean`, `ReachQBFLow.lean`).**
+In the instance of `ReachQBFDeg.lean`, 8 kinds of agent have a degree above `3k`. Here each
+such agent becomes a chain: `r + 1` "piece" vertices with `r` "wire" vertices between them
+(`r = 3` for one kind, `r = 1` for the seven others). Each neighbour of the old agent is in
+the list of exactly one piece, in the old order, and has that piece in its own list in
+the place of the old agent. The list of a wire vertex is: the piece before it, `k − 1`
+padding agents, the piece after it, `k − 1` padding agents.
+
+```lean
+namespace Roommates.Convergence.ReachQBFLow
+
+-- The vertex type `QBFLowV Φ k`, the graph `qbfLowGraph`, the profile `qbfLowProfile` and the start
+-- `qbfLowStart` are defined in `ReachQBFLow.lean`.
+theorem qbfLowGraph_degree_le (Φ : QBF) {k : ℕ} (hk : 2 ≤ k) (u : QBFLowV Φ k) :
+    (qbfLowGraph Φ hk).degree u ≤ 3 * k
+
+theorem card_QBFLowV_le (Φ : QBF) {k : ℕ} (hk : 1 ≤ k) :
+    Fintype.card (QBFLowV Φ k) ≤ (4 * k - 3) * 728 * Φ.size
+
+theorem reach_qbfLow_iff (Φ : QBF) {k : ℕ} (hk : 2 ≤ k) :
+    (∃ μ', KReachable (qbfLowGraph Φ hk) (qbfLowProfile Φ hk).rank k (qbfLowStart Φ hk) μ' ∧
+           IsKStable (qbfLowGraph Φ hk) (qbfLowProfile Φ hk).rank k μ') ↔ Φ.eval = true
+```
+
+In words:
+
+- A general lemma (`SplitSpec.reach_kStable_split_iff`, in `ReachQBFLowSplit.lean`), for
+  lists on agents of two kinds, `C` and padding agents `P`, with `k ≥ 2`. The data
+  `SplitSpec` (35 fields) say how each agent of `C` is cut: its number of wire vertices,
+  the piece of each neighbour, the padding agents of the pieces and of the wire
+  vertices, and conditions on the ranks. The hypothesis `SplitInv` is an invariant of the
+  matchings that are reached from the start in the FIRST system: each is acceptable;
+  exactly one agent of `C` is single; each padding agent is with its mate; no
+  `k`-blocking pair has two matched agents; and a condition on the ranks of two
+  neighbours in different pieces.
+  Then a `k`-stable matching is reached in the cut system (from the start with the same
+  pairs, the pieces and wire vertices of each chain paired along the chain) exactly
+  when one is reached in the first system. In the proof a move of the first system
+  becomes a short sequence of moves along a chain (the file calls the states in
+  between "wave" matchings); in each state in between some pair is `k`-blocking, so the
+  cut system cannot stop there (the audit's reading of the proof).
+- `ReachQBFLowInst.lean`: the data for the instance of the seven files (`qbfSplitSpec`), and
+  the invariant from the public invariant `Inv` of `ReachQBFSoundInv.lean` (`qbfSplitInv`).
+  `qbfSplitCorePref_length_le`: each list of a piece, of a wire vertex and of an agent that
+  is not cut has at most `3k` entries. `reach_qbfSplit_iff`: the statement for the cut
+  system with shared padding agents.
+- `ReachQBFLow.lean`: the private padding agents of `ReachQBFDeg.lean`
+  (`reach_kStable_privPad_iff`) on the cut system. `qbfLowGraph_degree_le`: each vertex has
+  degree at most `3k` (`qbfLowGraph_2_degree_le`: 6 for `k = 2`); a wire vertex has degree
+  `2k`, a padding agent 1 or 2 (the audit's programs). `card_QBFLowV_le`: at most
+  `(4k − 3) · 728 · size` vertices.
+- `reach_qbfLow_iff`: for each `k ≥ 2`, a `k`-stable matching is reached from the start
+  exactly when the formula is true (`reach_qbfLow_2_iff` for `k = 2`).
+
+What this gives, with the facts named for the seven files: for each fixed `k ≥ 2`, "from
+THIS matching, can `k`-blocking moves reach a `k`-stable matching?" is PSPACE-hard already
+on graphs of maximum degree `3k` (6 for `k = 2`).
+
+What this is, and what it is not (the judgments of the audit of these files):
+
+- A result of its own, not a short corollary. It uses the instance and the start of
+  the seven files, their invariant, `reach_qbf_iff` and `reach_kStable_privPad_iff`; the cut
+  and its proof (6,039 lines in the two lower files) are in these files only.
+- The general lemma is for systems in which one agent is single at a time and no
+  `k`-blocking pair has two matched agents (the conditions of `SplitInv`). It is not a
+  lemma for each list system.
+- ONE start. The files say nothing on "from EACH start".
+- 84 of the 92 public theorems are helper lemmas of the two lower files (code, not
+  changed).
+- The count is an upper bound with room: for the audit's 50 formulas at `k = 2` the
+  bound is 15 to 112 times the true number of vertices. In the audit's 16 instances,
+  one of the four groups of padding agents of each vertex is in no list of a piece, a
+  wire vertex or an agent that is not cut (those padding agents have degree 1).
+- The degree `3k` is attained in each tested instance. This cut does not go below `3k`:
+  12 kinds of agent that are not cut, and the pieces in the middle of a chain, have
+  three groups of neighbours, each with `k − 1` padding agents after it.
+- `2 ≤ k` is needed: at `k = 1` there is no padding agent, and for the audit's false
+  formula a 1-stable matching is reached.
+- Open: the same statement at a maximum degree `2k` to `3k − 1` (below `2k` each profile
   converges weakly from each start); `k` written in binary. Incomplete lists (complete
   lists and a bounded degree are not both possible).
 
@@ -2457,6 +2544,9 @@ statement:
   and `WeakProfileEachDeg.lean` (the audit of this file made no search of its own).
 - `WeakProfileDeg3kPi2.lean`: the earlier work is the one named for `WeakProfilePi2.lean` and
   `WeakProfileDegPi2.lean` (the audit of this file made no search of its own).
+- `ReachQBFLowSplit.lean`, `ReachQBFLowInst.lean`, `ReachQBFLow.lean`: the earlier work is the
+  one named for `ReachQBFDefs.lean` to `ReachQBFIff.lean` (the audit of these files made no
+  search of its own).
 - `ReachQBFDeg.lean`: the earlier work is the one named for `ReachQBFDefs.lean` to
   `ReachQBFIff.lean` (the audit of this file made no search of its own).
 - `ReachQBFComplete.lean`: the earlier work is the one named for `ReachQBFDefs.lean` to
@@ -2602,9 +2692,9 @@ statement is new.
   coNP-hard and `Π₂ᵖ`-hard there: `WeakProfileEachStart.lean`,
   `WeakProfileCoNPComp.lean`, `WeakProfilePi2Comp.lean`). For ONE profile and a given
   start (PSPACE-hard with incomplete lists: `ReachQBFIff.lean`; with complete lists:
-  `ReachQBFComplete.lean`; at maximum degree `4k + 2`: `ReachQBFDeg.lean`): the same
-  statement at a maximum degree `2k` to `4k + 1`, and for `k` written in binary. Open
-  here.
+  `ReachQBFComplete.lean`; at maximum degree `4k + 2`: `ReachQBFDeg.lean`; at maximum
+  degree `3k`: `ReachQBFLow.lean`): the same statement at a maximum degree `2k` to
+  `3k − 1`, and for `k` written in binary. Open here.
 
 ## Check it
 
@@ -2614,7 +2704,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 1,154 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 1,246 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -3159,5 +3249,30 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   maximum degree `3k` at one vertex; 34 of 34 assignments of the first group agree
   with the SAT solver; 209 of 209 starts (two true formulas at `k = 4`, one at `k = 2`)
   have a replayed path.
+- `ReachQBFLowSplit.lean`, `ReachQBFLowInst.lean`, `ReachQBFLow.lean`: the thirty-first
+  audit judged their statements. Each holds and uses the public definitions (15 names, each
+  checked equal to the public one); the degree statement is on the graph of the end
+  statement, for each vertex; the conditions of the general lemma are proved for the
+  instance, so they are not empty. Its own tests (the model of the seven files with its own
+  cut and its own private padding agents, written from the Lean files): the lists and the
+  start of the Lean files (`#eval`) equal its lists on 17,836 vertices (8 formulas,
+  `k = 2, 3`), and the lists of the worker's test program equal them too; the maximum degree
+  is `3k` in each case; by a COMPLETE search for 50 formulas and `k = 2, 3, 4`: "a
+  `k`-stable matching is reached" equals the truth in 150 of 150 cases (54,554 reached
+  matchings for each `k`; each padding agent with its mate in each one); 7 changed
+  instances, of which 6 change an answer. 6 findings, none in a proof: the wording of the
+  three headers and of four comments (the public files are the audit's own repaired files,
+  which the audit compiled; each changed line is a line of the audit's report; a program
+  that removes comments found the code identical); the worker had compared its model with
+  the Lean lists by counts and sums only (the audit compared each list); the 84 public
+  helper lemmas and the room in the count (code, not changed); the conditions of the general
+  lemma; and gaps in a hand note of the worker that is not a part of this library. A second
+  run of the audit's tests gave the same counts. One more test with no model: Lean printed
+  the list of each vertex and the start, and a complete search on these lists agrees with
+  the truth of the formula for 18 formulas with at most 3 variables at `k = 2, 3, 4` (54 of
+  54; up to 6,669 vertices) and for 42 random formulas with 1 to 3 variables at `k = 2` (42
+  of 42); for four false formulas at `k = 2`, a wire vertex with its padding agents removed
+  changes the answer for 27 of 45 wire vertices (for none of the 7 of one formula, whose
+  search stops after 8 matchings).
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

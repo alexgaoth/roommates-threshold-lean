@@ -43,3 +43,6 @@ import Convergence.ReachQBFComplete
 import Convergence.ReachQBFDeg
 import Convergence.WeakProfileDeg3kNP
 import Convergence.WeakProfileDeg3kPi2
+import Convergence.ReachQBFLowSplit
+import Convergence.ReachQBFLowInst
+import Convergence.ReachQBFLow
