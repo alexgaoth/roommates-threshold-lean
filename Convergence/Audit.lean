@@ -1345,3 +1345,7 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ReachQBFLow.reach_qbfLow_2_iff
 #print axioms Roommates.Convergence.ReachQBFLow.exists_deg3k_profile_start_reach_kStable_iff_qbf
 #print axioms Roommates.Convergence.ReachQBFLow.exists_deg6_profile_start_reach_2Stable_iff_qbf
+
+-- `Convergence/ReachDeg2kShort.lean`
+#print axioms Roommates.Convergence.ReachDeg2kShort.kReachable_short_of_degree_le_two_mul
+#print axioms Roommates.Convergence.ReachDeg2kShort.exists_kStable_reachable_iff_short_of_degree_le_two_mul

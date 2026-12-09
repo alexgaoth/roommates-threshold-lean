@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, four on 2026-12-09. Forty-eight Lean files (116,679 lines, 1,246 public theorems). They import
+2026-12-06, five on 2026-12-09. Forty-nine Lean files (119,379 lines, 1,248 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -26,7 +26,8 @@ imports `ReachQBFIff.lean` and `WeakProfileCoNPComp.lean`; `ReachQBFDeg.lean` im
 `Complexity/DegreeRestrictions.lean`; `WeakProfileDeg3kPi2.lean` imports
 `WeakProfileDeg3kNP.lean` and `WeakProfilePi2.lean`; `ReachQBFLowSplit.lean` imports
 `ReachQBFDeg.lean`, `ReachQBFLowInst.lean` imports it and `ReachQBFIff.lean`, and
-`ReachQBFLow.lean` imports `ReachQBFLowInst.lean` and `ReachQBFDeg.lean`.
+`ReachQBFLow.lean` imports `ReachQBFLowInst.lean` and `ReachQBFDeg.lean`;
+`ReachDeg2kShort.lean` imports `Defs.lean` and Mathlib only.
 
 | File | Content |
 |---|---|
@@ -74,6 +75,7 @@ imports `ReachQBFIff.lean` and `WeakProfileCoNPComp.lean`; `ReachQBFDeg.lean` im
 | `ReachQBFComplete.lean` | ONE profile from a GIVEN start with COMPLETE lists: a general lemma (a matching with one single agent has the same `k`-blocking pairs after its lists are made complete, under a condition on the end of the list of the single agent), and with it the statement of `ReachQBFIff.lean` for complete lists (`reach_qbfComp_iff`) |
 | `ReachQBFDeg.lean` | ONE profile from a GIVEN start at maximum degree `4k + 2` (10 for `k = 2`): a general lemma (shared padding agents can be replaced by private ones for each agent), and with it the statement of `ReachQBFIff.lean` on graphs of maximum degree `4k + 2` (`reach_qbfDeg_iff`, `qbfDegGraph_degree_le`) |
 | `ReachQBFLowSplit.lean`, `ReachQBFLowInst.lean`, `ReachQBFLow.lean` | ONE profile from a GIVEN start at maximum degree `3k` (6 for `k = 2`): a general lemma (under an invariant, an agent with too many neighbours can be replaced by a chain of vertices), its conditions for the instance of the seven files, and with it the statement of `ReachQBFIff.lean` on graphs of maximum degree `3k` (`reach_qbfLow_iff`, `qbfLowGraph_degree_le`) |
+| `ReachDeg2kShort.lean` | An UPPER bound at maximum degree `2k`, for each `k ≥ 1`: each matching that `k`-blocking moves reach from an acceptable start is reached by at most `n³` moves (`kReachable_short_of_degree_le_two_mul`) |
 | `WeakProfileDeg3kNP.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`): each start converges exactly when the formula is satisfiable (the instance of `WeakProfileDegNP.lean` has maximum degree `4k + 3`); and, with the instance of `WeakProfileEachDeg.lean`, the pair statement (the first formula satisfiable and the second not) at maximum degree `3k` |
 | `WeakProfileDeg3kPi2.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`), two groups of variables: each start converges exactly when for EACH value of the first group SOME value of the second makes the formula true, for each formula (the instance of `WeakProfileDegPi2.lean` has maximum degree `4k + 3` and needs a normal form) |
 
@@ -2356,9 +2358,10 @@ What this is, and what it is not (the judgments of the audit of this file):
 - The value `4k + 2` is attained at one agent of the module of a `∀` variable; with no `∀`
   the maximum degree is at most `4k`.
 - For maximum degree `3k` see `ReachQBFLow.lean`, below (added on 2026-12-09). Open: the
-  same statement at a maximum degree `2k` to `3k − 1` (below `2k` each profile
-  converges weakly from each start); `k` written in binary. Incomplete lists (complete
-  lists and a bounded degree are not both possible).
+  same statement at a maximum degree `2k + 1` to `3k − 1` (below `2k` each profile
+  converges weakly from each start; at `2k` see `ReachDeg2kShort.lean`, below); `k`
+  written in binary. Incomplete lists (complete lists and a bounded degree are not
+  both possible).
 
 **ONE profile from a GIVEN start at maximum degree `3k` (`ReachQBFLowSplit.lean`, `ReachQBFLowInst.lean`, `ReachQBFLow.lean`).**
 In the instance of `ReachQBFDeg.lean`, 8 kinds of agent have a degree above `3k`. Here each
@@ -2438,9 +2441,81 @@ What this is, and what it is not (the judgments of the audit of these files):
   three groups of neighbours, each with `k − 1` padding agents after it.
 - `2 ≤ k` is needed: at `k = 1` there is no padding agent, and for the audit's false
   formula a 1-stable matching is reached.
-- Open: the same statement at a maximum degree `2k` to `3k − 1` (below `2k` each profile
-  converges weakly from each start); `k` written in binary. Incomplete lists (complete
-  lists and a bounded degree are not both possible).
+- Open: the same statement at a maximum degree `2k + 1` to `3k − 1` (below `2k` each
+  profile converges weakly from each start; at `2k` see `ReachDeg2kShort.lean`, below);
+  `k` written in binary. Incomplete lists (complete lists and a bounded degree are not
+  both possible).
+
+**ONE profile at maximum degree `2k`: each matching that is reached is reached by at most `n³` moves (`ReachDeg2kShort.lean`).**
+An UPPER bound on the length of a shortest sequence of moves. The files above give
+reductions and lower bounds.
+
+```lean
+namespace Roommates.Convergence.ReachDeg2kShort
+
+theorem kReachable_short_of_degree_le_two_mul {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) [DecidableRel G.Adj] (p : GraphProfile G) {k : ℕ} (hk : 1 ≤ k)
+    (hdeg : ∀ v, G.degree v ≤ 2 * k) {μ₀ μ : Matching α}
+    (hacc : IsAcceptable G μ₀) (h : KReachable G p.rank k μ₀ μ) :
+    ∃ (h' : ℕ) (σ : Fin (h' + 1) → Matching α), h' ≤ (Fintype.card α) ^ 3 ∧
+      IsKDynamics G p.rank k σ ∧ σ 0 = μ₀ ∧ σ (Fin.last h') = μ
+
+theorem exists_kStable_reachable_iff_short_of_degree_le_two_mul {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) [DecidableRel G.Adj] (p : GraphProfile G) {k : ℕ} (hk : 1 ≤ k)
+    (hdeg : ∀ v, G.degree v ≤ 2 * k) {μ₀ : Matching α} (hacc : IsAcceptable G μ₀) :
+    (∃ μ, KReachable G p.rank k μ₀ μ ∧ IsKStable G p.rank k μ) ↔
+      ∃ (h' : ℕ) (σ : Fin (h' + 1) → Matching α), h' ≤ (Fintype.card α) ^ 3 ∧
+        IsKDynamics G p.rank k σ ∧ σ 0 = μ₀ ∧ IsKStable G p.rank k (σ (Fin.last h'))
+```
+
+In words:
+
+- `kReachable_short_of_degree_le_two_mul`: for each `k ≥ 1`, each graph in which each vertex
+  has degree at most `2k`, each strict profile on it, each acceptable start `μ₀` and each
+  matching `μ` that `k`-blocking moves reach from `μ₀`: some sequence of at most `n³` moves
+  goes from `μ₀` to `μ` (`n` is the number of vertices; `IsKDynamics` is the sequence of
+  `Defs.lean`).
+- `exists_kStable_reachable_iff_short_of_degree_le_two_mul`: so a `k`-stable matching is
+  reached from `μ₀` exactly when some sequence of at most `n³` moves from `μ₀` ends in one.
+- The proof (private lemmas). Each pair `a, b` of neighbours gets a number: 5 when each
+  of the two has the other among its first `k`; 2 when one of them has degree `2k` and
+  has the other at rank `k + 1`, and the other has it at rank 1; 1 when both ranks are at
+  most `k + 1`; 0 if not. The sum over the pairs of a matching never goes down, and it
+  is bounded. A move that does not raise it moves one single vertex along two pairs of
+  the second kind (a "token" move). These pairs make directed paths and directed
+  cycles; on each of them a sequence of token moves is replaced by a short one with
+  the same end (a cycle is unrolled to the integers).
+
+What this gives, with facts that are not in Lean (a sequence of moves is checked in
+polynomial time; the NP-completeness of 3-SAT):
+
+- For a GIVEN start at maximum degree `2k`: "is a `k`-stable matching reached from this
+  matching?" is in NP. For each fixed `k ≥ 2` it is NP-hard there, already for the empty
+  start (`WeakProfileDeg2k.lean`), so it is NP-complete at maximum degree `2k`. At maximum
+  degree `3k` it is PSPACE-hard (`ReachQBFLow.lean`).
+- For EACH start at maximum degree `2k`: "does this profile converge weakly from each
+  start?" is in `Π₂ᵖ` (it is coNP-hard there: `WeakProfileEachDeg.lean`). This consequence
+  is a reading of the supervisor, not a judgment of the audit.
+
+What this is, and what it is not (the judgments of the audit of this file):
+
+- A result of its own. The public files for a degree below `2k` do not give it: at
+  maximum degree `2k` a sequence of moves can go on with no end, and a start can reach
+  no `k`-stable matching.
+- Not a counting bound: the number of matchings that are reached from one start can be
+  far above `n³` (see the audit record below).
+- The start must be acceptable (a sequence of `Defs.lean` starts at an acceptable
+  matching). `1 ≤ k` leaves out only `k = 0`, where the graph has no edge.
+- The bound `n³` is not claimed best possible. COMPUTED, not in Lean (the audit's and
+  the supervisor's programs): on a cycle family the largest distance is `n(n + 2) / 8`,
+  so the growth is at least quadratic there.
+- Only a bound on the length. It gives no polynomial-time algorithm for the question.
+- Nothing at maximum degree `2k + 1` or more: there the sum of the proof can go down
+  (the audit's example: `k = 1` on 4 vertices). Open: at a bounded maximum degree
+  `2k + 1` or more, a polynomial bound or a start with only exponentially long
+  sequences (at `3k` a polynomial bound would put a PSPACE-hard question in NP). With
+  complete lists some starts have only exponentially long sequences
+  (`ShortestPathExp.lean`).
 
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
@@ -2544,6 +2619,16 @@ statement:
   and `WeakProfileEachDeg.lean` (the audit of this file made no search of its own).
 - `WeakProfileDeg3kPi2.lean`: the earlier work is the one named for `WeakProfilePi2.lean` and
   `WeakProfileDegPi2.lean` (the audit of this file made no search of its own).
+- `ReachDeg2kShort.lean`: the audit of this file made a search of its own (129 queries,
+  97 pages; 2026-12-09). No earlier result found for a polynomial bound on the length
+  of a shortest sequence of `k`-blocking moves between two matchings at maximum degree
+  `2k`. The closest work that it names: M. Hoefer and L. Wagner, "Locally stable
+  marriage with strict preferences" (ICALP 2013; arXiv:1207.1265), in a model with a
+  visibility rule: for CORRELATED preferences each matching that is reached is
+  reached by `O(|E|³)` steps (their Theorem 4), and for general strict preferences
+  some starts have only exponentially long sequences to a locally stable matching;
+  and Fanelli and Moscardelli (2025), whose bounds are for a degree below `2k` and
+  for forests. A search of this kind does not prove that no earlier result exists.
 - `ReachQBFLowSplit.lean`, `ReachQBFLowInst.lean`, `ReachQBFLow.lean`: the earlier work is the
   one named for `ReachQBFDefs.lean` to `ReachQBFIff.lean` (the audit of these files made no
   search of its own).
@@ -2682,9 +2767,11 @@ statement is new.
   `WeakProfileDegCoNP.lean`, `WeakProfileDegDP.lean`, `WeakProfileEachDeg.lean`,
   `WeakProfileDeg3kNP.lean`, `WeakProfileDeg3kPi2.lean`): an upper bound (the question is
   `Π₂ᵖ`-hard and in PSPACE; it is in `Π₂ᵖ` if, for each profile that converges weakly from
-  each start, each start has a path of polynomial length, which is not known:
-  `ShortestPathExp.lean` has starts with only long paths, on profiles that do not
-  converge weakly from each start); at a bounded degree (always yes below `2k`;
+  each start, each start has a path of polynomial length, which is not known in
+  general: `ShortestPathExp.lean` has starts with only long paths, on profiles that do
+  not converge weakly from each start; at maximum degree `2k` each path can be made
+  short, `ReachDeg2kShort.lean`, so there the question is in `Π₂ᵖ`); at a bounded degree
+  (always yes below `2k`;
   coNP-hard at `2k`: `WeakProfileEachDeg.lean`; NP-hard and DP-hard at `3k`:
   `WeakProfileDeg3kNP.lean`; `Π₂ᵖ`-hard at `3k`: `WeakProfileDeg3kPi2.lean`): NP-hardness,
   DP-hardness and `Π₂ᵖ`-hardness at maximum degree `2k` to `3k − 1`; DP-hardness for
@@ -2693,8 +2780,9 @@ statement is new.
   `WeakProfileCoNPComp.lean`, `WeakProfilePi2Comp.lean`). For ONE profile and a given
   start (PSPACE-hard with incomplete lists: `ReachQBFIff.lean`; with complete lists:
   `ReachQBFComplete.lean`; at maximum degree `4k + 2`: `ReachQBFDeg.lean`; at maximum
-  degree `3k`: `ReachQBFLow.lean`): the same statement at a maximum degree `2k` to
-  `3k − 1`, and for `k` written in binary. Open here.
+  degree `3k`: `ReachQBFLow.lean`; in NP at maximum degree `2k`: `ReachDeg2kShort.lean`):
+  the same statement at a maximum degree `2k + 1` to `3k − 1`, and for `k` written in
+  binary. Open here.
 
 ## Check it
 
@@ -2704,7 +2792,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 1,246 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 1,248 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -3274,5 +3362,27 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   of 42); for four false formulas at `k = 2`, a wire vertex with its padding agents removed
   changes the answer for 27 of 45 wire vertices (for none of the 7 of one formula, whose
   search stops after 8 matchings).
+- `ReachDeg2kShort.lean`: the thirty-second audit judged its statements. Both hold and use
+  the public definitions only (the two theorems are the only public declarations of the
+  file). The statement is not empty and is not a counting bound (the audit's family: 161,051
+  matchings are reached from one start on 25 vertices). The three gaps that the audit before
+  had found in the hand argument are each closed by Lean lemmas (the audit read them). Its
+  own tests (a program written from the Lean definitions): 6,000 random systems of maximum
+  degree at most `2k` (`k = 1, 2, 3`; at most 9 vertices; 19,142 reached matchings; 25,369
+  moves): no distance above `n³`, and the sum of the proof never goes down; on a cycle
+  family for `k = 1` and for `k = 2` the largest distance is `n(n + 2) / 8` for
+  `n = 8, 12, 16, 20, 24`, and `n² / 8` on a path family for `n = 8, 12, 16, 20`; at maximum
+  degree `2k + 1` the sum of the proof goes down (923 of 36,010 moves for `k = 2`); the
+  ranks and the moves that Lean computes (`#eval`) on one instance equal the ones of the
+  worker's program. A search for earlier work of its own (129 queries, 97 pages). 4
+  findings, none in a proof: the header named a weight that the code does not have (the
+  public file is the audit's own repaired file, which the audit compiled; a program that
+  removes comments found the code identical); one test program of the worker leaves out the
+  degree condition of the token pairs, so its count is not evidence for vertices of degree
+  below `2k` (the audit's program has the condition); a computed lower bound with no label;
+  `1 ≤ k` is not needed for the truth of the statement. A second run of the audit's tests
+  gave the same counts. One more test, a program of the supervisor: 12,000 random systems
+  (`k = 1, 2, 3`; 2 to 10 vertices): no distance above `n³` (the largest is 9); the cycle
+  family for `k = 2` and `n = 8, 10, 12, 14, 16, 18`: `n(n + 2) / 8` each time.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
