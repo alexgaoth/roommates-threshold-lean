@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-09 19:41 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-09 23:05 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -545,7 +545,7 @@ New in this text (prior-work novelty checked 2026-12-09 19:41 UTC; see `README.m
     - **Local `3`-factor-critical bijection and induced-degree cap (`locally3FC_unmatched_bijection`, `locally3FC_unmatched_deg_le`):** for any counterexample profile `p` under `Δ(G) ≤ 2k` and maximal `M_k`-matching `μ₀` with `IsLocallyThreeFactorCritical G U`, every `v ∈ U` has `G.degree v = 2k`, **`deg_{G[U]}(v) ≤ k + 1`**, and **`k − 1 ≤ |N_G(v) \ U|`** (so `k − 1 ≤ |V| − |U|`).
     - **General 1-swap no-cross-`M_k` and cardinality bound (`locally3FC_swap_unmatched_card_bound`):** for a maximum-cardinality `M_k`-matching `μ₀`, if `U` and every 1-swap unmatched set `insert (μ₀ x) (U.erase u)` (`u ∈ U, x ∉ U, G.Adj u x`) are locally `3`-factor-critical, then no cross-`M_k` edge connects `U` to `V \ U` and unconditionally **`|U|(2k − 1) ≤ k|V|`**.
     - **Nonemptiness of `M_k(p)` under Dirac degree (`exists_goodEdge_of_dirac`):** every counterexample profile under `Δ(G) ≤ 2k` with either even `|V| ≤ 2 δ(G)` or odd `|V| + 3 ≤ 2 δ(G)` and `2 ≤ k` has `M_k(p) ≠ ∅`.
-    - **Pure graph-only pruning theorem (`graphBound_of_locally3FC_prune`, `graphThreshold_le_of_locally3FC_prune`):** combines `MaxDegBound`, `EvenDense5`, the local `3`-FC degree cap, and the 1-swap cardinality bound into a single pure graph criterion implying `K(G) ≤ k`; eliminates `100%` of `|U| ∈ {9, 11, 13}` on all tested regular and non-regular `n = 13, Δ ≤ 8` graphs and settles `9 / 2,177 / 11,035` census graphs on `3 ≤ n ≤ 8` at `k = 1, 2, 3` with `0` violations.
+    - **Pure graph-only pruning theorem (`graphBound_of_locally3FC_prune`, `graphThreshold_le_of_locally3FC_prune`):** combines `MaxDegBound`, `EvenDense5`, the local `3`-FC degree cap, and the 1-swap cardinality bound into a single pure graph criterion implying `K(G) ≤ k`.
 53. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
     and `12`-vertex `Δ ≤ 8` (`f(4) ≥ 13`) computation [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
@@ -6949,8 +6949,12 @@ then `M_k(p)` is nonempty (`∃ u v, G.Adj u v ∧ p.rank u v ≤ k ∧ p.rank v
 contradicting `hno` via Theorem 9 (`isKStable_union_of_covers_highDeg`). In the odd case,
 Theorem 59a(2) shows `Finset.univ` is locally `3`-factor-critical; picking any `v ∈ V` (`|V| > 0`
 as `|V|` is odd), Theorem 59b(2) gives `G.degree v = 2k` and `G.degree v ≤ k + 1`, contradicting
-`2 ≤ k`. (Notice `2 ≤ k` is sharp: at `k = 1`, `K_3` has `|V| + 3 = 6 > 4 = 2 δ(K_3)`, and even
-its locally `3`-FC cyclic-3-party profile satisfies `M_1(p) = ∅` with `deg = 2 = k + 1`.) □
+`2 ≤ k`. (Note that `2 ≤ k` is in fact implied by the odd-order Dirac hypothesis: since
+`G.degree v < |V|` in a simple graph, `|V| + 3 ≤ 2 G.degree v ≤ 2(|V| − 1)` forces `|V| ≥ 5` and
+hence `2k ≥ G.degree v ≥ 4`; however, `K_3` at `k = 1` shows that `2 ≤ k` cannot be dropped if
+the Dirac hypothesis is replaced by bare local `3`-factor-criticality
+`IsLocallyThreeFactorCritical G Finset.univ`, since its cyclic-3-party profile has `M_1(p) = ∅`
+with `deg = 2 = k + 1`.) □
 
 **Theorem 59e (Pure graph-only local `3`-factor-critical pruning theorem;
 `FactorCriticalBound.lean`: `graphBound_of_locally3FC_prune`,
@@ -6976,22 +6980,6 @@ Then `GraphBound G k` (`graphThreshold G ≤ k`).
 `isKStable_union_of_bipartite_cover_edges`, `locally3FC_unmatched_deg_le`, and
 `locally3FC_swap_unmatched_card_bound` (since any `x ∉ U` with `G.Adj u x` has `y = μ₀ x ∉ U`,
 `x ≠ y`, and `G.Adj x y`), respectively. □
-
-*Empirical pruning impact on `n = 13, k = 4, Δ ≤ 8` (Front A feasibility benchmark):*
-- Across all `12,111` certified connected graphs on `3 ≤ n ≤ 8` (`results3..8.jsonl.gz`), Theorem
-  59e settles `9 / 2,177 / 11,035` graphs at `k = 1, 2, 3` with `0` violations (and `exists_pm_of_ore_subset`
-  / `locally3FC_of_minDeg_subset` checked on `1,590` / `12` qualifying subsets on `n ≤ 6` with `0`
-  failures).
-- On all `3` non-isomorphic `8`-regular circulants (`C_{13}(1,2,3,4)`, `C_{13}(1,2,3,5)`,
-  `C_{13}(1,2,4,5)`) and `5` random `8`-regular `13`-vertex graphs (`3,953..4,018` odd subsets `U`
-  with PM on `V \ U`), Theorems 59b–59c eliminate **100%** of `|U| = 13` (`1 → 0`), **100%** of
-  `|U| = 11` (`52 → 0`), and **100%** of `|U| = 9` (`598..663 → 0`, with Theorem 59c's 1-swap
-  bound killing all `13` residual `max deg_U = 5` `|U| = 9` subsets on `C_{13}(1,2,3,5)` and the
-  single residual `|U| = 9` subset on `rand8reg_0` and `rand8reg_3`), plus `13..104` subsets at
-  `|U| = 7`. On `9` sampled non-regular edge-maximal `(n = 13, Δ ≤ 8)` graphs, combining clauses
-  (1)–(4) likewise eliminates **100%** of `|U| ∈ {9, 11, 13}` and up to `90.3%` of all odd subsets
-  (`3,962 → 383`). The remaining frontier for `n = 13, Δ ≤ 8` is concentrated on `|U| ∈ {3, 5, 7}`
-  cubes.
 
 Lean: `RoommatesGraph/FactorCriticalBound.lean` (`1,018` lines) (`Roommates.exists_pm_of_ore_subset`,
 `Roommates.locally3FC_of_minDeg_subset`, `Roommates.locally3FC_unmatched_bijection`,
