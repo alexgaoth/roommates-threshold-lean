@@ -2203,7 +2203,7 @@ theorem exists_connected_edgeBipartization_one_uniqueOddCycle_blockThreshold_two
     exact ⟨hfin, hlen⟩
 
 /-- **Theorem 55(b): `eb(G) ≤ 1`, `oct(G) ≤ 1`, and `BlockThresholdLe G 2` attain
-`degreeThreshold Δ` for every `Δ : ℕ` (with arbitrary odd girth `2s + 1`).** -/
+`degreeThreshold Δ` for every `Δ : ℕ` (`EdgeBip.G (Δ / 2) s` for `Δ ≥ 2`; `K_1` for `Δ ≤ 1`).** -/
 theorem exists_edgeBipartization_one_attains_degreeThreshold (Δ : ℕ) {s : ℕ} (hs : 1 ≤ s) :
     ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V)
       (G : SimpleGraph V) (_ : DecidableRel G.Adj),
