@@ -1078,7 +1078,7 @@ theorem Roommates.Ties.tiesCompleteThreshold_comp {N : ℕ} (hN : 1 ≤ N) :
 
 The source paper studies the dynamics in which a `k`-blocking pair leaves its partners and
 matches; an instance is `k`-convergent when no sequence of such moves visits one matching two
-times. Library `Convergence/` (2,494 audited statements) has, in Lean: each strict profile on a
+times. Library `Convergence/` (2,538 audited statements) has, in Lean: each strict profile on a
 graph `G` converges for `k` exactly when the vertices of degree at least `2k` span a forest
 (the paper's Theorems 1 and 4 are special cases; also with one threshold for each agent); on a
 forest each dynamics has at most `|A| · |B| ≤ ⌊n²/4⌋` moves, and paths attain `⌊n²/4⌋` (the
@@ -1206,7 +1206,12 @@ Boolean that uses Gale-Shapley runs and no list of all stable matchings (added o
 2026-12-10; the structure statements are known ones; the running time is not in
 Lean), and a known theorem of that paper, proved again by another route: each
 matching that is not stable reaches each stable matching by blocking pairs
-exactly when that Boolean is false (added on 2026-12-10).
+exactly when that Boolean is false (added on 2026-12-10); and, for two sides of any
+sizes with lists complete or not, a written-out fragment condition with which
+some stable matching is not reached from some unstable matching, an example
+with 4 firms and 3 workers, and a sound computed test (added on
+2026-12-10; one direction only; the paper says that its results can be extended
+to such markets and does not write the definition out).
 No earlier result found for
 these statements, except where the text names one; no person of the field has read them. The
 statements, the earlier work and the limits are in
