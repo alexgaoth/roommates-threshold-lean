@@ -112,3 +112,10 @@ import Convergence.FragmentGS
 import Convergence.FragmentCore
 import Convergence.Fragment
 import Convergence.FragmentDyn
+import Convergence.FragmentGenCore
+import Convergence.FragmentGenSound
+import Convergence.FragmentGenEx
+import Convergence.FragmentGenAlgo
+import Convergence.FragmentGenAlgoSound
+import Convergence.FragmentGenStrictSound
+import Convergence.FragmentGen

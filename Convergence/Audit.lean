@@ -2725,3 +2725,59 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.FragmentDyn.all_stable_reached_iff_not_hasNontrivialFragment
 #print axioms Roommates.Convergence.FragmentDyn.all_stable_reached_iff_almostStable
 #print axioms Roommates.Convergence.FragmentDyn.all_stable_reached_iff_algo_false
+
+-- `Convergence/FragmentGenCore.lean`
+#print axioms Roommates.Convergence.FragmentGen.atLeastAsGood_refl
+#print axioms Roommates.Convergence.FragmentGen.isFloorSet_step_inv
+#print axioms Roommates.Convergence.FragmentGen.isFloorSet_reachable
+#print axioms Roommates.Convergence.FragmentGen.not_kReachable_of_isFloorSet
+#print axioms Roommates.Convergence.FragmentGen.isStrictFragment_iff_isFragment
+#print axioms Roommates.Convergence.FragmentGen.hasNontrivialStrictFragment_iff
+#print axioms Roommates.Convergence.FragmentGen.hasGeneralizedFragment_iff_hasNontrivialFragment
+
+-- `Convergence/FragmentGenSound.lean`
+#print axioms Roommates.Convergence.FragmentGen.stable_partner_beats
+#print axioms Roommates.Convergence.FragmentGen.stable_not_adj_single
+#print axioms Roommates.Convergence.FragmentGen.IsGuardedFragment.distinct_quad
+#print axioms Roommates.Convergence.FragmentGen.guardedStartFun_involutive
+#print axioms Roommates.Convergence.FragmentGen.guardedStartMatching_isAcceptable
+#print axioms Roommates.Convergence.FragmentGen.guardedStartMatching_not_stable
+#print axioms Roommates.Convergence.FragmentGen.guardedStart_apply_other
+#print axioms Roommates.Convergence.FragmentGen.isFloorSet_guardedStart
+#print axioms Roommates.Convergence.FragmentGen.not_kReachable_of_guardedFragment
+#print axioms Roommates.Convergence.FragmentGen.breakPairFun_involutive
+#print axioms Roommates.Convergence.FragmentGen.not_kReachable_of_strictFragment
+#print axioms Roommates.Convergence.FragmentGen.not_any_of_hasGeneralizedFragment
+
+-- `Convergence/FragmentGenEx.lean`
+#print axioms Roommates.Convergence.FragmentGen.G43_bipartite
+#print axioms Roommates.Convergence.FragmentGen.ex43_mu1_stable
+#print axioms Roommates.Convergence.FragmentGen.ex43_mu2_stable
+#print axioms Roommates.Convergence.FragmentGen.ex43_start_acceptable
+#print axioms Roommates.Convergence.FragmentGen.ex43_start_not_stable
+#print axioms Roommates.Convergence.FragmentGen.ex43_guarded
+#print axioms Roommates.Convergence.FragmentGen.ex43_start_eq_guarded
+#print axioms Roommates.Convergence.FragmentGen.ex43_not_kReachable
+#print axioms Roommates.Convergence.FragmentGen.ex43_stable_eq_mu1_or_mu2
+#print axioms Roommates.Convergence.FragmentGen.ex43_no_strict_nontrivial_fragment
+#print axioms Roommates.Convergence.FragmentGen.ex43_hasGeneralizedFragment
+
+-- `Convergence/FragmentGenAlgo.lean`
+#print axioms Roommates.Convergence.FragmentGen.firmOptimalGen_isKStable
+#print axioms Roommates.Convergence.FragmentGen.workerOptimalGen_isKStable
+#print axioms Roommates.Convergence.FragmentGen.prunedAccGen_symm
+#print axioms Roommates.Convergence.FragmentGen.prunedAccGen_sub
+#print axioms Roommates.Convergence.FragmentGen.guardAccGen_symm
+#print axioms Roommates.Convergence.FragmentGen.guardAccGen_sub
+#print axioms Roommates.Convergence.FragmentGen.ex43_strict_algo_false
+#print axioms Roommates.Convergence.FragmentGen.ex43_guarded_algo_true
+#print axioms Roommates.Convergence.FragmentGen.ex43_gen_algo_true
+
+-- `Convergence/FragmentGenAlgoSound.lean`
+#print axioms Roommates.Convergence.FragmentGen.hasGuardedFragmentBool_sound
+#print axioms Roommates.Convergence.FragmentGen.not_any_of_hasGuardedFragmentBool
+
+-- `Convergence/FragmentGenStrictSound.lean`
+#print axioms Roommates.Convergence.FragmentGen.hasStrictFragmentGenBool_sound
+#print axioms Roommates.Convergence.FragmentGen.hasGeneralizedFragmentBool_sound
+#print axioms Roommates.Convergence.FragmentGen.not_any_of_hasGeneralizedFragmentBool

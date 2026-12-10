@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, fifty on 2026-12-10. One hundred and fourteen Lean files (188,292 lines, 2,494 public theorems). They import
+2026-12-06, twenty on 2026-12-09, fifty-seven on 2026-12-10. One hundred and twenty-one Lean files (190,416 lines, 2,538 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -73,7 +73,10 @@ it, `K1TargetDeg3Comp.lean` imports the two, and `K1TargetDeg3.lean` imports
 `RoommatesGraph/Defs.lean` and Mathlib (not `Defs.lean`: it has no moves),
 `FragmentGS.lean` imports it, `FragmentCore.lean` imports `FragmentGS.lean`, and
 `Fragment.lean` imports `FragmentCore.lean`; `FragmentDyn.lean` imports `Fragment.lean`,
-`BipartiteK1Target.lean` and `NearestStable.lean`.
+`BipartiteK1Target.lean` and `NearestStable.lean`; `FragmentGenCore.lean` imports `Defs.lean` and
+`Fragment.lean`, and `FragmentGenSound.lean`, `FragmentGenEx.lean`, `FragmentGenAlgo.lean`,
+`FragmentGenAlgoSound.lean`, `FragmentGenStrictSound.lean`, `FragmentGen.lean` each import the one
+before.
 
 | File | Content |
 |---|---|
@@ -88,6 +91,7 @@ it, `K1TargetDeg3Comp.lean` imports the two, and `K1TargetDeg3.lean` imports
 | `K1TargetDeg3.lean` (with its parts `K1TargetDeg3Core.lean`, `K1TargetDeg3Sound.lean`, `K1TargetDeg3Comp.lean`) | Ordinary blocking pairs (`k = 1`), bipartite graphs in which EACH agent has degree at most 3: for each 3-CNF formula an instance with `4 numVars + 12 m` agents, a perfect start and a perfect 1-stable target that is reached exactly when the formula is satisfiable (`deg3_reach_iff`); the agents of a variable are those of the known instance of Hoefer and Wagner, the clause gadget and the chain of splitters are other ones |
 | `Fragment.lean` (with its parts `FragmentDefs.lean`, `FragmentGS.lean`, `FragmentCore.lean`) | Complete lists, as many firms as workers. "A non-trivial fragment exists" (the notion of Rudov's paper; by his Theorem 1, which is NOT in Lean, the same as "some stable matching is not reached from some unstable matching") holds exactly when a computed Boolean is true (`hasNontrivialFragment_iff_algo`); the Boolean uses Gale-Shapley runs and no list of all stable matchings. The structure statements of the file are known ones, proved again |
 | `FragmentDyn.lean` | Complete lists, as many firms as workers. A KNOWN theorem (Theorem 1 of Rudov's paper, for ordinary blocking pairs), proved again by another route: each matching that is not stable reaches each stable matching exactly when there is no non-trivial fragment (`all_stable_reached_iff_not_hasNontrivialFragment`), so exactly when the computed Boolean of `Fragment.lean` is `false` (`all_stable_reached_iff_algo_false`); then by at most `n² / 4 + 2 n` moves for `n` agents |
+| `FragmentGen.lean` (with its parts `FragmentGenCore.lean`, `FragmentGenSound.lean`, `FragmentGenEx.lean`, `FragmentGenAlgo.lean`, `FragmentGenAlgoSound.lean`, `FragmentGenStrictSound.lean`) | Two sides of ANY sizes, lists complete or not. A written-out fragment condition (`HasGeneralizedFragment`: a strict fragment inside the matched agents, or one matched pair with single "guards"); it is the known condition for complete lists and equal sides (`hasGeneralizedFragment_iff_hasNontrivialFragment`); with it some stable matching is not reached from some unstable matching (`not_any_of_hasGeneralizedFragment`; by floor sets, which are for each graph: `not_kReachable_of_isFloorSet`); an example with 4 firms and 3 workers that has no strict fragment (`ex43_not_kReachable`, `ex43_no_strict_nontrivial_fragment`); a computed Boolean that is sound (`hasGeneralizedFragmentBool_sound`). ONE direction only |
 | `BipartiteK1Target.lean` (with its parts `BipartiteK1TargetCore.lean`, `BipartiteK1TargetFire.lean`) | Ordinary blocking pairs (`k = 1`), a GIVEN stable target, on each graph: from a start that is a part of a stable matching, the target is reached exactly when a condition on a digraph of that stable matching holds (`kReachable_iff_dReach_of_submatching_kStable`), and then by at most `n² / 4 + n` moves (`kReachable_short_of_submatching_kStable`); on a bipartite graph, with two more hypotheses, from each unstable start by at most `3n² / 4 + n` moves. The digraph is the jealousy graph of Hoffman, Moeller and Paturi (2013); the question for each start stays open |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
@@ -442,6 +446,206 @@ the supervisor checked):
   two given matchings, for general strict lists)? For the class "one side of degree at
   most 2" see `K1ShortPath.lean`, below (added later on 2026-12-10).
 
+**Two sides of any sizes, lists complete or not: a written-out fragment condition that stops the dynamics (one direction), an example with 4 firms and 3 workers, and a sound computed test (`FragmentGen.lean` with six parts, added on 2026-12-10).**
+First what is known. K. Rudov, "Fragile stable matchings" (arXiv:2403.12183), Theorem 1:
+for complete lists and as many firms as workers, each unstable matching reaches each
+stable matching exactly when no non-trivial fragment exists (in Lean: `FragmentDyn.lean`,
+the next section). Footnotes 17, 22 and 47 of the paper say that its definitions and
+results can be extended to agents that are not acceptable and to sides of different
+sizes, and Lemma 2 of its Appendix A is written for such markets; a definition of a
+fragment for such markets is not written out there (the supervisor read these
+places). A. E. Roth and J. H. Vande Vate (Econometrica, 1990): some stable matching is
+reached from each matching, also when lists are not complete. M. Hoffman, D. Moeller
+and R. Paturi, "Jealousy graphs: structure and complexity of decentralized stable
+matching", Lemmas 16 to 18: the closed sets of a stable matching (as many agents on
+the two sides, complete lists).
+
+What these files do. They write out ONE condition for 2-coloured graphs of each shape
+(`HasGeneralizedFragment`; the definitions are of this library, not taken from the
+paper) and prove in Lean: (1) for complete lists and equal sides it is the paper's
+"a non-trivial fragment exists"; (2) **one direction:** with the condition, some
+acceptable matching that is not stable does not reach some stable matching; (3) the
+tool for (2), for EACH graph (also not bipartite): a "floor set" of a start, whose
+agents never get a worse partner than in the start; (4) a concrete market with 4
+firms, 3 workers and complete lists that has the condition and has no strict
+fragment; (5) three computed Booleans, with no search over subsets and none over all
+stable matchings, that are SOUND for the condition. **The other direction ("no
+generalized fragment, then each unstable matching reaches each stable matching") and
+"the Boolean is `true` whenever the condition holds" are NOT in these files: COMPUTED
+only.** (A Lean file for each of the two is written and is not yet judged: not
+public.)
+
+```lean
+namespace Roommates.Convergence.FragmentGen
+
+-- `KBlockingStep`, `KReachable`, `IsKStable`, `IsAcceptable` are in `Defs.lean`; `firms`, `workers`,
+-- `IsMarriageMarket`, `IsTrivialFragment`, `HasNontrivialFragment` in the files of `Fragment.lean`.
+def IsFloorSet (G : SimpleGraph α) [DecidableRel G.Adj] (p : GraphProfile G)
+    (S : Finset α) (M₀ : Matching α) : Prop :=
+  (∀ u ∈ S, M₀.val u ≠ u) ∧
+  (∀ u ∈ S, ∀ v, G.Adj u v → p.rank u v ≤ p.rank u (M₀.val u) →
+    (v ∈ S ∧ p.rank v (M₀.val v) < p.rank v u) ∨
+    (∀ w, G.Adj v w → p.rank v w < p.rank v u →
+      w ∈ S ∧ p.rank w (M₀.val w) ≤ p.rank w v))
+
+theorem not_kReachable_of_isFloorSet {G : SimpleGraph α} [DecidableRel G.Adj]
+    {p : GraphProfile G} {S : Finset α} {M₀ μ : Matching α}
+    (hF : IsFloorSet G p S M₀)
+    (hworse : ∃ u ∈ S, p.rank u (M₀.val u) < p.rank u (μ.val u)) :
+    ¬ KReachable G p.rank 1 M₀ μ
+
+structure IsStrictFragmentInducedBy (G : SimpleGraph α) [DecidableRel G.Adj]
+    (c : α → Bool) (p : GraphProfile G) (F' W' : Finset α) (μ : Matching α) : Prop where
+  stable : IsKStable G p.rank 1 μ
+  sub_firms : F' ⊆ firms c
+  sub_workers : W' ⊆ workers c
+  nonempty : F'.Nonempty
+  proper_matched : ∃ f ∈ firms c, μ.val f ≠ f ∧ f ∉ F'
+  maps_firms : ∀ f ∈ F', μ.val f ∈ W'
+  maps_workers : ∀ w ∈ W', μ.val w ∈ F'
+  firm_dom : ∀ f ∈ F', ∀ w ∈ workers c, G.Adj f w → w ∉ W' →
+    p.rank f (μ.val f) < p.rank f w
+  worker_dom : ∀ w ∈ W', ∀ f ∈ firms c, G.Adj w f → f ∉ F' →
+    p.rank w (μ.val w) < p.rank w f
+
+def IsStrictFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (c : α → Bool) (p : GraphProfile G) (F' W' : Finset α) : Prop :=
+  ∃ μ : Matching α, IsStrictFragmentInducedBy G c p F' W' μ
+
+def IsNontrivialStrictFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (c : α → Bool) (p : GraphProfile G) (F' W' : Finset α) : Prop :=
+  IsStrictFragment G c p F' W' ∧ ¬ IsTrivialFragment G p F' W'
+
+def HasNontrivialStrictFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (c : α → Bool) (p : GraphProfile G) : Prop :=
+  ∃ F' W' : Finset α, IsNontrivialStrictFragment G c p F' W'
+
+structure IsGuardedFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (c : α → Bool) (p : GraphProfile G)
+    (μ : Matching α) (fStar wStar uF uW : α) : Prop where
+  stable : IsKStable G p.rank 1 μ
+  fStar_firm : fStar ∈ firms c
+  wStar_worker : wStar ∈ workers c
+  matched : μ.val fStar = wStar
+  other_matched : ∃ f ∈ firms c, μ.val f ≠ f ∧ f ≠ fStar
+  uF_guard : uF = wStar ∨ (uF ∈ firms c ∧ μ.val uF = uF ∧ G.Adj uF wStar)
+  uW_guard : uW = fStar ∨ (uW ∈ workers c ∧ μ.val uW = uW ∧ G.Adj fStar uW)
+  firm_guarded : ∀ f ∈ firms c, μ.val f ≠ f → f ≠ fStar →
+    G.Adj f wStar → p.rank f wStar < p.rank f (μ.val f) →
+    uF ≠ wStar ∧ p.rank wStar uF < p.rank wStar f
+  worker_guarded : ∀ w ∈ workers c, μ.val w ≠ w → w ≠ wStar →
+    G.Adj fStar w → p.rank w fStar < p.rank w (μ.val w) →
+    uW ≠ fStar ∧ p.rank fStar uW < p.rank fStar w
+
+def HasNontrivialGuardedFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (c : α → Bool) (p : GraphProfile G) : Prop :=
+  ∃ μ μ₂ : Matching α, ∃ fStar wStar uF uW : α,
+    IsGuardedFragment G c p μ fStar wStar uF uW ∧
+    IsKStable G p.rank 1 μ₂ ∧
+    ∃ f ∈ firms c, μ.val f ≠ f ∧ f ≠ fStar ∧ μ₂.val f ≠ μ.val f
+
+def HasGeneralizedFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (c : α → Bool) (p : GraphProfile G) : Prop :=
+  HasNontrivialStrictFragment G c p ∨ HasNontrivialGuardedFragment G c p
+
+theorem hasGeneralizedFragment_iff_hasNontrivialFragment {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hM : IsMarriageMarket G c) (p : GraphProfile G) :
+    HasGeneralizedFragment G c p ↔ HasNontrivialFragment G c p
+
+theorem not_any_of_hasGeneralizedFragment {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v)
+    {p : GraphProfile G} (hGen : HasGeneralizedFragment G c p) :
+    ∃ M₀ μ₂ : Matching α,
+      IsAcceptable G M₀ ∧ ¬ IsKStable G p.rank 1 M₀ ∧
+      IsKStable G p.rank 1 μ₂ ∧ ¬ KReachable G p.rank 1 M₀ μ₂
+
+theorem ex43_not_kReachable : ¬ KReachable G43 p43.rank 1 start_43 mu2_43
+
+theorem ex43_no_strict_nontrivial_fragment : ¬ HasNontrivialStrictFragment G43 c43 p43
+
+theorem ex43_hasGeneralizedFragment : HasGeneralizedFragment G43 c43 p43
+
+theorem hasGeneralizedFragmentBool_sound {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v) (p : GraphProfile G)
+    (h : hasGeneralizedFragmentBool hc p = true) :
+    HasGeneralizedFragment G c p
+
+theorem not_any_of_hasGeneralizedFragmentBool {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v) (p : GraphProfile G)
+    (h : hasGeneralizedFragmentBool hc p = true) :
+    ∃ M₀ μ₂ : Matching α,
+      IsAcceptable G M₀ ∧ ¬ IsKStable G p.rank 1 M₀ ∧
+      IsKStable G p.rank 1 μ₂ ∧ ¬ KReachable G p.rank 1 M₀ μ₂
+```
+
+In words:
+
+- A matching here is any set of disjoint pairs of neighbours: agents can be single
+  (`IsAcceptable`). "Unstable": not `IsKStable G p.rank 1`. A move: one blocking pair is
+  matched, their old partners become single (`KBlockingStep … 1`). `c` colours the
+  agents: firms and workers; lists hold the neighbours only, so they need not be
+  complete, and the two sides can have different sizes.
+- `IsFloorSet G p S M₀` (each graph): each agent `u` of `S` is matched in `M₀`, and for each
+  neighbour `v` that `u` likes at least as much as its partner: `v` is in `S` and likes
+  its own partner more than `u`; or each neighbour `w` that `v` likes more than `u` is in
+  `S` and likes its partner at least as much as `v`. `not_kReachable_of_isFloorSet`: then
+  a matching in which an agent of `S` has a worse partner than in `M₀` is not reached
+  from `M₀`.
+- The strict part (`IsStrictFragmentInducedBy`, `HasNontrivialStrictFragment`): sets `F'`,
+  `W'` of firms and workers that a stable matching `μ` maps onto each other; `F'` is not
+  empty and some firm that `μ` matches is outside; each agent of the sets likes its
+  partner more than each neighbour outside; and some stable matching differs from `μ`
+  on them.
+- The guarded part (`IsGuardedFragment`, `HasNontrivialGuardedFragment`): ONE pair
+  `(fStar, wStar)` of a stable matching `μ`, with two guards: `uF` is `wStar` itself or a
+  single firm next to `wStar`; `uW` is `fStar` itself or a single worker next to `fStar`.
+  Each other matched firm that likes `wStar` more than its partner must have a real
+  guard `uF` that `wStar` likes more; the same for the workers with `fStar` and `uW`. And
+  some stable matching differs from `μ` on a matched firm other than `fStar`. The start
+  that does not reach it: `μ` with `fStar` moved to `uW` and `wStar` moved to `uF`.
+- `hasGeneralizedFragment_iff_hasNontrivialFragment`: for `IsMarriageMarket` (complete lists,
+  equal sides) the condition is `HasNontrivialFragment` of `Fragment.lean`.
+- `not_any_of_hasGeneralizedFragment`: for each graph with a 2-colouring, the condition
+  gives an acceptable matching that is not stable and a stable matching that it does
+  not reach.
+- The example (`Fin 7`; firms 0 to 3, workers 4 to 6; lists `0: 5 4 6`, `1: 6 4 5`,
+  `2: 6 5 4`, `3: 6 5 4`, `4: 1 0 2 3`, `5: 1 3 2 0`, `6: 0 1 3 2`): two stable matchings
+  and no other; the start `0-4, 1-6, 2-5` does not reach the second one
+  (`ex43_not_kReachable`); there is no non-trivial strict fragment
+  (`ex43_no_strict_nontrivial_fragment`); the guarded part holds
+  (`ex43_hasGeneralizedFragment`).
+- `hasGeneralizedFragmentBool_sound`, `not_any_of_hasGeneralizedFragmentBool`: when the
+  computed Boolean is `true`, the condition holds, and so some stable matching is not
+  reached from some unstable matching.
+
+What this is, and what it is not (the judgments of the audit of these files, and
+what the supervisor checked):
+
+- **ONE direction, in Lean.** The other direction and the completeness of the Booleans
+  are COMPUTED only here: on 13,176 different markets of the audit and on 12,676
+  different instances of the supervisor (at most 5 agents on a side; lists complete
+  and not) the condition holds exactly when some stable matching is not reached from
+  some unstable matching; on the audit's markets each of the two Booleans is `true`
+  exactly when its part of the condition holds.
+- **Earlier work.** For complete lists and equal sides the condition is the known one
+  (Rudov). For other shapes the search of the audit (40 minutes, 130 queries) found
+  no earlier text that writes a fragment condition out, no earlier floor-set
+  statement for each graph, and no earlier example of this kind. The paper says that
+  its definitions and results can be extended to such markets: this library makes no
+  statement that the paper is wrong; it gives one written form and proves one
+  direction for it. No person of the field has read these files.
+- Both parts are needed in the tests: of the supervisor's 415 instances in which some
+  stable matching is not reached, 73 have a guarded fragment and no strict one, and 1
+  has a strict one and no guarded one (COMPUTED).
+- NOT in Lean: a running time of the Booleans; the dynamics with "best" blocking
+  pairs; a bound on the number of moves.
+- The theorem that all stable matchings have the same matched agents is not used:
+  each definition names one stable matching.
+- Of the 44 public theorems 18 are helper statements (the audit's count); 12 theorems
+  are private.
+- What was read: by the record of its session the audit opened each of the 2,094
+  lines that it judged. The Lean kernel checks each proof.
+
 **Complete lists, as many firms as workers: a KNOWN theorem in Lean (Theorem 1 of Rudov: each unstable matching reaches each stable matching exactly when there is no non-trivial fragment), joined to the computed Boolean of `Fragment.lean`, with a bound on the number of moves (`FragmentDyn.lean`, added on 2026-12-10).**
 First what is known: the theorem. K. Rudov, "Fragile stable matchings"
 (arXiv:2403.12183), Theorem 1: for complete strict lists and as many firms as workers,
@@ -550,7 +754,9 @@ the supervisor checked):
   has a non-trivial fragment although each such start reaches each stable matching).
 - Complete lists and as many firms as workers only. For other shapes the equivalence
   with the definition as it stands fails on small markets (COMPUTED by the audit and
-  by the supervisor); the file does not claim it.
+  by the supervisor); the file does not claim it. (Added later on 2026-12-10: for a
+  condition for other shapes, with one direction in Lean, see `FragmentGen.lean`, the
+  section above.)
 - Of the 7 public theorems 3 are short forms of the others; 4 theorems are private.
 - What was read: by the record of its session the audit opened each of the 414 lines
   that it judged, and the statements (not the proofs) of the 33 public theorems that
@@ -4872,6 +5078,14 @@ statement:
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
   pairs, in the search of the audit of these files (20 minutes, 18 queries, 5 papers
   opened).
+- `FragmentGen.lean` and its six parts (sides of any sizes, lists complete or not): for
+  complete lists and equal sides the condition is the non-trivial fragment of K. Rudov,
+  "Fragile stable matchings" (arXiv:2403.12183), whose footnotes 17, 22 and 47 say that
+  the definitions and results can be extended to other markets and do not write the
+  definition out. No earlier written-out condition for other shapes, no earlier
+  floor-set statement for each graph and no earlier example of this kind found in the
+  search of the audit of these files (40 minutes, 130 queries). One direction only is
+  in Lean.
 - `FragmentDyn.lean` (complete lists): the theorem is Theorem 1 of K. Rudov, "Fragile stable
   matchings" (arXiv:2403.12183); the proof goes another way than the paper's. No earlier
   bound on the number of moves to a GIVEN stable matching in this setting found in the
@@ -5061,7 +5275,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,494 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,538 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -6571,5 +6785,63 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   3,100 markets with 2 to 5 firms (300 with a non-trivial fragment): the two equivalences,
   the direction with an almost stable start, and the bound: 0 differences; the largest
   least number of moves seen is 8 for 5 firms.
+- `FragmentGen.lean` and its six parts (`FragmentGenCore.lean`, `FragmentGenSound.lean`,
+  `FragmentGenEx.lean`, `FragmentGenAlgo.lean`, `FragmentGenAlgoSound.lean`,
+  `FragmentGenStrictSound.lean`): the fifty-sixth audit judged their statements. Each of
+  the 44 public theorems holds (the floor sets on each graph; the agreement with the
+  fragments of `Fragment.lean` for complete lists and equal sides; "the condition stops
+  the dynamics"; the example with 4 firms and 3 workers; the three Booleans are sound). By
+  the record of its session the audit opened each of the 2,094 lines of the seven files.
+  The Lean kernel checks each proof; the audit's axiom check of the 278 constants of the
+  seven modules found the three standard axioms only. **The other direction ("no
+  generalized fragment, then each unstable matching reaches each stable matching") is NOT
+  in these files:** the worker's notes called a hand argument for it complete; the audit
+  read it as a referee and found two gaps (one step reaches only the next stable matching,
+  not each one; one case, a fragment on which all stable matchings agree, is not treated),
+  so here it is COMPUTED only. Its judgment on earlier work (40 minutes, 130 queries; by
+  its notes it opened three versions of Rudov's paper, its online appendix, the papers
+  that cite it, and the jealousy-graph paper): no earlier result found for the floor-set
+  statement on each graph, for a written-out fragment condition for sides of different
+  sizes or lists that are not complete, and for the example; for complete lists and equal
+  sides the condition is the known one. The paper's footnotes say that its definitions and
+  results can be extended to such markets and do not write the definition out: the audit
+  and this text make no statement that the paper is wrong. Its own tests (programs written
+  from `Defs.lean` and the Lean definitions; the moves by a complete search): 13,176
+  different markets with at most 5 agents on a side (all 288 complete markets with 3 firms
+  and 2 workers and all 288 with 2 and 3; samples with lists complete and not): the
+  condition holds in 600 and "some stable matching is not reached from some unstable
+  matching" holds in the same 600 (455 with a strict and a guarded fragment, 141 with a
+  guarded one only, 4 with a strict one only), and each of the two Booleans is `true`
+  exactly when its condition holds; 2,070 more markets of three special kinds (single
+  agents on both sides; two markets side by side; 6 firms and 4 workers, 5 and 5) and 974
+  markets built to have two or more stable matchings: 0 differences; all 9,216 complete
+  markets with 4 firms and 2 workers: the Boolean is `false` in each; the floor-set
+  statement on 2,500 graphs that are not bipartite (13,990 reached matchings): 0 failures;
+  Lean `#eval` of the three Booleans on 14 concrete markets against its complete search:
+  14 of 14 the same; 7 of 7 changed definitions fail on some market (among them: no
+  guarded part: the example; no strict part: a market with 4 firms and 4 workers; without
+  "a matched firm outside": 27 markets get the condition although each stable matching is
+  reached). 9 findings, none in a proof or a statement: the two gaps of the hand argument
+  (not public); a count in the worker's notes that its program did not produce (the audit
+  ran the complete count itself: the fact holds); headers with letters of the worker's
+  plan, bold marks, "polynomial-time" with no bound in Lean, and names of private files
+  (repaired); one header that named a proof which is in another file (repaired); 18 of the
+  44 public theorems are helper statements (kept; code is not changed after an audit); one
+  public file got a comment change after the freeze (the change of `Fragment.lean` in pull
+  request 158). The public files are the audit's own repaired files, which the audit
+  compiled, with comment corrections of the supervisor (the header of `FragmentGen.lean`
+  is written again with only what the supervisor read in the three cited texts: the
+  jealousy-graph paper with no venue and no year; for Rudov's paper its Theorem 1, its
+  footnotes 17, 22 and 47 and Lemma 2 of its Appendix A; of the computed counts it keeps
+  the scan of 13,176 markets; the short name ANY is written out in four docstrings). A
+  program that removes comments found the code of each of the seven files identical to its
+  frozen file. A rerun of the audit's 13 programs from a copy gave the same output for
+  each of the 13 files. Checks of the supervisor with no model (the moves from
+  `Defs.lean`; the strict and the guarded part by complete searches written from the Lean
+  definitions; different instances only): 12,676 instances in 13 shapes (7,176 with
+  complete lists, 5,500 with lists that are not complete): the condition and "each stable
+  matching is reached" together: 0; neither: 0; some stable matching is not reached in 415
+  (341 with a strict and a guarded fragment, 73 with a guarded one only, 1 with a strict
+  one only).
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
