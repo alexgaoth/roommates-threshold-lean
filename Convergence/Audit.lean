@@ -2360,3 +2360,30 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.NearestStable.k1Stable_reached_linear_of_two_coloring
 #print axioms Roommates.Convergence.NearestStable.k1Stable_reached_linear_of_isBipartite
 #print axioms Roommates.Convergence.NearestStable.k1Stable_reached_linear_of_isBipartite_of_strict
+
+-- `Convergence/ReachTargetBipCompleteCore.lean`
+#print axioms Roommates.Convergence.ReachTargetBipComplete.kReachable_bipComplete_iff_of_inv
+#print axioms Roommates.Convergence.ReachTargetBipComplete.isKStable_bipComplete_of_last
+#print axioms Roommates.Convergence.ReachTargetBipComplete.isAcceptable_conj_iff
+#print axioms Roommates.Convergence.ReachTargetBipComplete.isKBlockingPair_conj_iff
+#print axioms Roommates.Convergence.ReachTargetBipComplete.isKStable_conj_iff
+#print axioms Roommates.Convergence.ReachTargetBipComplete.kReachable_conj_iff
+
+-- `Convergence/ReachTargetBipComplete.lean`
+#print axioms Roommates.Convergence.ReachTargetBipComplete.allBipQBFV_nodup
+#print axioms Roommates.Convergence.ReachTargetBipComplete.mem_allBipQBFV
+#print axioms Roommates.Convergence.ReachTargetBipComplete.bipQBFStart_isAcceptable_comp
+#print axioms Roommates.Convergence.ReachTargetBipComplete.bipQBFTarget_isAcceptable_comp
+#print axioms Roommates.Convergence.ReachTargetBipComplete.bipQBFTarget_isKStable_comp
+#print axioms Roommates.Convergence.ReachTargetBipComplete.kReachable_bipQBFComp_target_iff
+#print axioms Roommates.Convergence.ReachTargetBipComplete.reach_target_bipComp_iff
+#print axioms Roommates.Convergence.ReachTargetBipComplete.reach_target_bipComp_2_iff
+#print axioms Roommates.Convergence.ReachTargetBipComplete.card_bipQBFLeft_eq_right
+#print axioms Roommates.Convergence.ReachTargetBipComplete.card_bipQBFLeft_le
+#print axioms Roommates.Convergence.ReachTargetBipComplete.bipQBFStartSum_isAcceptable
+#print axioms Roommates.Convergence.ReachTargetBipComplete.bipQBFTargetSum_isAcceptable
+#print axioms Roommates.Convergence.ReachTargetBipComplete.bipQBFTargetSum_isKStable
+#print axioms Roommates.Convergence.ReachTargetBipComplete.reach_target_bipCompSum_iff
+#print axioms Roommates.Convergence.ReachTargetBipComplete.reach_target_bipCompSum_2_iff
+#print axioms Roommates.Convergence.ReachTargetBipComplete.exists_completeBip_balanced_reach_target_kStable_iff_qbf
+#print axioms Roommates.Convergence.ReachTargetBipComplete.exists_completeBip_balanced_reach_target_2Stable_iff_qbf

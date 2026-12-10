@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, twenty-five on 2026-12-10. Eighty-nine Lean files (173,886 lines, 2,179 public theorems). They import
+2026-12-06, twenty on 2026-12-09, twenty-seven on 2026-12-10. Ninety-one Lean files (175,509 lines, 2,202 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -53,7 +53,9 @@ and `BipartiteShort.lean`; `ReachTargetBipCore.lean` imports `Defs.lean` and Mat
 imports it, and `ReachTargetBip2k.lean` imports `ReachTargetBip2kDyn.lean` and
 `Complexity/NPComplete.lean` (the 3-SAT type); `ReachTargetBelowCore.lean` imports
 `Defs.lean` and `SingleInstance.lean`, and `ReachTargetBelow.lean` imports it;
-`NearestStable.lean` imports `Defs.lean` and `BipartiteShort.lean`.
+`NearestStable.lean` imports `Defs.lean` and `BipartiteShort.lean`;
+`ReachTargetBipCompleteCore.lean` imports `ReachTargetBipCore.lean`, and
+`ReachTargetBipComplete.lean` imports it and `ReachTargetBip.lean`.
 
 | File | Content |
 |---|---|
@@ -111,6 +113,7 @@ imports it, and `ReachTargetBip2k.lean` imports `ReachTargetBip2kDyn.lean` and
 | `ShortestPathExpAny.lean` (with its parts `ShortestPathExpAnyDefs.lean`, `ShortestPathExpAnyDead.lean`, `ShortestPathExpAnyCfg.lean`, `ShortestPathExpAnyStep.lean`) | At maximum degree `2k + 1` the nearest `k`-stable matching can be exponentially far: for each `k ≥ 2`, incomplete lists of maximum degree `2k + 1` (5 for `k = 2`) on `(52m + 7)(2k − 1)` agents and a start from which a `k`-stable matching is reached and each sequence to ANY `k`-stable matching has at least `2^m` moves (`exists_deg_two_mul_add_one_exp_shortest_path_any`) |
 | `ShortestPathExpBip.lean` (with its parts `ShortestPathExpBipCore.lean`, `ShortestPathExpBipDead.lean`, `ShortestPathExpBipCfg.lean`, `ShortestPathExpBipSteps1.lean`, `ShortestPathExpBipRet.lean`, `ShortestPathExpBipFlip.lean`) | On a BIPARTITE graph of maximum degree `2k + 1` ONE given `k`-stable matching can be exponentially far: for each `k ≥ 2`, a graph with a 2-colouring on `(18m + 6)(4k − 3)` agents, a start and one reached `k`-stable matching with exactly `28 · 2^m − 2m − 26` moves in each sequence between them (`exists_bipartite_deg_two_mul_add_one_exp_shortest_path`, `length_eq_of_dynamics_to_bipTarget`); another `k`-stable matching is near |
 | `ReachTargetBip.lean` (with its parts `ReachTargetBipCore.lean`, `ReachTargetBipDefs.lean`, `ReachTargetBipBit.lean`, `ReachTargetBipComp.lean`, `ReachTargetBipFrozen.lean`, `ReachTargetBipFlip.lean`, `ReachTargetBipSound.lean`) | On a BIPARTITE graph of maximum degree `2k + 1`, the question "is this GIVEN `k`-stable matching reached from this start": for each quantified Boolean formula and each `k ≥ 2`, a graph with a 2-colouring on at most `(4k − 3) · 42 · Φ.size` vertices, a start, and a target that is `k`-stable for each formula and is reached exactly when the formula is true (`reach_target_bip_iff`, `bipQBFTarget_isKStable`, `bipQBFGraph_degree_le`) |
+| `ReachTargetBipComplete.lean` (with its part `ReachTargetBipCompleteCore.lean`) | The statement of `ReachTargetBip.lean` with COMPLETE lists: on the complete bipartite graph between two sides of the same size (at most `(4k − 3) · 21 · Φ.size` agents on each side; each agent ranks each agent of the other side), for each quantified Boolean formula and each `k ≥ 2`, a start and a target that is `k`-stable for each formula and is reached exactly when the formula is true (`reach_target_bipCompSum_iff`, `bipQBFTargetSum_isKStable`); the same agents, start and target as in `ReachTargetBip.lean`, each list made complete in one fixed order; with a general lemma for such completions (`kReachable_bipComplete_iff_of_inv`) |
 | `ReachTargetBip2k.lean` (with its parts `ReachTargetBip2kCore.lean`, `ReachTargetBip2kDyn.lean`) | On a BIPARTITE graph of maximum degree `2k`, the question "is this GIVEN `k`-stable matching reached from this start": for each 3-SAT formula with `m` clauses and each `k ≥ 2`, a graph with a 2-colouring on `(4k − 3) · 28m` vertices, a start, and a target that is `k`-stable for each formula and is reached exactly when the formula is satisfiable (`reach_target_bip2k_iff`, `bip2kTarget_isKStable`, `bip2kGraph_degree_le`); the gadgets follow a known reduction for `k = 1` |
 | `ReachTargetBelow.lean` (with its part `ReachTargetBelowCore.lean`) | At maximum degree BELOW `2k` (each graph, each `k ≥ 1`), the question "is this matching reached from this start": an exact condition with four clauses that a program can test (`kReachable_iff_reachBelowCond_of_degree_le`), and each sequence between the two matchings has the same number of moves, at most `n / 2` (`length_eq_newEdgeCount_of_isKDynamics_of_degree_le`); that each agent moves at most once there is Theorem 1 of the source paper |
 | `WeakProfileDeg3kNP.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`): each start converges exactly when the formula is satisfiable (the instance of `WeakProfileDegNP.lean` has maximum degree `4k + 3`); and, with the instance of `WeakProfileEachDeg.lean`, the pair statement (the first formula satisfiable and the second not) at maximum degree `3k` |
@@ -3314,11 +3317,142 @@ the supervisor checked):
   answer of the theorem (the audit record below).
 - The worker's two model programs are NOT the Lean instance (they differ on 14 of 14 and
   on 8 of 14 formulas), so the worker's tests on them are not named here as support.
-- `2 ≤ k` is a hypothesis. Each fixed `k` (or `k` in unary). Incomplete lists.
+- `2 ≤ k` is a hypothesis. Each fixed `k` (or `k` in unary). Incomplete lists (for complete
+  lists see `ReachTargetBipComplete.lean`, below, added on 2026-12-10).
 - The same question at maximum degree `2k` on bipartite graphs: see `ReachTargetBip2k.lean`,
   below (added on 2026-12-10; a reduction from 3-SAT). Open: a start that is the empty
   matching.
 - No earlier statement of this kind found in the audit's search.
+
+**On a COMPLETE bipartite graph with two sides of the same size: "is this GIVEN `k`-stable matching reached?" as a reduction from quantified Boolean formulas (`ReachTargetBipComplete.lean` and `ReachTargetBipCompleteCore.lean`, added on 2026-12-10).**
+First what this is: a step on top of `ReachTargetBip.lean` (the section above), not a
+second reduction. The agents, the start and the target are the SAME; each list of
+`ReachTargetBip.lean` is made complete by adding, after it, the other agents of the other
+side in one fixed order. No agent is added. The work is the proof that the added pairs
+do not change which matchings of the old instance are reached, and that the target stays
+`k`-stable. The two files import `ReachTargetBip.lean` and `ReachTargetBipCore.lean` only.
+
+```lean
+namespace Roommates.Convergence.ReachTargetBipComplete
+
+-- `KReachable`, `IsKStable`, `IsAcceptable` are in `Defs.lean`; `QBF`, `QBF.eval`, `QBF.size` in
+-- `ReachQBFDefs.lean`; `BipQBFLeft Φ k` and `BipQBFRight Φ k` are the two colour classes of the
+-- vertex type `BipQBFV Φ k` of `ReachTargetBip.lean`.
+def completeBipSumGraph (A B : Type*) : SimpleGraph (A ⊕ B) where
+  Adj u v := (u.isLeft ∧ v.isRight) ∨ (u.isRight ∧ v.isLeft)
+  symm _ _ h := h.elim (fun ⟨h1, h2⟩ => Or.inr ⟨h2, h1⟩) (fun ⟨h1, h2⟩ => Or.inl ⟨h2, h1⟩)
+  loopless u h := by cases u <;> simp at h
+
+theorem card_bipQBFLeft_eq_right (Φ : QBF) (k : ℕ) :
+    Fintype.card (BipQBFLeft Φ k) = Fintype.card (BipQBFRight Φ k)
+
+theorem card_bipQBFLeft_le (Φ : QBF) {k : ℕ} (hk : 2 ≤ k) :
+    Fintype.card (BipQBFLeft Φ k) ≤ (4 * k - 3) * (21 * Φ.size)
+
+theorem bipQBFTargetSum_isKStable (Φ : QBF) {k : ℕ} (hk : 2 ≤ k) :
+    IsKStable (completeBipSumGraph (BipQBFLeft Φ k) (BipQBFRight Φ k))
+      (bipQBFCompSumProfile Φ k).rank k (bipQBFTargetSum Φ k)
+
+theorem reach_target_bipCompSum_iff (Φ : QBF) {k : ℕ} (hk : 2 ≤ k) :
+    KReachable (completeBipSumGraph (BipQBFLeft Φ k) (BipQBFRight Φ k))
+      (bipQBFCompSumProfile Φ k).rank k (bipQBFStartSum Φ k) (bipQBFTargetSum Φ k) ↔
+    Φ.eval = true
+
+-- The general lemma (`α` is a finite type with decidable equality; `bipListGraph`,
+-- `bipListProfile`: the graph and the profile of the lists `pref`; `bipCompleteProfile`: each
+-- list `pref u`, then the other vertices of the other colour in the order `master`).
+def bipCompletePref {α : Type*} [DecidableEq α] (pref : α → List α)
+    (color : α → Bool) (master : List α) (u : α) : List α :=
+  pref u ++ master.filter (fun v => decide (color u ≠ color v) && !decide (v ∈ pref u))
+
+theorem kReachable_bipComplete_iff_of_inv
+    {pref : α → List α} {color : α → Bool} {master : List α}
+    (hnodup_p : ∀ u, (pref u).Nodup)
+    (hcol : ∀ u v, v ∈ pref u → color u ≠ color v)
+    (hsymm : ∀ u v, v ∈ pref u → u ∈ pref v)
+    (hnodup_m : master.Nodup) (hmem : ∀ z, z ∈ master)
+    {k : ℕ} {P : Matching α → Prop} {μ₀ μ' : Matching α}
+    (hP0 : P μ₀) (hacc0 : IsAcceptable (bipListGraph pref color hcol hsymm) μ₀)
+    (hacc' : IsAcceptable (bipListGraph pref color hcol hsymm) μ')
+    (hside : ∀ μ, P μ → ∀ x y : α, μ.val x = x → μ.val y = y → color x = color y → x = y)
+    (htail : ∀ μ, P μ → ∀ x y : α, μ.val x = x → y ∈ pref x →
+      (pref x).length + 1 < bipListRank pref x y + k →
+      μ.val y ≠ y ∧ bipListRank pref y (μ.val y) ≤ k)
+    (hnoMM : ∀ μ, P μ → ∀ u v : α, IsKBlockingPair (bipListGraph pref color hcol hsymm)
+      (bipListProfile pref color hnodup_p hcol hsymm).rank k μ u v → μ.val u = u ∨ μ.val v = v)
+    (hstep : ∀ μ ν, P μ →
+      KBlockingStep (bipListGraph pref color hcol hsymm)
+        (bipListProfile pref color hnodup_p hcol hsymm).rank k μ ν → P ν) :
+    KReachable (completeBipGraph color)
+      (bipCompleteProfile pref color master hnodup_p hcol hnodup_m hmem).rank k μ₀ μ' ↔
+    KReachable (bipListGraph pref color hcol hsymm)
+      (bipListProfile pref color hnodup_p hcol hsymm).rank k μ₀ μ'
+```
+
+In words:
+
+- `completeBipSumGraph A B` is the complete bipartite graph on `A ⊕ B`. A `GraphProfile` on
+  it gives each agent of `A` a strict order of ALL agents of `B`, and each agent of `B` a
+  strict order of all agents of `A` (the standard marriage model with complete lists; the
+  rank of "single" is the size of the other side + 1).
+- `reach_target_bipCompSum_iff`: for each quantified Boolean formula `Φ` and each `k ≥ 2`,
+  the target `bipQBFTargetSum Φ k` is reached from the start `bipQBFStartSum Φ k` exactly
+  when `Φ` is true. The two sides have the same size (`card_bipQBFLeft_eq_right`), at most
+  `(4k − 3) · 21 · Φ.size` (`card_bipQBFLeft_le`; `105 · Φ.size` for `k = 2`).
+- `bipQBFTargetSum_isKStable`: the target is `k`-stable for each formula, true or false.
+- `kReachable_bipComplete_iff_of_inv` (the general lemma, for any lists `pref` on a
+  2-coloured finite set and any order `master` of the vertices). Hypotheses: a property
+  `P` of matchings that holds at the start and is kept by each move of the instance with
+  the lists `pref`; in each matching with `P`: at most one single agent of each colour
+  (`hside`), a condition on the ends of the lists of single agents (`htail`), and no
+  `k`-blocking pair of two matched agents (`hnoMM`). Conclusion: a matching that is
+  acceptable for the lists `pref` is reached with the complete lists exactly when it is
+  reached with the lists `pref`.
+- The idea of the proof. In a reached matching of the old instance, a `k`-blocking pair
+  that is not an old edge can only be the pair of the two single agents (one of each
+  side). The move of that pair gives a matching in which each `k`-blocking move leads
+  back to a matching of the old instance. For the target
+  (`isKStable_bipComplete_of_last`): its two single agents are not neighbours in the old
+  instance, and one of them, `finB`, is the last agent of the completion order, so the
+  other one gains only 1 rank from `finB`, and 1 is below `k` when `k ≥ 2`.
+- `exists_completeBip_balanced_reach_target_kStable_iff_qbf`: the same as a statement of
+  existence (two types of the same size, a profile on `completeBipSumGraph`, a start, a
+  `k`-stable target). Read alone it says little, because it lets the instance depend on
+  the truth of the formula; the content is in `reach_target_bipCompSum_iff`, whose
+  definitions do not use the truth value.
+
+With the facts that are NOT in Lean (true quantified Boolean formulas are PSPACE-complete;
+the instance is computed in polynomial time for a fixed `k`; the question is in PSPACE),
+the question "is this given `k`-stable matching reached from this start" is PSPACE-complete
+in the marriage model with complete strict lists and two sides of the same size, for each
+fixed `k ≥ 2`.
+
+What this is, and what it is not (the judgments of the audit of these files, and what
+the supervisor checked):
+
+- It is NOT a statement that `k ≥ 2` is harder than `k = 1`. For ordinary blocking pairs
+  with INCOMPLETE strict lists the same question is known to be NP-hard (Hoefer and
+  Wagner, arXiv:1409.4304, Theorem 3 of Section 2.2, case 5; numbered 2.3 in the arXiv
+  HTML form). For `k = 1` with complete lists the search of the audit found no
+  complexity result for a given start and target; Rudov (arXiv:2403.12183, Theorem 1)
+  characterizes when EACH unstable matching reaches EACH stable matching. The instance
+  of these files does not work for `k = 1`: its target has two 1-blocking pairs in the
+  tests (COMPUTED).
+- ONE given target. On each bipartite graph SOME `k`-stable matching is reached from each
+  start by at most `n² / 2` moves (`BipartiteShort.lean`); in each tested instance of
+  these files another `k`-stable matching is 1 move from the start (COMPUTED).
+- A complete graph has no degree bound: no relation to the statements by maximum degree
+  (`ReachTargetBelow.lean`, `ReachTargetBip2k.lean`, `ReachTargetBip.lean`).
+- Two sides (the marriage model). For complete lists on ONE set of agents (roommates)
+  the library has `ReachQBFComplete.lean`, which is on reaching SOME `k`-stable matching.
+- `2 ≤ k` is a hypothesis; each fixed `k` (or `k` in unary).
+- The completion order is one fixed order for all agents of a side ("master list"
+  after the old list); with the last agent moved to the front of it the target is not
+  `k`-stable in the tests of the audit.
+- What was read: by the record of its session the audit opened each of the 1,595 lines
+  that it judged. The Lean kernel checks each proof.
+- No earlier statement of this kind found in the audit's search (20 minutes, 41 queries,
+  10 texts opened).
 
 **On a BIPARTITE graph of maximum degree `2k`: "is this GIVEN `k`-stable matching reached?" as a reduction from 3-SAT (`ReachTargetBip2k.lean` and two files with its parts, added on 2026-12-10).**
 First what is known. For ordinary blocking pairs (`k = 1`) this question is NP-complete
@@ -3709,6 +3843,14 @@ statement:
   the PDF, Theorem 2.3 in the HTML form; appendix A.5). No earlier statement found for
   gains of at least `k` ranks with `k ≥ 2`, in the search of the audit of these files (23
   minutes, 17 queries, 5 papers opened).
+- `ReachTargetBipComplete.lean` and `ReachTargetBipCompleteCore.lean`: for `k = 1` and
+  INCOMPLETE lists the same question is NP-hard (Hoefer and Wagner, arXiv:1409.4304,
+  Theorem 3 of Section 2.2, case 5; Hoefer, Vaz and Wagner, "Dynamics in matching and
+  coalition formation games with structural constraints", Theorem 3, case 6); for
+  `k = 1` in a two-sided model, Rudov (arXiv:2403.12183, Theorem 1) characterizes when
+  each unstable matching reaches each stable matching. No earlier statement found for
+  `k ≥ 2`, or of a PSPACE-hardness result with complete lists, in the search of the
+  audit of these files (20 minutes, 41 queries, 10 texts opened).
 - `ReachTargetBip.lean` and its seven parts: for `k = 1` the same question is NP-hard
   (Hoefer and Wagner, arXiv:1409.4304, Theorem 2.3). No earlier statement found for
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
@@ -3871,7 +4013,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,179 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,202 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -4696,8 +4838,10 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   them false formulas; up to 1,165,069 reached matchings): a matching with no `k`-blocking
   pair is reached exactly when the formula is true. In 3 more cases (true formulas) a
   depth-first search found one. In 2 cases (`∀x∃y (x ↔ y)` and `∀x∀y (x ∨ ¬x ∨ y)`, both
-  true) it found none within 6,000,000 matchings, so for these two the supervisor has no
-  test.
+  true) it found none within 6,000,000 matchings; a later depth-first search of the
+  supervisor with a compiled program (added on 2026-12-10) found one in each of the two (after
+  846 and 1,318 moves along the found sequence), so each of the 32 cases has a
+  test now.
 - `BipartiteK1Target.lean` and its two parts (`k = 1`): the thirty-ninth audit judged
   their statements. Each of the 5 end statements holds and uses the public definitions. By
   the record of its session the audit opened all 1,990 lines. Earlier work that the
@@ -4956,5 +5100,55 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   6, 6, 7, 7 for `n = 4, …, 11`; and no start needs more moves than the number of vertices
   that do not yet have their partner of a stable matching, for EACH stable matching of the
   instance.
+- `ReachTargetBipComplete.lean` and `ReachTargetBipCompleteCore.lean`: the forty-fifth
+  audit judged their statements. Each of the 23 public theorems holds and uses the public
+  definitions; the graph of the end statements is the complete bipartite graph between two
+  sides of the same size, each agent ranks each agent of the other side, the target is
+  `k`-stable for each formula, and the equivalence is for reaching THE target. By the
+  record of its session the audit opened each of the 1,595 lines. The Lean kernel checks
+  each proof. Its own tests (a program written from the Lean definitions, on the complete
+  lists, the sides, the start and the target that Lean prints): 18 instances (14 formulas
+  at `k = 2`, 4 at `k = 3`; 9 true, 9 false; at most 2,733 reached matchings) by a
+  COMPLETE search: the two sides have the same size, each list has each agent of the other
+  side and begins with the list of `ReachTargetBip.lean`, the target has no `k`-blocking
+  pair, and the target is reached exactly when the formula is true in 18 of 18 (32 to 352
+  moves for the true ones); the complete instance reaches MORE matchings than the instance
+  of `ReachTargetBip.lean` in each case, and each extra matching was found by one move,
+  from a matching of that instance, of two single agents that are not neighbours there;
+  another matching with no `k`-blocking pair is 1 move from the start in each case; the
+  form on the sum of the two sides in 2 of 2 cases; with the last agent of the completion
+  order moved to the front of it the target has a `k`-blocking pair in 6 of 6 cases, with
+  the moves of `k = 1` the target has two 1-blocking pairs in 6 of 6, and with the moves
+  of `k + 1` the target is not reached for 3 of 3 true formulas; for the general lemma
+  `kReachable_bipComplete_iff_of_inv`, an instance with 6 vertices where the hypothesis
+  `htail` fails and the conclusion fails, and no failure in 3,772 random instances with
+  `htail` and without the hypothesis `hside`; 7 of 7 changed instances caught; the
+  worker's model check repeated (16 of 16). 4 findings, none in a proof or a statement:
+  the header said for `k = 1` "known to be NP-complete" with no source and no word on
+  incomplete lists (repaired); the word "unconditionally" in 5 places and the class word
+  in the title (repaired); the two existence theorems, read alone, say little, because an
+  instance may be chosen after the truth of the formula is known: the content is in the
+  statements with explicit definitions (`reach_target_bipCompSum_iff`), whose definitions
+  do not use the truth value (a note in the header); a test of the worker for `k = 1` used
+  the instance built for `k = 2` (the audit tested both). Code not changed. A search for
+  earlier work of 20 minutes (41 queries, 10 texts opened) found no earlier statement of
+  this kind. `ReachTargetBipCompleteCore.lean` is the frozen file (no repair);
+  `ReachTargetBipComplete.lean` is the audit's repaired file, which the audit compiled,
+  with two comment corrections of the supervisor in one passage of the header (the known
+  `k = 1` result is cited as the supervisor read it in the two texts: Theorem 3 of Section
+  2.2, case 5, in arXiv:1409.4304, and Theorem 3, case 6, in the text with Vaz, both
+  stated there as NP-complete; the sentence on Rudov's theorem has the words of
+  `BipartiteK1Target.lean`, and the bound `n² / 2` is named as the one of
+  `BipartiteShort.lean`). A program that removes comments found the code of each of the
+  two files identical to the frozen file. A rerun of the audit's 11 programs from a copy
+  gave the same output for 12 of 13 files (11 outputs and 2 data files that Lean writes);
+  the last one differs in the time stamp of a file only. Checks of the supervisor with no
+  model: Lean printed the complete list and the side of each vertex, the start and the
+  target (Lean checked the enumeration of the vertices against `Fintype.card`); on these
+  lists, for 20 formulas with at most 3 variables (7 false; `k = 2, 3`; up to 2,304
+  vertices; at most 6,900 reached matchings): each agent ranks each agent of the other
+  side and none of its own, the two sides have the same size, the target has no
+  `k`-blocking pair, and by a complete search the target is reached exactly when the
+  formula is true in 20 of 20 (32 to 740 moves for the true ones).
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
