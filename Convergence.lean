@@ -87,3 +87,5 @@ import Convergence.ReachTargetBip2k
 import Convergence.ReachTargetBelowCore
 import Convergence.ReachTargetBelow
 import Convergence.NearestStable
+import Convergence.ReachTargetBipCompleteCore
+import Convergence.ReachTargetBipComplete
