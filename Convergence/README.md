@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, seventy-five on 2026-12-10. One hundred and forty-two Lean files (201,490 lines, 2,659 public theorems). They import
+2026-12-06, twenty on 2026-12-09, seventy-six on 2026-12-10. One hundred and forty-four Lean files (203,457 lines, 2,679 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -92,7 +92,8 @@ two also `FragmentGenConv.lean`), and `FragmentBest.lean` imports the four and
 `BipartiteK1Target.lean`; `TargetLowerDef.lean` imports `Defs.lean` and `BipartiteK1TargetCore.lean`, and
 `TargetLower.lean` imports it; `RoommatesTestCore.lean` imports `Defs.lean`, `FragmentGenConv.lean`,
 `RoommatesAnyCore.lean`, `RoommatesAnyConv.lean` and `RoommatesShort.lean`, `RoommatesTestPhase1.lean` imports it,
-and `RoommatesTest.lean` imports the two and `RoommatesAnyEx.lean`.
+and `RoommatesTest.lean` imports the two and `RoommatesAnyEx.lean`; `TargetLowerMoreDef.lean` imports `Defs.lean`
+and `BipartiteK1TargetCore.lean`, and `TargetLowerMore.lean` imports it.
 
 | File | Content |
 |---|---|
@@ -117,6 +118,7 @@ and `RoommatesTest.lean` imports the two and `RoommatesAnyEx.lean`.
 | `FragmentGenDecide.lean` | Two sides of ANY sizes. One statement that joins two public theorems: each matching that is not stable reaches each stable matching exactly when the computed Boolean is `false` (`all_stable_reached_iff_algo_false`), with a `Decidable` definition |
 | `TargetLinear.lean` (with its part `TargetLinearCore.lean`) | LINEAR bounds on the number of moves to a GIVEN stable matching, in place of the quadratic bounds of this library, with the same hypotheses: from a part of a stable matching to a stable matching that is reached, at most `2 n` moves on each graph (`kReachable_linear_of_submatching_kStable`); when each unstable matching reaches a stable matching, at most `3 n + 5` moves (`kReachable_linear_of_universal_kStable`; `3 n + 1` for two sides); and linear forms of the bounds of `FragmentDyn.lean`, `FragmentGenConv.lean`, `RoommatesAnyConv.lean`, `BipartiteK1Target.lean`. Upper bounds; the order `n` is right (COMPUTED: a family with `(3/2) n − 5` moves) |
 | `TargetLower.lean` (with its part `TargetLowerDef.lean`) | A LOWER bound for the same question: for each `r ≥ 2` a 2-coloured instance on `n = 2 r + 4` agents (each with at most 3 neighbours), a part of a stable matching and a stable matching that is reached from it by `3 r + 1 = (3/2) n − 5` moves and by NO FEWER (`lower_bound_of_dynamics`, `mu0_to_mu_exact`, `exists_two_colored_target_lower_bound`). With the upper bound `2 n` of `TargetLinear.lean`: the largest least number of moves is between `(3/2) n − 5` and `2 n`. The family is not the largest case (COMPUTED: 14 moves at 12 agents) |
+| `TargetLowerMore.lean` (with its part `TargetLowerMoreDef.lean`) | A SECOND family for the same lower bound, with ONE move more: for each `r ≥ 2` a 2-coloured instance on `n = 2 r + 8` agents (each with at most 3 neighbours), a part of a stable matching and a stable matching that is reached from it by `3 r + 8 = (3/2) n − 4` moves and by no fewer (`lower_bound_of_dynamics`, `mu0_to_mu_exact`, `exists_two_colored_target_lower_more`). It makes the computed 12-agent instance with 14 moves a theorem for each even `n ≥ 12`. NOT proved: that no instance needs more (a hand sketch with gaps); the upper bound in Lean stays `2 n` |
 | `BipartiteK1Target.lean` (with its parts `BipartiteK1TargetCore.lean`, `BipartiteK1TargetFire.lean`) | Ordinary blocking pairs (`k = 1`), a GIVEN stable target, on each graph: from a start that is a part of a stable matching, the target is reached exactly when a condition on a digraph of that stable matching holds (`kReachable_iff_dReach_of_submatching_kStable`), and then by at most `n² / 4 + n` moves (`kReachable_short_of_submatching_kStable`); on a bipartite graph, with two more hypotheses, from each unstable start by at most `3n² / 4 + n` moves. The digraph is the jealousy graph of Hoffman, Moeller and Paturi (2013); the question for each start stays open |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
@@ -471,6 +473,79 @@ the supervisor checked):
   two given matchings, for general strict lists)? For the class "one side of degree at
   most 2" see `K1ShortPath.lean`, below (added later on 2026-12-10).
 
+**A SECOND lower-bound family: `(3/2) n − 4` moves to a given stable matching, for each even `n ≥ 12` (`TargetLowerMore.lean`, `TargetLowerMoreDef.lean`, added on 2026-12-10).**
+First what is known. The public bounds of this library: at most `2 n` moves from a part
+of a stable matching to a stable matching that is reached (`TargetLinear.lean`); a family
+with exactly `(3/2) n − 5` moves for each even `n ≥ 8` (`TargetLower.lean`); and, COMPUTED, a
+12-agent instance with 14 moves, one more than that family has at 12 agents. **These
+files make that one extra move a theorem for each even `n ≥ 12`. The gain against the
+earlier family is ONE move at the same slope 3/2.**
+
+```lean
+namespace Roommates.Convergence.TargetLowerMore
+
+-- `V r`: the `2 * r + 8` agents; `G r hr`, `profile r hr`: the graph and the lists; `mu1 r`, `mu r hr`:
+-- two stable matchings; `mu0 r hr`: `mu1 r` without one pair (all in `TargetLowerMoreDef.lean`).
+theorem lower_bound_of_dynamics {r : ℕ} (hr : 2 ≤ r) {h : ℕ}
+    (σ : Fin (h + 1) → Matching (V r))
+    (hdyn : IsKDynamics (G r hr) (profile r hr).rank 1 σ)
+    (h0 : σ 0 = mu0 r hr) (hend : σ (Fin.last h) = mu r hr) :
+    3 * r + 8 ≤ h
+
+theorem mu0_to_mu_exact {r : ℕ} (hr : 2 ≤ r) :
+    ∃ σ : Fin ((3 * r + 8) + 1) → Matching (V r),
+      IsKDynamics (G r hr) (profile r hr).rank 1 σ ∧
+      σ 0 = mu0 r hr ∧ σ (Fin.last (3 * r + 8)) = mu r hr
+
+theorem exists_two_colored_target_lower_more {r : ℕ} (hr : 2 ≤ r) :
+    ∃ (G' : SimpleGraph (Fin (2 * r + 8))) (inst : DecidableRel G'.Adj)
+      (c : Fin (2 * r + 8) → Bool) (p : @GraphProfile _ _ G' inst)
+      (μ₁ μ μ₀ : Matching (Fin (2 * r + 8))),
+      (∀ u v, G'.Adj u v → c u ≠ c v) ∧
+      IsKStable G' p.rank 1 μ₁ ∧
+      IsKStable G' p.rank 1 μ ∧
+      BipartiteK1Target.IsSubmatching μ₀ μ₁ ∧
+      ¬ IsKStable G' p.rank 1 μ₀ ∧
+      (∃ σ : Fin ((3 * r + 8) + 1) → Matching (Fin (2 * r + 8)),
+        IsKDynamics G' p.rank 1 σ ∧ σ 0 = μ₀ ∧ σ (Fin.last (3 * r + 8)) = μ) ∧
+      (∀ (h : ℕ) (σ : Fin (h + 1) → Matching (Fin (2 * r + 8))),
+        IsKDynamics G' p.rank 1 σ → σ 0 = μ₀ → σ (Fin.last h) = μ → 3 * r + 8 ≤ h)
+```
+
+In words:
+
+- For each `r ≥ 2` there is a 2-coloured instance on `n = 2 r + 8` agents (a cycle of
+  length `2 r`, two cycles of length 4, and two edges that join them in a row; each
+  agent has at most 3 neighbours; strict lists), a stable matching `μ₁`, a part `μ₀` of it
+  (one pair is missing) and a stable matching `μ`, such that `μ` is reached from `μ₀` by
+  `3 r + 8` moves (`mu0_to_mu_exact`) and EACH sequence of moves from `μ₀` to `μ` has at least
+  `3 r + 8 = (3/2) n − 4` moves (`lower_bound_of_dynamics`).
+- `exists_two_colored_target_lower_more`: the same as one statement on `Fin (2 * r + 8)`.
+- With the upper bound `2 n`: for each even `n ≥ 12` the largest least number of moves is
+  between `(3/2) n − 4` and `2 n`.
+
+What this is, and what it is not (the judgments of the audit of these files, and what
+the supervisor checked):
+
+- **One move more than `TargetLower.lean`, for `n ≥ 12`.** It does not replace that file
+  (which has `n` = 8 and 10, where no larger value was found). About 790 of the 1,900
+  judged lines are declarations with the same names as in the earlier family; the part
+  of the proof that is not there is about 550 lines (the audit's counts).
+- **Is `(3/2) n − 4` the largest value? NOT proved.** The worker of these files has an
+  argument by hand that no instance needs more; the audit judged it a SKETCH WITH GAPS
+  and names the gaps. Searches of the audit and of the supervisor found no instance
+  above `(3/2) n − 4` (sizes in the note below); today a search of that kind missed an
+  instance once, so this is weak evidence. The upper bound in Lean is `2 n`.
+- **Earlier work.** The search of the audit (16 minutes, 65 queries, 14 texts opened)
+  found no earlier lower bound above `n` on the least number of moves to a given stable
+  matching that is reached. No person of the field has read these files.
+- NOT in Lean: odd numbers of agents; complete lists; starts that are not a part of a
+  stable matching; that `μ` is reached from EACH unstable matching of this family.
+- Of the 20 public theorems 3 are `simp` rules, 5 are index lemmas and 7 are small facts
+  on the family.
+- What was read: by the record of its session the audit opened each of the 1,900 lines
+  that it judged. The Lean kernel checks each proof.
+
 **ONE set of agents, each graph: a TEST for the condition, given one stable matching and the set of non-fixed agents (`RoommatesTest.lean` with two parts, added on 2026-12-10).**
 First what is known. For one set of agents a stable matching is found, or shown not to
 exist, by Irving's algorithm (R. W. Irving, Journal of Algorithms 6, 1985); its first
@@ -621,6 +696,8 @@ the supervisor checked):
   agents. Two programs written apart agree, and one replays a shortest sequence. The
   hill climbing of the worker of these files and of the audit found no such instance;
   the supervisor's found it. So a search that finds nothing is weak evidence here.
+  (Added later on 2026-12-10: a family with `(3/2) n − 4` moves for each even `n ≥ 12` is in
+  Lean: `TargetLowerMore.lean`.)
 - **Not a short step from earlier results** (the audit): the count of the pairs that the
   start does not have gives `n / 2` only.
 - **Earlier work.** The search of the audit (15 minutes, 53 queries, 15 texts opened)
@@ -6011,6 +6088,10 @@ statement:
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
   pairs, in the search of the audit of these files (20 minutes, 18 queries, 5 papers
   opened).
+- `TargetLowerMoreDef.lean`, `TargetLowerMore.lean` (a second lower-bound family): it comes from
+  the 12-agent instance with 14 moves that was computed in the check of the first
+  family; it is not from a paper. No earlier lower bound above `n` on the least number
+  of moves found in the search of the audit of these files (16 minutes, 65 queries).
 - `RoommatesTestCore.lean`, `RoommatesTestPhase1.lean`, `RoommatesTest.lean` (a test for the roommates
   condition): the first phase of the algorithm of R. W. Irving, "An efficient algorithm
   for the 'stable roommates' problem", Journal of Algorithms 6 (1985), 577-595 (Lemma 1,
@@ -6276,7 +6357,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,659 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,679 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -8256,5 +8337,46 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   with two or more stable matchings; "each reaches each" false in 903): 11,623 pairs
   (instance, stable matching): 0 differences, and the Boolean never differs between two
   stable matchings of one instance.
+- `TargetLowerMoreDef.lean`, `TargetLowerMore.lean`: the sixty-sixth audit judged their
+  statements. Each of the 20 public theorems holds: for EACH `r ≥ 2` and EACH sequence of
+  moves from `mu0` to `mu`. By the record of its session the audit opened each of the
+  1,900 lines. The Lean kernel checks each proof; the audit's axiom check of the 1,082
+  constants of the two modules found the three standard axioms only. Is the family of the
+  Lean files the one of the computations? Yes (the audit: least number of moves 14, 17,
+  20, 23, 26, 29, 32 for `r` = 2 to 8 on the instances that Lean evaluates, and the
+  sequence of `3 r + 8` moves replayed for `r` = 2 to 6; the supervisor: 14, 17, 20, 23,
+  26 for `r` = 2 to 6 in a program with no model). Changed instances at `r` = 3 (a rank,
+  each bridge, a cycle, the start): the value changes or the target is not reached, so
+  each part is needed. **What this is worth, in the audit's words: one move more than the
+  family of `TargetLower.lean`, at the same slope 3/2, for `n ≥ 12`; about 790 of the
+  1,900 lines are declarations with the same names as in the earlier family (index lemmas,
+  the transport to `Fin`); the part of the proof that is not in the earlier family (two
+  bridges, a second place where a pair must be played again) is about 550 lines.** Its
+  judgment on earlier work (16 minutes, 65 queries, 14 texts opened): no earlier lower
+  bound above `n` found. Its judgment on worth: YES, with that limit. **The upper bound
+  `(3/2) n − 4` is NOT proved.** The worker's argument by hand is a SKETCH WITH GAPS (the
+  audit names the first gap: a count for one step of the public proof of `2 n` that is
+  asserted and not derived; and: the argument for starts with two or more pairs missing
+  uses a matching that is not stable; one of the worker's programs BUILDS a sequence of 18
+  moves where the bound is 17, for a start with two pairs missing: that is the length of a
+  built sequence, not a least number of moves). Searches for an instance above `(3/2) n −
+  4`: the audit: 20,000 steps of hill climbing for each of 12 and 14 agents, 2-coloured
+  and not (largest values 14 and 17); complete searches with each degree at most 3: 1,490
+  profiles on 4 agents and 3,820 on 5 agents (largest value 2), 130,024 on 6 agents
+  (largest value 4); the supervisor: 2,500 steps from the 12-agent instance of this family
+  (2,355 different instances, largest value 14). None found; a search that finds nothing
+  is weak evidence (see the note on `TargetLower.lean`). 6 findings, none in a proof or a
+  statement: "matching upper bound" for a bound that is not proved (repaired); a wrong
+  qualified name of a library theorem (repaired); headers without the origin of the family
+  and with a wrong list of what is not in Lean (repaired); the hand argument (above); the
+  repeated declarations (kept: code is not changed after an audit); fixed paths in two
+  programs of the worker (not published). The public files are the audit's own repaired
+  files, which the audit compiled, with two changes by the supervisor in the headers: the
+  bullets on papers are those of the public `TargetLower.lean` (what the supervisor read;
+  no journal data), and the line on the largest values says less. A program that removes
+  comments found the code of both files identical to the frozen files. A rerun of the
+  audit's programs from a copy gave the same output for 29 of the 31 output files; one
+  more differs in elapsed times only; the last one is the output of the audit's own script
+  that runs each of its programs once more, which the supervisor did not run.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
