@@ -2869,3 +2869,17 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.FragmentBest.all_stable_bestReached_iff_all_stable_reached
 #print axioms Roommates.Convergence.FragmentBest.all_stable_bestReached_iff_algo_false
 #print axioms Roommates.Convergence.FragmentBest.ex43_not_all_stable_bestReached
+
+-- `Convergence/TargetLinearCore.lean`
+#print axioms Roommates.Convergence.TargetLinear.phase1_linear_of_diff
+#print axioms Roommates.Convergence.TargetLinear.kReachable_linear_of_submatching_kStable
+
+-- `Convergence/TargetLinear.lean`
+#print axioms Roommates.Convergence.TargetLinear.kReachable_linear_of_universal_kStable
+#print axioms Roommates.Convergence.TargetLinear.kReachable_linear_of_universal_kStable_of_two_coloring
+#print axioms Roommates.Convergence.TargetLinear.kReachable_linear_of_not_hasGeneralizedFragment
+#print axioms Roommates.Convergence.TargetLinear.kReachable_linear_of_not_hasRoommatesFragment
+#print axioms Roommates.Convergence.TargetLinear.kReachable_linear_of_not_hasNontrivialFragment
+#print axioms Roommates.Convergence.TargetLinear.exists_linear_of_unstable_bipartite_perfect_no_fragment
+#print axioms Roommates.Convergence.TargetLinear.kReachable_linear_of_bipartite_perfect_no_fragment
+#print axioms Roommates.Convergence.TargetLinear.kReachable_linear_of_complete_bipartite_no_fragment
