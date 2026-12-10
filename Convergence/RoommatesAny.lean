@@ -54,10 +54,10 @@ each has a strict list of its neighbours.
 ## What is not in Lean
 - A computed test for `HasRoommatesFragment`, and a running time.
 - The dynamics with best blocking pairs; ties; thresholds `k ≥ 2`.
-- Checked outside these files (not in Lean here): the field `guards_ne` of
-  `IsGuardedRoommatesFragment` follows from its other fields. Computed, not in Lean: the
-  guarded part holds exactly when there are two or more stable matchings and some acceptable
-  matching has one blocking pair only, which leads to a stable matching.
+- Not in these five files (in Lean in `Convergence.RoommatesShort`): the field `guards_ne` of
+  `IsGuardedRoommatesFragment` follows from its other fields; and the guarded part holds exactly
+  when there are two or more stable matchings and some acceptable matching has one blocking
+  pair only, which leads to a stable matching.
 
 ## Limits
 - Finite graphs with strict lists (`GraphProfile G`, no ties); ordinary stability
