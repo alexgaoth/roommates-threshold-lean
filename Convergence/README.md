@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, seventy on 2026-12-10. One hundred and thirty-four Lean files (195,477 lines, 2,602 public theorems). They import
+2026-12-06, twenty on 2026-12-09, seventy-two on 2026-12-10. One hundred and thirty-six Lean files (197,214 lines, 2,612 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -85,7 +85,9 @@ imports `FragmentGenCore.lean`, `FragmentGenSound.lean`, `BipartiteK1Target.lean
 `FragmentGenConv.lean`; `FragmentBestCore.lean` imports `Defs.lean` and `FragmentGenSound.lean`,
 `FragmentBestWeak.lean`, `FragmentBestBreak.lean` and `FragmentBestMarriage.lean` import it (the last
 two also `FragmentGenConv.lean`), and `FragmentBest.lean` imports the four and
-`FragmentGenDecide.lean`.
+`FragmentGenDecide.lean`; `TargetLinearCore.lean` imports the three files of
+`BipartiteK1Target.lean`, and `TargetLinear.lean` imports it, `NearestStable.lean`, `FragmentDyn.lean`,
+`FragmentGenConv.lean` and `RoommatesAnyConv.lean`.
 
 | File | Content |
 |---|---|
@@ -106,6 +108,7 @@ two also `FragmentGenConv.lean`), and `FragmentBest.lean` imports the four and
 | `RoommatesAny.lean` (with its parts `RoommatesAnyCore.lean`, `RoommatesAnySound.lean`, `RoommatesAnyConv.lean`, `RoommatesAnyEx.lean`) | ONE set of agents, each graph (the stable roommates problem, lists complete or not). Each matching that is not stable reaches each stable matching exactly when there is no "roommates fragment" (`all_stable_reached_iff_not_hasRoommatesFragment`), and then by at most `n² / 4 + 2 n + 2` moves; for a 2-coloured graph the condition is the two-sided one (`hasRoommatesFragment_iff_hasGeneralizedFragment`); examples on 6 and 7 agents that are not bipartite. That SOME stable matching is reached, and that not each one need be, are KNOWN (Diamantoudi, Miyagawa and Xue) |
 | `FragmentBest.lean` (with its parts `FragmentBestCore.lean`, `FragmentBestWeak.lean`, `FragmentBestBreak.lean`, `FragmentBestMarriage.lean`) | Two sides of ANY sizes, lists complete or not, moves by BEST blocking pairs only (a blocking pair that is the best one for one of its two agents). Each matching that is not stable reaches each stable matching by best moves exactly when there is no generalized fragment (`all_stable_bestReached_iff_not_hasGeneralizedFragment`): the same condition as for all blocking pairs (`all_stable_bestReached_iff_all_stable_reached`). For complete lists and equal sides KNOWN (Rudov). With a KNOWN theorem proved again: some stable matching is reached by best moves (`bestReachable_k1Stable`) |
 | `FragmentGenDecide.lean` | Two sides of ANY sizes. One statement that joins two public theorems: each matching that is not stable reaches each stable matching exactly when the computed Boolean is `false` (`all_stable_reached_iff_algo_false`), with a `Decidable` definition |
+| `TargetLinear.lean` (with its part `TargetLinearCore.lean`) | LINEAR bounds on the number of moves to a GIVEN stable matching, in place of the quadratic bounds of this library, with the same hypotheses: from a part of a stable matching to a stable matching that is reached, at most `2 n` moves on each graph (`kReachable_linear_of_submatching_kStable`); when each unstable matching reaches a stable matching, at most `3 n + 5` moves (`kReachable_linear_of_universal_kStable`; `3 n + 1` for two sides); and linear forms of the bounds of `FragmentDyn.lean`, `FragmentGenConv.lean`, `RoommatesAnyConv.lean`, `BipartiteK1Target.lean`. Upper bounds; the order `n` is right (COMPUTED: a family with `(3/2) n − 5` moves) |
 | `BipartiteK1Target.lean` (with its parts `BipartiteK1TargetCore.lean`, `BipartiteK1TargetFire.lean`) | Ordinary blocking pairs (`k = 1`), a GIVEN stable target, on each graph: from a start that is a part of a stable matching, the target is reached exactly when a condition on a digraph of that stable matching holds (`kReachable_iff_dReach_of_submatching_kStable`), and then by at most `n² / 4 + n` moves (`kReachable_short_of_submatching_kStable`); on a bipartite graph, with two more hypotheses, from each unstable start by at most `3n² / 4 + n` moves. The digraph is the jealousy graph of Hoffman, Moeller and Paturi (2013); the question for each start stays open |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
@@ -460,6 +463,127 @@ the supervisor checked):
   two given matchings, for general strict lists)? For the class "one side of degree at
   most 2" see `K1ShortPath.lean`, below (added later on 2026-12-10).
 
+**A LINEAR bound on the number of moves to a GIVEN stable matching, in place of the quadratic bounds of this library (`TargetLinear.lean`, `TargetLinearCore.lean`, added on 2026-12-10).**
+First what is known. That SOME stable matching is reached within a linear number of
+moves is known (the theorem of Diamantoudi, Miyagawa and Xue by counting; in Lean
+`NearestStable.lean`, whose section lists the known bounds). For a GIVEN stable
+matching the earlier bounds of this library are quadratic (`BipartiteK1Target.lean`:
+`n² / 4 + n` from a part of a stable matching; `FragmentDyn.lean`, `FragmentGenConv.lean`,
+`RoommatesAnyConv.lean`: `n² / 4 + 2 n` and a constant). M. Hoefer and L. Wagner, "Matching
+dynamics with constraints" (arXiv:1409.4304) have a polynomial bound to each state
+that is reached for correlated preferences only. Rudov's Theorem 1 states no bound.
+**These files change no condition and no equivalence: they improve bounds of this
+library.**
+
+What these files do. The public proof of `BipartiteK1Target.lean` passes over a directed
+graph of the stable matching once for each cycle, which gives the square. The file
+`TargetLinearCore.lean` passes over it once, with a potential, and gets at most
+`3 n / 2` moves for that phase and `2 n` in all. `TargetLinear.lean` puts this into the
+theorems on "each reaches each".
+
+```lean
+namespace Roommates.Convergence.TargetLinear
+
+-- `IsSubmatching` is in `BipartiteK1TargetCore.lean`; `KReachable`, `IsKDynamics`, `IsKStable`, `IsAcceptable`
+-- in `Defs.lean`; the conditions in `FragmentGenCore.lean`, `RoommatesAnyCore.lean`, `FragmentDefs.lean`.
+theorem kReachable_linear_of_submatching_kStable
+    (G : SimpleGraph α) [DecidableRel G.Adj] (p : GraphProfile G)
+    {μ₀ μ₁ μ : Matching α}
+    (hstab₁ : IsKStable G p.rank 1 μ₁) (hstab : IsKStable G p.rank 1 μ)
+    (hsub : IsSubmatching μ₀ μ₁)
+    (hreach : KReachable G p.rank 1 μ₀ μ) :
+    ∃ (h' : ℕ) (σ : Fin (h' + 1) → Matching α),
+      h' ≤ 2 * Fintype.card α ∧
+      IsKDynamics G p.rank 1 σ ∧ σ 0 = μ₀ ∧ σ (Fin.last h') = μ
+
+theorem kReachable_linear_of_universal_kStable
+    (G : SimpleGraph α) [DecidableRel G.Adj] (p : GraphProfile G)
+    {lam mu : Matching α} (hacc : IsAcceptable G lam)
+    (hunstab : ¬ IsKStable G p.rank 1 lam) (hstab : IsKStable G p.rank 1 mu)
+    (huniv : ∀ M : Matching α, IsAcceptable G M → ¬ IsKStable G p.rank 1 M →
+      KReachable G p.rank 1 M mu) :
+    ∃ (h : ℕ) (σ : Fin (h + 1) → Matching α),
+      h ≤ 3 * Fintype.card α + 5 ∧
+      IsKDynamics G p.rank 1 σ ∧ σ 0 = lam ∧ σ (Fin.last h) = mu
+
+theorem kReachable_linear_of_universal_kStable_of_two_coloring
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hc : ∀ u v, G.Adj u v → c u ≠ c v) (p : GraphProfile G)
+    {lam mu : Matching α} (hacc : IsAcceptable G lam)
+    (hunstab : ¬ IsKStable G p.rank 1 lam) (hstab : IsKStable G p.rank 1 mu)
+    (huniv : ∀ M : Matching α, IsAcceptable G M → ¬ IsKStable G p.rank 1 M →
+      KReachable G p.rank 1 M mu) :
+    ∃ (h : ℕ) (σ : Fin (h + 1) → Matching α),
+      h ≤ 3 * Fintype.card α + 1 ∧
+      IsKDynamics G p.rank 1 σ ∧ σ 0 = lam ∧ σ (Fin.last h) = mu
+
+theorem kReachable_linear_of_not_hasGeneralizedFragment
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hc : ∀ u v, G.Adj u v → c u ≠ c v) (p : GraphProfile G)
+    (hno : ¬ HasGeneralizedFragment G c p)
+    {lam mu : Matching α} (hacc : IsAcceptable G lam)
+    (hunstab : ¬ IsKStable G p.rank 1 lam) (hstab : IsKStable G p.rank 1 mu) :
+    ∃ (h : ℕ) (σ : Fin (h + 1) → Matching α),
+      h ≤ 3 * Fintype.card α + 1 ∧
+      IsKDynamics G p.rank 1 σ ∧ σ 0 = lam ∧ σ (Fin.last h) = mu
+
+theorem kReachable_linear_of_not_hasRoommatesFragment
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : GraphProfile G)
+    (hno : ¬ RoommatesAny.HasRoommatesFragment G p)
+    {lam mu : Matching α} (hacc : IsAcceptable G lam)
+    (hunstab : ¬ IsKStable G p.rank 1 lam) (hstab : IsKStable G p.rank 1 mu) :
+    ∃ (h : ℕ) (σ : Fin (h + 1) → Matching α),
+      h ≤ 3 * Fintype.card α + 5 ∧
+      IsKDynamics G p.rank 1 σ ∧ σ 0 = lam ∧ σ (Fin.last h) = mu
+
+theorem kReachable_linear_of_not_hasNontrivialFragment
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hM : IsMarriageMarket G c) (p : GraphProfile G)
+    (hno : ¬ HasNontrivialFragment G c p)
+    {lam mu : Matching α} (hacc : IsAcceptable G lam)
+    (hunstab : ¬ IsKStable G p.rank 1 lam) (hstab : IsKStable G p.rank 1 mu) :
+    ∃ (h : ℕ) (σ : Fin (h + 1) → Matching α),
+      h ≤ 3 * Fintype.card α ∧
+      IsKDynamics G p.rank 1 σ ∧ σ 0 = lam ∧ σ (Fin.last h) = mu
+```
+
+In words (`n` is the number of agents, `Fintype.card α`):
+
+- `kReachable_linear_of_submatching_kStable`: on each graph, from a part `μ₀` of a stable
+  matching `μ₁` (some of its pairs, the other agents single) to a stable matching `μ`
+  that is reached: a sequence of at most `2 n` moves. The public
+  `kReachable_short_of_submatching_kStable` has the same hypotheses and `n² / 4 + n`.
+- `kReachable_linear_of_universal_kStable`: on each graph, when EACH acceptable matching
+  that is not stable reaches the stable matching `mu`, each of them reaches it by at
+  most `3 n + 5` moves; `…_of_two_coloring`: `3 n + 1` on a 2-coloured graph.
+- `kReachable_linear_of_not_hasGeneralizedFragment` (`3 n + 1`),
+  `kReachable_linear_of_not_hasRoommatesFragment` (`3 n + 5`),
+  `kReachable_linear_of_not_hasNontrivialFragment` (`3 n`): the bounds of
+  `FragmentGenConv.lean`, `RoommatesAnyConv.lean` and `FragmentDyn.lean` in linear form; three
+  more theorems do the same for the perfect and complete bipartite cases of
+  `BipartiteK1Target.lean`.
+
+What this is, and what it is not (the judgments of the audit of these files, and what
+the supervisor checked):
+
+- **Better bounds for this library's own theorems, with the same hypotheses** (the
+  audit compared each of the 8 pairs by a program). The old theorems stay public.
+- **The order `n` is right (COMPUTED by the audit, not in Lean).** A family of 2-coloured
+  instances on `n = 2 r + 4` agents needs exactly `(3/2) n − 5` moves, for `n` from 8 to
+  18. So the best constant is between `3/2` and `2` for the first statement (and `3` for
+  the second). Random instances do not show this: in 20,000 instances of the
+  supervisor the least number of moves was never above `n`.
+- **Earlier work.** The search of the audit (22 minutes, 18 queries, 17 texts opened)
+  found no earlier linear bound on the number of moves to a GIVEN stable matching.
+  No person of the field has read these files.
+- NOT in Lean: a linear bound for a start that does not reach each stable matching and
+  is not a part of a stable matching (COMPUTED by the audit on 1,323,337 pairs: never
+  more than `2 n`; not a theorem); a lower bound; best blocking pairs.
+- Of the 10 public theorems 3 are forms for special bipartite cases and 1 is the
+  phase-1 statement; 30 theorems are private.
+- What was read: by the record of its session the audit opened each of the 1,711
+  lines that it judged. The Lean kernel checks each proof.
+
 **Two sides of any sizes, lists complete or not, moves by BEST blocking pairs only: the same condition; and one statement "each reaches each exactly when the computed Boolean is false" (`FragmentBest.lean` with four parts, `FragmentGenDecide.lean`, added on 2026-12-10).**
 First what is known. K. Rudov, "Fragile stable matchings" (arXiv:2403.12183): a blocking
 pair is a best blocking pair for an agent when the agent likes its partner in it more
@@ -765,6 +889,7 @@ what the supervisor checked):
   agents).
 - The bound is an upper bound only: the largest least number of moves that the audit
   saw with no condition is 11 for 10 agents, where the bound is 47 (COMPUTED).
+  (Added later on 2026-12-10: a LINEAR bound for the same statement is in `TargetLinear.lean`.)
 - NOT in Lean: a computed test for the condition (for two sides there is one:
   `FragmentGenTest.lean`); a running time; the dynamics with best blocking pairs.
 - Of the 31 public theorems 13 are helper statements (the audit's count); 31 theorems
@@ -868,6 +993,7 @@ the supervisor checked):
 - The bound is an upper bound only: the sum of two bounds of the library, plus one.
   The largest least number of moves that the audit saw with no generalized fragment
   is 9 for 9 agents and 10 for 11 agents, where the bounds are 39 and 53 (COMPUTED).
+  (Added later on 2026-12-10: a LINEAR bound for the same statement is in `TargetLinear.lean`.)
 - NOT in Lean: a running time of the test. (The dynamics with "best" blocking pairs:
   added later on 2026-12-10, `FragmentBest.lean`.)
 - Two sides only. For one set of agents (the stable roommates problem) this file has
@@ -1273,6 +1399,7 @@ the supervisor checked):
 - The bound `card² / 4 + 2 card` is the sum of two bounds of the library. It is an upper
   bound only: the largest least number of moves that the audit and the supervisor saw
   with no non-trivial fragment is 9 for 10 agents, where the bound is 45 (COMPUTED).
+  (Added later on 2026-12-10: a LINEAR bound for the same statement is in `TargetLinear.lean`.)
 - NOT in Lean: the form of the theorem with "best" blocking pairs (the paper has it);
   a running time of the Boolean. (Added later on 2026-12-10: the form with best blocking
   pairs is in `FragmentBest.lean`, for sides of any sizes.)
@@ -5605,6 +5732,11 @@ statement:
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
   pairs, in the search of the audit of these files (20 minutes, 18 queries, 5 papers
   opened).
+- `TargetLinear.lean`, `TargetLinearCore.lean` (linear bounds to a given stable matching): the
+  known bounds are to SOME stable matching (see `NearestStable.lean`), or for correlated
+  preferences (M. Hoefer and L. Wagner, "Matching dynamics with constraints",
+  arXiv:1409.4304). No earlier linear bound to a GIVEN stable matching found in the
+  search of the audit of these files (22 minutes, 18 queries).
 - `FragmentBest.lean` and its four parts (best blocking pairs; sides of any sizes): for
   complete lists and equal sides the equivalence is in K. Rudov, "Fragile stable
   matchings" (arXiv:2403.12183; the sentence before Theorem 1). "Some stable matching is
@@ -5838,7 +5970,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,602 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,612 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -7614,5 +7746,56 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   two or more stable matchings; 791 with a generalized fragment): "each reaches each" by
   best moves and by all blocking pairs: the same in each instance; both the same as "no
   generalized fragment"; some stable matching is reached by best moves from each start.
+- `TargetLinear.lean` and `TargetLinearCore.lean`: the sixty-first audit judged their
+  statements. Each of the 10 public theorems holds: from a part of a stable matching to a
+  stable matching that is reached, at most `2 card` moves, on each graph (phase 1 in at
+  most `3 card / 2` moves); when each acceptable matching that is not stable reaches a
+  stable matching, each does so by at most `3 card + 5` moves (`3 card + 1` on a
+  2-coloured graph); and six theorems of the library with a linear bound in place of the
+  quadratic one. The audit compared, by a program on the `#check` outputs, each of the 8
+  pairs (old theorem, theorem of these files): the hypotheses and the conclusion are the
+  same and only the bound differs. By the record of its session the audit opened each of
+  the 1,711 lines (the potential argument of phase 1 line by line). The Lean kernel checks
+  each proof; the audit's axiom check of the 146 constants of the two modules found the
+  three standard axioms only. One theorem
+  (`kReachable_linear_of_not_hasRoommatesFragment`) rests on `RoommatesAnyConv.lean`
+  (public since pull request 162). Its judgment on earlier work (22 minutes, 18 queries,
+  17 texts opened): no earlier linear bound on the number of moves to a GIVEN stable
+  matching found (the known bounds are to SOME stable matching, or for correlated
+  preferences). **Is the order right? COMPUTED by the audit, not in Lean: yes.** A family
+  of 2-coloured instances on `n = 2 r + 4` agents (a cycle of length `2 r`, a cycle of
+  length 4 and a bridge) has a least number of moves of exactly `3 r + 1 = (3/2) n − 5`
+  for `n` from 8 to 18 (7, 10, 13, 16, 19, 22 moves), for the statement with a part of a
+  stable matching and for the statement with "each reaches"; so the best constant is
+  between `3/2` and `2` (and `3` for the second statement), and the worker's remark that
+  the least number of moves is never above `n` is FALSE (12 moves for 10 agents on a
+  bipartite instance; 13 for 12 agents on a complete instance with 6 and 6 agents); the
+  remark was in a header and is removed. Its own tests (programs written from `Defs.lean`;
+  complete searches): 9,000 different instances with 6 to 10 agents (5,103 not bipartite):
+  458,618 pairs (part of a stable matching, reached stable matching): never more than `2
+  n` moves; 13,917 stable matchings that each unstable matching reaches: never more than
+  the bound; 1,323,337 pairs for stable matchings that NOT each start reaches: also never
+  more than `2 n` or `3 n + 5` (that case is not a theorem of these files; computed only);
+  changed statements that are false: the bounds with `n` in place of `2 n` and `3 n + 5`;
+  the second statement without "each reaches"; a stable start. 6 findings, none in a proof
+  or a statement: the false remark "never above `n`" and the word "optimal" in a header
+  (removed); the name of a library theorem that does not exist in a header (the theorem
+  that is used is `acyclic_unraveling`; repaired); two wrong attributions of bounds to
+  papers (repaired: the bounds are of this library); process words and counts of the
+  worker's own tests in headers (removed); a wrong line in the output of a test program of
+  the worker (no effect on Lean); the import of the roommates file for one theorem. The
+  public files are the audit's own repaired files, which the audit compiled, with comment
+  corrections of the supervisor (in the two headers the part "what is known" is written
+  again with only what the supervisor read; two papers that the supervisor did not open
+  and the journal data of a third are removed). A program that removes comments found the
+  code of each of the two files identical to its frozen file. A rerun of the audit's
+  programs from a copy gave the same output for 22 of the 23 output files; 1 more as
+  sorted lists. Check of the supervisor with no model (the moves from `Defs.lean`;
+  complete searches; different instances only): 20,000 instances with two or more stable
+  matchings on 6 to 10 agents (10,374 not bipartite): 995,273 pairs (part of a stable
+  matching, reached stable matching): never more than `2 n` moves; 31,331 stable matchings
+  that each unstable matching reaches: never more than the bound. The supervisor's random
+  instances never needed more than `n` moves: the audit's family shows that random tests
+  do not find the hard instances.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
