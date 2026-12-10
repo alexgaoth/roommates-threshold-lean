@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, thirty on 2026-12-10. Ninety-four Lean files (177,232 lines, 2,251 public theorems). They import
+2026-12-06, twenty on 2026-12-09, thirty-four on 2026-12-10. Ninety-eight Lean files (180,657 lines, 2,341 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -58,7 +58,10 @@ imports it, and `ReachTargetBip2k.lean` imports `ReachTargetBip2kDyn.lean` and
 `ReachTargetBipComplete.lean` imports it and `ReachTargetBip.lean`;
 `ReachTargetForestCore.lean` imports `Defs.lean`, `Complexity/NPComplete.lean` (the 3-SAT
 type) and Mathlib, `ReachTargetForestDyn.lean` imports it, and `ReachTargetForest.lean`
-imports `ReachTargetForestDyn.lean` and `StrongChar.lean`.
+imports `ReachTargetForestDyn.lean` and `StrongChar.lean`; `ReachTargetIndep2kCore.lean`
+imports `Defs.lean`, `Complexity/NPComplete.lean` and Mathlib, `ReachTargetIndep2kSound.lean`
+and `ReachTargetIndep2kComp.lean` import it, and `ReachTargetIndep2k.lean` imports the
+three and `AcyclicHighDegLength.lean`.
 
 | File | Content |
 |---|---|
@@ -120,6 +123,7 @@ imports `ReachTargetForestDyn.lean` and `StrongChar.lean`.
 | `ReachTargetBip2k.lean` (with its parts `ReachTargetBip2kCore.lean`, `ReachTargetBip2kDyn.lean`) | On a BIPARTITE graph of maximum degree `2k`, the question "is this GIVEN `k`-stable matching reached from this start": for each 3-SAT formula with `m` clauses and each `k ≥ 2`, a graph with a 2-colouring on `(4k − 3) · 28m` vertices, a start, and a target that is `k`-stable for each formula and is reached exactly when the formula is satisfiable (`reach_target_bip2k_iff`, `bip2kTarget_isKStable`, `bip2kGraph_degree_le`); the gadgets follow a known reduction for `k = 1` |
 | `ReachTargetBelow.lean` (with its part `ReachTargetBelowCore.lean`) | At maximum degree BELOW `2k` (each graph, each `k ≥ 1`), the question "is this matching reached from this start": an exact condition with four clauses that a program can test (`kReachable_iff_reachBelowCond_of_degree_le`), and each sequence between the two matchings has the same number of moves, at most `n / 2` (`length_eq_newEdgeCount_of_isKDynamics_of_degree_le`); that each agent moves at most once there is Theorem 1 of the source paper |
 | `ReachTargetForest.lean` (with its parts `ReachTargetForestCore.lean`, `ReachTargetForestDyn.lean`) | On a BIPARTITE graph in which NO two vertices of degree at least `2k` are neighbours (so each profile on it converges, by `StrongChar.lean`), the question "is this GIVEN `k`-stable matching reached from this start": for each 3-SAT formula and each `k ≥ 2`, a graph on `(8k − 4) n + (18k − 18) m` vertices, a start, and a target that is `k`-stable for each formula and is reached exactly when the formula is satisfiable (`reach_target_forest_iff`, `forestGraph_high_indep`, `forestGraph_strongConverges`); an ADAPTATION of the known reduction for `k = 1` (Hoefer and Wagner); the degree of the high vertices is not bounded |
+| `ReachTargetIndep2k.lean` (with its parts `ReachTargetIndep2kCore.lean`, `ReachTargetIndep2kSound.lean`, `ReachTargetIndep2kComp.lean`) | On a BIPARTITE graph of maximum degree `2k` in which NO two vertices of degree `2k` are neighbours, the question "is this GIVEN `k`-stable matching reached from this start": for each 3-SAT formula and each `k ≥ 2`, a graph on `(4k − 5)(4n + 24m)` vertices, a start, and a target that is `k`-stable for each formula and is reached exactly when the formula is satisfiable (`reach_target_indep2k_iff`, `indepGraph_degree_le`, `indepGraph_high_indep`); a STRONGER statement than those of `ReachTargetBip2k.lean` and `ReachTargetForest.lean`; the variable gadget follows the known reduction for `k = 1` (Hoefer and Wagner), the chain of splitters is added |
 | `WeakProfileDeg3kNP.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`): each start converges exactly when the formula is satisfiable (the instance of `WeakProfileDegNP.lean` has maximum degree `4k + 3`); and, with the instance of `WeakProfileEachDeg.lean`, the pair statement (the first formula satisfiable and the second not) at maximum degree `3k` |
 | `WeakProfileDeg3kPi2.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`), two groups of variables: each start converges exactly when for EACH value of the first group SOME value of the second makes the formula true, for each formula (the instance of `WeakProfileDegPi2.lean` has maximum degree `4k + 3` and needs a normal form) |
 
@@ -3562,6 +3566,10 @@ the supervisor checked):
   reached by 28 moves (COMPUTED by the audit). Each fixed `k` (or `k` in unary).
   Incomplete lists.
 - The same question at maximum degree below `2k`: see `ReachTargetBelow.lean`, below.
+- A STRONGER statement at maximum degree `2k` (no two vertices of degree `2k` are
+  neighbours; in these files they are on 4-cycles): `ReachTargetIndep2k.lean`, below
+  (added on 2026-12-10). The instance of these files has `(4k − 3) · 28m` vertices, the
+  one there `(4k − 5)(4n + 24m)`.
 
 **Maximum degree BELOW `2k`: "is this matching reached from this start?" is decided by four conditions (`ReachTargetBelow.lean` and `ReachTargetBelowCore.lean`, added on 2026-12-10).**
 First what is known. Theorem 1 of the source paper (Fanelli and Moscardelli, ECAI 2025):
@@ -3780,8 +3788,12 @@ the supervisor checked):
   as hard as 3-SAT, although each sequence of moves ends after at most `|V|²` moves. So
   a polynomial test like the one of `ReachTargetBelow.lean` exists for this class only if
   P = NP (not in Lean).
-- The degree of the high vertices is NOT bounded. Open: the same class with maximum
-  degree `2k` (no two vertices of degree `2k` are neighbours).
+- The degree of the high vertices is NOT bounded. For the same class with maximum degree
+  `2k` see `ReachTargetIndep2k.lean`, below (added on 2026-12-10, after these files):
+  its statement is STRONGER than the one of these files. What these files
+  still have: a smaller instance (`(8k − 4) n + (18k − 18) m` vertices in place of
+  `(4k − 5)(4n + 24m)`), a shorter proof, and the statement on strong convergence for
+  EACH profile on the graph as a theorem of the file.
 - ONE given target. Each sequence of moves ends in a `k`-stable matching; in each tested
   instance some `k`-stable matching is `2n` moves from the start (COMPUTED).
 - The instance is not a reduction for `k = 1`: with the moves of `k = 1` the target is
@@ -3792,6 +3804,119 @@ the supervisor checked):
   that it judged. The Lean kernel checks each proof.
 - No earlier statement found for `k ≥ 2` with this condition on the degrees, in the
   audit's search (21 minutes, 35 queries, 5 papers opened).
+
+**On a BIPARTITE graph of maximum degree `2k` in which no two vertices of degree `2k` are neighbours: "is this GIVEN `k`-stable matching reached?" as a reduction from 3-SAT (`ReachTargetIndep2k.lean` and three files with its parts, added on 2026-12-10).**
+First what is known, and what this is next to the sections above. For ordinary blocking
+pairs (`k = 1`) the question is NP-hard on two-sided instances with strict incomplete
+lists (M. Hoefer and L. Wagner, arXiv:1409.4304, Theorem 3 of Section 2.2, case 5; proof
+in appendix A.5). In that proof, and in `ReachTargetForest.lean`, ONE vertex of a literal
+has an edge to each clause of the literal, so its degree is not bounded. The instance
+of these files FOLLOWS that proof in the variable gadget (four vertices, "crossed" in
+the start, "parallel" in the target) and in the order of the moves ("lock one literal;
+the other one visits its clauses"), and it has the clause gadget of six vertices of
+`ReachTargetForest.lean`. ADDED: the places of a literal form a CHAIN of "splitters" of
+six vertices; a splitter takes the signal "this literal is free", gives it to its
+clause and to the next splitter of the chain. With the chain each degree is at most
+`2k`, and no two vertices of degree `2k` are neighbours. So the statement is STRONGER
+than the statement of `ReachTargetBip2k.lean` (maximum degree `2k`; there the vertices of
+degree `2k` are on 4-cycles) and than the one of `ReachTargetForest.lean` (no two high
+vertices are neighbours; there the degree is not bounded): the graphs of these files
+have both properties. The four files import `Defs.lean`, `AcyclicHighDegLength.lean`,
+`Complexity/NPComplete.lean` and Mathlib only.
+
+```lean
+namespace Roommates.Convergence.ReachTargetIndep2k
+
+-- `KReachable`, `IsKStable`, `StrongConvergesIn` are in `Defs.lean`; `Formula`, `Formula.Satisfiable`
+-- in `Complexity/NPComplete.lean`. `indepGraph φ hk`: `v` is a neighbour of `u` when `v` is in the
+-- list `indepList φ k u`; `indepProfile φ hk`: the rank is the place in that list.
+theorem card_IndepV_eq (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    Fintype.card (IndepV φ k) = (4 * k - 5) * (4 * φ.numVars + 24 * φ.clauses.length)
+
+theorem indepGraph_bipartite (φ : Formula) {k : ℕ} (hk : 2 ≤ k) (u v : IndepV φ k)
+    (h : (indepGraph φ hk).Adj u v) : indepColor φ k u ≠ indepColor φ k v
+
+theorem indepGraph_degree_le (φ : Formula) {k : ℕ} (hk : 2 ≤ k) (u : IndepV φ k) :
+    (indepGraph φ hk).degree u ≤ 2 * k
+
+theorem indepGraph_high_indep (φ : Formula) {k : ℕ} (hk : 2 ≤ k) {u v : IndepV φ k}
+    (hadj : (indepGraph φ hk).Adj u v)
+    (hu : 2 * k ≤ (indepGraph φ hk).degree u)
+    (hv : 2 * k ≤ (indepGraph φ hk).degree v) : False
+
+theorem indepTarget_isKStable (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    IsKStable (indepGraph φ hk) (indepProfile φ hk).rank k (indepTarget φ k)
+
+theorem reach_target_indep2k_iff (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    KReachable (indepGraph φ hk) (indepProfile φ hk).rank k
+      (indepStart φ k) (indepTarget φ k) ↔ φ.Satisfiable
+
+theorem indep2k_strongConvergesIn_sq (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    StrongConvergesIn (indepGraph φ hk) (indepProfile φ hk).rank k
+      (Fintype.card (IndepV φ k) * Fintype.card (IndepV φ k))
+```
+
+In words (`n` variables, `m` clauses):
+
+- The graph `indepGraph φ hk` has `(4k − 5)(4n + 24m)` vertices (`12n + 72m` for `k = 2`) and
+  the 2-colouring `indepColor` (`indepGraph_bipartite`).
+- `indepGraph_degree_le`: each degree is at most `2k`. `indepGraph_high_indep`: two
+  neighbours do not both have degree `2k`. By the audit's count exactly `6m` vertices
+  have degree `2k` (in the tests: 6, 12 or 18 for 1, 2 or 3 clauses).
+- `indepTarget_isKStable`: the target is `k`-stable for each formula.
+- `reach_target_indep2k_iff`: the target is reached from the start exactly when the
+  formula is satisfiable.
+- `indep2k_strongConvergesIn_sq`: with the profile of the instance, each sequence of moves
+  has at most `|V|²` moves (by the public `AcyclicHighDegLength.lean`). For EACH profile on
+  this graph the same follows from `indepGraph_high_isAcyclic` and that file; it is not
+  a statement of these files.
+- The proof. Reached ⇒ satisfiable (`ReachTargetIndep2kSound.lean`): an invariant
+  (`SoundInv`: the padding pairs never move; a variable is not yet set or one of its
+  literals is locked; a splitter is in one of four "safe" states or its literal is free;
+  a clause gadget that has left its start position has a free literal). Satisfiable ⇒
+  reached (`ReachTargetIndep2kComp.lean`): four phases (lock the false literal of each
+  variable; move the splitters of the false literals; pass the signal of each true
+  literal down its chain; finish each clause gadget by three moves).
+
+With the facts that are NOT in Lean (3-SAT is NP-complete; the instance is computed in
+polynomial time for a fixed `k`; a sequence of at most `|V|²` moves is a certificate, by
+`AcyclicHighDegLength.lean`), the question "is this given `k`-stable matching reached from
+this start" is NP-complete on the bipartite graphs of maximum degree `2k` in which no two
+vertices of degree `2k` are neighbours, for each fixed `k ≥ 2`. The library then has, for
+each fixed `k ≥ 2` and with the facts named in each section: maximum degree below `2k`: a
+test (`ReachTargetBelow.lean`); maximum degree `2k`: NP-complete, also with no two
+vertices of degree `2k` neighbours (these files; `ReachDeg2kShort.lean` for "in NP" on
+each graph of maximum degree `2k`); maximum degree `2k + 1`: PSPACE-complete
+(`ReachTargetBip.lean`).
+
+What this is, and what it is not (the judgments of the audit of these files, and what
+the supervisor checked):
+
+- **PARTLY KNOWN** (the first paragraph): the variable gadget and the order of the moves
+  follow the known reduction for `k = 1`; the chain of splitters is the added part. No
+  statement that `k ≥ 2` is harder than `k = 1`.
+- The condition of `ReachTargetBelow.lean` fails with ONE vertex of degree `2k`: the
+  worker and the audit have an instance with 6 vertices, maximum degree 4 and one vertex
+  of degree 4 on which the target is reached and the first clause of `ReachBelowCond` is
+  false (COMPUTED).
+- ONE given target. Each sequence of moves ends in a `k`-stable matching.
+- The tests of formulas that are NOT satisfiable are complete searches for 2 clauses
+  only (the audit: 14 formulas; the supervisor: 8). With 3 clauses a search does not
+  end (more than 150,000,000 reached matchings in a search of the supervisor). For
+  larger formulas the statement rests on the Lean proof, which the audit read in full.
+- The instance is not a reduction for `k = 1`: with the moves of `k = 1` the target of a
+  formula that is not satisfiable is reached after 26 moves (COMPUTED by the audit).
+- `2 ≤ k` is a hypothesis; each fixed `k` (or `k` in unary). Incomplete lists.
+- The two statements on the number of moves in `ReachTargetIndep2k.lean` are for the
+  profile of the instance (see "In words").
+- 68 of the 88 public theorems that the audit counted are helper lemmas; two of them
+  are copies of two others (code, not changed). The count of this README (90) has two
+  more, with an attribute.
+- What was read: by the record of its session the audit opened each of the 3,396 lines
+  that it judged. The Lean kernel checks each proof.
+- Open: a start that is the empty matching.
+- No earlier statement found for `k ≥ 2` with these two conditions on the degrees, in
+  the audit's search (22 minutes, 22 queries, 6 texts opened).
 
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
@@ -3946,6 +4071,12 @@ statement:
 - `WeakProfileDegPi2.lean`: the earlier work is the one named for `WeakProfilePi2.lean` and
   `WeakProfileDegNP.lean` (the audit of this file made no search of its own; it notes
   that no earlier search used the words "bounded degree" and "`Π₂ᵖ`" together).
+- `ReachTargetIndep2k.lean` and its three parts: the variable gadget and the order of the
+  moves follow the reduction of Hoefer and Wagner for `k = 1` (arXiv:1409.4304, Theorem 3
+  of Section 2.2, case 5; appendix A.5); the clause gadget is the one of
+  `ReachTargetForest.lean`; the chain of splitters is added. No earlier statement found
+  for `k ≥ 2` with maximum degree `2k` and no two vertices of degree `2k` neighbours, in
+  the search of the audit of these files (22 minutes, 22 queries, 6 texts opened).
 - `ReachTargetForest.lean` and its two parts: the variable gadget, the clause edges at one
   vertex of each literal and the order of the moves follow the reduction of Hoefer and
   Wagner for `k = 1` (arXiv:1409.4304, Theorem 3 of Section 2.2, case 5; appendix A.5); the
@@ -4131,7 +4262,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,251 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,341 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -5320,5 +5451,59 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   `2k`, no two vertices of degree at least `2k` are neighbours, the target has no
   `k`-blocking pair, and the target is reached exactly when the formula is satisfiable in
   850 of 850.
+- `ReachTargetIndep2k.lean` and its three parts: the forty-seventh audit judged their
+  statements. Each end statement holds and uses the public definitions; the 2-colouring,
+  the degree bound `2k`, "two neighbours do not both have degree `2k`" and the equivalence
+  are for the same graph and the same `k`; the target is `k`-stable for each formula; the
+  definitions do not use the answer; exactly `6m` vertices have degree `2k` (`m` clauses).
+  By the record of its session the audit opened each of the 3,396 lines. The Lean kernel
+  checks each proof. Its judgment on earlier work: PARTLY KNOWN (the variable gadget and
+  "lock one literal, then the other one visits its clauses" follow the reduction of Hoefer
+  and Wagner for `k = 1`; the clause gadget of six vertices is the one of
+  `ReachTargetForest.lean`; the chain of splitters is the part that is added). Its
+  judgment on the two public files of the same day: the statement of these files is
+  stronger than the statement of `ReachTargetBip2k.lean` and than the one of
+  `ReachTargetForest.lean`. Its own tests (a program written from the Lean definitions;
+  equal, vertex by vertex, to the lists, colours, start and target that Lean prints for 14
+  formulas, `k = 2, 3, 4`): a COMPLETE search by a compiled program for 46 formulas (`k =
+  2, 3, 4`); it ended for 44 of them (30 satisfiable, 14 not; at most 1,733,874 reached
+  matchings): the target is reached exactly when the formula is satisfiable in 44 of 44,
+  and no sequence of moves returns to a matching; for the 2 others (3 clauses) the search
+  stopped at its limit; the splitter alone has 4 reached states with no signal and passes
+  the signal on with it (`k = 2, 3, 4`); with the moves of `k = 1` the target of a formula
+  that is NOT satisfiable is reached after 26 moves (so the instance is not a reduction
+  for `k = 1`), and with the moves of `k + 1` no move exists; an instance with 6 vertices,
+  maximum degree 4 and ONE vertex of degree 4 on which the target is reached and the first
+  clause of `ReachBelowCond` is false; 6 of 6 changed instances caught; the worker's check
+  repeated (14, 8 and 8 cases). 7 findings, none in a proof or a statement: the header did
+  not say which parts follow the known reduction (repaired); the class word stood in the
+  title (repaired); the header did not name `ReachTargetForest.lean` and
+  `ReachTargetBip.lean` (repaired); "3-cycle" for a cycle of six vertices,
+  "unconditionally", a working name of the worker (repaired); the two statements on the
+  number of moves are for the profile of the instance only (a note in the header: for each
+  profile the statement follows from the public files); 68 of the 88 public theorems that
+  the audit counted are helper lemmas, two of them copies of two others (code, not
+  changed). A search for earlier work of 22 minutes (22 queries, 6 texts opened) found no
+  earlier statement for `k ≥ 2` with these two conditions on the degrees. Each public file
+  is the audit's own repaired file, which the audit compiled; `ReachTargetIndep2k.lean`
+  has three comment corrections of the supervisor (the known `k = 1` result is cited as
+  the supervisor read it in the two texts, with no journal volume or pages; "in NP" for
+  the class is said with the public file `AcyclicHighDegLength.lean`, which gives the
+  bound for each profile; "NP-hard, stated as NP-complete" for `k = 1`). A program that
+  removes comments found the code of each of the four files identical to the frozen file.
+  A rerun of the audit's 11 programs from a copy gave the same output for each of the 11
+  files. Checks of the supervisor with no model: Lean printed the list, the colour, the
+  start partner and the target partner of each vertex (the enumeration of the vertices was
+  checked against `Fintype.card`); on these lists, for 76 formulas with 1 to 3 clauses (`k
+  = 2`: 39, `k = 3`: 19, `k = 4`: 18): the number of vertices is `(4k − 5)(4n + 24m)`, the
+  lists are symmetric, the colours are a 2-colouring, the largest degree is exactly `2k`,
+  no two vertices of degree `2k` are neighbours, and the target has no `k`-blocking pair,
+  in 76 of 76; a complete search ended for 62 of them (8 not satisfiable, each with 2
+  clauses; at most 1,759,555 reached matchings): the target is reached exactly when the
+  formula is satisfiable in 62 of 62. For the 14 others the search stopped at 3,000,000
+  matchings; for a formula with 3 clauses that is not satisfiable a compiled search of the
+  supervisor stopped at 150,000,000 matchings with the target not reached, which is no
+  result. So the tests of formulas that are not satisfiable are for 2 clauses only; for
+  larger formulas the statement rests on the Lean proof.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
