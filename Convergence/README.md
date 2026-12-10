@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, nineteen on 2026-12-10. Eighty-three Lean files (169,384 lines, 2,099 public theorems). They import
+2026-12-06, twenty on 2026-12-09, twenty-two on 2026-12-10. Eighty-six Lean files (171,746 lines, 2,163 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -48,7 +48,10 @@ and `BipartiteShort.lean`; `ReachTargetBipCore.lean` imports `Defs.lean` and Mat
 `ReachTargetBipDefs.lean` imports it and `ReachQBFDefs.lean`, each of
 `ReachTargetBipBit.lean`, `ReachTargetBipComp.lean`, `ReachTargetBipFrozen.lean`,
 `ReachTargetBipFlip.lean`, `ReachTargetBipSound.lean` imports the one before it, and
-`ReachTargetBip.lean` imports `ReachTargetBipComp.lean` and `ReachTargetBipSound.lean`.
+`ReachTargetBip.lean` imports `ReachTargetBipComp.lean` and `ReachTargetBipSound.lean`;
+`ReachTargetBip2kCore.lean` imports `Defs.lean` and Mathlib only, `ReachTargetBip2kDyn.lean`
+imports it, and `ReachTargetBip2k.lean` imports `ReachTargetBip2kDyn.lean` and
+`Complexity/NPComplete.lean` (the 3-SAT type).
 
 | File | Content |
 |---|---|
@@ -105,6 +108,7 @@ and `BipartiteShort.lean`; `ReachTargetBipCore.lean` imports `Defs.lean` and Mat
 | `ShortestPathExpAny.lean` (with its parts `ShortestPathExpAnyDefs.lean`, `ShortestPathExpAnyDead.lean`, `ShortestPathExpAnyCfg.lean`, `ShortestPathExpAnyStep.lean`) | At maximum degree `2k + 1` the nearest `k`-stable matching can be exponentially far: for each `k ≥ 2`, incomplete lists of maximum degree `2k + 1` (5 for `k = 2`) on `(52m + 7)(2k − 1)` agents and a start from which a `k`-stable matching is reached and each sequence to ANY `k`-stable matching has at least `2^m` moves (`exists_deg_two_mul_add_one_exp_shortest_path_any`) |
 | `ShortestPathExpBip.lean` (with its parts `ShortestPathExpBipCore.lean`, `ShortestPathExpBipDead.lean`, `ShortestPathExpBipCfg.lean`, `ShortestPathExpBipSteps1.lean`, `ShortestPathExpBipRet.lean`, `ShortestPathExpBipFlip.lean`) | On a BIPARTITE graph of maximum degree `2k + 1` ONE given `k`-stable matching can be exponentially far: for each `k ≥ 2`, a graph with a 2-colouring on `(18m + 6)(4k − 3)` agents, a start and one reached `k`-stable matching with exactly `28 · 2^m − 2m − 26` moves in each sequence between them (`exists_bipartite_deg_two_mul_add_one_exp_shortest_path`, `length_eq_of_dynamics_to_bipTarget`); another `k`-stable matching is near |
 | `ReachTargetBip.lean` (with its parts `ReachTargetBipCore.lean`, `ReachTargetBipDefs.lean`, `ReachTargetBipBit.lean`, `ReachTargetBipComp.lean`, `ReachTargetBipFrozen.lean`, `ReachTargetBipFlip.lean`, `ReachTargetBipSound.lean`) | On a BIPARTITE graph of maximum degree `2k + 1`, the question "is this GIVEN `k`-stable matching reached from this start": for each quantified Boolean formula and each `k ≥ 2`, a graph with a 2-colouring on at most `(4k − 3) · 42 · Φ.size` vertices, a start, and a target that is `k`-stable for each formula and is reached exactly when the formula is true (`reach_target_bip_iff`, `bipQBFTarget_isKStable`, `bipQBFGraph_degree_le`) |
+| `ReachTargetBip2k.lean` (with its parts `ReachTargetBip2kCore.lean`, `ReachTargetBip2kDyn.lean`) | On a BIPARTITE graph of maximum degree `2k`, the question "is this GIVEN `k`-stable matching reached from this start": for each 3-SAT formula with `m` clauses and each `k ≥ 2`, a graph with a 2-colouring on `(4k − 3) · 28m` vertices, a start, and a target that is `k`-stable for each formula and is reached exactly when the formula is satisfiable (`reach_target_bip2k_iff`, `bip2kTarget_isKStable`, `bip2kGraph_degree_le`); the gadgets follow a known reduction for `k = 1` |
 | `WeakProfileDeg3kNP.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`): each start converges exactly when the formula is satisfiable (the instance of `WeakProfileDegNP.lean` has maximum degree `4k + 3`); and, with the instance of `WeakProfileEachDeg.lean`, the pair statement (the first formula satisfiable and the second not) at maximum degree `3k` |
 | `WeakProfileDeg3kPi2.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`), two groups of variables: each start converges exactly when for EACH value of the first group SOME value of the second makes the formula true, for each formula (the instance of `WeakProfileDegPi2.lean` has maximum degree `4k + 3` and needs a normal form) |
 
@@ -3233,9 +3237,115 @@ the supervisor checked):
 - The worker's two model programs are NOT the Lean instance (they differ on 14 of 14 and
   on 8 of 14 formulas), so the worker's tests on them are not named here as support.
 - `2 ≤ k` is a hypothesis. Each fixed `k` (or `k` in unary). Incomplete lists.
-- Open: the same question at maximum degree `2k` on bipartite graphs (in NP; no hardness
-  result here); a start that is the empty matching.
+- The same question at maximum degree `2k` on bipartite graphs: see `ReachTargetBip2k.lean`,
+  below (added on 2026-12-10; a reduction from 3-SAT). Open: a start that is the empty
+  matching.
 - No earlier statement of this kind found in the audit's search.
+
+**On a BIPARTITE graph of maximum degree `2k`: "is this GIVEN `k`-stable matching reached?" as a reduction from 3-SAT (`ReachTargetBip2k.lean` and two files with its parts, added on 2026-12-10).**
+First what is known. For ordinary blocking pairs (`k = 1`) this question is NP-complete
+on two-sided markets with strict preferences (M. Hoefer and L. Wagner, "Matching
+dynamics with constraints", WINE 2014, arXiv:1409.4304; in the PDF of the preprint it is
+Theorem 3 of Section 2.2, case 5; the HTML form of the preprint numbers the same theorem
+2.3, and that is the number in the other sections of this README). **The two gadgets of
+these files follow the proof of that theorem** (appendix A.5 of the preprint, read by the
+supervisor): a variable gadget of four vertices, "crossed" in the start and "parallel" in
+the target, and a clause gadget on a 4-cycle whose two perfect matchings are the start
+and the target. The degrees of the instance of that proof are not bounded. What the
+files add: gains of at least `k` ranks for each `k ≥ 2` (pad vertices), and maximum degree
+`2k` (one copy of a variable for each literal place, with linking gadgets), where each
+reached matching is reached by at most `n³` moves (`ReachDeg2kShort.lean`). The three
+files import `Defs.lean`,
+`Complexity/NPComplete.lean` (the 3-SAT type `Formula`) and Mathlib only.
+
+```lean
+namespace Roommates.Convergence.ReachTargetBip2k
+
+-- The vertex type `Bip2kV φ k`, the graph `bip2kGraph`, the colouring `bip2kColor`, the profile
+-- `bip2kProfile`, the start `bip2kStart` and the target `bip2kTarget` are defined in `ReachTargetBip2k.lean`;
+-- `Formula` and `Formula.Satisfiable` are the 3-SAT type of `Complexity/NPCompleteBounded.lean`.
+theorem card_Bip2kV_eq (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    Fintype.card (Bip2kV φ k) = (4 * k - 3) * (28 * φ.clauses.length)
+
+theorem bip2kGraph_bipartite (φ : Formula) {k : ℕ} (hk : 2 ≤ k) (u v : Bip2kV φ k)
+    (h : (bip2kGraph φ hk).Adj u v) : bip2kColor φ k u ≠ bip2kColor φ k v
+
+theorem bip2kGraph_degree_le (φ : Formula) {k : ℕ} (hk : 2 ≤ k) (u : Bip2kV φ k) :
+    (bip2kGraph φ hk).degree u ≤ 2 * k
+
+theorem bip2kTarget_isKStable (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    IsKStable (bip2kGraph φ hk) (bip2kProfile φ hk).rank k (bip2kTarget φ k)
+
+theorem reach_target_bip2k_iff (φ : Formula) {k : ℕ} (hk : 2 ≤ k) :
+    KReachable (bip2kGraph φ hk) (bip2kProfile φ hk).rank k
+      (bip2kStart φ k) (bip2kTarget φ k) ↔ φ.Satisfiable
+```
+
+In words:
+
+- The core (`ReachTargetBip2kCore.lean`): a structure `Inst2P2N` (variables, clauses, a
+  table of ports; each literal at most twice); 4 vertices for each variable and 4 for
+  each clause (`x1, x2, y1, y2`); each core vertex with `2k − 2` pairs of pad vertices; the
+  lists `liftList` (the graph is "is in the list", the rank is the place in the list); a
+  2-colouring; maximum degree at most `2k`. The start has each variable gadget "crossed"
+  and each clause gadget as `x1–y1`, `x2–y2`; the target has each variable gadget
+  "parallel" and each clause gadget as `x1–y2`, `x2–y1`. The target is `k`-stable for EACH
+  instance (`targetMatching_isKStable`): the answer is not in the stability of the target.
+- `core_reach_iff` (`ReachTargetBip2kDyn.lean`): the target is reached from the start
+  exactly when the instance is satisfiable. `core_sound`: a condition `SoundInv` that each
+  move keeps (the pad pairs never move; a variable gadget is in its first state or has
+  made its choice; a clause gadget with no chosen true literal is in its first state).
+  `core_complete`: four phases of moves for a satisfying assignment.
+- From a formula (`ReachTargetBip2k.lean`): `formulaToInst φ` has one copy of a variable for
+  each of the `3m` literal places, a clause gadget for each of the `m` clauses, and `3m`
+  clause gadgets that link the copies of one variable in a cycle;
+  `formulaToInst_sat_iff`; `reach_target_bip2k_iff`: the equivalence, on
+  `(4k − 3) · 28m` vertices (`140m` for `k = 2`, maximum degree 4);
+  `exists_bipartite_deg2k_reach_target_kStable_iff_3sat`: all parts as one statement.
+
+What the library has for the question "is this GIVEN `k`-stable matching reached from this
+start" on a bipartite graph, for each fixed `k ≥ 2` (each part is a Lean statement): at
+maximum degree `2k`, a reduction from 3-SAT (these files), and each reached matching is
+reached by at most `n³` moves (`ReachDeg2kShort.lean`); at maximum degree `2k + 1`, a
+reduction from quantified Boolean formulas (`ReachTargetBip.lean`, above). With the facts
+that are NOT in Lean (3-SAT is NP-complete: Cook 1971, Karp 1972; the instance and the
+two matchings are made in polynomial time for a fixed `k`; a sequence of moves is checked
+in polynomial time; and the facts named in the section above), that question is
+NP-complete at maximum degree `2k` and PSPACE-complete at maximum degree `2k + 1`. Maximum
+degree below `2k` is not treated in the library.
+
+What this is, and what it is not (the judgments of the audit of these files, and what
+the supervisor checked):
+
+- **An adaptation of a known reduction, and no claim that `k ≥ 2` is harder than `k = 1`**
+  (see the first paragraph). The audit's search (23 minutes, 17 queries, 5 papers
+  opened) found no earlier statement for gains of at least `k` ranks.
+- ONE profile, ONE start, ONE GIVEN target. In the audit's searches another `k`-stable
+  matching is 6 moves from the start for a formula with one clause (COMPUTED): the
+  files say nothing on reaching SOME `k`-stable matching, which is always possible on a
+  bipartite graph (`BipartiteShort.lean`).
+- The instance does not use the answer (a program of the supervisor on the text of the
+  definitions, and a check of the audit on the constants in Lean). No definition of the
+  instance is `noncomputable`.
+- What was read: by the record of its session the audit opened each of the 2,342 lines.
+  The Lean kernel checks each proof.
+- Tests on the lists that Lean prints (the audit record below). The reached sets are
+  large: a formula with 2 clauses has about 50,000,000 reached matchings. For the
+  formula `(x ∨ x ∨ x) ∧ (¬x ∨ ¬x ∨ ¬x)`, which is not satisfiable, the audit made a
+  complete search with exact keys and the supervisor one with 64-bit fingerprints: each
+  found 52,395,576 reached matchings and the target not among them, for `k = 2` and for
+  `k = 3`. No complete search was made for an unsatisfiable formula with 3 or more
+  clauses; there the tests are of the two halves (the core statement on small
+  instances; the step from a formula to an instance).
+- The worker's own complete searches were for formulas with at most one clause (each
+  such formula is satisfiable) and for two hand-made instances of the core; its test
+  "92 of 92" is of a draft construction, not of the Lean instance. They are not named
+  here as support.
+- `2 ≤ k` is a hypothesis, and it is needed for this instance: with the moves of `k = 1`
+  on the instance built for `k = 2`, the target of the unsatisfiable formula above is
+  reached by 28 moves (COMPUTED by the audit). Each fixed `k` (or `k` in unary).
+  Incomplete lists.
+- Open: the same question at maximum degree below `2k`.
 
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
@@ -3390,6 +3500,11 @@ statement:
 - `WeakProfileDegPi2.lean`: the earlier work is the one named for `WeakProfilePi2.lean` and
   `WeakProfileDegNP.lean` (the audit of this file made no search of its own; it notes
   that no earlier search used the words "bounded degree" and "`Π₂ᵖ`" together).
+- `ReachTargetBip2k.lean` and its two parts: the variable gadget and the clause gadget follow
+  the proof of Hoefer and Wagner for `k = 1` (arXiv:1409.4304, Theorem 3 of Section 2.2 in
+  the PDF, Theorem 2.3 in the HTML form; appendix A.5). No earlier statement found for
+  gains of at least `k` ranks with `k ≥ 2`, in the search of the audit of these files (23
+  minutes, 17 queries, 5 papers opened).
 - `ReachTargetBip.lean` and its seven parts: for `k = 1` the same question is NP-hard
   (Hoefer and Wagner, arXiv:1409.4304, Theorem 2.3). No earlier statement found for
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
@@ -3548,7 +3663,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,099 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,163 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -4479,5 +4594,60 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   matchings): the target is reached exactly when the formula is true in 40 of 40; the
   target has no `k`-blocking pair in each; a 2-colouring exists; the number of moves to
   the target for the true formulas is 32 to 740.
+- `ReachTargetBip2k.lean` and its two parts: the forty-second audit judged their
+  statements. Each of the 13 end statements and the core statement `core_reach_iff` holds
+  and uses the public definitions (`Formula`, `Formula.Satisfiable`, `KReachable`,
+  `IsKStable`); the 2-colouring and the degree statement are for the graph of the
+  equivalence; the target is `k`-stable for each formula; the equivalence is for reaching
+  THE target. By the record of its session the audit opened each of the 2,342 lines. Its
+  checks in Lean: the axioms of each of the 638 constants of the three modules (standard
+  only); the definitions that build the instance do not use `Satisfiable` or a choice, and
+  none is `noncomputable`. Its own tests (a program written from the Lean definitions;
+  equal to the lists, the sides, the start and the target that Lean prints in 26 of 26
+  cases, 14 formulas with 0 to 4 clauses, `k = 2, 3, 4`): complete searches for the
+  formulas with one clause (the target is reached; 18 moves; another matching with no
+  `k`-blocking pair is 6 moves from the start); for the formula `(x ∨ x ∨ x) ∧ (¬x ∨ ¬x ∨
+  ¬x)`, which is not satisfiable, a complete search with exact keys: 52,395,576 reached
+  matchings, the target is not among them, for `k = 2` and for `k = 3`; for two
+  satisfiable formulas with 2 clauses the target is reached (55,481,926 and 55,534,267
+  reached matchings); 26 instances of the core statement of its own, each checked by Lean
+  (14 not satisfiable): the target is reached exactly when the instance is satisfiable;
+  the step from a formula to an instance on 120 formulas (11 not satisfiable): 0
+  mismatches; the same instance with the moves of `k = 1` reaches the target of the
+  unsatisfiable formula (28 moves), and with the moves of `k + 1` the target of a
+  satisfiable formula is not reached: so the statement is for the `k` of the instance; 6
+  changed instances or programs, each found. 4 findings, none in a proof or a statement:
+  the header said that for `k = 1` the question is decided in polynomial time, which is
+  false (it is NP-complete: Hoefer and Wagner 2014; repaired); the worker's report called
+  the class at maximum degree `2k` open, though the public `ReachDeg2kShort.lean` gives
+  the certificate; the worker's report counted 21 of the 64 public theorems, and one of
+  its programs is of a draft construction; bold marks and "unconditionally" in comments.
+  Code not changed. A search for earlier work of 23 minutes (17 queries, 5 papers opened)
+  found no earlier statement for gains of at least `k` ranks; it found that the variable
+  gadget and the clause gadget follow the proof of Hoefer and Wagner for `k = 1` (the
+  supervisor read that proof too, in the appendix of the preprint). Each public file is
+  the audit's own repaired file, which the audit compiled; `ReachTargetBip2k.lean` has two
+  comment corrections of the supervisor (the citation as the supervisor read it, with the
+  sentence that the two gadgets follow that proof and that the files do not show `k ≥ 2`
+  harder than `k = 1`; the limit "maximum degree below `2k` is not treated"). A program
+  that removes comments found the code of each of the three files identical to the frozen
+  file. A rerun of the audit's programs from a copy gave the same output for 17 of 18
+  files; in the last one, one line lists the private constants of the frozen files, whose
+  Lean names contain the name of the folder (the copy has another folder name); with that
+  name rewritten the file is equal. Checks of the supervisor with no model, on the lists
+  that Lean prints (its own enumeration of the vertices, its own moves): (1) the
+  definitions that build the instance do not use the answer (of the 55 definitions of the
+  three files, the 38 that the graph, the colouring, the profile, the start and the target
+  use have no `Satisfiable` and no choice in their text). (2) Complete searches for the
+  three formulas with one clause (6,770 and 7,146 reached matchings; 18 moves); for the
+  unsatisfiable formula with 2 clauses a search with 64-bit fingerprints: 52,395,576
+  reached matchings (the count of the audit's exact search), the target not among them,
+  for `k = 2` and `k = 3`; two satisfiable formulas with 2 clauses: the target is reached.
+  (3) The core statement on 167 instances with port tables of the supervisor that Lean
+  checks (17 hand-made, 150 random; 94 not satisfiable): the target is reached exactly
+  when the instance is satisfiable. (4) With no search, for 250 formulas (121 not
+  satisfiable): the count of vertices, symmetric lists, the 2-colouring, maximum degree at
+  most `2k`, the target has no `k`-blocking pair, and the instance read back from the
+  lists is satisfiable exactly when the formula is.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
