@@ -2353,3 +2353,10 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ReachTargetBelow.kReachable_iff_reachBelowCond_of_degree_le_kStable
 #print axioms Roommates.Convergence.ReachTargetBelow.length_eq_newEdgeCount_of_isKDynamics_of_degree_le
 #print axioms Roommates.Convergence.ReachTargetBelow.checkReachBelow_iff_kReachable_of_degree_le
+
+-- `Convergence/NearestStable.lean`
+#print axioms Roommates.Convergence.NearestStable.k1Stable_reached_linear_of_strict
+#print axioms Roommates.Convergence.NearestStable.k1Stable_reached_linear
+#print axioms Roommates.Convergence.NearestStable.k1Stable_reached_linear_of_two_coloring
+#print axioms Roommates.Convergence.NearestStable.k1Stable_reached_linear_of_isBipartite
+#print axioms Roommates.Convergence.NearestStable.k1Stable_reached_linear_of_isBipartite_of_strict

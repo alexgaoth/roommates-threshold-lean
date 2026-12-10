@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, twenty-four on 2026-12-10. Eighty-eight Lean files (172,821 lines, 2,174 public theorems). They import
+2026-12-06, twenty on 2026-12-09, twenty-five on 2026-12-10. Eighty-nine Lean files (173,886 lines, 2,179 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -52,7 +52,8 @@ and `BipartiteShort.lean`; `ReachTargetBipCore.lean` imports `Defs.lean` and Mat
 `ReachTargetBip2kCore.lean` imports `Defs.lean` and Mathlib only, `ReachTargetBip2kDyn.lean`
 imports it, and `ReachTargetBip2k.lean` imports `ReachTargetBip2kDyn.lean` and
 `Complexity/NPComplete.lean` (the 3-SAT type); `ReachTargetBelowCore.lean` imports
-`Defs.lean` and `SingleInstance.lean`, and `ReachTargetBelow.lean` imports it.
+`Defs.lean` and `SingleInstance.lean`, and `ReachTargetBelow.lean` imports it;
+`NearestStable.lean` imports `Defs.lean` and `BipartiteShort.lean`.
 
 | File | Content |
 |---|---|
@@ -61,6 +62,7 @@ imports it, and `ReachTargetBip2k.lean` imports `ReachTargetBip2kDyn.lean` and
 | `ForestLength.lean` | Theorem 2: the number of moves on a forest |
 | `BipartiteWeak.lean` | Theorem 3: a path to a `k`-stable matching on a bipartite graph |
 | `BipartiteShort.lean` | Theorem 3 with a bound: on a bipartite graph, for each rank function and each `k ≥ 1`, a `k`-stable matching is reached from each acceptable matching by at most `n² / 2` moves (`kStable_reached_short_of_isBipartite`); for `k = 1` this is a known theorem, and the proof is the known proof with `k` added |
+| `NearestStable.lean` | Ordinary blocking pairs (`k = 1`), a KNOWN theorem with a count: on each graph with a stable matching, SOME stable matching is reached from each acceptable matching by at most `n` moves (`k1Stable_reached_linear`); on a bipartite graph with no hypothesis (`k1Stable_reached_linear_of_isBipartite`) |
 | `BipartiteK1Target.lean` (with its parts `BipartiteK1TargetCore.lean`, `BipartiteK1TargetFire.lean`) | Ordinary blocking pairs (`k = 1`), a GIVEN stable target, on each graph: from a start that is a part of a stable matching, the target is reached exactly when a condition on a digraph of that stable matching holds (`kReachable_iff_dReach_of_submatching_kStable`), and then by at most `n² / 4 + n` moves (`kReachable_short_of_submatching_kStable`); on a bipartite graph, with two more hypotheses, from each unstable start by at most `3n² / 4 + n` moves. The digraph is the jealousy graph of Hoffman, Moeller and Paturi (2013); the question for each start stays open |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
@@ -274,6 +276,80 @@ supervisor read):
   matching (`k ≥ 1`); on a graph that is not bipartite, of maximum degree `2k + 1`, it
   can be `2^m` moves away (`k ≥ 2`, `(52m + 7)(2k − 1)` vertices).
 - No statement on the complexity of a decision problem.
+
+**Ordinary blocking pairs (`k = 1`): on each graph with a stable matching, SOME stable matching is reached by at most `n` moves (`NearestStable.lean`, added on 2026-12-10).**
+First what is known. The statement "if a stable matching exists, some stable matching is
+reached from each matching" (graphs with odd cycles, strict lists) is the theorem of E.
+Diamantoudi, E. Miyagawa and L. Xue ("Random paths to stability in the roommate problem",
+Games and Economic Behavior 48, 2004, Theorem 1). Its proof fixes a stable matching and
+raises the number of pairs (with singletons) that the matching has in common with it by
+at least 1 with 1, 2 or 3 moves, so a number of moves LINEAR in `n` follows by counting:
+at most `3n`, and `3n / 2` when the stable matching is perfect. The paper states no number
+(the audit of this file and the supervisor read the steps of the proof). The numbers
+that papers state are larger: `2nm` best responses in a two-sided market with `n` women
+and `m` men (Ackermann, Goldberg, Mirrokni, Röglin and Vöcking, SIAM J. Comput. 40, 2011,
+Theorem 4), and `mn` blocking pairs for a roommates instance with a stable matching (Biró
+and Norman, Int. J. Game Theory 42, 2013, Corollary 1; by the audit's reading `m` is the
+number of edges and `n` the number of agents); the supervisor read these two statements.
+**So the statement is known, and the linear growth
+is in the known proof. The file is a Lean proof of that theorem with the number `n`.**
+It imports `Defs.lean`, `BipartiteShort.lean` and Mathlib only.
+
+```lean
+namespace Roommates.Convergence.NearestStable
+
+theorem k1Stable_reached_linear (G : SimpleGraph α) [DecidableRel G.Adj] (p : GraphProfile G)
+    {μStar μ₀ : Matching α}
+    (hstabS : IsKStable G p.rank 1 μStar) (hacc₀ : IsAcceptable G μ₀) :
+    ∃ (h : ℕ) (σ : Fin (h + 1) → Matching α),
+      h ≤ Fintype.card α ∧ IsKDynamics G p.rank 1 σ ∧ σ 0 = μ₀ ∧
+      IsKStable G p.rank 1 (σ (Fin.last h))
+
+theorem k1Stable_reached_linear_of_isBipartite (G : SimpleGraph α) [DecidableRel G.Adj]
+    (hbip : G.IsBipartite) (p : GraphProfile G)
+    {μ₀ : Matching α} (hacc : IsAcceptable G μ₀) :
+    ∃ (h : ℕ) (σ : Fin (h + 1) → Matching α),
+      h ≤ Fintype.card α ∧ IsKDynamics G p.rank 1 σ ∧ σ 0 = μ₀ ∧
+      IsKStable G p.rank 1 (σ (Fin.last h))
+```
+
+In words:
+
+- `k1Stable_reached_linear`: a graph, a strict profile, a 1-stable matching `μStar` (so one
+  exists) and an acceptable start `μ₀`: a sequence of at most `n` moves from `μ₀` to a
+  1-stable matching (not to `μStar` itself). `k1Stable_reached_linear_of_strict` is the same
+  for a rank function with two hypotheses (each neighbour is better than "single"; no two
+  neighbours of an agent have the same rank).
+- On a graph with a 2-colouring no hypothesis is needed: a stable matching exists by
+  `BipartiteShort.lean` (`k1Stable_reached_linear_of_isBipartite`,
+  `k1Stable_reached_linear_of_two_coloring`). For `k = 1` this is `n` in place of the `n² / 2`
+  of that file, which is for each `k` and each rank function.
+- The proof. For the fixed `μStar`, count the agents that have their partner of `μStar`.
+  From each acceptable matching that is not stable, 1, 2 or 4 moves raise that count by
+  at least the number of moves. By the audit it follows the 2004 proof in part (the
+  same two sets of agents and the bijection between them); the count of agents in place
+  of pairs and one case with 4 moves in place of 3 give the constant 1.
+
+What this is, and what it is not (the judgments of the audit of this file, and what the
+supervisor checked):
+
+- **A known theorem with a smaller constant**, not a statement of a kind that was not
+  there (the first paragraph). The audit's search for a STATED linear number of moves
+  (30 minutes, 32 queries, 16 texts opened) found none.
+- `k = 1` only. For `k ≥ 2` on a graph with odd cycles the shortest sequence to a `k`-stable
+  matching can be exponentially long (`ShortestPathExpAny.lean`).
+- SOME stable matching, not a given one. To decide if a GIVEN stable matching is reached
+  is NP-hard for `k = 1` (see `BipartiteK1Target.lean`, below), and it is open whether each
+  reached stable matching is reached by a polynomial number of moves.
+- `n` is an upper bound and is not claimed best possible. In complete searches of the
+  audit and of the supervisor (all matchings of each instance as starts) the largest
+  least number of moves is 3, 3, 4, 4, 6, 6, 7 for `n = 4, …, 10`. The audit has an instance
+  with 4 vertices that needs 3 moves, so disjoint copies of it need `3n / 4` (COMPUTED for
+  the instance): the best constant is between `3/4` and 1.
+- Strict lists are needed: with a tie among neighbours the audit has an instance with 5
+  vertices where a start reaches no stable matching.
+- What was read: by the record of its session the audit opened each of the 1,029 lines.
+  The Lean kernel checks each proof.
 
 **Ordinary blocking pairs (`k = 1`): reaching a GIVEN stable matching from a part of a stable matching (`BipartiteK1Target.lean` and two files with its parts, added on 2026-12-10).**
 For `k = 1` only. The first two theorems are for each graph (no 2-colouring); the name of
@@ -3638,6 +3714,10 @@ statement:
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
   pairs, in the search of the audit of these files (20 minutes, 18 queries, 5 papers
   opened).
+- `NearestStable.lean` (`k = 1`): the theorem of Diamantoudi, Miyagawa and Xue (Games and
+  Economic Behavior 48, 2004, Theorem 1), whose proof gives at most `3n` moves by counting
+  (not stated there). No earlier text found that STATES a linear number of moves, in the
+  search of the audit of this file (30 minutes, 32 queries, 16 texts opened).
 - `BipartiteK1Target.lean` and its two parts (`k = 1`): the digraph is the jealousy graph of
   Hoffman, Moeller and Paturi (WINE 2013, Definition 10), and one half of the equivalence
   rests on their Lemma 16; for the bipartite statements see Rudov (arXiv:2403.12183,
@@ -3791,7 +3871,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,174 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,179 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -4827,5 +4907,54 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   mismatches in 6,338,294 pairs; Lean's own `checkReachBelow` and `newEdgeCount` by
   `#eval` on 240 triples written by that program: equal to the program's clauses and count
   in 240, and equal to the complete search in the 160 triples below `2k`.
+- `NearestStable.lean`: the forty-third audit judged its statements. Each of the 5 public
+  theorems holds and uses the public definitions (`IsKDynamics`, `IsKStable`,
+  `IsAcceptable`); the number `h` is the number of moves; the two hypotheses on the rank
+  function hold for each `GraphProfile`; in the forms for a graph with a 2-colouring the
+  stable matching comes from the public `BipartiteShort.lean`. By the record of its
+  session the audit opened each of the 1,029 lines. Its judgment on earlier work: PARTLY
+  KNOWN: the statement "some stable matching is reached" is the theorem of Diamantoudi,
+  Miyagawa and Xue (2004); it read the whole proof of that theorem and counted its moves:
+  1, 2 or 3 moves for each unit of the number of common pairs and singletons, so at most
+  `3n` moves (`3n / 2` for a perfect stable matching), which the paper does not state (the
+  supervisor read the same steps and found the same count); the proof of the file follows
+  that proof in part (the same two sets of agents; a count of vertices; one case with 4
+  moves in place of 3). Its search for a stated linear number of moves (30 minutes, 32
+  queries, 16 texts opened) found none. Its own tests (a program written from the Lean
+  definitions): complete searches on 28,200 random instances with 4 to 10 vertices (24,979
+  with a stable matching), ALL matchings as starts (3,995,327): each reaches a stable
+  matching by at most `n` moves; the largest least number of moves is 3, 3, 4, 4, 6, 6, 7
+  for `n = 4, …, 10`; searches for instances that need many moves: `3n / 4` on disjoint
+  copies of an instance with 4 vertices, and 8 moves at `n = 12` on a bipartite graph (so
+  the best constant is at least `3/4`: COMPUTED); the procedure of the proof as a program
+  on instances with up to 48 vertices (30,101 steps: each gains at least as many vertices
+  as it has moves), next to the procedure of the 2004 proof on the same instances; each
+  hypothesis is needed (no stable matching: 3 vertices; ties among neighbours: 5 vertices;
+  a neighbour below "single": 4 vertices); values of the lists and matchings of 3
+  instances from Lean by `#eval` equal to its program; 5 changed programs, each found. 5
+  findings, none in a proof or a statement, each on the header: it said that the published
+  bounds are quadratic and that the 2004 paper has no bound, with no word on the linear
+  count of the 2004 proof (repaired); it named one paper whose steps are not blocking-pair
+  moves, and two papers with no word on their models (repaired); the worker's search for
+  earlier work took 2 minutes (a note); the proof has a finer bound (the number of
+  vertices that do not yet have their partner of the stable matching) that the public
+  theorems do not state (a note). Code not changed. The public file is the audit's own
+  repaired file, which the audit compiled, with three comment corrections of the
+  supervisor (a count of moves for a paper of 2008 and 2010 that the supervisor did not
+  check is dropped; the sentence that compares the bounds follows; the bound of a preprint
+  of 2014 is given as its theorem states it). A program that removes comments found the
+  code identical to the frozen file. A rerun of the audit's programs from a copy gave the
+  same output for 15 of 17 files; of the two others, one is the audit's summary of its own
+  rerun (the supervisor ran the 14 programs one by one), and the output of the integrity
+  script differs in two places: one search tool of that script is not installed in the
+  supervisor's shell (its list of theorems is not printed), and the public README changed
+  after the audit began; the hashes in it are equal, and the supervisor's own search for
+  the forbidden words found none. Checks of the supervisor with no model (a program
+  written from `Defs.lean` and the statement): complete searches on 82,500 random
+  instances with 4 to 11 vertices, ALL matchings as starts (21,461,266): each reaches a
+  stable matching by at most `n` moves; the largest least number of moves is 3, 3, 4, 4,
+  6, 6, 7, 7 for `n = 4, …, 11`; and no start needs more moves than the number of vertices
+  that do not yet have their partner of a stable matching, for EACH stable matching of the
+  instance.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
