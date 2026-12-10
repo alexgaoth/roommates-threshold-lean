@@ -89,3 +89,6 @@ import Convergence.ReachTargetBelow
 import Convergence.NearestStable
 import Convergence.ReachTargetBipCompleteCore
 import Convergence.ReachTargetBipComplete
+import Convergence.ReachTargetForestCore
+import Convergence.ReachTargetForestDyn
+import Convergence.ReachTargetForest
