@@ -2581,3 +2581,49 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.K1CompleteTarget.k1Target_isKStable_compSum
 #print axioms Roommates.Convergence.K1CompleteTarget.reach_target_k1_completeBip_iff
 #print axioms Roommates.Convergence.K1CompleteTarget.exists_completeBip_balanced_reach_target_k1_iff_sat
+
+-- `Convergence/K1ShortPathNF.lean`
+#print axioms Roommates.Convergence.K1ShortPath.matchedVerts_blockingMove_card
+#print axioms Roommates.Convergence.K1ShortPath.submatching_preservation_skip
+#print axioms Roommates.Convergence.K1ShortPath.submatching_preservation_exec
+#print axioms Roommates.Convergence.K1ShortPath.reachableInStep_refl
+#print axioms Roommates.Convergence.K1ShortPath.reachableInStep_tail
+#print axioms Roommates.Convergence.K1ShortPath.reachableInStep_head
+#print axioms Roommates.Convergence.K1ShortPath.phase2_twoSingle_of_isSubmatching
+#print axioms Roommates.Convergence.K1ShortPath.k1_normal_form
+
+-- `Convergence/K1ShortPathDeg2LCore.lean`
+#print axioms Roommates.Convergence.K1ShortPath.adj_eq_or_eq_of_deg_le_two
+#print axioms Roommates.Convergence.K1ShortPath.rank_eq_one_two_of_lt
+#print axioms Roommates.Convergence.K1ShortPath.adj_partner_of_ne
+#print axioms Roommates.Convergence.K1ShortPath.color_partner_of_isLocked
+#print axioms Roommates.Convergence.K1ShortPath.isLocked_step_invariant
+#print axioms Roommates.Convergence.K1ShortPath.not_isLocked_of_kReachable
+#print axioms Roommates.Convergence.K1ShortPath.rank_lt_of_kStable_of_lt
+#print axioms Roommates.Convergence.K1ShortPath.bijective_target_on_locked
+#print axioms Roommates.Convergence.K1ShortPath.peel_D_of_eq_target
+#print axioms Roommates.Convergence.K1ShortPath.not_isLocked_of_lMatched_step
+
+-- `Convergence/K1ShortPathDeg2LStep.lean`
+#print axioms Roommates.Convergence.K1ShortPath.locked_BSet_orbit
+#print axioms Roommates.Convergence.K1ShortPath.lFlat_agree_of_not_mem
+#print axioms Roommates.Convergence.K1ShortPath.exists_bot_lFlat_of_rank_one_locked
+#print axioms Roommates.Convergence.K1ShortPath.mem_of_lFlat_locked
+#print axioms Roommates.Convergence.K1ShortPath.rank_top_lt_of_lFlat_rank_two_locked
+#print axioms Roommates.Convergence.K1ShortPath.bwStep_left_injective
+#print axioms Roommates.Convergence.K1ShortPath.not_bwCycle_of_lFlat_rank_two_locked
+#print axioms Roommates.Convergence.K1ShortPath.bwStep_color_eq
+#print axioms Roommates.Convergence.K1ShortPath.exists_lFlat_entry_of_not_noBWCycle
+#print axioms Roommates.Convergence.K1ShortPath.matchedL_le_nL
+#print axioms Roommates.Convergence.K1ShortPath.sumR_le_two_mul_nL
+#print axioms Roommates.Convergence.K1ShortPath.pot_le
+#print axioms Roommates.Convergence.K1ShortPath.pot_lt_of_up_step
+#print axioms Roommates.Convergence.K1ShortPath.pot_lt_of_lFlat_step
+#print axioms Roommates.Convergence.K1ShortPath.exists_safe_mono_step_of_not_noBWCycle
+
+-- `Convergence/K1ShortPath.lean`
+#print axioms Roommates.Convergence.K1ShortPath.kReachable_of_kReachableIn
+#print axioms Roommates.Convergence.K1ShortPath.kReachableIn_of_no_locked_of_degL_le_two
+#print axioms Roommates.Convergence.K1ShortPath.kReachable_iff_no_locked_of_degL_le_two
+#print axioms Roommates.Convergence.K1ShortPath.kReachable_short_of_degL_le_two
+#print axioms Roommates.Convergence.K1ShortPath.kReachable_quadratic_of_degL_le_two
