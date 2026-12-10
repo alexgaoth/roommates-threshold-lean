@@ -351,6 +351,8 @@ import RoommatesGraph
 #check @Roommates.InterlockingTight.graphThreshold_eq
 #check @Roommates.exists_regular_card_six_mul_sub_eleven
 #check @Roommates.exists_eight_regular_thirteen_threshold_five
+#check @Roommates.card_ge_of_interlocking_trap_obstruction
+#check @Roommates.card_ge_of_interlocking_trap_obstruction_five
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -918,3 +920,5 @@ import RoommatesGraph
 #print axioms Roommates.InterlockingTight.graphThreshold_eq
 #print axioms Roommates.exists_regular_card_six_mul_sub_eleven
 #print axioms Roommates.exists_eight_regular_thirteen_threshold_five
+#print axioms Roommates.card_ge_of_interlocking_trap_obstruction
+#print axioms Roommates.card_ge_of_interlocking_trap_obstruction_five
