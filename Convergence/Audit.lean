@@ -2922,3 +2922,23 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.TargetLower.lower_bound_card_of_dynamics
 #print axioms Roommates.Convergence.TargetLower.target_lower_bound_family
 #print axioms Roommates.Convergence.TargetLower.exists_two_colored_target_lower_bound
+
+-- `Convergence/RoommatesTestCore.lean`
+#print axioms Roommates.Convergence.RoommatesTest.strictClosure_isLeast
+#print axioms Roommates.Convergence.RoommatesTest.hasStrictBlockedSubmatching_iff_exists_closure
+#print axioms Roommates.Convergence.RoommatesTest.hasUniqueBlockingPred_iff_exists_guarded
+#print axioms Roommates.Convergence.RoommatesTest.all_stable_reached_iff_forall_atBool_false
+
+-- `Convergence/RoommatesTestPhase1.lean`
+#print axioms Roommates.Convergence.RoommatesTest.strictRoommatesFragment_stable_closed
+#print axioms Roommates.Convergence.RoommatesTest.guardedRoommatesFragment_pair_fixed
+#print axioms Roommates.Convergence.RoommatesTest.hasStrictBlockedSubmatching_iff_phase1Bool
+#print axioms Roommates.Convergence.RoommatesTest.hasUniqueBlockingPred_iff_phase1Bool
+#print axioms Roommates.Convergence.RoommatesTest.hasRoommatesFragment_iff_phase1Bool
+#print axioms Roommates.Convergence.RoommatesTest.hasRoommatesFragmentPhase1Bool_eq_of_stable
+
+-- `Convergence/RoommatesTest.lean`
+#print axioms Roommates.Convergence.RoommatesTest.all_stable_reached_iff_phase1Bool_false
+#print axioms Roommates.Convergence.RoommatesTest.exVar6_perMatching_varies_phase1_agrees
+#print axioms Roommates.Convergence.RoommatesTest.exVar6_not_all_stable_reached
+#print axioms Roommates.Convergence.RoommatesTest.ex6_ex7_phase1Bool_values

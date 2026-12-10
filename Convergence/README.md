@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, seventy-four on 2026-12-10. One hundred and thirty-nine Lean files (199,843 lines, 2,645 public theorems). They import
+2026-12-06, twenty on 2026-12-09, seventy-five on 2026-12-10. One hundred and forty-two Lean files (201,490 lines, 2,659 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -90,7 +90,9 @@ two also `FragmentGenConv.lean`), and `FragmentBest.lean` imports the four and
 `FragmentGenConv.lean` and `RoommatesAnyConv.lean`; `RoommatesShort.lean` imports
 `RoommatesAnyCore.lean`, `RoommatesAnyConv.lean`, `RoommatesAnyEx.lean`, `FragmentGenConv.lean` and
 `BipartiteK1Target.lean`; `TargetLowerDef.lean` imports `Defs.lean` and `BipartiteK1TargetCore.lean`, and
-`TargetLower.lean` imports it.
+`TargetLower.lean` imports it; `RoommatesTestCore.lean` imports `Defs.lean`, `FragmentGenConv.lean`,
+`RoommatesAnyCore.lean`, `RoommatesAnyConv.lean` and `RoommatesShort.lean`, `RoommatesTestPhase1.lean` imports it,
+and `RoommatesTest.lean` imports the two and `RoommatesAnyEx.lean`.
 
 | File | Content |
 |---|---|
@@ -110,6 +112,7 @@ two also `FragmentGenConv.lean`), and `FragmentBest.lean` imports the four and
 | `FragmentGenConv.lean` | Two sides of ANY sizes, lists complete or not. Each matching that is not stable reaches each stable matching exactly when there is no generalized fragment (`all_stable_reached_iff_not_hasGeneralizedFragment`), and then by at most `n² / 4 + 2 n + 1` moves for `n` agents (`kReachable_short_of_not_hasGeneralizedFragment`). For complete lists and equal sides this is the KNOWN theorem of Rudov's paper. With a KNOWN statement proved again, for each graph: all stable matchings have the same matched agents (`stable_matched_iff`) |
 | `RoommatesAny.lean` (with its parts `RoommatesAnyCore.lean`, `RoommatesAnySound.lean`, `RoommatesAnyConv.lean`, `RoommatesAnyEx.lean`) | ONE set of agents, each graph (the stable roommates problem, lists complete or not). Each matching that is not stable reaches each stable matching exactly when there is no "roommates fragment" (`all_stable_reached_iff_not_hasRoommatesFragment`), and then by at most `n² / 4 + 2 n + 2` moves; for a 2-coloured graph the condition is the two-sided one (`hasRoommatesFragment_iff_hasGeneralizedFragment`); examples on 6 and 7 agents that are not bipartite. That SOME stable matching is reached, and that not each one need be, are KNOWN (Diamantoudi, Miyagawa and Xue) |
 | `RoommatesShort.lean` | SHORT forms of the condition of `RoommatesAny.lean` (each graph; other forms of a public theorem). Each matching that is not stable reaches each stable matching exactly when (1) no acceptable matching has exactly one blocking pair that leads to a stable matching while two stable matchings exist, and (2) no proper part of a stable matching has all its blocking pairs between single agents while another stable matching differs on a matched agent (`all_stable_reached_iff_one_step`). (1) is the guarded part (`hasNontrivialGuardedRoommatesFragment_iff`): the phenomenon of the KNOWN example of Diamantoudi, Miyagawa and Xue. With the redundant clauses as theorems |
+| `RoommatesTest.lean` (with its parts `RoommatesTestCore.lean`, `RoommatesTestPhase1.lean`) | A TEST for the condition of `RoommatesAny.lean` (one set of agents, each graph): GIVEN one stable matching `μ₀` and the set `NF` of the agents whose partner is not the same in all stable matchings, each unstable matching reaches each stable matching exactly when a computed Boolean of the lists, `μ₀` and `NF` is false (`all_stable_reached_iff_phase1Bool_false`). The Boolean prunes lists in the manner of the first phase of Irving's algorithm; it has the same value at each stable matching. NOT in Lean: how `μ₀` and `NF` are found (KNOWN algorithms), and any running time |
 | `FragmentBest.lean` (with its parts `FragmentBestCore.lean`, `FragmentBestWeak.lean`, `FragmentBestBreak.lean`, `FragmentBestMarriage.lean`) | Two sides of ANY sizes, lists complete or not, moves by BEST blocking pairs only (a blocking pair that is the best one for one of its two agents). Each matching that is not stable reaches each stable matching by best moves exactly when there is no generalized fragment (`all_stable_bestReached_iff_not_hasGeneralizedFragment`): the same condition as for all blocking pairs (`all_stable_bestReached_iff_all_stable_reached`). For complete lists and equal sides KNOWN (Rudov). With a KNOWN theorem proved again: some stable matching is reached by best moves (`bestReachable_k1Stable`) |
 | `FragmentGenDecide.lean` | Two sides of ANY sizes. One statement that joins two public theorems: each matching that is not stable reaches each stable matching exactly when the computed Boolean is `false` (`all_stable_reached_iff_algo_false`), with a `Decidable` definition |
 | `TargetLinear.lean` (with its part `TargetLinearCore.lean`) | LINEAR bounds on the number of moves to a GIVEN stable matching, in place of the quadratic bounds of this library, with the same hypotheses: from a part of a stable matching to a stable matching that is reached, at most `2 n` moves on each graph (`kReachable_linear_of_submatching_kStable`); when each unstable matching reaches a stable matching, at most `3 n + 5` moves (`kReachable_linear_of_universal_kStable`; `3 n + 1` for two sides); and linear forms of the bounds of `FragmentDyn.lean`, `FragmentGenConv.lean`, `RoommatesAnyConv.lean`, `BipartiteK1Target.lean`. Upper bounds; the order `n` is right (COMPUTED: a family with `(3/2) n − 5` moves) |
@@ -468,6 +471,87 @@ the supervisor checked):
   two given matchings, for general strict lists)? For the class "one side of degree at
   most 2" see `K1ShortPath.lean`, below (added later on 2026-12-10).
 
+**ONE set of agents, each graph: a TEST for the condition, given one stable matching and the set of non-fixed agents (`RoommatesTest.lean` with two parts, added on 2026-12-10).**
+First what is known. For one set of agents a stable matching is found, or shown not to
+exist, by Irving's algorithm (R. W. Irving, Journal of Algorithms 6, 1985); its first
+phase rejects only pairs that are in no stable matching (its Lemma 1). The pairs that
+are in SOME stable matching are found in polynomial time too (an algorithm of T.
+Feder, as the introduction of T. Fleiner, R. W. Irving and D. F. Manlove, Theoretical
+Computer Science 381, 2007, recalls); from them one has the agents whose partner is the
+same in all stable matchings (FIXED) and the others (NON-FIXED). The supervisor read
+these places. **None of these algorithms is in Lean here. What is in Lean: GIVEN one
+stable matching and the set of non-fixed agents, the condition of `RoommatesAny.lean` is
+a computed Boolean.**
+
+```lean
+namespace Roommates.Convergence.RoommatesTest
+
+-- `IsKStable`, `KReachable`, `IsAcceptable` are in `Defs.lean`. `hasRoommatesFragmentPhase1Bool G p μ₀ NF : Bool`
+-- is defined in `RoommatesTestPhase1.lean` (a pruning of lists; no sequence of moves, no list of stable matchings).
+def IsNonFixed (G : SimpleGraph α) [DecidableRel G.Adj] (p : GraphProfile G) (x : α) : Prop :=
+  ∃ μ₁ μ₂ : Matching α, IsKStable G p.rank 1 μ₁ ∧ IsKStable G p.rank 1 μ₂ ∧
+    μ₁.val x ≠ μ₂.val x
+
+theorem all_stable_reached_iff_phase1Bool_false {G : SimpleGraph α} [DecidableRel G.Adj]
+    (p : GraphProfile G) {μ₀ : Matching α} (hstab : IsKStable G p.rank 1 μ₀)
+    {NF : Finset α} (hNF : ∀ x, x ∈ NF ↔ IsNonFixed G p x) :
+    (∀ lam mu : Matching α, IsAcceptable G lam → ¬ IsKStable G p.rank 1 lam →
+      IsKStable G p.rank 1 mu → KReachable G p.rank 1 lam mu) ↔
+      hasRoommatesFragmentPhase1Bool G p μ₀ NF = false
+
+theorem hasRoommatesFragmentPhase1Bool_eq_of_stable {G : SimpleGraph α} [DecidableRel G.Adj]
+    (p : GraphProfile G) {μ₁ μ₂ : Matching α}
+    (h1 : IsKStable G p.rank 1 μ₁) (h2 : IsKStable G p.rank 1 μ₂)
+    {NF : Finset α} (hNF : ∀ x, x ∈ NF ↔ IsNonFixed G p x) :
+    hasRoommatesFragmentPhase1Bool G p μ₁ NF = hasRoommatesFragmentPhase1Bool G p μ₂ NF
+```
+
+In words (each finite graph, strict lists, ordinary blocking pairs):
+
+- `IsNonFixed G p x`: two stable matchings give `x` different partners.
+- `all_stable_reached_iff_phase1Bool_false`: let `μ₀` be ONE stable matching, and let `NF` be
+  exactly the set of non-fixed agents. Then EACH acceptable matching that is not stable
+  reaches EACH stable matching, exactly when the Boolean
+  `hasRoommatesFragmentPhase1Bool G p μ₀ NF` is `false`.
+- The Boolean has two parts, as the condition has (`RoommatesShort.lean`). The strict
+  part: take one matched agent away; among the others keep the pairs in which each
+  agent ranks the other above all its neighbours outside the set; prune the lists as
+  the first phase of Irving's algorithm does (an agent keeps no one worse than an agent
+  that has it first); drop the agents whose list is empty; repeat. The part holds when
+  some agent of `NF` stays. The guarded part: for a pair `{a, b}` of `μ₀` with `a` fixed and
+  two guards, the same pruning on the other matched agents must leave no empty list.
+- `hasRoommatesFragmentPhase1Bool_eq_of_stable`: the Boolean has the same value at each
+  stable matching. (The plain checks "at one stable matching" of `RoommatesTestCore.lean` do
+  NOT: `exVar6_perMatching_varies_phase1_agrees` is an example on 6 agents.)
+- `RoommatesTestCore.lean`: for a GIVEN stable matching, the two short forms as Booleans
+  (a least closed set; a pair with two guards), and the condition as "for each stable
+  matching the Boolean is false".
+
+What this is, and what it is not (the judgments of the audit of these files, and what
+the supervisor checked):
+
+- **The test is GIVEN `μ₀` and `NF`.** To find them is a known task with known polynomial
+  algorithms; none is in Lean. The hypothesis on `NF` is needed: with a wrong set the
+  Boolean can be wrong in both directions (the audit: two instances on 6 agents).
+- **No running time is in Lean.** By hand: the Boolean is a fixed number of nested loops
+  over agents and pairs, so its number of steps is polynomial in the number of agents.
+- `decidableAllStableReached` (an instance of `Decidable` with no input but the lists) goes
+  through ALL matchings; it does not use the test. `decidableAllStableReachedOfWitness`
+  uses the test, with `μ₀` and `NF` given.
+- **Not a short step from the known facts** (the audit): the pairs that are in some
+  stable matching do not decide the condition, and the first phase alone gives no
+  stable matching on a part of the agents. The proof builds a stable matching from the
+  pruned lists and from `μ₀` itself; the second phase of Irving's algorithm is not used.
+- **Earlier work.** The search of the audit (16 minutes, 48 queries, 13 texts opened)
+  found no earlier test for "each unstable matching reaches each stable matching" on
+  one set of agents. The parts are classical. No person of the field has read these
+  files.
+- Of the 14 public theorems 3 are examples and 1 is a helper statement; two sets `NF` of
+  one example theorem are written by hand and are not proved in Lean to be the sets of
+  non-fixed agents (the audit's program finds them right).
+- What was read: by the record of its session the audit opened each of the 1,599 lines
+  that it judged. The Lean kernel checks each proof.
+
 **A LOWER bound on the number of moves to a GIVEN stable matching: a family that needs `(3/2) n − 5` moves (`TargetLower.lean`, `TargetLowerDef.lean`, added on 2026-12-10).**
 First what is known. The upper bound of this library (`TargetLinear.lean`): from a part
 of a stable matching to a stable matching that is reached, at most `2 n` moves. The
@@ -648,7 +732,8 @@ the supervisor checked):
 - U and B are apart in both directions (COMPUTED by the audit: 7 instances with U
   only, 16 with B only, on 6 to 8 agents). No example in Lean has B without U.
 - NOT in Lean: a computed test for U or B for one set of agents; best blocking pairs
-  for one set of agents.
+  for one set of agents. (Added later on 2026-12-10: a test for U and for B, GIVEN one
+  stable matching and the set of non-fixed agents, is in Lean: `RoommatesTest.lean`.)
 - Of the 17 public theorems 5 are examples and 4 are on redundant clauses; 20
   theorems are private; 16 public theorems have no docstring.
 - What was read: by the record of its session the audit opened each of the 1,017
@@ -1084,6 +1169,8 @@ what the supervisor checked):
   (Added later on 2026-12-10: a LINEAR bound for the same statement is in `TargetLinear.lean`.)
 - NOT in Lean: a computed test for the condition (for two sides there is one:
   `FragmentGenTest.lean`); a running time; the dynamics with best blocking pairs.
+  (Added later on 2026-12-10: a test, GIVEN one stable matching and the set of non-fixed
+  agents, is in Lean: `RoommatesTest.lean`.)
 - Of the 31 public theorems 13 are helper statements (the audit's count); 31 theorems
   are private.
 - What was read: by the record of its session the audit opened each of the 2,020
@@ -5924,6 +6011,18 @@ statement:
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
   pairs, in the search of the audit of these files (20 minutes, 18 queries, 5 papers
   opened).
+- `RoommatesTestCore.lean`, `RoommatesTestPhase1.lean`, `RoommatesTest.lean` (a test for the roommates
+  condition): the first phase of the algorithm of R. W. Irving, "An efficient algorithm
+  for the 'stable roommates' problem", Journal of Algorithms 6 (1985), 577-595 (Lemma 1,
+  Corollary 1.3); a version of it that marks pairs: J. Chen, D. Hermelin, M. Sorge and H.
+  Yedidsion, "How hard is it to satisfy (almost) all roommates?" (arXiv:1707.04316,
+  Algorithm 1, Proposition 1); algorithms for a stable matching with lists that are not
+  complete and for all pairs that are in some stable matching, as recalled in the
+  introduction of T. Fleiner, R. W. Irving and D. F. Manlove, "Efficient algorithms for
+  generalized stable marriage and roommates problems", Theoretical Computer Science 381
+  (2007), 162-176. No earlier test for "each unstable matching reaches each stable
+  matching" on one set of agents found in the search of the audit of these files (16
+  minutes, 48 queries).
 - `TargetLowerDef.lean`, `TargetLower.lean` (a lower bound on the number of moves to a given
   stable matching): the family was found by computation in the check of the linear
   upper bounds of this library. The exponential lower bounds of H. Ackermann, P. W.
@@ -6177,7 +6276,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,645 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,659 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -8102,5 +8201,60 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   that removes comments found the code of both files identical to the frozen files. A
   rerun of the audit's programs from a copy gave the same output for each of the 19 output
   files.
+- `RoommatesTestCore.lean`, `RoommatesTestPhase1.lean`, `RoommatesTest.lean`: the
+  sixty-fifth audit judged their statements. Each of the 14 public theorems holds. The
+  audit read each definition of the test against a plain sentence, and what the main
+  theorem takes as given: ONE stable matching `μ₀`, and a set `NF` with the hypothesis
+  that it is exactly the set of agents whose partner is not the same in all stable
+  matchings. **The hypothesis on `NF` is needed** (the audit: an instance with a wrong set
+  that gives "false" where the truth is "true", and one for the other direction). The test
+  uses `μ₀` only through its set of matched agents and through the partners of the agents
+  that are not in `NF`. The instance `decidableAllStableReached` does NOT use the test: it
+  goes through all matchings (a docstring said less; repaired). By the record of its
+  session the audit opened each of the 1,599 lines. The Lean kernel checks each proof; the
+  audit's axiom check of the 256 constants of the three modules found the three standard
+  axioms only. How the proof goes (the audit's reading): each pair of each stable matching
+  stays in the pruned table; and from a table that the pruning leaves, a stable matching
+  is built from the first and the last entries of the lists and from `μ₀` itself (the
+  second phase of Irving's algorithm is not used and not needed, because `μ₀` is given).
+  Is it a short step from known facts? No (the audit): the set of all pairs that are in
+  some stable matching does not make the checks at one matching right (they have different
+  values at two stable matchings of one instance), and the first phase alone gives no
+  stable matching on a part of the agents. Its judgment on earlier work (16 minutes, 48
+  queries, 13 texts opened): no earlier test for "each unstable matching reaches each
+  stable matching" on one set of agents found; the parts are classical (the first phase of
+  Irving's algorithm; algorithms for all pairs that are in some stable matching). Its
+  judgment on worth: YES. Running time: NOT in Lean; by hand the test is a fixed number of
+  nested loops over agents and pairs. Its own tests (programs written from `Defs.lean` and
+  the Lean definitions; the truth by complete searches): all 2,634 instances on 4 agents,
+  and 16,216 different instances with two or more stable matchings on 4 to 8 agents
+  (15,924 not bipartite; "each reaches each" false in 2,239; the strict part true in
+  1,896, the guarded part in 2,212): 33,039 pairs (instance, stable matching): 0 errors
+  for each of 10 checks (the test against the truth, against each of the two short forms,
+  its value at each stable matching, and the forms for a given matching); 9 changed
+  definitions fail, each on an instance; Lean evaluations of the Booleans on the example
+  profiles: the same as its program. COMPUTED by the audit: the first phase alone does not
+  find all fixed pairs (81 of 521 complete instances with two or more stable matchings;
+  the smallest on 6 agents). 5 findings, none in a proof or a statement: two headers said
+  that the worker's data was compared with the truth on 18,216 instances, and it was on
+  346 (the rest against the forms that Lean proves; repaired); the docstring of
+  `decidableAllStableReached` (repaired); the headers named Irving's algorithm for the set
+  `NF` too, and "Irving Phase 1" for a pruning that is in its manner (repaired); two sets
+  `NF` of an example theorem are written by hand and not proved in Lean to be the sets of
+  non-fixed agents (said in the header now; the audit's program finds them right); one
+  clause of the guarded test is redundant when `NF` is right (kept: it guards against a
+  wrong `NF`). The public files are the audit's own repaired files, which the audit
+  compiled, with the citations of the headers corrected by the supervisor after it read
+  the cited places in its own copies of the three papers (the property of the reduced
+  lists is Corollary 1.3 of Irving's paper, not 1.1; the paper of Fleiner, Irving and
+  Manlove is cited for what its introduction recalls, not for two theorem numbers that did
+  not fit the claim; one date removed). A program that removes comments found the code of
+  the three files identical to the frozen files. A rerun of the audit's programs from a
+  copy gave the same output for each of the 13 output files. Check of the supervisor with
+  no model (the Boolean written again from the Lean definitions; the truth by complete
+  searches): 7,500 instances on 4 to 8 agents in 6 batches (7,033 not bipartite; 4,011
+  with two or more stable matchings; "each reaches each" false in 903): 11,623 pairs
+  (instance, stable matching): 0 differences, and the Boolean never differs between two
+  stable matchings of one instance.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
