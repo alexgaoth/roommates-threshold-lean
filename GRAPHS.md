@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-10): hand proofs audited; Lean library `RoommatesGraph/` complete (65 modules,
-89,081 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-10): hand proofs audited; Lean library `RoommatesGraph/` complete (66 modules,
+92,775 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-10 06:14 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-10 09:41 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -814,8 +814,13 @@ Observations:
    pairs), while `SmallTight.G 5` gives `f(5) ≤ 21` (with `f(5) ≥ 13` from Corollary 4); Section 59
    (Theorem 61) proves both are exact minimum-order among interlocking multi-trap obstructions
    (`|V| ≥ 6k − 11` for `k ≥ 4` and `|V| ≥ 21` at `k = 5`), so any further improvement to `f(k)`
-   must move beyond interlocking multi-trap profiles. Open:
-   determine `f(5) ∈ [13, 21]`, whether `f(k) > 2k + 3` holds for all `k ≥ 4`, and the asymptotic
+   must move beyond interlocking multi-trap profiles. At `k = 5`, Section 61 (Theorem 63) proves
+   purely in Lean that every even-order `10`-regular graph on at most `14` vertices (all `540/540`
+   `10`-regular `14`-vertex cubic complements) satisfies `K(G) ≤ 5`, narrowing any `14`-vertex
+   witness for `f(5)` to non-regular graphs (and upgrading all `94/94` `8`-regular `12`-vertex
+   graphs at `k = 4` to pure Lean). Open:
+   determine `f(5) ∈ [13, 21]`, whether `f(k) > 2k + 3` holds for all `k ≥ 4`, whether Theorem 63
+   extends to `k ≥ 6`, and the asymptotic
    growth `liminf_{k → ∞} f(k) / k ∈ [2, 6]`.
 3. `K` for the complete multipartite graphs. Proved in Sections 11 and 17: `K(K_{a_1,…,a_r}) = 2`
    whenever `r ≥ 3`, `a_i ≥ 1`, and cover `≤ 3` (Theorem 6); `t ≤ K(K_{t,t,t}) ≤ t + 1` for
@@ -867,7 +872,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (65 modules, 89,081 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (66 modules, 92,775 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
