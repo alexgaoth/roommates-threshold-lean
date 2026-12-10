@@ -61,8 +61,8 @@ blocking pairs (`KReachable G p.rank 1`).
   different markets with at most 5 agents on a side (all 288 complete markets with 3 firms
   and 2 workers, all 288 with 2 and 3, and samples with lists complete and not) the
   condition holds exactly when ANY fails.
-- That each Boolean is `true` when its condition holds. Computed, not in Lean: on the same
-  13,176 markets each of the two Booleans is `true` exactly when its condition holds.
+- In these seven files: that each Boolean is `true` when its condition holds. It is proved
+  in `Convergence.FragmentGenTest`, which imports them.
 - A running time of the Booleans.
 
 ## Limits
