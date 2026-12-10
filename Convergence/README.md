@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, sixty-four on 2026-12-10. One hundred and twenty-eight Lean files (193,635 lines, 2,584 public theorems). They import
+2026-12-06, twenty on 2026-12-09, seventy on 2026-12-10. One hundred and thirty-four Lean files (195,477 lines, 2,602 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -81,7 +81,11 @@ imports `FragmentGenCore.lean`, `FragmentGenSound.lean`, `BipartiteK1Target.lean
 `NearestStable.lean`; `RoommatesAnyCore.lean` imports `Defs.lean` and `FragmentGenCore.lean`,
 `RoommatesAnySound.lean` and `RoommatesAnyConv.lean` import it and `FragmentGenConv.lean` (and
 `BipartiteK1Target.lean`, `NearestStable.lean`), `RoommatesAnyEx.lean` imports the three, and
-`RoommatesAny.lean` imports the four.
+`RoommatesAny.lean` imports the four; `FragmentGenDecide.lean` imports `FragmentGenTest.lean` and
+`FragmentGenConv.lean`; `FragmentBestCore.lean` imports `Defs.lean` and `FragmentGenSound.lean`,
+`FragmentBestWeak.lean`, `FragmentBestBreak.lean` and `FragmentBestMarriage.lean` import it (the last
+two also `FragmentGenConv.lean`), and `FragmentBest.lean` imports the four and
+`FragmentGenDecide.lean`.
 
 | File | Content |
 |---|---|
@@ -100,6 +104,8 @@ imports `FragmentGenCore.lean`, `FragmentGenSound.lean`, `BipartiteK1Target.lean
 | `FragmentGenTest.lean` | Two sides of ANY sizes, lists complete or not. The computed Boolean of `FragmentGenAlgo.lean` is `true` exactly when a generalized fragment exists (`hasGeneralizedFragment_iff_algo`). With two KNOWN textbook facts proved again for this: all stable matchings have the same matched agents (`rural_hospitals`); an agent has one partner in all stable matchings exactly when it has the same partner in the two extremal ones (`fixed_iff_extremal_eq_gen`) |
 | `FragmentGenConv.lean` | Two sides of ANY sizes, lists complete or not. Each matching that is not stable reaches each stable matching exactly when there is no generalized fragment (`all_stable_reached_iff_not_hasGeneralizedFragment`), and then by at most `n² / 4 + 2 n + 1` moves for `n` agents (`kReachable_short_of_not_hasGeneralizedFragment`). For complete lists and equal sides this is the KNOWN theorem of Rudov's paper. With a KNOWN statement proved again, for each graph: all stable matchings have the same matched agents (`stable_matched_iff`) |
 | `RoommatesAny.lean` (with its parts `RoommatesAnyCore.lean`, `RoommatesAnySound.lean`, `RoommatesAnyConv.lean`, `RoommatesAnyEx.lean`) | ONE set of agents, each graph (the stable roommates problem, lists complete or not). Each matching that is not stable reaches each stable matching exactly when there is no "roommates fragment" (`all_stable_reached_iff_not_hasRoommatesFragment`), and then by at most `n² / 4 + 2 n + 2` moves; for a 2-coloured graph the condition is the two-sided one (`hasRoommatesFragment_iff_hasGeneralizedFragment`); examples on 6 and 7 agents that are not bipartite. That SOME stable matching is reached, and that not each one need be, are KNOWN (Diamantoudi, Miyagawa and Xue) |
+| `FragmentBest.lean` (with its parts `FragmentBestCore.lean`, `FragmentBestWeak.lean`, `FragmentBestBreak.lean`, `FragmentBestMarriage.lean`) | Two sides of ANY sizes, lists complete or not, moves by BEST blocking pairs only (a blocking pair that is the best one for one of its two agents). Each matching that is not stable reaches each stable matching by best moves exactly when there is no generalized fragment (`all_stable_bestReached_iff_not_hasGeneralizedFragment`): the same condition as for all blocking pairs (`all_stable_bestReached_iff_all_stable_reached`). For complete lists and equal sides KNOWN (Rudov). With a KNOWN theorem proved again: some stable matching is reached by best moves (`bestReachable_k1Stable`) |
+| `FragmentGenDecide.lean` | Two sides of ANY sizes. One statement that joins two public theorems: each matching that is not stable reaches each stable matching exactly when the computed Boolean is `false` (`all_stable_reached_iff_algo_false`), with a `Decidable` definition |
 | `BipartiteK1Target.lean` (with its parts `BipartiteK1TargetCore.lean`, `BipartiteK1TargetFire.lean`) | Ordinary blocking pairs (`k = 1`), a GIVEN stable target, on each graph: from a start that is a part of a stable matching, the target is reached exactly when a condition on a digraph of that stable matching holds (`kReachable_iff_dReach_of_submatching_kStable`), and then by at most `n² / 4 + n` moves (`kReachable_short_of_submatching_kStable`); on a bipartite graph, with two more hypotheses, from each unstable start by at most `3n² / 4 + n` moves. The digraph is the jealousy graph of Hoffman, Moeller and Paturi (2013); the question for each start stays open |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
@@ -454,6 +460,144 @@ the supervisor checked):
   two given matchings, for general strict lists)? For the class "one side of degree at
   most 2" see `K1ShortPath.lean`, below (added later on 2026-12-10).
 
+**Two sides of any sizes, lists complete or not, moves by BEST blocking pairs only: the same condition; and one statement "each reaches each exactly when the computed Boolean is false" (`FragmentBest.lean` with four parts, `FragmentGenDecide.lean`, added on 2026-12-10).**
+First what is known. K. Rudov, "Fragile stable matchings" (arXiv:2403.12183): a blocking
+pair is a best blocking pair for an agent when the agent likes its partner in it more
+than each other partner with whom it could form a blocking pair; the paper says before
+its Theorem 1 that the theorem holds also when only best blocking pairs move (complete
+lists, as many firms as workers); Lemma 2 of its Appendix A gives the "breakmarriage"
+step by best blocking pairs for sides of any sizes (the supervisor read these places).
+That SOME stable matching is reached by best moves is a known theorem: H. Ackermann,
+P. W. Goldberg, V. S. Mirrokni, H. Röglin and B. Vöcking, "Uncoordinated two-sided
+matching markets" (SIAM J. Comput. 40(1), 2011), Theorem 4; for bipartite graphs (lists
+that need not be complete) Á. Cseh and M. Skutella, "Paths to stable allocations"
+(arXiv:1211.2169), Theorem 4.3 (the supervisor read both statements). **So for complete
+lists and equal sides the main statement of these files is KNOWN, and
+`bestReachable_k1Stable` is not a discovery.**
+
+What these files do. For the condition `HasGeneralizedFragment` of `FragmentGen.lean` and
+2-coloured graphs of each shape they prove that the dynamics with best moves only has
+the SAME condition as the dynamics with all blocking pairs (`FragmentGenConv.lean`): fewer
+moves are allowed, and still each stable matching is reached from each unstable
+matching exactly when there is no generalized fragment. `FragmentGenDecide.lean` is small:
+it joins two public theorems into one statement with the computed Boolean.
+
+```lean
+namespace Roommates.Convergence.FragmentBest
+
+-- `IsKBlockingPair`, `blockingMove`, `KReachable`, `IsKStable`, `IsAcceptable` are in `Defs.lean`;
+-- `HasGeneralizedFragment` and `hasGeneralizedFragmentBool` in the files of `FragmentGen.lean`.
+def IsBestBlockingFor (G : SimpleGraph α) (rank : α → α → ℕ) (μ : Matching α) (i j : α) : Prop :=
+  IsKBlockingPair G rank 1 μ i j ∧ ∀ w : α, IsKBlockingPair G rank 1 μ i w → rank i j ≤ rank i w
+
+def IsBestBlockingPair (G : SimpleGraph α) (rank : α → α → ℕ) (μ : Matching α) (i j : α) : Prop :=
+  IsBestBlockingFor G rank μ i j ∨ IsBestBlockingFor G rank μ j i
+
+def BestBlockingStep (G : SimpleGraph α) (rank : α → α → ℕ) (μ μ' : Matching α) : Prop :=
+  IsAcceptable G μ ∧ ∃ (i j : α) (hb : IsBestBlockingPair G rank μ i j),
+    μ' = blockingMove μ (G.ne_of_adj hb.isKBlockingPair.1) hb.isKBlockingPair.2.1
+
+def BestReachable (G : SimpleGraph α) (rank : α → α → ℕ) : Matching α → Matching α → Prop :=
+  Relation.ReflTransGen (BestBlockingStep G rank)
+
+theorem all_stable_bestReached_iff_not_hasGeneralizedFragment
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hc : ∀ u v, G.Adj u v → c u ≠ c v) (p : GraphProfile G) :
+    (∀ lam mu : Matching α, IsAcceptable G lam → ¬ IsKStable G p.rank 1 lam →
+      IsKStable G p.rank 1 mu → BestReachable G p.rank lam mu) ↔
+      ¬ HasGeneralizedFragment G c p
+
+theorem all_stable_bestReached_iff_all_stable_reached
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hc : ∀ u v, G.Adj u v → c u ≠ c v) (p : GraphProfile G) :
+    (∀ lam mu : Matching α, IsAcceptable G lam → ¬ IsKStable G p.rank 1 lam →
+      IsKStable G p.rank 1 mu → BestReachable G p.rank lam mu) ↔
+    (∀ lam mu : Matching α, IsAcceptable G lam → ¬ IsKStable G p.rank 1 lam →
+      IsKStable G p.rank 1 mu → KReachable G p.rank 1 lam mu)
+
+theorem all_stable_bestReached_iff_algo_false
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hc : ∀ u v, G.Adj u v → c u ≠ c v) (p : GraphProfile G) :
+    (∀ lam mu : Matching α, IsAcceptable G lam → ¬ IsKStable G p.rank 1 lam →
+      IsKStable G p.rank 1 mu → BestReachable G p.rank lam mu) ↔
+      hasGeneralizedFragmentBool hc p = false
+
+theorem bestReachable_k1Stable {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hc : ∀ u v, G.Adj u v → c u ≠ c v) (p : GraphProfile G)
+    {lam : Matching α} (hacc : IsAcceptable G lam) :
+    ∃ μ₁ : Matching α, BestReachable G p.rank lam μ₁ ∧ IsKStable G p.rank 1 μ₁
+
+end Roommates.Convergence.FragmentBest
+
+namespace Roommates.Convergence.FragmentGenDecide
+
+theorem all_stable_reached_iff_algo_false
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hc : ∀ u v, G.Adj u v → c u ≠ c v) (p : GraphProfile G) :
+    (∀ lam mu : Matching α, IsAcceptable G lam → ¬ IsKStable G p.rank 1 lam →
+      IsKStable G p.rank 1 mu → KReachable G p.rank 1 lam mu) ↔
+      hasGeneralizedFragmentBool hc p = false
+
+def decidableAllStableReached
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hc : ∀ u v, G.Adj u v → c u ≠ c v) (p : GraphProfile G) :
+    Decidable (∀ lam mu : Matching α, IsAcceptable G lam → ¬ IsKStable G p.rank 1 lam →
+      IsKStable G p.rank 1 mu → KReachable G p.rank 1 lam mu) :=
+  decidable_of_iff (hasGeneralizedFragmentBool hc p = false)
+    (all_stable_reached_iff_algo_false hc p).symm
+
+theorem ex43_not_all_stable_reached :
+    ¬ (∀ lam mu : Matching (Fin 7), IsAcceptable G43 lam →
+      ¬ IsKStable G43 p43.rank 1 lam → IsKStable G43 p43.rank 1 mu →
+      KReachable G43 p43.rank 1 lam mu)
+```
+
+In words:
+
+- A best move: a blocking pair `i`, `j` such that `i` likes `j` at least as much as each
+  other agent with whom `i` forms a blocking pair, or the same for `j` (`IsBestBlockingPair`);
+  the pair is matched and their old partners become single (`BestBlockingStep`). With
+  strict lists "the best" is one agent.
+- `all_stable_bestReached_iff_not_hasGeneralizedFragment`: from EACH acceptable matching
+  that is not stable EACH stable matching is reached by best moves, exactly when there
+  is no generalized fragment.
+- `all_stable_bestReached_iff_all_stable_reached`: that holds exactly when the same holds
+  with all blocking pairs. This is a statement on "each reaches each" only: for ONE
+  start and ONE stable matching, "reached by blocking pairs" does not give "reached by
+  best moves" (COMPUTED by the audit: an instance with 4 firms and 4 workers).
+- `all_stable_bestReached_iff_algo_false`, `all_stable_reached_iff_algo_false`: exactly when
+  the computed Boolean `hasGeneralizedFragmentBool` is `false`; `decidableAllStableReached`
+  makes the statement decidable by that computation.
+- `bestReachable_k1Stable`: from each acceptable matching SOME stable matching is reached
+  by best moves (the known theorem; the proof has two phases with best moves of the
+  firms).
+- The proof of the hard direction: some stable matching `μ₁` is reached by best moves;
+  with no guarded fragment, two best moves lead from the matching before it to `μ₁`
+  with one pair broken; a broken pair is moved along the directed graph of
+  `BipartiteK1Target.lean` by two best moves for each edge; the "breakmarriage" step by
+  best moves then goes from stable matching to stable matching, down to the
+  worker-optimal one, and, with the two sides exchanged, to the target.
+
+What this is, and what it is not (the judgments of the audit of these files, and what
+the supervisor checked):
+
+- **Earlier work.** For complete lists and equal sides the equivalence with best
+  blocking pairs is KNOWN (Rudov). "Some stable matching is reached by best moves" is
+  KNOWN (Ackermann and others; Cseh and Skutella). For sides of different sizes or
+  lists that are not complete the search of the audit (25 minutes, 81 queries, 17
+  texts opened) found no earlier proof of the equivalence with best moves. **No person
+  of the field has read these files.**
+- `FragmentGenDecide.lean` is a short corollary of two public theorems (the audit).
+- Which notion of "best" (COMPUTED by the audit): with "best for the firm only" the
+  equivalence fails; with "best for both" already "some stable matching is reached"
+  fails (Proposition 4 of the paper's online appendix says this for such dynamics).
+- NOT in Lean: a bound on the number of best moves; a running time of the Boolean; one
+  set of agents (the roommates case) with best moves.
+- Of the 18 public theorems 5 are small facts on the definitions; 25 theorems are
+  private.
+- What was read: by the record of its session the audit opened each of the 1,807
+  lines that it judged. The Lean kernel checks each proof.
+
 **ONE set of agents, each graph (the stable roommates problem, lists complete or not): each unstable matching reaches each stable matching exactly when there is no "roommates fragment", with a bound and examples (`RoommatesAny.lean` with four parts, added on 2026-12-10).**
 First what is known. E. Diamantoudi, E. Miyagawa and L. Xue, "Random paths to stability
 in the roommate problem": with strict lists and a stable matching, from each matching
@@ -694,7 +838,7 @@ In words:
   same matched agents.
 - With `FragmentGenTest.lean` (the section below): "each unstable matching reaches each
   stable matching" holds exactly when the computed Boolean `hasGeneralizedFragmentBool` is
-  `false` (two theorems; no single Lean statement joins them).
+  `false` (two theorems; added later on 2026-12-10: one statement, `FragmentGenDecide.lean`).
 - The proof of the hard direction: the start reaches SOME stable matching `μ₁`
   (`NearestStable.lean`); the matching one move before it is `μ₁` with one pair changed;
   "no guarded fragment" gives two more moves to a part of `μ₁`; if the target were not
@@ -724,7 +868,8 @@ the supervisor checked):
 - The bound is an upper bound only: the sum of two bounds of the library, plus one.
   The largest least number of moves that the audit saw with no generalized fragment
   is 9 for 9 agents and 10 for 11 agents, where the bounds are 39 and 53 (COMPUTED).
-- NOT in Lean: the dynamics with "best" blocking pairs; a running time of the test.
+- NOT in Lean: a running time of the test. (The dynamics with "best" blocking pairs:
+  added later on 2026-12-10, `FragmentBest.lean`.)
 - Two sides only. For one set of agents (the stable roommates problem) this file has
   only the matched-set statement. (Added later on 2026-12-10: for one set of agents see
   `RoommatesAny.lean`, the section above.)
@@ -1018,7 +1163,8 @@ what the supervisor checked):
   stable matching is not reached, 73 have a guarded fragment and no strict one, and 1
   has a strict one and no guarded one (COMPUTED).
 - NOT in Lean: a running time of the Booleans; the dynamics with "best" blocking
-  pairs; a bound on the number of moves.
+  pairs; a bound on the number of moves. (Added later on 2026-12-10: best blocking pairs
+  are in `FragmentBest.lean`; a bound for all blocking pairs is in `FragmentGenConv.lean`.)
 - The theorem that all stable matchings have the same matched agents is not used:
   each definition names one stable matching.
 - Of the 44 public theorems 18 are helper statements (the audit's count); 12 theorems
@@ -1128,7 +1274,8 @@ the supervisor checked):
   bound only: the largest least number of moves that the audit and the supervisor saw
   with no non-trivial fragment is 9 for 10 agents, where the bound is 45 (COMPUTED).
 - NOT in Lean: the form of the theorem with "best" blocking pairs (the paper has it);
-  a running time of the Boolean.
+  a running time of the Boolean. (Added later on 2026-12-10: the form with best blocking
+  pairs is in `FragmentBest.lean`, for sides of any sizes.)
 - Starts with single agents are needed: with starts that match everyone only, the
   statement is false (COMPUTED by the audit: a market of the paper's online appendix
   has a non-trivial fragment although each such start reaches each stable matching).
@@ -5458,6 +5605,14 @@ statement:
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
   pairs, in the search of the audit of these files (20 minutes, 18 queries, 5 papers
   opened).
+- `FragmentBest.lean` and its four parts (best blocking pairs; sides of any sizes): for
+  complete lists and equal sides the equivalence is in K. Rudov, "Fragile stable
+  matchings" (arXiv:2403.12183; the sentence before Theorem 1). "Some stable matching is
+  reached by best moves": H. Ackermann, P. W. Goldberg, V. S. Mirrokni, H. Röglin and B.
+  Vöcking, "Uncoordinated two-sided matching markets", Theorem 4; Á. Cseh and M.
+  Skutella, "Paths to stable allocations" (arXiv:1211.2169), Theorem 4.3. No earlier
+  proof of the equivalence for other shapes found in the search of the audit of these
+  files (25 minutes, 81 queries).
 - `RoommatesAny.lean` and its four parts (one set of agents, each graph): E. Diamantoudi, E.
   Miyagawa and L. Xue, "Random paths to stability in the roommate problem": some stable
   matching is reached (Theorem 1); not each one need be (a remark with an example at
@@ -5683,7 +5838,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,584 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,602 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -7404,5 +7559,60 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   1,644) and 14,000 more with two or more stable matchings on 8 to 10 agents (13,682 not
   bipartite; the condition holds in 6,356): the condition and "each reaches each"
   together: 0; neither: 0; with no condition never more moves than the bound.
+- `FragmentBest.lean` with its parts (`FragmentBestCore.lean`, `FragmentBestWeak.lean`,
+  `FragmentBestBreak.lean`, `FragmentBestMarriage.lean`) and `FragmentGenDecide.lean`: the
+  sixtieth audit judged their statements. Each of the 18 public theorems holds. By the
+  record of its session the audit opened each of the 1,807 lines. The Lean kernel checks
+  each proof; the audit's axiom check of the 161 constants of the six modules found the
+  three standard axioms only. The definition: a move is a blocking pair that is the best
+  one for at least one of its two agents; the audit compared it with the paper's sentence
+  and found it the paper's notion. Its judgment on earlier work (25 minutes, 81 queries,
+  17 texts opened), in three parts. "Some stable matching is reached by best moves"
+  (`FragmentBestWeak.lean`): KNOWN (Ackermann, Goldberg, Mirrokni, Röglin and Vöcking,
+  Theorem 4; for bipartite graphs with lists that are not complete: Cseh and Skutella,
+  Theorem 4.3); proved again here. "Each reaches each by best moves exactly when there is
+  no generalized fragment" (`FragmentBest.lean`): for complete lists and equal sides it is
+  the form of Rudov's Theorem 1 with best blocking pairs, KNOWN; for other shapes it found
+  no earlier result. The statement of `FragmentGenDecide.lean`: a short corollary of two
+  public theorems. It tried to get the main statement from the public theorem for all
+  blocking pairs as a black box, and from the known theorem by padding: both fail. Its own
+  tests (programs written from `Defs.lean` and the Lean definitions; complete searches):
+  15,686 different 2-coloured instances in 16 shapes (10,443 with two or more stable
+  matchings; 6,200 with a generalized fragment; 7,602 with lists that are not complete;
+  7,329 with sides of different sizes): "each reaches each" by best moves, by all blocking
+  pairs, the condition and the Boolean agree in each, and some stable matching is always
+  reached by best moves: 0 errors; 1,459 more instances with 9 to 11 agents (719 from a
+  search that climbs towards counterexamples): 0 counterexamples; Lean evaluations on an
+  instance of its own against its program: the same. Changed notions (the audit): with
+  "best for the firm only" some stable matching is still reached but the equivalence
+  fails; with "best for both" both fail (an instance with 3 firms and 3 workers; compare
+  Proposition 4 of the paper's online appendix); for ONE pair of matchings "reached by
+  best moves" and "reached by blocking pairs" can differ when a generalized fragment
+  exists (an instance with 4 firms and 4 workers); on graphs that are not bipartite with a
+  stable matching it found no start from which best moves reach no stable matching (12,435
+  instances; computed only; not a theorem). 5 findings, none in a proof or a statement:
+  the worker's header gave a count of its own tests that was 1,000 too high and counted 65
+  instances twice (removed from the header); a header said that the worker extended the
+  theorem of Ackermann and others to sides of different sizes and to lists that are not
+  complete: both were known (repaired); names of private files in two headers (repaired);
+  a stale title; no section "what is not in Lean" in the headers (added). The public files
+  are the audit's own repaired files, which the audit compiled, with comment corrections
+  of the supervisor (in five headers the part "what is known" is written again with only
+  what the supervisor read: of Rudov's paper the sentence on best blocking pairs, the
+  sentence before Theorem 1, Lemma 2 of Appendix A and Proposition 4 of the online
+  appendix; Theorem 4 of Ackermann and others; Theorem 4.3 of Cseh and Skutella; page
+  numbers, other venues and three papers that the supervisor did not open are removed). A
+  program that removes comments found the code of each of the six files identical to its
+  frozen file. A rerun of the audit's 16 programs from a copy gave the same output for 28
+  of the 34 output files; of the other 6, two differ in the elapsed-time line only, three
+  are the same after a list that comes in the order of a hash table is sorted (in two of
+  these the generated name of two anonymous instances also carries the name of the folder
+  of the copy), and one needed a second run (the supervisor's first run used `sh` for a
+  `bash` script; with `bash` the output is the same). Check of the supervisor with no
+  model (the moves from `Defs.lean`; a best move from the paper's sentence; the condition
+  by complete searches): 20,976 different 2-coloured instances in 14 shapes (2,264 with
+  two or more stable matchings; 791 with a generalized fragment): "each reaches each" by
+  best moves and by all blocking pairs: the same in each instance; both the same as "no
+  generalized fragment"; some stable matching is reached by best moves from each start.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

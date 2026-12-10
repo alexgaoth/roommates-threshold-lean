@@ -126,3 +126,9 @@ import Convergence.RoommatesAnySound
 import Convergence.RoommatesAnyConv
 import Convergence.RoommatesAnyEx
 import Convergence.RoommatesAny
+import Convergence.FragmentGenDecide
+import Convergence.FragmentBestCore
+import Convergence.FragmentBestWeak
+import Convergence.FragmentBestBreak
+import Convergence.FragmentBestMarriage
+import Convergence.FragmentBest

@@ -2839,3 +2839,33 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.RoommatesAny.ex7Neg_no_strict
 #print axioms Roommates.Convergence.RoommatesAny.ex7Pos_not_hasRoommatesFragment
 #print axioms Roommates.Convergence.RoommatesAny.ex7Pos_any
+
+-- `Convergence/FragmentGenDecide.lean`
+#print axioms Roommates.Convergence.FragmentGenDecide.all_stable_reached_iff_algo_false
+#print axioms Roommates.Convergence.FragmentGenDecide.ex43_not_all_stable_reached
+
+-- `Convergence/FragmentBestCore.lean`
+#print axioms Roommates.Convergence.FragmentBest.IsBestBlockingPair.isKBlockingPair
+#print axioms Roommates.Convergence.FragmentBest.IsBestBlockingPair.symm
+#print axioms Roommates.Convergence.FragmentBest.BestBlockingStep.kBlockingStep
+#print axioms Roommates.Convergence.FragmentBest.BestBlockingStep.isAcceptable_right
+#print axioms Roommates.Convergence.FragmentBest.BestReachable.kReachable
+#print axioms Roommates.Convergence.FragmentBest.not_any_best_of_hasGeneralizedFragment
+
+-- `Convergence/FragmentBestWeak.lean`
+#print axioms Roommates.Convergence.FragmentBest.bestReachable_k1Stable
+#print axioms Roommates.Convergence.FragmentBest.exists_bestPred_k1Stable
+
+-- `Convergence/FragmentBestBreak.lean`
+#print axioms Roommates.Convergence.FragmentBest.pred_bestReach_breakPair_of_not_guarded
+#print axioms Roommates.Convergence.FragmentBest.breakPair_bestReach_of_dReach
+
+-- `Convergence/FragmentBestMarriage.lean`
+#print axioms Roommates.Convergence.FragmentBest.breakmarriage_bestReach
+
+-- `Convergence/FragmentBest.lean`
+#print axioms Roommates.Convergence.FragmentBest.bestReachable_of_not_hasGeneralizedFragment
+#print axioms Roommates.Convergence.FragmentBest.all_stable_bestReached_iff_not_hasGeneralizedFragment
+#print axioms Roommates.Convergence.FragmentBest.all_stable_bestReached_iff_all_stable_reached
+#print axioms Roommates.Convergence.FragmentBest.all_stable_bestReached_iff_algo_false
+#print axioms Roommates.Convergence.FragmentBest.ex43_not_all_stable_bestReached

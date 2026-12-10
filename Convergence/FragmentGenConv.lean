@@ -54,7 +54,7 @@ blocking pairs (`KReachable G p.rank 1`).
 ## What is not in Lean
 - In this file: a test for the condition (the computable Boolean is in
   `Convergence.FragmentGenAlgo`), and a running time.
-- The dynamics with best blocking pairs.
+- In this file: the dynamics with best blocking pairs (they are in `Convergence.FragmentBest`).
 - A lower bound for the number of moves.
 
 ## Limits
