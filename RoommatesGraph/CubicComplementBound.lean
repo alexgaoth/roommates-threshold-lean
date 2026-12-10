@@ -4,7 +4,7 @@ import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.IntervalCases
 
 /-!
-# Cubic complements and `2k`-regular `(2k + 4)`-vertex graphs for `2 ≤ k ≤ 7` (Theorem 63)
+# Cubic complements and `2k`-regular `(2k + 4)`-vertex graphs for all `k ≥ 2` (Theorem 63)
 
 In any `2k`-regular finite simple graph `G` on `|V(G)| = 2k + 4` vertices (equivalently, the
 complement `Hᶜ` of a `3`-regular graph `H` on `2k + 4` vertices) with `k ≥ 2`, if a strict
@@ -15,33 +15,26 @@ preference profile `p` admits no `k`-stable matching, then by
 
 This file proves purely in Lean (standard axioms only, no SAT/LRAT, no `native_decide`):
 
-* `Roommates.k3k3_forces_ge_ten` (with corollaries `k3k3_forces_ge_nine`, `k3k3_forces_ge_six`):
-  the `K_3 ⊔ K_3` branch (`|U| = 6`) forces `10 ≤ k` (hence is impossible for every `2 ≤ k ≤ 9`),
-  via alternating-path 1-swap / 2-swap / 5-vertex-swap blocking, a one-way rank-gap law
-  (`k3k3_oneWay_kill` / `k3k3_oneWay_kill_qswap`), and global `Q`-degree + mutual-bottom
-  double-counting on a maximum-size `M_k`-matching `μ₀`.
-* `Roommates.graphBound_of_twoK_regular_order_add_four_le_seven` and
-  `Roommates.graphThreshold_le_of_twoK_regular_order_add_four_le_seven` (with `_le_six` and
-  `_le_five` corollaries): for every `2 ≤ k ≤ 7`, every `2k`-regular simple graph `G` on
+* `Roommates.not_k3k3_of_twoK_regular_order_add_four` (with corollaries `k3k3_forces_ge_ten`,
+  `k3k3_forces_ge_nine`, `k3k3_forces_ge_six`): the `K_3 ⊔ K_3` branch (`|U| = 6`) is impossible
+  for every `k ≥ 2`, via two-`Q` one-way elimination (`k3k3_oneWay_two_q`, at most three
+  `swapTwo_maxGood` moves), giving `degQ u ≤ 3 + degBot u` for all `u ∈ M` and contradicting
+  `5(2k - 2) + ∑ degBot = ∑ degQ`.
+* `Roommates.graphBound_of_twoK_regular_order_add_four` and
+  `Roommates.graphThreshold_le_of_twoK_regular_order_add_four` (with `_le_seven`, `_le_six`, and
+  `_le_five` corollaries): for **every `k ≥ 2`**, every `2k`-regular simple graph `G` on
   `2k + 4` vertices satisfies `GraphBound G k` (`graphThreshold G ≤ k`). The `K_3 ⊔ K_1` branch
-  (`|U| = 4`) is ruled out by structural matching-swap laws (`no_top_a`, `no_top_B`, `Rd_mate`,
-  `Q_mate`, `Rd_Q_killer`, one-way rank-gap laws `oneWay_kill*`, `oneWay_kill_wB*`, and
-  `degQ_add_eU_le_of_Qnbr_pg`), sharpened mutual-bottom bounds (`degBot_of_Sgood` with `W2_out`
-  cancellation and `degBot_at_Z`), exact mutual-bottom double-counting
-  (`6k - 6 + ∑_{v ∈ M} degBot(v) = ∑_{v ∈ M} degQ(v) + 2|R_d|`), and case analysis on the
-  zero-`B`-degree set `Z = {v ∈ M : N(v) ∩ {a, b, c} = ∅}` (`|Z| ∈ {0, 1, 2}`, reducing the
-  `|Z| = 2` mated case to the non-mated case via a single `2`-mate-pair `Q`-swap). Sharp at
+  (`|U| = 4`) is ruled out unconditionally by structural matching-swap laws (`no_top_a`,
+  `no_top_B`, `Rd_mate`, `Q_mate`, `Rd_Q_killer`, `oneWay_kill_wB*`, and
+  `degQ_add_eU_le_of_Qnbr_pg`), two-`Q` one-way elimination (`oneWay_two_q_wB`, giving
+  `degBot_of_Sgood_sharp` and `degBot_at_Z_sharp` with zero `W2_in` / `IP` overhead), exact
+  mutual-bottom double-counting (`6k - 6 + ∑_{v ∈ M} degBot(v) = ∑_{v ∈ M} degQ(v) + 2|R_d|`),
+  and case analysis on `Z = {v ∈ M : N(v) ∩ {a, b, c} = ∅}` (`|Z| ∈ {0, 1, 2}`). Sharp at
   `k = 1` via `K_3 ⊔ K_3` (`RoommatesGraph/DenseBound.lean`, `two_le_graphThreshold_twoTrianglesGraph`).
-* `Roommates.graphBound_of_twoK_regular_even_card_le_add_four_le_seven` and
-  `Roommates.graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_seven` (with `_le_six`
-  and `_le_five` corollaries): every even-order `2k`-regular simple graph `G` with
-  `|V(G)| ≤ 2k + 4` and `2 ≤ k ≤ 7` satisfies `GraphBound G k` (`graphThreshold G ≤ k`).
-
-In particular, this settles all `6` cubic complements on `8` vertices (`k = 2`), all `21` on `10`
-vertices (`k = 3`), all `94` on `12` vertices (`k = 4`), all `540` on `14` vertices (`k = 5`),
-all `4,207` on `16` vertices (`k = 6`), and all `42,110` on `18` vertices (`k = 7`, complements
-of the `41,301` connected + `809` disconnected `3`-regular `18`-vertex graphs), i.e. `46,978`
-cubic complements in total, in pure Lean.
+* `Roommates.graphBound_of_twoK_regular_even_card_le_add_four` and
+  `Roommates.graphThreshold_le_of_twoK_regular_even_card_le_add_four` (with `_le_seven`,
+  `_le_six`, and `_le_five` corollaries): every even-order `2k`-regular simple graph `G` with
+  `|V(G)| ≤ 2k + 4` and `k ≥ 2` satisfies `GraphBound G k` (`graphThreshold G ≤ k`).
 -/
 
 namespace Roommates
@@ -534,7 +527,7 @@ private lemma rank_add_card_le_of_le_all [DecidableEq α] {G : SimpleGraph α} [
   have h2 := p.rank_le v u ((SimpleGraph.mem_neighborFinset G v u).mp (hS hu))
   omega
 
-/-! ### Part 2: Elimination of `K_3 ⊔ K_3` for `2 ≤ k ≤ 8` (`9 ≤ k`) -/
+/-! ### Part 2: Elimination of `K_3 ⊔ K_3` for all `k ≥ 2` -/
 
 /-- On a triangle `{a, b, c}` (`1 ≤ k`), either `{a, b, c}` is a cyclic 3-party (in one of the two
 orientations), or some vertex does not `k`-block the edge between the other two. -/
@@ -1763,8 +1756,11 @@ private lemma k3k3_oneWay_kill [DecidableEq α] {G : SimpleGraph α} [DecidableR
   · rw [hmv_m] at hs2; exact Or.inl hs2
   · exact absurd hadj (G.loopless _)
 
-/-- Oriented `K_3 ⊔ K_3` one-way killer after a single `Q`-swap on `{v, μ₀ v}` and `{q, μ₀ q}`. -/
-private lemma k3k3_oneWay_kill_qswap [DecidableEq α] {G : SimpleGraph α} [DecidableRel G.Adj]
+/-- **Two-`Q` one-way elimination for `K_3 ⊔ K_3` (`k3k3_oneWay_two_q`)**: For any one-way top-`k`
+arc `y' → v` in `M` (`rank_{y'}(v) ≤ k < rank_v(y')`) and ANY two distinct `M_k`-neighbors
+`q₁ ≠ q₂` of `v` in `M` (including `μ₀(v)`), at most three `swapTwo_maxGood` moves put `v` with
+`q₁` and `y'` with `q₂`, forcing `rank_v(q₁) + k ≤ rank_v(y') ∨ rank_v(q₂) + k ≤ rank_v(y')`. -/
+private lemma k3k3_oneWay_two_q [DecidableEq α] {G : SimpleGraph α} [DecidableRel G.Adj]
     (p : GraphProfile G) {k : ℕ} (hk : 2 ≤ k)
     (hreg : ∀ v, G.degree v = 2 * k)
     (hno : ∀ μ : Matching α, ¬IsKStable G p.rank k μ)
@@ -1788,63 +1784,207 @@ private lemma k3k3_oneWay_kill_qswap [DecidableEq α] {G : SimpleGraph α} [Deci
        ¬(p.rank x z ≤ k + 1 ∧ p.rank z x + k ≤ p.rank z y)))
     (hall_adj : ∀ w, μ₀.val w = w → ∀ u, μ₀.val u ≠ u → G.Adj w u)
     (hno_top : ∀ u, μ₀.val u ≠ u → ∀ w, μ₀.val w = w → k < p.rank u w)
-    {v q y' : α} (hv : μ₀.val v ≠ v) (hq : μ₀.val q ≠ q) (hnm_vq : μ₀.val v ≠ q)
-    (hvq_a : G.Adj v q) (hrvq : p.rank v q ≤ k) (hrqv : p.rank q v ≤ k)
-    (hy' : μ₀.val y' ≠ y') (hnm_vy' : μ₀.val y' ≠ v)
-    (hvy'_a : G.Adj v y') (hry'v : p.rank y' v ≤ k) (hrvy' : k < p.rank v y') :
-    p.rank v q + k ≤ p.rank v y' ∨
-    (G.Adj v (μ₀.val y') ∧ p.rank v (μ₀.val y') ≤ k ∧ p.rank (μ₀.val y') v ≤ k) := by
-  by_cases hqx : q = μ₀.val y'
-  · right; rw [← hqx]; exact ⟨hvq_a, hrvq, hrqv⟩
-  · let v' := μ₀.val v
-    let q' := μ₀.val q
-    have hmv' : μ₀.val v' = v := μ₀.2 v
-    have hmq' : μ₀.val q' = q := μ₀.2 q
-    obtain ⟨hv'q'_a, hrv'q', hrq'v', _, _⟩ := k3k3_Q_mate p hk hreg hno hmax hU
-      hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
-      hab_a hbc_a hca_a hxy_a hyz_a hzx_a
-      hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
-      hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall_adj hno_top
-      hv hq hnm_vq hvq_a hrvq hrqv
-    have hvq_ne : v ≠ q := G.ne_of_adj hvq_a
-    have hvv' : v ≠ v' := hv.symm
-    have hqq' : q ≠ q' := hq.symm
-    have hqv' : q ≠ v' := hnm_vq.symm
-    have hvq' : v ≠ q' := fun h ↦ hnm_vq (by rw [h, hmq'])
-    have hv'q' : v' ≠ q' := G.ne_of_adj hv'q'_a
-    obtain ⟨μ₀', hmax', _, _, hvq'_, _, hrest, hfix'⟩ := swapTwo_maxGood hmax
-      (x := v') (y := v) (z := q) (w := q') hmv' rfl
-      hvv'.symm hqv'.symm hv'q' hvq_ne hvq' hqq'
-      hvq_a hrvq hrqv hv'q'_a hrv'q' hrq'v'
-    have hU' : Finset.univ.filter (fun w ↦ μ₀'.val w = w) = {a, b, c, x, y, z} := by
-      rw [← hU]; ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact hfix' w
-    have hall_adj' : ∀ w, μ₀'.val w = w → ∀ u, μ₀'.val u ≠ u → G.Adj w u :=
-      fun w hw u hu ↦ hall_adj w ((hfix' w).1 hw) u (fun h ↦ hu ((hfix' u).2 h))
-    have hno_top' : ∀ u, μ₀'.val u ≠ u → ∀ w, μ₀'.val w = w → k < p.rank u w :=
-      fun u hu w hw ↦ hno_top u (fun h ↦ hu ((hfix' u).2 h)) w ((hfix' w).1 hw)
-    have hqy' : q ≠ y' := fun h ↦ by rw [h] at hrvq; omega
-    have hq'y' : q' ≠ y' := fun h ↦ hqx (by rw [← hmq', h])
-    have hv'y' : v' ≠ y' := fun h ↦ hnm_vy' (by rw [← h, hmv'])
-    have hvy'_ne : v ≠ y' := G.ne_of_adj hvy'_a
-    have hy'_unch : μ₀'.val y' = μ₀.val y' := hrest y' hv'y'.symm hvy'_ne.symm hqy'.symm hq'y'.symm
-    have hv' : μ₀'.val v ≠ v := fun h ↦ hv ((hfix' v).1 h)
-    have hy'' : μ₀'.val y' ≠ y' := fun h ↦ hy' ((hfix' y').1 h)
-    have hnm' : μ₀'.val y' ≠ v := by rw [hy'_unch]; exact hnm_vy'
-    have hres := k3k3_oneWay_kill p hk hreg hno hmax' hU'
-      hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
-      hab_a hbc_a hca_a hxy_a hyz_a hzx_a
-      hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
-      hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall_adj' hno_top'
-      hv' hy'' hnm' hvy'_a hry'v hrvy'
-    rw [hvq'_, hy'_unch] at hres
-    rcases hres with hle | ⟨ha, h1, h2, _⟩
-    · exact Or.inl hle
-    · exact Or.inr ⟨ha, h1, h2⟩
+    {v y' q₁ q₂ : α} (hv : μ₀.val v ≠ v) (hy' : μ₀.val y' ≠ y') (hnm_vy' : μ₀.val y' ≠ v)
+    (hvy'_a : G.Adj v y') (hry'v : p.rank y' v ≤ k) (hrvy' : k < p.rank v y')
+    (hq1 : μ₀.val q₁ ≠ q₁) (hvq1_a : G.Adj v q₁) (hrvq1 : p.rank v q₁ ≤ k) (hrq1v : p.rank q₁ v ≤ k)
+    (hq2 : μ₀.val q₂ ≠ q₂) (hvq2_a : G.Adj v q₂) (hrvq2 : p.rank v q₂ ≤ k) (hrq2v : p.rank q₂ v ≤ k)
+    (hq12 : q₁ ≠ q₂) :
+    p.rank v q₁ + k ≤ p.rank v y' ∨ p.rank v q₂ + k ≤ p.rank v y' := by
+  have hvy'_ne : v ≠ y' := G.ne_of_adj hvy'_a
+  have hstep : ∀ {q : α}, μ₀.val q ≠ q → G.Adj v q → p.rank v q ≤ k → p.rank q v ≤ k →
+      q ≠ μ₀.val y' →
+      p.rank v q + k ≤ p.rank v y' ∨
+      (G.Adj v (μ₀.val y') ∧ p.rank v (μ₀.val y') ≤ k ∧ p.rank (μ₀.val y') v ≤ k ∧
+        p.rank v (μ₀.val y') + k ≤ p.rank v y') := by
+    intro q hq hvq_a hrvq hrqv hqx
+    by_cases hqm : μ₀.val v = q
+    · rw [← hqm]
+      exact k3k3_oneWay_kill p hk hreg hno hmax hU
+        hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
+        hab_a hbc_a hca_a hxy_a hyz_a hzx_a
+        hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
+        hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall_adj hno_top
+        hv hy' hnm_vy' hvy'_a hry'v hrvy'
+    · let v' := μ₀.val v
+      let q' := μ₀.val q
+      have hmv' : μ₀.val v' = v := μ₀.2 v
+      have hmq' : μ₀.val q' = q := μ₀.2 q
+      obtain ⟨hv'q'_a, hrv'q', hrq'v', _, _⟩ := k3k3_Q_mate p hk hreg hno hmax hU
+        hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
+        hab_a hbc_a hca_a hxy_a hyz_a hzx_a
+        hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
+        hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall_adj hno_top
+        hv hq hqm hvq_a hrvq hrqv
+      have hvq_ne : v ≠ q := G.ne_of_adj hvq_a
+      have hvv' : v ≠ v' := hv.symm
+      have hqq' : q ≠ q' := hq.symm
+      have hqv' : q ≠ v' := Ne.symm hqm
+      have hvq' : v ≠ q' := fun h ↦ hqm (by rw [h, hmq'])
+      have hv'q' : v' ≠ q' := G.ne_of_adj hv'q'_a
+      obtain ⟨μ₀', hmax', _, _, hvq'_, _, hrest, hfix'⟩ := swapTwo_maxGood hmax
+        (x := v') (y := v) (z := q) (w := q') hmv' rfl
+        hvv'.symm hqv'.symm hv'q' hvq_ne hvq' hqq'
+        hvq_a hrvq hrqv hv'q'_a hrv'q' hrq'v'
+      have hU' : Finset.univ.filter (fun w ↦ μ₀'.val w = w) = {a, b, c, x, y, z} := by
+        rw [← hU]; ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact hfix' w
+      have hall_adj' : ∀ w, μ₀'.val w = w → ∀ u, μ₀'.val u ≠ u → G.Adj w u :=
+        fun w hw u hu ↦ hall_adj w ((hfix' w).1 hw) u (fun h ↦ hu ((hfix' u).2 h))
+      have hno_top' : ∀ u, μ₀'.val u ≠ u → ∀ w, μ₀'.val w = w → k < p.rank u w :=
+        fun u hu w hw ↦ hno_top u (fun h ↦ hu ((hfix' u).2 h)) w ((hfix' w).1 hw)
+      have hqy' : q ≠ y' := fun h ↦ by rw [h] at hrvq; omega
+      have hq'y' : q' ≠ y' := fun h ↦ hqx (by rw [← hmq', h])
+      have hv'y' : v' ≠ y' := fun h ↦ hnm_vy' (by rw [← h, hmv'])
+      have hy'_unch : μ₀'.val y' = μ₀.val y' := hrest y' hv'y'.symm hvy'_ne.symm hqy'.symm hq'y'.symm
+      have hv' : μ₀'.val v ≠ v := fun h ↦ hv ((hfix' v).1 h)
+      have hy'' : μ₀'.val y' ≠ y' := fun h ↦ hy' ((hfix' y').1 h)
+      have hnm' : μ₀'.val y' ≠ v := by rw [hy'_unch]; exact hnm_vy'
+      have hres := k3k3_oneWay_kill p hk hreg hno hmax' hU'
+        hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
+        hab_a hbc_a hca_a hxy_a hyz_a hzx_a
+        hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
+        hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall_adj' hno_top'
+        hv' hy'' hnm' hvy'_a hry'v hrvy'
+      rwa [hvq'_, hy'_unch] at hres
+  by_cases hq1x : q₁ = μ₀.val y'
+  · rcases hstep hq2 hvq2_a hrvq2 hrq2v (hq1x ▸ hq12.symm) with h | ⟨_, _, _, h⟩
+    · exact Or.inr h
+    · exact Or.inl (hq1x ▸ h)
+  · by_cases hq2x : q₂ = μ₀.val y'
+    · rcases hstep hq1 hvq1_a hrvq1 hrq1v (hq2x ▸ hq12) with h | ⟨_, _, _, h⟩
+      · exact Or.inl h
+      · exact Or.inr (hq2x ▸ h)
+    · rcases hstep hq1 hvq1_a hrvq1 hrq1v hq1x with h | ⟨hvxa, hrvx, hrxv, _⟩
+      · exact Or.inl h
+      · -- `x' := μ₀ y'` is a third distinct `M_k`-neighbor of `v` (`x' ≠ q₁, q₂`).
+        let x' := μ₀.val y'
+        have hx' : μ₀.val x' ≠ x' := fun h ↦ hy' (h.symm.trans (μ₀.2 y'))
+        -- Step 1: obtain `μ₁` with the same `U`, `μ₁ v = q₁`, and `μ₁ y' = x'`.
+        have hex1 : ∃ μ₁ : Matching α, IsMaxGoodMatching G p k μ₁ ∧
+            (∀ w, μ₁.val w = w ↔ μ₀.val w = w) ∧ μ₁.val v = q₁ ∧ μ₁.val y' = x' := by
+          by_cases hqm : μ₀.val v = q₁
+          · exact ⟨μ₀, hmax, fun _ ↦ Iff.rfl, hqm, rfl⟩
+          · let v' := μ₀.val v
+            let q₁' := μ₀.val q₁
+            have hmv' : μ₀.val v' = v := μ₀.2 v
+            have hmq1' : μ₀.val q₁' = q₁ := μ₀.2 q₁
+            obtain ⟨hv'q1'_a, hrv'q1', hrq1'v', _, _⟩ := k3k3_Q_mate p hk hreg hno hmax hU
+              hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
+              hab_a hbc_a hca_a hxy_a hyz_a hzx_a
+              hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
+              hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall_adj hno_top
+              hv hq1 hqm hvq1_a hrvq1 hrq1v
+            have hvq1_ne : v ≠ q₁ := G.ne_of_adj hvq1_a
+            have hq1y' : q₁ ≠ y' := fun h ↦ by rw [h] at hrvq1; omega
+            have hq1'y' : q₁' ≠ y' := fun h ↦ hq1x (by rw [← hmq1', h])
+            have hv'y' : v' ≠ y' := fun h ↦ hnm_vy' (by rw [← h, hmv'])
+            obtain ⟨μ₁, hmax1, _, _, hvq1_, _, hrest1, hfix1⟩ := swapTwo_maxGood hmax
+              (x := v') (y := v) (z := q₁) (w := q₁') hmv' rfl
+              hv (Ne.symm hqm).symm (G.ne_of_adj hv'q1'_a) hvq1_ne
+              (fun h ↦ hqm (by rw [h, hmq1'])) hq1.symm
+              hvq1_a hrvq1 hrq1v hv'q1'_a hrv'q1' hrq1'v'
+            exact ⟨μ₁, hmax1, hfix1, hvq1_, hrest1 y' hv'y'.symm hvy'_ne.symm hq1y'.symm hq1'y'.symm⟩
+        obtain ⟨μ₁, hmax1, hfix1, hμ1_v, hμ1_y'⟩ := hex1
+        have hU1 : Finset.univ.filter (fun w ↦ μ₁.val w = w) = {a, b, c, x, y, z} := by
+          rw [← hU]; ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact hfix1 w
+        have hall1 : ∀ w, μ₁.val w = w → ∀ u, μ₁.val u ≠ u → G.Adj w u :=
+          fun w hw u hu ↦ hall_adj w ((hfix1 w).1 hw) u (fun h ↦ hu ((hfix1 u).2 h))
+        have hnotop1 : ∀ u, μ₁.val u ≠ u → ∀ w, μ₁.val w = w → k < p.rank u w :=
+          fun u hu w hw ↦ hno_top u (fun h ↦ hu ((hfix1 u).2 h)) w ((hfix1 w).1 hw)
+        have hv1 : μ₁.val v ≠ v := fun h ↦ hv ((hfix1 v).1 h)
+        have hy'1 : μ₁.val y' ≠ y' := fun h ↦ hy' ((hfix1 y').1 h)
+        have hx'1 : μ₁.val x' ≠ x' := fun h ↦ hx' ((hfix1 x').1 h)
+        have hq1_1 : μ₁.val q₁ ≠ q₁ := fun h ↦ hq1 ((hfix1 q₁).1 h)
+        have hq2_1 : μ₁.val q₂ ≠ q₂ := fun h ↦ hq2 ((hfix1 q₂).1 h)
+        have hμ1_q1 : μ₁.val q₁ = v := by rw [← hμ1_v, μ₁.2 v]
+        have hμ1_x' : μ₁.val x' = y' := by rw [← hμ1_y', μ₁.2 y']
+        let s := μ₁.val q₂
+        have hs1 : μ₁.val s ≠ s := fun h ↦ hq2_1 (h.symm.trans (μ₁.2 q₂))
+        have hμ1_s : μ₁.val s = q₂ := μ₁.2 q₂
+        -- Pairwise distinctness of the 6 vertices `{v, q₁, y', x', q₂, s}` (3 disjoint `μ₁`-pairs).
+        have hvq1_ne : v ≠ q₁ := G.ne_of_adj hvq1_a
+        have hvq2_ne : v ≠ q₂ := G.ne_of_adj hvq2_a
+        have hvx'_ne : v ≠ x' := G.ne_of_adj hvxa
+        have hy'x'_ne : y' ≠ x' := by intro h; exact hy'1 (hμ1_y'.trans h.symm)
+        have hq1y'_ne : q₁ ≠ y' := fun h ↦ by rw [h] at hrvq1; omega
+        have hq2y'_ne : q₂ ≠ y' := fun h ↦ by rw [h] at hrvq2; omega
+        have hq2s_ne : q₂ ≠ s := hq2_1.symm
+        have hvs_ne : v ≠ s := fun h ↦ hq12 (by rw [← hμ1_v, h, hμ1_s])
+        have hq1s_ne : q₁ ≠ s := fun h ↦ hvq2_ne (by rw [← hμ1_q1, h, hμ1_s])
+        have hy's_ne : y' ≠ s := fun h ↦ hq2x (by rw [← hμ1_s, ← h, hμ1_y'])
+        have hx's_ne : x' ≠ s := fun h ↦ hq2y'_ne (by rw [← hμ1_s, ← h, hμ1_x'])
+        -- Step 2: `k3k3_Q_mate` under `μ₁` on `{v, x'}` gives `{q₁, y'}` is an `M_k`-edge;
+        -- swap `{v, q₁}` and `{x', y'}` to get `μ₁'` with `μ₁' v = x'`, `μ₁' y' = q₁`, `μ₁' q₂ = s`.
+        have hnm_vx' : μ₁.val v ≠ x' := by rw [hμ1_v]; exact hq1x
+        obtain ⟨hq1y'_a, hrq1y', hry'q1, _, _⟩ := k3k3_Q_mate p hk hreg hno hmax1 hU1
+          hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
+          hab_a hbc_a hca_a hxy_a hyz_a hzx_a
+          hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
+          hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall1 hnotop1
+          hv1 hx'1 hnm_vx' hvxa hrvx hrxv
+        rw [hμ1_v, hμ1_x'] at hq1y'_a hrq1y' hry'q1
+        obtain ⟨μ₁', hmax1', _, _, hvx'_, _, hrest1', hfix1'⟩ := swapTwo_maxGood hmax1
+          (x := q₁) (y := v) (z := x') (w := y') hμ1_q1 hμ1_x'
+          hvq1_ne.symm hq1x hq1y'_ne hvx'_ne hvy'_ne hy'x'_ne.symm
+          hvxa hrvx hrxv hq1y'_a hrq1y' hry'q1
+        have hU1' : Finset.univ.filter (fun w ↦ μ₁'.val w = w) = {a, b, c, x, y, z} := by
+          rw [← hU1]; ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact hfix1' w
+        have hall1' : ∀ w, μ₁'.val w = w → ∀ u, μ₁'.val u ≠ u → G.Adj w u :=
+          fun w hw u hu ↦ hall1 w ((hfix1' w).1 hw) u (fun h ↦ hu ((hfix1' u).2 h))
+        have hnotop1' : ∀ u, μ₁'.val u ≠ u → ∀ w, μ₁'.val w = w → k < p.rank u w :=
+          fun u hu w hw ↦ hnotop1 u (fun h ↦ hu ((hfix1' u).2 h)) w ((hfix1' w).1 hw)
+        have hv1' : μ₁'.val v ≠ v := fun h ↦ hv1 ((hfix1' v).1 h)
+        have hq2_1' : μ₁'.val q₂ ≠ q₂ := fun h ↦ hq2_1 ((hfix1' q₂).1 h)
+        have hμ1'_q2 : μ₁'.val q₂ = s := hrest1' q₂ hq12.symm hvq2_ne.symm hq2x hq2y'_ne
+        -- Step 3: `k3k3_Q_mate` under `μ₁'` on `{v, q₂}` gives `{x', s}` is an `M_k`-edge.
+        have hnm_vq2 : μ₁'.val v ≠ q₂ := by rw [hvx'_]; exact Ne.symm hq2x
+        obtain ⟨hx's_a, hrx's, hrsx', _, _⟩ := k3k3_Q_mate p hk hreg hno hmax1' hU1'
+          hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
+          hab_a hbc_a hca_a hxy_a hyz_a hzx_a
+          hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
+          hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall1' hnotop1'
+          hv1' hq2_1' hnm_vq2 hvq2_a hrvq2 hrq2v
+        rw [hvx'_, hμ1'_q2] at hx's_a hrx's hrsx'
+        -- Step 4: `k3k3_Q_mate` under `μ₁` on `{x', s}` gives `{y', q₂}` is an `M_k`-edge.
+        have hnm_x's : μ₁.val x' ≠ s := by rw [hμ1_x']; exact hy's_ne
+        obtain ⟨hy'q2_a, hry'q2, hrq2y', _, _⟩ := k3k3_Q_mate p hk hreg hno hmax1 hU1
+          hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
+          hab_a hbc_a hca_a hxy_a hyz_a hzx_a
+          hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
+          hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall1 hnotop1
+          hx'1 hs1 hnm_x's hx's_a hrx's hrsx'
+        rw [hμ1_x', hμ1_s] at hy'q2_a hry'q2 hrq2y'
+        -- Step 5: Under `μ₁`, swap `{x', y'}` and `{q₂, s}` to get `μ₂` with `μ₂ v = q₁` and `μ₂ y' = q₂`.
+        obtain ⟨μ₂, hmax2, _, _, hy'q2_, _, hrest2, hfix2⟩ := swapTwo_maxGood hmax1
+          (x := x') (y := y') (z := q₂) (w := s) hμ1_x' rfl
+          hy'x'_ne.symm (Ne.symm hq2x) hx's_ne hq2y'_ne.symm hy's_ne hq2s_ne
+          hy'q2_a hry'q2 hrq2y' hx's_a hrx's hrsx'
+        have hU2 : Finset.univ.filter (fun w ↦ μ₂.val w = w) = {a, b, c, x, y, z} := by
+          rw [← hU1]; ext w; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact hfix2 w
+        have hall2 : ∀ w, μ₂.val w = w → ∀ u, μ₂.val u ≠ u → G.Adj w u :=
+          fun w hw u hu ↦ hall1 w ((hfix2 w).1 hw) u (fun h ↦ hu ((hfix2 u).2 h))
+        have hnotop2 : ∀ u, μ₂.val u ≠ u → ∀ w, μ₂.val w = w → k < p.rank u w :=
+          fun u hu w hw ↦ hnotop1 u (fun h ↦ hu ((hfix2 u).2 h)) w ((hfix2 w).1 hw)
+        have hμ2_v : μ₂.val v = q₁ := (hrest2 v hvx'_ne hvy'_ne hvq2_ne hvs_ne).trans hμ1_v
+        have hv2 : μ₂.val v ≠ v := fun h ↦ hv1 ((hfix2 v).1 h)
+        have hy'2 : μ₂.val y' ≠ y' := fun h ↦ hy'1 ((hfix2 y').1 h)
+        have hnm2 : μ₂.val y' ≠ v := by rw [hy'q2_]; exact hvq2_ne.symm
+        have hres := k3k3_oneWay_kill p hk hreg hno hmax2 hU2
+          hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
+          hab_a hbc_a hca_a hxy_a hyz_a hzx_a
+          hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
+          hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall2 hnotop2
+          hv2 hy'2 hnm2 hvy'_a hry'v hrvy'
+        rw [hμ2_v, hy'q2_] at hres
+        rcases hres with hle | ⟨_, _, _, hle⟩
+        · exact Or.inl hle
+        · exact Or.inr hle
 
-/-- Oriented `K_3 ⊔ K_3` elimination up to `k ≤ 9`: combining `k3k3_mate_gap`, `k3k3_Q_mate`,
-`k3k3_oneWay_kill`, per-vertex `BotNbrs` counting, involution bound on `IP`, and exact
-double-counting on `M` forces `10 ≤ k`. -/
-private lemma k3k3_oriented_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} [DecidableRel G.Adj]
+/-- Oriented `K_3 ⊔ K_3` elimination for ALL `k ≥ 2` (`k3k3_oriented_false`): combining
+`k3k3_mate_gap`, `k3k3_Q_mate`, `k3k3_oneWay_two_q` (applied to the two largest-rank
+elements of `{μ₀(u)} ∪ Qnbrs(u)`), and exact mutual-bottom double-counting on `M` gives
+`(Qnbrs u).card ≤ 3 + (BotNbrs u).card` for every `u ∈ M`, contradicting
+`5 * (2k - 2) + ∑ (BotNbrs u).card = ∑ (Qnbrs u).card` for every `k ≥ 2`. -/
+private lemma k3k3_oriented_false [DecidableEq α] {G : SimpleGraph α} [DecidableRel G.Adj]
     (p : GraphProfile G) {k : ℕ} (hk : 2 ≤ k)
     (hcard : Fintype.card α = 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k)
@@ -1869,7 +2009,7 @@ private lemma k3k3_oriented_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} 
        ¬(p.rank x z ≤ k + 1 ∧ p.rank z x + k ≤ p.rank z y)))
     (hall_adj : ∀ w, μ₀.val w = w → ∀ u, μ₀.val u ≠ u → G.Adj w u)
     (hno_top : ∀ u, μ₀.val u ≠ u → ∀ w, μ₀.val w = w → k < p.rank u w) :
-    10 ≤ k := by
+    False := by
   let U : Finset α := Finset.univ.filter fun w ↦ μ₀.val w = w
   let M : Finset α := Finset.univ.filter fun w ↦ μ₀.val w ≠ w
   have hU_card : U.card = 6 := by
@@ -1895,7 +2035,7 @@ private lemma k3k3_oriented_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} 
   have hfb : μ₀.val b = b := (Finset.mem_filter.mp ((hU_mem b).2 (by simp))).2
   have hfc : μ₀.val c = c := (Finset.mem_filter.mp ((hU_mem c).2 (by simp))).2
   have hfx : μ₀.val x = x := (Finset.mem_filter.mp ((hU_mem x).2 (by simp))).2
-  -- First note `6 ≤ k` (all `k` top-`k` neighbors of any `u ∈ M` avoid the 6 vertices of `U`).
+  -- First note `6 ≤ k` (all `k` top-`k` neighbors of any `u ∈ M` avoid `U`).
   have hk6 : 6 ≤ k := by
     obtain ⟨u, huM⟩ := Finset.card_pos.mp (by rw [hM_card]; omega : 0 < M.card)
     have hu : μ₀.val u ≠ u := (Finset.mem_filter.mp huM).2
@@ -1910,10 +2050,8 @@ private lemma k3k3_oriented_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} 
     have h2 := Finset.card_le_card htop_sub
     rw [h1, Finset.card_sdiff_of_subset hU_sub, SimpleGraph.card_neighborFinset_eq_degree, hreg u, hU_card] at h2
     omega
-  -- Define non-mate `M_k`-neighbors inside `M`.
   let Qnbrs (u : α) : Finset α :=
     M.filter fun v ↦ v ≠ μ₀.val u ∧ G.Adj u v ∧ p.rank u v ≤ k ∧ p.rank v u ≤ k
-  -- Every `q ∈ insert (μ₀ u) (Qnbrs u)` satisfies `rank_u(q) + k ≤ rank_u(t)` for all `t ∈ {a, b, c, x}`.
   have hU_rot1 : Finset.univ.filter (fun w ↦ μ₀.val w = w) = {b, c, a, x, y, z} :=
     hU.trans (finset6_rotL a b c x y z)
   have hU_rot2 : Finset.univ.filter (fun w ↦ μ₀.val w = w) = {c, a, b, x, y, z} :=
@@ -1976,37 +2114,6 @@ private lemma k3k3_oriented_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} 
           hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
           hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall_adj hno_top hmq_mv hmu_mv hnm3 hmu_mq_a.symm hr2 hr1).2.2.2.2
         rwa [μ₀.2 u, μ₀.2 q] at h
-  -- Hence `(Qnbrs u).card ≤ k - 4` for every `u ∈ M`.
-  have hdegQ_le : ∀ u ∈ M, (Qnbrs u).card ≤ k - 4 := by
-    intro u huM
-    have hu : μ₀.val u ≠ u := (Finset.mem_filter.mp huM).2
-    let T4 : Finset α := {a, b, c, x}
-    have hT4_card : T4.card = 4 := by simp [T4, Finset.card_insert_of_notMem, hab, hac, hax, hbc, hbx, hcx]
-    have hT4_sub : T4 ⊆ G.neighborFinset u := by
-      intro t ht
-      simp only [T4, Finset.mem_insert, Finset.mem_singleton] at ht
-      rcases ht with ht | ht | ht | ht <;> rw [ht]
-      · exact (SimpleGraph.mem_neighborFinset G u a).mpr (hall_adj a hfa u hu).symm
-      · exact (SimpleGraph.mem_neighborFinset G u b).mpr (hall_adj b hfb u hu).symm
-      · exact (SimpleGraph.mem_neighborFinset G u c).mpr (hall_adj c hfc u hu).symm
-      · exact (SimpleGraph.mem_neighborFinset G u x).mpr (hall_adj x hfx u hu).symm
-    have hmu_notQ : μ₀.val u ∉ Qnbrs u := fun h ↦ (Finset.mem_filter.mp h).2.1 rfl
-    let S_u := insert (μ₀.val u) (Qnbrs u)
-    have hSu_card : S_u.card = (Qnbrs u).card + 1 := Finset.card_insert_of_notMem hmu_notQ
-    have hSu_adj : ∀ q ∈ S_u, G.Adj u q := by
-      intro q hq
-      rcases Finset.mem_insert.mp hq with rfl | hqQ
-      · exact (hmax.1 u).resolve_left hu
-      · exact (Finset.mem_filter.mp hqQ).2.2.1
-    have hinj : Set.InjOn (p.rank u) (S_u : Set α) := fun w₁ hw₁ w₂ hw₂ heq ↦
-      p.rank_inj u w₁ w₂ (hSu_adj w₁ hw₁) (hSu_adj w₂ hw₂) heq
-    have hmaps : Set.MapsTo (p.rank u) (S_u : Set α) (Finset.Icc 1 (k - 3) : Set ℕ) := by
-      intro q hq
-      have hle := rank_add_card_le_of_le_all p u q hT4_sub ⟨a, by simp [T4]⟩ (hgap4 u huM q hq)
-      rw [hT4_card, hreg u] at hle
-      exact Finset.mem_Icc.mpr ⟨p.rank_pos u q (hSu_adj q hq), by omega⟩
-    have hle := Finset.card_le_card_of_injOn (p.rank u) hmaps hinj
-    rw [hSu_card, Nat.card_Icc] at hle; omega
   -- Exact double-counting on `M` with `BotNbrs`:
   -- `5 * (2k - 2) + ∑ u ∈ M, (BotNbrs u).card = ∑ u ∈ M, (Qnbrs u).card`.
   let nmSet (u : α) : Finset α := M.filter fun v ↦ G.Adj u v ∧ v ≠ μ₀.val u
@@ -2120,58 +2227,92 @@ private lemma k3k3_oriented_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} 
       · rintro ⟨huM, hadj, hne, hrk⟩
         exact ⟨huM, (hsym u huM v hv).2 (Finset.mem_filter.mpr ⟨huM, hadj, hne⟩), hrk⟩
     rw [h1, h2] at hS; omega
-  -- Per-vertex `degBot` lower bound on `M`:
-  -- `(Qnbrs u).card ≤ 2 + (BotNbrs u).card + (IP u).card`.
-  let IP (u : α) : Finset α :=
-    (Qnbrs u).filter fun q ↦ G.Adj u (μ₀.val q) ∧ p.rank (μ₀.val q) u ≤ k ∧ k < p.rank u (μ₀.val q)
-  have hdegBot_lb : ∀ u ∈ M, (Qnbrs u).card ≤ 2 + (BotNbrs u).card + (IP u).card := by
+  -- Sharp per-vertex `degBot` lower bound on `M` with ZERO `IP` term:
+  -- `(Qnbrs u).card ≤ 3 + (BotNbrs u).card` for every `u ∈ M`!
+  have hdegBot_lb : ∀ u ∈ M, (Qnbrs u).card ≤ 3 + (BotNbrs u).card := by
     intro u huM
     have hu : μ₀.val u ≠ u := (Finset.mem_filter.mp huM).2
+    by_cases hQ_empty : Qnbrs u = ∅
+    · rw [hQ_empty, Finset.card_empty]; omega
+    have hQ_ne : (Qnbrs u).Nonempty := Finset.nonempty_iff_ne_empty.mpr hQ_empty
     let T_u := insert (μ₀.val u) (Qnbrs u)
     have hmu_notQ : μ₀.val u ∉ Qnbrs u := fun h ↦ (Finset.mem_filter.mp h).2.1 rfl
     have hTu_card : T_u.card = (Qnbrs u).card + 1 := Finset.card_insert_of_notMem hmu_notQ
     have hTu_ne : T_u.Nonempty := ⟨μ₀.val u, Finset.mem_insert_self _ _⟩
-    obtain ⟨q_max, hqm_mem, hqm_max⟩ := Finset.exists_max_image T_u (p.rank u) hTu_ne
-    let r := p.rank u q_max
-    have hTu_adj : ∀ q ∈ T_u, G.Adj u q := fun q hq ↦ by
+    have hTu_props : ∀ q ∈ T_u, μ₀.val q ≠ q ∧ G.Adj u q ∧ p.rank u q ≤ k ∧ p.rank q u ≤ k := by
+      intro q hq
       rcases Finset.mem_insert.mp hq with rfl | hqQ
-      · exact (hmax.1 u).resolve_left hu
-      · exact (Finset.mem_filter.mp hqQ).2.2.1
-    have hTu_card_le_r : (Qnbrs u).card + 1 ≤ r := by
-      have hinj : Set.InjOn (p.rank u) (T_u : Set α) := fun w₁ hw₁ w₂ hw₂ heq ↦
-        p.rank_inj u w₁ w₂ (hTu_adj w₁ hw₁) (hTu_adj w₂ hw₂) heq
-      have hmaps : Set.MapsTo (p.rank u) (T_u : Set α) (Finset.Icc 1 r : Set ℕ) := fun w hw ↦
-        Finset.mem_Icc.mpr ⟨p.rank_pos u w (hTu_adj w hw), hqm_max w hw⟩
+      · have hmu_mv : μ₀.val (μ₀.val u) ≠ μ₀.val u := fun h ↦ hu (h.symm.trans (μ₀.2 u))
+        have hr2 := hmax.2.1 (μ₀.val u) hmu_mv
+        rw [μ₀.2 u] at hr2
+        exact ⟨hmu_mv, (hmax.1 u).resolve_left hu, hmax.2.1 u hu, hr2⟩
+      · rcases Finset.mem_filter.mp hqQ with ⟨hqM', _, huq_a, hruq, hrqu⟩
+        exact ⟨(Finset.mem_filter.mp hqM').2, huq_a, hruq, hrqu⟩
+    obtain ⟨q₁, hq1_mem, hq1_max⟩ := Finset.exists_max_image T_u (p.rank u) hTu_ne
+    let T₂ := T_u.erase q₁
+    have hT2_card : T₂.card = (Qnbrs u).card := by
+      rw [Finset.card_erase_of_mem hq1_mem, hTu_card]; omega
+    have hT2_ne : T₂.Nonempty := Finset.card_pos.mp (by rw [hT2_card]; exact Finset.card_pos.mpr hQ_ne)
+    obtain ⟨q₂, hq2_T2, hq2_max⟩ := Finset.exists_max_image T₂ (p.rank u) hT2_ne
+    have hq2_mem : q₂ ∈ T_u := Finset.mem_of_mem_erase hq2_T2
+    have hq12 : q₁ ≠ q₂ := (Finset.ne_of_mem_erase hq2_T2).symm
+    let r₂ := p.rank u q₂
+    have hr2_lt_r1 : r₂ < p.rank u q₁ := by
+      have hle : r₂ ≤ p.rank u q₁ := hq1_max q₂ hq2_mem
+      have hne : r₂ ≠ p.rank u q₁ := fun heq ↦ hq12.symm
+        (p.rank_inj u q₂ q₁ (hTu_props q₂ hq2_mem).2.1 (hTu_props q₁ hq1_mem).2.1 heq)
+      omega
+    have hQ_le_r2 : (Qnbrs u).card ≤ r₂ := by
+      have hinj : Set.InjOn (p.rank u) (T₂ : Set α) := fun w₁ hw₁ w₂ hw₂ heq ↦
+        p.rank_inj u w₁ w₂ (hTu_props w₁ (Finset.mem_of_mem_erase hw₁)).2.1
+          (hTu_props w₂ (Finset.mem_of_mem_erase hw₂)).2.1 heq
+      have hmaps : Set.MapsTo (p.rank u) (T₂ : Set α) (Finset.Icc 1 r₂ : Set ℕ) := fun w hw ↦
+        Finset.mem_Icc.mpr ⟨p.rank_pos u w (hTu_props w (Finset.mem_of_mem_erase hw)).2.1, hq2_max w hw⟩
       have hle := Finset.card_le_card_of_injOn (p.rank u) hmaps hinj
-      rw [hTu_card, Nat.card_Icc] at hle; omega
-    have hr_add_le : r + k ≤ 2 * k := by
-      have ha_gap := hgap4 u huM q_max hqm_mem a (by simp)
+      rw [hT2_card, Nat.card_Icc] at hle; omega
+    have hr2_add_le : r₂ + k ≤ 2 * k := by
+      have ha_gap := hgap4 u huM q₁ hq1_mem a (by simp)
       have ha_le := p.rank_le u a (hall_adj a hfa u hu).symm
       rw [hreg u] at ha_le; omega
-    let W : Finset α := (G.neighborFinset u).filter fun v ↦ k < p.rank u v ∧ p.rank u v ≤ r + k - 1
-    have hW_card : W.card = r - 1 := by
-      have h : W.card = (r + k - 1) - k := card_rank_Ioc p u (a := k) (b := r + k - 1) (by rw [hreg u]; omega)
+    let W : Finset α := (G.neighborFinset u).filter fun v ↦ k < p.rank u v ∧ p.rank u v ≤ r₂ + k - 1
+    have hW_card : W.card = r₂ - 1 := by
+      have h : W.card = (r₂ + k - 1) - k := card_rank_Ioc p u (a := k) (b := r₂ + k - 1) (by rw [hreg u]; omega)
       omega
     let W_yz : Finset α := {y, z}
     let W_bot : Finset α := W.filter fun v ↦ v ∈ M ∧ k < p.rank v u
-    let W_ow : Finset α := W.filter fun v ↦ v ∈ M ∧ p.rank v u ≤ k
-    have hW_sub : W ⊆ (W_yz ∪ W_bot) ∪ W_ow := by
+    have hW_sub : W ⊆ W_yz ∪ W_bot := by
       intro v hvW
       rcases Finset.mem_filter.mp hvW with ⟨hnb, hgt, hle⟩
+      have huv : G.Adj u v := (SimpleGraph.mem_neighborFinset G u v).mp hnb
       by_cases hvM : v ∈ M
       · by_cases hrvu : p.rank v u ≤ k
-        · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hvW, hvM, hrvu⟩)
-        · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hvW, hvM, by omega⟩))
+        · exfalso
+          have hv_mv : μ₀.val v ≠ v := (Finset.mem_filter.mp hvM).2
+          have hnm_uv : μ₀.val v ≠ u := fun h ↦ by
+            have hv_eq : v = μ₀.val u := by have := μ₀.2 v; rw [h] at this; exact this.symm
+            have := hmax.2.1 u hu; rw [← hv_eq] at this; omega
+          have hq1p := hTu_props q₁ hq1_mem
+          have hq2p := hTu_props q₂ hq2_mem
+          have hres := k3k3_oneWay_two_q p hk hreg hno hmax hU
+            hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
+            hab_a hbc_a hca_a hxy_a hyz_a hzx_a
+            hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
+            hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall_adj hno_top
+            hu hv_mv hnm_uv huv hrvu hgt
+            hq1p.1 hq1p.2.1 hq1p.2.2.1 hq1p.2.2.2
+            hq2p.1 hq2p.2.1 hq2p.2.2.1 hq2p.2.2.2 hq12
+          omega
+        · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hvW, hvM, by omega⟩)
       · have hvU : v ∈ U := by
           simp only [M, U, Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hvM ⊢
           exact hvM
         rcases (hU_mem v).1 hvU with rfl | rfl | rfl | rfl | rfl | rfl
-        · have := hgap4 u huM q_max hqm_mem v (by simp); omega
-        · have := hgap4 u huM q_max hqm_mem v (by simp); omega
-        · have := hgap4 u huM q_max hqm_mem v (by simp); omega
-        · have := hgap4 u huM q_max hqm_mem v (by simp); omega
-        · exact Finset.mem_union_left _ (Finset.mem_union_left _ (by simp [W_yz]))
-        · exact Finset.mem_union_left _ (Finset.mem_union_left _ (by simp [W_yz]))
+        · have := hgap4 u huM q₁ hq1_mem v (by simp); omega
+        · have := hgap4 u huM q₁ hq1_mem v (by simp); omega
+        · have := hgap4 u huM q₁ hq1_mem v (by simp); omega
+        · have := hgap4 u huM q₁ hq1_mem v (by simp); omega
+        · exact Finset.mem_union_left _ (by simp [W_yz])
+        · exact Finset.mem_union_left _ (by simp [W_yz])
     have hWbot_le : W_bot.card ≤ (BotNbrs u).card := by
       apply Finset.card_le_card; intro v hvB
       rcases Finset.mem_filter.mp hvB with ⟨hvW, hvM, hrvu⟩
@@ -2179,141 +2320,16 @@ private lemma k3k3_oriented_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} 
       have huv : G.Adj u v := (SimpleGraph.mem_neighborFinset G u v).mp hnb
       have hv_ne_mu : v ≠ μ₀.val u := fun h ↦ by have := hmax.2.1 u hu; rw [← h] at this; omega
       exact Finset.mem_filter.mpr ⟨hvM, hv_ne_mu, huv, hgt, hrvu⟩
-    have hWow_le : W_ow.card ≤ (IP u).card := by
-      have hsub : W_ow.image μ₀.val ⊆ IP u := by
-        intro q' hq'
-        rcases Finset.mem_image.mp hq' with ⟨v, hvOW, rfl⟩
-        rcases Finset.mem_filter.mp hvOW with ⟨hvW, hvM, hrvu⟩
-        rcases Finset.mem_filter.mp hvW with ⟨hnb, hgt, hle⟩
-        have huv : G.Adj u v := (SimpleGraph.mem_neighborFinset G u v).mp hnb
-        have hv_mv : μ₀.val v ≠ v := (Finset.mem_filter.mp hvM).2
-        have hnm_uv : μ₀.val v ≠ u := fun h ↦ by
-          have hv_eq : v = μ₀.val u := by have := μ₀.2 v; rw [h] at this; exact this.symm
-          have := hmax.2.1 u hu; rw [← hv_eq] at this; omega
-        have hq_mv : μ₀.val (μ₀.val v) ≠ μ₀.val v := fun h ↦ hv_mv (h.symm.trans (μ₀.2 v))
-        have hq_memM : μ₀.val v ∈ M := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hq_mv⟩
-        have hq_ne_mu : μ₀.val v ≠ μ₀.val u := fun h ↦ (G.ne_of_adj huv) (by
-          have h1 := μ₀.2 v; have h2 := μ₀.2 u; rw [h] at h1; exact h2.symm.trans h1)
-        have hIsQ : G.Adj u (μ₀.val v) ∧ p.rank u (μ₀.val v) ≤ k ∧ p.rank (μ₀.val v) u ≤ k := by
-          rcases Finset.mem_insert.mp hqm_mem with hqeq | hqQ
-          · have hres := k3k3_oneWay_kill p hk hreg hno hmax hU
-              hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
-              hab_a hbc_a hca_a hxy_a hyz_a hzx_a
-              hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
-              hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall_adj hno_top
-              hu hv_mv hnm_uv huv hrvu hgt
-            rcases hres with hgap | ⟨ha, h1, h2, _⟩
-            · have : r + k ≤ p.rank u v := by change p.rank u q_max + k ≤ p.rank u v; rw [hqeq]; exact hgap
-              omega
-            · exact ⟨ha, h1, h2⟩
-          · rcases Finset.mem_filter.mp hqQ with ⟨hqM', hq_ne, huq_a, hruq, hrqu⟩
-            have hq_mv' : μ₀.val q_max ≠ q_max := (Finset.mem_filter.mp hqM').2
-            have hres := k3k3_oneWay_kill_qswap p hk hreg hno hmax hU
-              hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
-              hab_a hbc_a hca_a hxy_a hyz_a hzx_a
-              hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
-              hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall_adj hno_top
-              hu hq_mv' hq_ne.symm huq_a hruq hrqu hv_mv hnm_uv huv hrvu hgt
-            rcases hres with hgap | ⟨ha, h1, h2⟩
-            · omega
-            · exact ⟨ha, h1, h2⟩
-        have hmv : μ₀.val (μ₀.val v) = v := μ₀.2 v
-        exact Finset.mem_filter.mpr
-          ⟨Finset.mem_filter.mpr ⟨hq_memM, hq_ne_mu, hIsQ.1, hIsQ.2.1, hIsQ.2.2⟩,
-           hmv.symm ▸ huv, hmv.symm ▸ hrvu, hmv.symm ▸ hgt⟩
-      calc W_ow.card = (W_ow.image μ₀.val).card := (Finset.card_image_of_injective _ μ₀.1.injective).symm
-        _ ≤ (IP u).card := Finset.card_le_card hsub
     have hWyz_le : W_yz.card ≤ 2 := by rw [Finset.card_pair hyz]
-    have hW_un : W.card ≤ W_yz.card + W_bot.card + W_ow.card := by
-      calc W.card ≤ ((W_yz ∪ W_bot) ∪ W_ow).card := Finset.card_le_card hW_sub
-        _ ≤ (W_yz ∪ W_bot).card + W_ow.card := Finset.card_union_le _ _
-        _ ≤ W_yz.card + W_bot.card + W_ow.card := Nat.add_le_add_right (Finset.card_union_le _ _) _
+    have hW_un : W.card ≤ W_yz.card + W_bot.card :=
+      (Finset.card_le_card hW_sub).trans (Finset.card_union_le _ _)
     omega
-  -- Involution `(u, q) ↦ (μ₀ q, μ₀ u)` on `{(u, q) ∈ M × M : q ∈ Qnbrs u}` gives
-  -- `2 * ∑ u ∈ M, (IP u).card ≤ ∑ u ∈ M, (Qnbrs u).card`.
-  have htwo_IP : 2 * (∑ u ∈ M, (IP u).card) ≤ ∑ u ∈ M, (Qnbrs u).card := by
-    let E : Finset (α × α) := M.biUnion fun u ↦ (Qnbrs u).image fun q ↦ (u, q)
-    let E_fwd : Finset (α × α) := E.filter fun e ↦
-      G.Adj e.1 (μ₀.val e.2) ∧ p.rank (μ₀.val e.2) e.1 ≤ k ∧ k < p.rank e.1 (μ₀.val e.2)
-    let E_bwd : Finset (α × α) := E.filter fun e ↦
-      G.Adj e.1 (μ₀.val e.2) ∧ p.rank e.1 (μ₀.val e.2) ≤ k ∧ k < p.rank (μ₀.val e.2) e.1
-    have hE_mem : ∀ u q, (u, q) ∈ E ↔ u ∈ M ∧ q ∈ Qnbrs u := by
-      intro u q; simp only [E, Finset.mem_biUnion, Finset.mem_image]
-      constructor
-      · rintro ⟨u', hu', q', hq', heq⟩
-        rcases Prod.mk.inj heq with ⟨rfl, rfl⟩; exact ⟨hu', hq'⟩
-      · rintro ⟨hu, hq⟩; exact ⟨u, hu, q, hq, rfl⟩
-    have hE_card : E.card = ∑ u ∈ M, (Qnbrs u).card := by
-      rw [Finset.card_biUnion]
-      · refine Finset.sum_congr rfl fun u _ ↦ ?_
-        exact Finset.card_image_of_injective _ fun _ _ h ↦ (Prod.mk.inj h).2
-      · intro u₁ _ u₂ _ hne
-        exact Finset.disjoint_left.mpr fun e h1 h2 ↦ by
-          rcases Finset.mem_image.mp h1 with ⟨_, _, rfl⟩
-          rcases Finset.mem_image.mp h2 with ⟨_, _, h⟩
-          exact hne (Prod.mk.inj h).1.symm
-    have hEfwd_card : E_fwd.card = ∑ u ∈ M, (IP u).card := by
-      have heq : E_fwd = M.biUnion fun u ↦ (IP u).image fun q ↦ (u, q) := by
-        ext ⟨u, q⟩; simp only [E_fwd, Finset.mem_filter, hE_mem, Finset.mem_biUnion, Finset.mem_image, IP]
-        constructor
-        · rintro ⟨⟨hu, hq⟩, h1, h2, h3⟩; exact ⟨u, hu, q, ⟨hq, h1, h2, h3⟩, rfl⟩
-        · rintro ⟨u', hu', q', ⟨hq', h1, h2, h3⟩, heq⟩
-          rcases Prod.mk.inj heq with ⟨rfl, rfl⟩; exact ⟨⟨hu', hq'⟩, h1, h2, h3⟩
-      rw [heq, Finset.card_biUnion]
-      · refine Finset.sum_congr rfl fun u _ ↦ ?_
-        exact Finset.card_image_of_injective _ fun _ _ h ↦ (Prod.mk.inj h).2
-      · intro u₁ _ u₂ _ hne
-        exact Finset.disjoint_left.mpr fun e h1 h2 ↦ by
-          rcases Finset.mem_image.mp h1 with ⟨_, _, rfl⟩
-          rcases Finset.mem_image.mp h2 with ⟨_, _, h⟩
-          exact hne (Prod.mk.inj h).1.symm
-    let f : α × α → α × α := fun e ↦ (μ₀.val e.2, μ₀.val e.1)
-    have hf_inj : Function.Injective f := fun ⟨a₁, b₁⟩ ⟨a₂, b₂⟩ h ↦ by
-      rcases Prod.mk.inj h with ⟨h1, h2⟩
-      exact Prod.ext (μ₀.1.injective h2) (μ₀.1.injective h1)
-    have hf_maps : E_fwd.image f ⊆ E_bwd := by
-      intro e he
-      rcases Finset.mem_image.mp he with ⟨⟨u, q⟩, heF, rfl⟩
-      rcases Finset.mem_filter.mp heF with ⟨hE, hadj, hr1, hr2⟩
-      rcases (hE_mem u q).1 hE with ⟨huM, hqQ⟩
-      rcases Finset.mem_filter.mp hqQ with ⟨hqM, hq_ne, huq_a, hruq, hrqu⟩
-      have hu : μ₀.val u ≠ u := (Finset.mem_filter.mp huM).2
-      have hq : μ₀.val q ≠ q := (Finset.mem_filter.mp hqM).2
-      have hmu_mv : μ₀.val (μ₀.val u) ≠ μ₀.val u := fun h ↦ hu (h.symm.trans (μ₀.2 u))
-      have hmq_mv : μ₀.val (μ₀.val q) ≠ μ₀.val q := fun h ↦ hq (h.symm.trans (μ₀.2 q))
-      obtain ⟨hmuq_a, hr1', hr2', _, _⟩ := k3k3_Q_mate p hk hreg hno hmax hU
-        hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
-        hab_a hbc_a hca_a hxy_a hyz_a hzx_a
-        hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
-        hr_ab hr_bc hr_ca hr_ac hr_ba hr_cb hxyz_safe hall_adj hno_top
-        hu hq hq_ne.symm huq_a hruq hrqu
-      have hmu_ne_q : μ₀.val u ≠ μ₀.val (μ₀.val q) := by rw [μ₀.2 q]; exact hq_ne.symm
-      refine Finset.mem_filter.mpr ⟨(hE_mem _ _).2 ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmq_mv⟩,
-        Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmu_mv⟩,
-          hmu_ne_q, hmuq_a.symm, hr2', hr1'⟩⟩, ?_, ?_, ?_⟩
-      · dsimp only [f]; rw [μ₀.2 u]; exact hadj.symm
-      · dsimp only [f]; rw [μ₀.2 u]; exact hr1
-      · dsimp only [f]; rw [μ₀.2 u]; exact hr2
-    have hdisj : Disjoint E_fwd E_bwd := Finset.disjoint_left.mpr fun e h1 h2 ↦ by
-      have ha := (Finset.mem_filter.mp h1).2.2.1
-      have hb := (Finset.mem_filter.mp h2).2.2.2
-      omega
-    have hun : E_fwd ∪ E_bwd ⊆ E := Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _)
-    have hcard_le := Finset.card_le_card hun
-    rw [Finset.card_union_of_disjoint hdisj, hE_card] at hcard_le
-    have hfb : E_fwd.card ≤ E_bwd.card := by
-      calc E_fwd.card = (E_fwd.image f).card := (Finset.card_image_of_injective _ hf_inj).symm
-        _ ≤ E_bwd.card := Finset.card_le_card hf_maps
-    rw [hEfwd_card] at hcard_le hfb; omega
   have hsum_out : ∑ u ∈ M, (outSet u).card = (2 * k - 2) * (k - 1) := by
     rw [Finset.sum_congr rfl hout_card, Finset.sum_const, hM_card, smul_eq_mul]
   have hsum_nm : ∑ u ∈ M, (nmSet u).card = (2 * k - 2) * (2 * k - 7) := by
     rw [Finset.sum_congr rfl hnm_card, Finset.sum_const, hM_card, smul_eq_mul]
-  have hsum_Q : ∑ u ∈ M, (Qnbrs u).card ≤ (2 * k - 2) * (k - 4) := by
-    calc ∑ u ∈ M, (Qnbrs u).card ≤ ∑ _u ∈ M, (k - 4) := Finset.sum_le_sum hdegQ_le
-      _ = (2 * k - 2) * (k - 4) := by rw [Finset.sum_const, hM_card, smul_eq_mul]
   have hsum_bot_lb : (∑ u ∈ M, (Qnbrs u).card) ≤
-      (2 * k - 2) * 2 + (∑ u ∈ M, (BotNbrs u).card) + ∑ u ∈ M, (IP u).card := by
+      (2 * k - 2) * 3 + ∑ u ∈ M, (BotNbrs u).card := by
     have h := Finset.sum_le_sum hdegBot_lb
     simp_rw [Finset.sum_add_distrib, Finset.sum_const, hM_card, smul_eq_mul] at h
     exact h
@@ -2324,18 +2340,12 @@ private lemma k3k3_oriented_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} 
     have h2 : (2 * k - 2) * (2 * k - 7) + (2 * k - 2) * 5 = (2 * k - 2) * (2 * (k - 1)) := by
       rw [← Nat.mul_add]; congr 1; omega
     omega
-  have hfactor : (2 * k - 2) * 6 ≤ (2 * k - 2) * (k - 4) := by
-    have h6 : (2 * k - 2) * 6 + 2 * ((2 * k - 2) * 2) = 2 * ((2 * k - 2) * 5) := by omega
-    omega
-  have hpos : 0 < 2 * k - 2 := by omega
-  have h6 : 6 ≤ k - 4 := Nat.le_of_mul_le_mul_left hfactor hpos
   omega
-
-/-- **Elimination of `K_3 ⊔ K_3` for `2 ≤ k ≤ 9` (`k3k3_forces_ge_ten`).**
-If `G` is `2k`-regular on `2k + 4` vertices (`2 ≤ k`), `p` has no `k`-stable matching, and a
-maximum-size `M_k`-matching `μ₀` leaves an unmatched set `U` inducing `K_3 ⊔ K_3`, then
-necessarily `10 ≤ k`. -/
-theorem k3k3_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} [DecidableRel G.Adj]
+/-- **Unconditional elimination of `K_3 ⊔ K_3` for ALL `k ≥ 2` (`not_k3k3_of_twoK_regular_order_add_four`).**
+In any `2k`-regular graph `G` on `2k + 4` vertices (`2 ≤ k`) with a profile `p` admitting no
+`k`-stable matching, no maximum-size `M_k`-matching `μ₀` can leave an unmatched set `U`
+inducing `K_3 ⊔ K_3`. -/
+theorem not_k3k3_of_twoK_regular_order_add_four [DecidableEq α] {G : SimpleGraph α} [DecidableRel G.Adj]
     (p : GraphProfile G) {k : ℕ} (hk : 2 ≤ k)
     (hcard : Fintype.card α = 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k)
@@ -2353,7 +2363,7 @@ theorem k3k3_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} [DecidableRel G
     (hn_ax : ¬G.Adj a x) (hn_ay : ¬G.Adj a y) (hn_az : ¬G.Adj a z)
     (hn_bx : ¬G.Adj b x) (hn_by : ¬G.Adj b y) (hn_bz : ¬G.Adj b z)
     (hn_cx : ¬G.Adj c x) (hn_cy : ¬G.Adj c y) (hn_cz : ¬G.Adj c z) :
-    10 ≤ k := by
+    False := by
   have hmax : IsMaxGoodMatching G p k μ₀ := isMaxGoodMatching_of_maxCard hmaxCard
   have hdeg_le : ∀ v, G.degree v ≤ 2 * k := fun v ↦ (hreg v).le
   have heven : 2 ∣ Fintype.card α := ⟨k + 2, by omega⟩
@@ -2623,7 +2633,7 @@ theorem k3k3_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} [DecidableRel G
         exact k3k3_not_both_unblocked p hreg hno hmax hUpq hp12 hp13 hq12 hq13 hp23_a hq23_a
           hdisj_pq hnp12 hnp13 hnq12 hnq13
   -- Step 5: Pick a cyclic triangle and a safe orientation of the opposite triangle, then apply
-  -- `k3k3_oriented_forces_ge_ten`.
+  -- `k3k3_oriented_false`.
   have hno_top' : ∀ u, μ₀.val u ≠ u → ∀ w, μ₀.val w = w → k < p.rank u w := fun u hu w hw ↦
     hno_top u (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu⟩) w (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hw⟩)
   have horient_safe : ∀ {a₁ b₁ c₁ x₁ y₁ z₁ : α},
@@ -2637,7 +2647,7 @@ theorem k3k3_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} [DecidableRel G
       ¬G.Adj b₁ x₁ → ¬G.Adj b₁ y₁ → ¬G.Adj b₁ z₁ →
       ¬G.Adj c₁ x₁ → ¬G.Adj c₁ y₁ → ¬G.Adj c₁ z₁ →
       p.rank a₁ b₁ = 1 → p.rank b₁ c₁ = 1 → p.rank c₁ a₁ = 1 →
-      p.rank a₁ c₁ = k + 1 → p.rank b₁ a₁ = k + 1 → p.rank c₁ b₁ = k + 1 → 10 ≤ k := by
+      p.rank a₁ c₁ = k + 1 → p.rank b₁ a₁ = k + 1 → p.rank c₁ b₁ = k + 1 → False := by
     intro a₁ b₁ c₁ x₁ y₁ z₁ hU₁ ha₁b₁ ha₁c₁ hb₁c₁ hx₁y₁ hx₁z₁ hy₁z₁
       ha₁x₁ ha₁y₁ ha₁z₁ hb₁x₁ hb₁y₁ hb₁z₁ hc₁x₁ hc₁y₁ hc₁z₁
       ha₁b₁_a hb₁c₁_a hc₁a₁_a hx₁y₁_a hy₁z₁_a hz₁x₁_a
@@ -2645,12 +2655,12 @@ theorem k3k3_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} [DecidableRel G
       hr1 hr2 hr3 hr4 hr5 hr6
     rcases triangle_cyclic_or_unblocked p hk1 hx₁y₁_a hy₁z₁_a hz₁x₁_a with
       ⟨_, hyz1, hzx1, hxz1, _, hzy1⟩ | ⟨_, hzy1, hyx1, hxy1, _, hyz1⟩ | ⟨q₁, q₂, q₃, hq_or, hnq12, hnq13⟩
-    · exact k3k3_oriented_forces_ge_ten p hk hcard hreg hno hmax hU₁ ha₁b₁ ha₁c₁ hb₁c₁ hx₁y₁ hx₁z₁ hy₁z₁
+    · exact k3k3_oriented_false p hk hcard hreg hno hmax hU₁ ha₁b₁ ha₁c₁ hb₁c₁ hx₁y₁ hx₁z₁ hy₁z₁
         ha₁x₁ ha₁y₁ ha₁z₁ hb₁x₁ hb₁y₁ hb₁z₁ hc₁x₁ hc₁y₁ hc₁z₁
         ha₁b₁_a hb₁c₁_a hc₁a₁_a hx₁y₁_a hy₁z₁_a hz₁x₁_a
         hn1 hn2 hn3 hn4 hn5 hn6 hn7 hn8 hn9 hr1 hr2 hr3 hr4 hr5 hr6
         (Or.inl ⟨hyz1, hzx1, hzy1, hxz1⟩) hall_adj' hno_top'
-    · exact k3k3_oriented_forces_ge_ten p hk hcard hreg hno hmax
+    · exact k3k3_oriented_false p hk hcard hreg hno hmax
         (hU₁.trans (finset6_swap56 a₁ b₁ c₁ x₁ y₁ z₁))
         ha₁b₁ ha₁c₁ hb₁c₁ hx₁z₁ hx₁y₁ hy₁z₁.symm
         ha₁x₁ ha₁z₁ ha₁y₁ hb₁x₁ hb₁z₁ hb₁y₁ hc₁x₁ hc₁z₁ hc₁y₁
@@ -2658,18 +2668,18 @@ theorem k3k3_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} [DecidableRel G
         hn1 hn3 hn2 hn4 hn6 hn5 hn7 hn9 hn8 hr1 hr2 hr3 hr4 hr5 hr6
         (Or.inl ⟨hzy1, hyx1, hyz1, hxy1⟩) hall_adj' hno_top'
     · rcases hq_or with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-      · exact k3k3_oriented_forces_ge_ten p hk hcard hreg hno hmax hU₁ ha₁b₁ ha₁c₁ hb₁c₁ hx₁y₁ hx₁z₁ hy₁z₁
+      · exact k3k3_oriented_false p hk hcard hreg hno hmax hU₁ ha₁b₁ ha₁c₁ hb₁c₁ hx₁y₁ hx₁z₁ hy₁z₁
           ha₁x₁ ha₁y₁ ha₁z₁ hb₁x₁ hb₁y₁ hb₁z₁ hc₁x₁ hc₁y₁ hc₁z₁
           ha₁b₁_a hb₁c₁_a hc₁a₁_a hx₁y₁_a hy₁z₁_a hz₁x₁_a
           hn1 hn2 hn3 hn4 hn5 hn6 hn7 hn8 hn9 hr1 hr2 hr3 hr4 hr5 hr6
           (Or.inr ⟨hnq12, hnq13⟩) hall_adj' hno_top'
-      · exact k3k3_oriented_forces_ge_ten p hk hcard hreg hno hmax
+      · exact k3k3_oriented_false p hk hcard hreg hno hmax
           (hU₁.trans (finset6_rotR _ _ _ _ _ _)) ha₁b₁ ha₁c₁ hb₁c₁ hy₁z₁ hx₁y₁.symm hx₁z₁.symm
           ha₁y₁ ha₁z₁ ha₁x₁ hb₁y₁ hb₁z₁ hb₁x₁ hc₁y₁ hc₁z₁ hc₁x₁
           ha₁b₁_a hb₁c₁_a hc₁a₁_a hy₁z₁_a hz₁x₁_a hx₁y₁_a
           hn2 hn3 hn1 hn5 hn6 hn4 hn8 hn9 hn7 hr1 hr2 hr3 hr4 hr5 hr6
           (Or.inr ⟨hnq12, hnq13⟩) hall_adj' hno_top'
-      · exact k3k3_oriented_forces_ge_ten p hk hcard hreg hno hmax
+      · exact k3k3_oriented_false p hk hcard hreg hno hmax
           ((hU₁.trans (finset6_rotR _ _ _ _ _ _)).trans (finset6_rotR _ _ _ _ _ _))
           ha₁b₁ ha₁c₁ hb₁c₁ hx₁z₁.symm hy₁z₁.symm hx₁y₁
           ha₁z₁ ha₁x₁ ha₁y₁ hb₁z₁ hb₁x₁ hb₁y₁ hc₁z₁ hc₁x₁ hc₁y₁
@@ -2742,6 +2752,30 @@ theorem k3k3_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} [DecidableRel G
         exact ⟨hne_st, hnadj_st⟩
       exact k3k3_not_both_unblocked p hreg hno hmax hUpq hp12 hp13 hq12 hq13 hp23_a hq23_a
         hdisj_pq hnp12 hnp13 hnq12 hnq13
+
+/-- **Elimination of `K_3 ⊔ K_3` for `2 ≤ k ≤ 9` (`k3k3_forces_ge_ten`, corollary of `not_k3k3_of_twoK_regular_order_add_four`).** -/
+theorem k3k3_forces_ge_ten [DecidableEq α] {G : SimpleGraph α} [DecidableRel G.Adj]
+    (p : GraphProfile G) {k : ℕ} (hk : 2 ≤ k)
+    (hcard : Fintype.card α = 2 * k + 4)
+    (hreg : ∀ v, G.degree v = 2 * k)
+    (hno : ∀ μ : Matching α, ¬IsKStable G p.rank k μ)
+    {μ₀ : Matching α} (hmaxCard : IsMaxCardGoodMatching G p k μ₀)
+    {a b c x y z : α}
+    (hU : Finset.univ.filter (fun w ↦ μ₀.val w = w) = {a, b, c, x, y, z})
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (hax : a ≠ x) (hay : a ≠ y) (haz : a ≠ z)
+    (hbx : b ≠ x) (hby : b ≠ y) (hbz : b ≠ z)
+    (hcx : c ≠ x) (hcy : c ≠ y) (hcz : c ≠ z)
+    (hab_a : G.Adj a b) (hbc_a : G.Adj b c) (hca_a : G.Adj c a)
+    (hxy_a : G.Adj x y) (hyz_a : G.Adj y z) (hzx_a : G.Adj z x)
+    (hn_ax : ¬G.Adj a x) (hn_ay : ¬G.Adj a y) (hn_az : ¬G.Adj a z)
+    (hn_bx : ¬G.Adj b x) (hn_by : ¬G.Adj b y) (hn_bz : ¬G.Adj b z)
+    (hn_cx : ¬G.Adj c x) (hn_cy : ¬G.Adj c y) (hn_cz : ¬G.Adj c z) :
+    10 ≤ k :=
+  False.elim (not_k3k3_of_twoK_regular_order_add_four p hk hcard hreg hno hmaxCard hU
+    hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
+    hab_a hbc_a hca_a hxy_a hyz_a hzx_a hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz)
 
 /-- **Elimination of `K_3 ⊔ K_3` for `2 ≤ k ≤ 8` (`k3k3_forces_ge_nine`, corollary of `k3k3_forces_ge_ten`).** -/
 theorem k3k3_forces_ge_nine [DecidableEq α] {G : SimpleGraph α} [DecidableRel G.Adj]
@@ -4459,251 +4493,6 @@ private lemma adj_of_mem_Z (ctx : K3K1Ctx G p k) {z : α} (hz : z ∈ ctx.Z)
   have hmem : w ∈ G.neighborFinset z ∩ ctx.M := heq.symm ▸ Finset.mem_erase.mpr ⟨hwz, hw⟩
   exact (SimpleGraph.mem_neighborFinset G z w).mp (Finset.mem_inter.mp hmem).1
 
-/-- **Law 6 (`oneWay_kill_a`)**: For distinct mate pairs `{v, w}` and `{y, x}` in `M` with one-way
-arc `y → v` (`rank_y(v) ≤ k < rank_v(y)`), `adjB v`, `v ∉ R_d`, `G.Adj x a`, and `x ∉ R_d`,
-matching `{y, v}, {x, a}, {b, c}, {w, d}` forces either `rank_v(w) + k ≤ rank_v(y)` or
-(`IsQ v x` and `rank_v(x) + k ≤ rank_v(y)`). -/
-private lemma oneWay_kill_a (ctx : K3K1Ctx G p k) {v y : α}
-    (hv : v ∈ ctx.M) (hy : y ∈ ctx.M) (hyv : y ≠ v) (hyw : y ≠ ctx.μ₀.val v)
-    (hvy : G.Adj v y) (hryv : p.rank y v ≤ k) (hrvy : k < p.rank v y)
-    (hvB : ctx.adjB v) (hvnRd : k < p.rank v ctx.d)
-    (hxa : G.Adj (ctx.μ₀.val y) ctx.a) (hxnRd : k < p.rank (ctx.μ₀.val y) ctx.d) :
-    p.rank v (ctx.μ₀.val v) + k ≤ p.rank v y ∨
-    (ctx.IsQ v (ctx.μ₀.val y) ∧ p.rank v (ctx.μ₀.val y) + k ≤ p.rank v y) := by
-  let w := ctx.μ₀.val v
-  let x := ctx.μ₀.val y
-  have hw : w ∈ ctx.M := ctx.mate_mem_M hv
-  have hx : x ∈ ctx.M := ctx.mate_mem_M hy
-  have hmw : ctx.μ₀.val w = v := ctx.μ₀.2 v
-  have hmx : ctx.μ₀.val x = y := ctx.μ₀.2 y
-  have hv_mv : ctx.μ₀.val v ≠ v := (Finset.mem_filter.mp hv).2
-  have hw_mv : ctx.μ₀.val w ≠ w := (Finset.mem_filter.mp hw).2
-  have hy_mv : ctx.μ₀.val y ≠ y := (Finset.mem_filter.mp hy).2
-  have hx_mv : ctx.μ₀.val x ≠ x := (Finset.mem_filter.mp hx).2
-  have hvw : v ≠ w := hv_mv.symm
-  have hyx : y ≠ x := hy_mv.symm
-  have hvx : v ≠ x := fun h ↦ hyw (by rw [← hmx, ← h])
-  have hxw : x ≠ w := fun h ↦ hyv (by rw [← hmx, h, hmw])
-  have ⟨hva_ne, hvb_ne, hvc_ne, hvd_ne⟩ := ctx.ne_U_of_mem_M hv
-  have ⟨hwa_ne, hwb_ne, hwc_ne, hwd_ne⟩ := ctx.ne_U_of_mem_M hw
-  have ⟨hya_ne, hyb_ne, hyc_ne, hyd_ne⟩ := ctx.ne_U_of_mem_M hy
-  have ⟨hxa_ne, hxb_ne, hxc_ne, hxd_ne⟩ := ctx.ne_U_of_mem_M hx
-  let S : Finset α := {y, v, x, ctx.a, ctx.b, ctx.c, w, ctx.d}
-  have hS : ∀ t, t ∈ S ↔ ctx.μ₀.val t ∈ S := by
-    intro t; simp only [S, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
-      · simp [x]
-      · simp [w]
-      · simp [hmx]
-      · simp [ctx.fix_a]
-      · simp [ctx.fix_b]
-      · simp [ctx.fix_c]
-      · simp [hmw]
-      · simp [ctx.fix_d]
-    · rintro (h | h | h | h | h | h | h | h)
-      · have := ctx.μ₀.2 t; rw [h] at this; simp [this.symm, x]
-      · have := ctx.μ₀.2 t; rw [h] at this; simp [this.symm, w]
-      · have := ctx.μ₀.2 t; rw [h, hmx] at this; simp [this.symm]
-      · have := ctx.μ₀.2 t; rw [h, ctx.fix_a] at this; simp [this.symm]
-      · have := ctx.μ₀.2 t; rw [h, ctx.fix_b] at this; simp [this.symm]
-      · have := ctx.μ₀.2 t; rw [h, ctx.fix_c] at this; simp [this.symm]
-      · have := ctx.μ₀.2 t; rw [h, hmw] at this; simp [this.symm]
-      · have := ctx.μ₀.2 t; rw [h, ctx.fix_d] at this; simp [this.symm]
-  obtain ⟨hgy, hgv, hgx, hga, hgb, hgc, hgw, hgd⟩ := swap4_eval
-    hyx hya_ne hyb_ne hyc_ne hyw hyd_ne
-    hvx hva_ne hvb_ne hvc_ne hvw hvd_ne
-    hxb_ne hxc_ne hxw hxd_ne
-    ctx.hab ctx.hac hwa_ne.symm ctx.had
-    hwb_ne.symm ctx.hbd hwc_ne.symm ctx.hcd
-  let μ := patchMatching ctx.μ₀ S hS (swap4 y v x ctx.a ctx.b ctx.c w ctx.d)
-    (fun t ht ↦ by
-      simp only [S, Finset.mem_insert, Finset.mem_singleton] at ht
-      rcases ht with ht | ht | ht | ht | ht | ht | ht | ht <;> rw [ht]
-      · rw [hgy, hgv]
-      · rw [hgv, hgy]
-      · rw [hgx, hga]
-      · rw [hga, hgx]
-      · rw [hgb, hgc]
-      · rw [hgc, hgb]
-      · rw [hgw, hgd]
-      · rw [hgd, hgw])
-    (fun t ht ↦ by
-      simp only [S, Finset.mem_insert, Finset.mem_singleton] at ht ⊢
-      rcases ht with ht | ht | ht | ht | ht | ht | ht | ht <;> rw [ht]
-      · rw [hgy]; simp
-      · rw [hgv]; simp
-      · rw [hgx]; simp
-      · rw [hga]; simp [x]
-      · rw [hgb]; simp
-      · rw [hgc]; simp
-      · rw [hgw]; simp
-      · rw [hgd]; simp [w])
-  have hfy : μ.val y = v := by rw [patchMatching_of_mem (hx := by simp [S]), hgy]
-  have hfv : μ.val v = y := by rw [patchMatching_of_mem (hx := by simp [S]), hgv]
-  have hfx : μ.val x = ctx.a := by rw [patchMatching_of_mem (hx := by simp [S]), hgx]
-  have hfa : μ.val ctx.a = x := by rw [patchMatching_of_mem (hx := by simp [S]), hga]
-  have hfb : μ.val ctx.b = ctx.c := by rw [patchMatching_of_mem (hx := by simp [S]), hgb]
-  have hfc : μ.val ctx.c = ctx.b := by rw [patchMatching_of_mem (hx := by simp [S]), hgc]
-  have hfw : μ.val w = ctx.d := by rw [patchMatching_of_mem (hx := by simp [S]), hgw]
-  have hfd : μ.val ctx.d = w := by rw [patchMatching_of_mem (hx := by simp [S]), hgd]
-  have hfo : ∀ t, t ∉ S → μ.val t = ctx.μ₀.val t := fun t ht ↦ patchMatching_of_notMem _ _ _ _ _ _ ht
-  have hnotS_mv : ∀ t, t ∉ S → ctx.μ₀.val t ≠ t := fun t ht hf ↦ by
-    have htU : t ∈ ctx.U := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩
-    rcases (ctx.mem_U_iff t).1 htU with rfl | rfl | rfl | rfl <;> exact ht (by simp [S])
-  have hpm : ∀ t, μ.val t ≠ t := fun t ↦ by
-    by_cases htS : t ∈ S
-    · simp only [S, Finset.mem_insert, Finset.mem_singleton] at htS
-      rcases htS with ht | ht | ht | ht | ht | ht | ht | ht <;> rw [ht]
-      · rw [hfy]; exact hyv.symm
-      · rw [hfv]; exact hyv
-      · rw [hfx]; exact hxa_ne.symm
-      · rw [hfa]; exact hxa_ne
-      · rw [hfb]; exact ctx.hbc.symm
-      · rw [hfc]; exact ctx.hbc
-      · rw [hfw]; exact hwd_ne.symm
-      · rw [hfd]; exact hwd_ne
-    · rw [hfo t htS]; exact hnotS_mv t htS
-  have hacc : IsAcceptable G μ := fun t ↦ by
-    by_cases htS : t ∈ S
-    · simp only [S, Finset.mem_insert, Finset.mem_singleton] at htS
-      rcases htS with ht | ht | ht | ht | ht | ht | ht | ht <;> rw [ht]
-      · right; rw [hfy]; exact hvy.symm
-      · right; rw [hfv]; exact hvy
-      · right; rw [hfx]; exact hxa
-      · right; rw [hfa]; exact hxa.symm
-      · right; rw [hfb]; exact ctx.hbc_a
-      · right; rw [hfc]; exact ctx.hbc_a.symm
-      · right; rw [hfw]; exact (ctx.adj_d_of_mem_M hw).symm
-      · right; rw [hfd]; exact ctx.adj_d_of_mem_M hw
-    · rw [hfo t htS]; exact ctx.hmax.1 t
-  have hblk : ∃ s₁ s₂, IsKBlockingPair G p.rank k μ s₁ s₂ := by
-    by_contra hall; push_neg at hall; exact ctx.hno μ ⟨hacc, hall⟩
-  obtain ⟨s₁, s₂, hadj, hne_m, hs1, hs2⟩ := hblk
-  have hmk := perfect_matching_blocker_is_mk p (fun t ↦ (ctx.hreg t).le) hacc hpm ⟨hadj, hne_m, hs1, hs2⟩
-  have hin : ∀ t s, G.Adj t s → p.rank t s + k ≤ p.rank t (μ.val t) →
-      p.rank s t + k ≤ p.rank s (μ.val s) → t = v ∨ t = x ∨ t = ctx.a ∨ t = w ∨ t = ctx.d := by
-    intro t s hts hgt hgs
-    have hpos := p.rank_pos t s hts
-    have hklt : k < p.rank t (μ.val t) := by omega
-    by_cases htS : t ∈ S
-    · simp only [S, Finset.mem_insert, Finset.mem_singleton] at htS
-      rcases htS with ht | ht | ht | ht | ht | ht | ht | ht
-      · rw [ht, hfy] at hklt; omega
-      · exact Or.inl ht
-      · exact Or.inr (Or.inl ht)
-      · exact Or.inr (Or.inr (Or.inl ht))
-      · rw [ht, hfb, ctx.hr_bc] at hklt; have := ctx.hk; omega
-      · rw [ht] at hts hgt hgs hpos
-        rw [hfc, ctx.hr_cb] at hgt
-        have hteq : s = ctx.a := p.rank_inj ctx.c s ctx.a hts ctx.hca_a (by rw [ctx.hr_ca]; omega)
-        rw [hteq, hfa, ctx.hr_ac] at hgs
-        have := p.rank_le ctx.a x hxa.symm; have := ctx.hreg ctx.a; omega
-      · exact Or.inr (Or.inr (Or.inr (Or.inl ht)))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr ht)))
-    · rw [hfo t htS] at hklt
-      have := ctx.hmax.2.1 t (hnotS_mv t htS); omega
-  have hin1 := hin s₁ s₂ hadj hs1 hs2
-  have hin2 := hin s₂ s₁ hadj.symm hs2 hs1
-  have hwx_kill : ∀ (h1 : G.Adj w x), p.rank w x ≤ k → p.rank x w ≤ k → False := by
-    intro hwx_a hrwx hrxw
-    have hq_wx : ctx.IsQ w x := ⟨hw_mv, hx_mv, by rw [hmw]; exact hvx, hwx_a, hrwx, hrxw⟩
-    obtain ⟨hq_vy, _, _⟩ := ctx.Q_mate hq_wx (hmw.symm ▸ hvB) (hmw.symm ▸ hvnRd)
-    rw [hmw, hmx] at hq_vy
-    have := hq_vy.2.2.2.2.1; omega
-  have hxnRd' : k < p.rank x ctx.d := hxnRd
-  rcases hin1 with h1 | h1 | h1 | h1 | h1 <;> rcases hin2 with h2 | h2 | h2 | h2 | h2 <;>
-  rw [h1, h2] at hadj hne_m hs1 hs2 hmk
-  · exact absurd hadj (G.loopless _)
-  · rw [hfv] at hs1; exact Or.inr ⟨⟨hv_mv, hx_mv, hxw.symm, hadj, hmk.1, hmk.2⟩, hs1⟩
-  · exact absurd ⟨hmk.2, hmk.1⟩ (ctx.hno_cross_B ctx.a (Or.inl rfl) v hv_mv hadj.symm)
-  · rw [hfv] at hs1; exact Or.inl hs1
-  · omega
-  · rw [hfv] at hs2; exact Or.inr ⟨⟨hv_mv, hx_mv, hxw.symm, hadj.symm, hmk.2, hmk.1⟩, hs2⟩
-  · exact absurd hadj (G.loopless _)
-  · exact absurd hfx hne_m
-  · exact False.elim (hwx_kill hadj.symm hmk.2 hmk.1)
-  · omega
-  · exact absurd hmk (ctx.hno_cross_B ctx.a (Or.inl rfl) v hv_mv hadj)
-  · exact absurd hfa hne_m
-  · exact absurd hadj (G.loopless _)
-  · exact absurd hmk (ctx.hno_cross_B ctx.a (Or.inl rfl) w hw_mv hadj)
-  · exact absurd hadj.symm ctx.hda
-  · rw [hfv] at hs2; exact Or.inl hs2
-  · exact False.elim (hwx_kill hadj hmk.1 hmk.2)
-  · exact absurd ⟨hmk.2, hmk.1⟩ (ctx.hno_cross_B ctx.a (Or.inl rfl) w hw_mv hadj.symm)
-  · exact absurd hadj (G.loopless _)
-  · exact absurd hfw hne_m
-  · omega
-  · omega
-  · exact absurd hadj ctx.hda
-  · exact absurd hfd hne_m
-  · exact absurd hadj (G.loopless _)
-
-/-- **Law 6 (`oneWay_kill`, direct)**: Same as `oneWay_kill_a` for any `x = μ₀(y)` with `adjB x`. -/
-private lemma oneWay_kill (ctx : K3K1Ctx G p k) {v y : α}
-    (hv : v ∈ ctx.M) (hy : y ∈ ctx.M) (hyv : y ≠ v) (hyw : y ≠ ctx.μ₀.val v)
-    (hvy : G.Adj v y) (hryv : p.rank y v ≤ k) (hrvy : k < p.rank v y)
-    (hvB : ctx.adjB v) (hvnRd : k < p.rank v ctx.d)
-    (hxB : ctx.adjB (ctx.μ₀.val y)) (hxnRd : k < p.rank (ctx.μ₀.val y) ctx.d) :
-    p.rank v (ctx.μ₀.val v) + k ≤ p.rank v y ∨
-    (ctx.IsQ v (ctx.μ₀.val y) ∧ p.rank v (ctx.μ₀.val y) + k ≤ p.rank v y) := by
-  rcases hxB with h | h | h
-  · exact ctx.oneWay_kill_a hv hy hyv hyw hvy hryv hrvy hvB hvnRd h hxnRd
-  · exact ctx.rot.oneWay_kill_a hv hy hyv hyw hvy hryv hrvy
-      (by rcases hvB with h1 | h1 | h1 <;> [exact Or.inr (Or.inr h1); exact Or.inl h1; exact Or.inr (Or.inl h1)])
-      hvnRd h hxnRd
-  · exact ctx.rot.rot.oneWay_kill_a hv hy hyv hyw hvy hryv hrvy
-      (by rcases hvB with h1 | h1 | h1 <;> [exact Or.inr (Or.inl h1); exact Or.inr (Or.inr h1); exact Or.inl h1])
-      hvnRd h hxnRd
-
-/-- **Law 6 (`oneWay_kill_qswap`)**: Applying `oneWay_kill` after a single `Q`-swap of a Pure-Good
-pair `{v, μ₀ v}` with `{q, μ₀ q}` (`q ∈ Qnbrs v`). -/
-private lemma oneWay_kill_qswap (ctx : K3K1Ctx G p k) {v q y : α}
-    (hv : v ∈ ctx.M) (hvB : ctx.adjB v) (hv'B : ctx.adjB (ctx.μ₀.val v))
-    (hqM : q ∈ ctx.Qnbrs v)
-    (hy : y ∈ ctx.M) (hyv : y ≠ v) (hyw : y ≠ ctx.μ₀.val v)
-    (hvy : G.Adj v y) (hryv : p.rank y v ≤ k) (hrvy : k < p.rank v y)
-    (hxB : ctx.adjB (ctx.μ₀.val y)) (hxnRd : k < p.rank (ctx.μ₀.val y) ctx.d) :
-    p.rank v q + k ≤ p.rank v y ∨ ctx.IsQ v (ctx.μ₀.val y) := by
-  have hq : ctx.IsQ v q := (Finset.mem_filter.mp hqM).2
-  by_cases hqx : q = ctx.μ₀.val y
-  · right; rwa [← hqx]
-  · let v' := ctx.μ₀.val v
-    let q' := ctx.μ₀.val q
-    have hv' : v' ∈ ctx.M := ctx.mate_mem_M hv
-    have hmv' : ctx.μ₀.val v' = v := ctx.μ₀.2 v
-    have hvnRd : k < p.rank v ctx.d := ctx.not_Rd_of_adjB_pair hv hvB hv'B
-    have hv'nRd : k < p.rank v' ctx.d := ctx.not_Rd_of_adjB_pair hv' hv'B (hmv'.symm ▸ hvB)
-    obtain ⟨hq', _, _⟩ := ctx.Q_mate hq hv'B hv'nRd
-    obtain ⟨hvq, hvv', hqq', hvq', hqv', hv'q'⟩ := ctx.IsQ_ne_mate hq
-    obtain ⟨μ₀', hmax', _, _, hvy', _, hrest, hfix'⟩ := swapTwo_maxGood ctx.hmax
-      (x := v') (y := v) (z := q) (w := q') hmv' rfl
-      hvv'.symm hqv'.symm hv'q' hvq hvq' hqq'
-      hq.2.2.2.1 hq.2.2.2.2.1 hq.2.2.2.2.2 hq'.2.2.2.1 hq'.2.2.2.2.1 hq'.2.2.2.2.2
-    let ctx' := ctx.withMatching μ₀' hmax' hfix'
-    have hqy : q ≠ y := fun h ↦ by have := hq.2.2.2.2.1; rw [h] at this; omega
-    have hq'y : q' ≠ y := fun h ↦ hqx (by rw [← ctx.μ₀.2 q]; exact congrArg ctx.μ₀.val h)
-    have hy_unch : ctx'.μ₀.val y = ctx.μ₀.val y :=
-      hrest y hyw hyv hqy.symm hq'y.symm
-    have hvM' : v ∈ ctx'.M := Finset.mem_filter.mpr
-      ⟨Finset.mem_univ _, fun h ↦ (Finset.mem_filter.mp hv).2 ((hfix' v).1 h)⟩
-    have hyM' : y ∈ ctx'.M := Finset.mem_filter.mpr
-      ⟨Finset.mem_univ _, fun h ↦ (Finset.mem_filter.mp hy).2 ((hfix' y).1 h)⟩
-    have hv_ctx' : ctx'.μ₀.val v = q := hvy'
-    have hres := ctx'.oneWay_kill hvM' hyM' hyv (by rw [hv_ctx']; exact hqy.symm)
-      hvy hryv hrvy hvB hvnRd (hy_unch.symm ▸ hxB) (hy_unch.symm ▸ hxnRd)
-    rw [hv_ctx', hy_unch] at hres
-    rcases hres with hle | ⟨hq_vx', _⟩
-    · exact Or.inl hle
-    · right
-      have hv_mv : ctx.μ₀.val v ≠ v := (Finset.mem_filter.mp hv).2
-      have hx_mv : ctx.μ₀.val (ctx.μ₀.val y) ≠ ctx.μ₀.val y :=
-        (Finset.mem_filter.mp (ctx.mate_mem_M hy)).2
-      have hvw_ne_x : ctx.μ₀.val v ≠ ctx.μ₀.val y := fun h ↦ hyv (by
-        have h1 := ctx.μ₀.2 v; have h2 := ctx.μ₀.2 y; rw [h] at h1; exact h2.symm.trans h1)
-      exact ⟨hv_mv, hx_mv, hvw_ne_x, hq_vx'.2.2.2.1, hq_vx'.2.2.2.2.1, hq_vx'.2.2.2.2.2⟩
-
 /-- **Law 6b (`oneWay_kill_wB_a`)**: For distinct mate pairs `{v, w}` and `{y, x}` in `M` with
 one-way arc `y → v` (`rank_y(v) ≤ k < rank_v(y)`), `v ∉ R_d`, `w ∉ R_d`, `G.Adj w a`, and
 `adjB v ∨ (adjB y ∧ y ∉ R_d)`, matching `{y, v}, {w, a}, {b, c}, {x, d}` forces either
@@ -4957,218 +4746,6 @@ private lemma oneWay_kill_wB_qswap (ctx : K3K1Ctx G p k) {v q y : α}
       have h1 := ctx.μ₀.2 v; have h2 := ctx.μ₀.2 y; rw [h] at h1; exact h2.symm.trans h1)
     exact ⟨⟨hv_mv, hx_mv, hvw_ne_x, hq_vx'.2.2.2.1, hq_vx'.2.2.2.2.1, hq_vx'.2.2.2.2.2⟩, hgap⟩
 
-/-- **Law 7 (`oneWay_Rd_kill_a`)**: For distinct mate pairs `{v, w}` and `{y, x}` in `M` with
-one-way arc `y → v` (`rank_y(v) ≤ k < rank_v(y)`), `v ∉ R_d`, `w ∉ R_d`, `G.Adj w a`, and
-`x ∈ R_d`, matching `{y, v}, {w, a}, {b, c}, {x, d}` forces `rank_v(w) + k ≤ rank_v(y)`. -/
-private lemma oneWay_Rd_kill_a (ctx : K3K1Ctx G p k) {v y : α}
-    (hv : v ∈ ctx.M) (hy : y ∈ ctx.M) (hyv : y ≠ v) (hyw : y ≠ ctx.μ₀.val v)
-    (hvy : G.Adj v y) (hryv : p.rank y v ≤ k) (hrvy : k < p.rank v y)
-    (hvnRd : k < p.rank v ctx.d) (hwa : G.Adj (ctx.μ₀.val v) ctx.a)
-    (hwnRd : k < p.rank (ctx.μ₀.val v) ctx.d) (hxRd : p.rank (ctx.μ₀.val y) ctx.d ≤ k) :
-    p.rank v (ctx.μ₀.val v) + k ≤ p.rank v y := by
-  let w := ctx.μ₀.val v
-  let x := ctx.μ₀.val y
-  have hw : w ∈ ctx.M := ctx.mate_mem_M hv
-  have hx : x ∈ ctx.M := ctx.mate_mem_M hy
-  have hmw : ctx.μ₀.val w = v := ctx.μ₀.2 v
-  have hmx : ctx.μ₀.val x = y := ctx.μ₀.2 y
-  have hv_mv : ctx.μ₀.val v ≠ v := (Finset.mem_filter.mp hv).2
-  have hw_mv : ctx.μ₀.val w ≠ w := (Finset.mem_filter.mp hw).2
-  have hy_mv : ctx.μ₀.val y ≠ y := (Finset.mem_filter.mp hy).2
-  have hvw : v ≠ w := hv_mv.symm
-  have hyx : y ≠ x := hy_mv.symm
-  have hvx : v ≠ x := fun h ↦ hyw (by rw [← hmx, ← h])
-  have hwx : w ≠ x := fun h ↦ hyv (by rw [← hmx, ← h, hmw])
-  have ⟨hva_ne, hvb_ne, hvc_ne, hvd_ne⟩ := ctx.ne_U_of_mem_M hv
-  have ⟨hwa_ne, hwb_ne, hwc_ne, hwd_ne⟩ := ctx.ne_U_of_mem_M hw
-  have ⟨hya_ne, hyb_ne, hyc_ne, hyd_ne⟩ := ctx.ne_U_of_mem_M hy
-  have ⟨hxa_ne, hxb_ne, hxc_ne, hxd_ne⟩ := ctx.ne_U_of_mem_M hx
-  let S : Finset α := {y, v, w, ctx.a, ctx.b, ctx.c, x, ctx.d}
-  have hS : ∀ t, t ∈ S ↔ ctx.μ₀.val t ∈ S := by
-    intro t; simp only [S, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
-      · simp [x]
-      · simp [w]
-      · simp [hmw]
-      · simp [ctx.fix_a]
-      · simp [ctx.fix_b]
-      · simp [ctx.fix_c]
-      · simp [hmx]
-      · simp [ctx.fix_d]
-    · rintro (h | h | h | h | h | h | h | h)
-      · have := ctx.μ₀.2 t; rw [h] at this; simp [this.symm, x]
-      · have := ctx.μ₀.2 t; rw [h] at this; simp [this.symm, w]
-      · have := ctx.μ₀.2 t; rw [h, hmw] at this; simp [this.symm]
-      · have := ctx.μ₀.2 t; rw [h, ctx.fix_a] at this; simp [this.symm]
-      · have := ctx.μ₀.2 t; rw [h, ctx.fix_b] at this; simp [this.symm]
-      · have := ctx.μ₀.2 t; rw [h, ctx.fix_c] at this; simp [this.symm]
-      · have := ctx.μ₀.2 t; rw [h, hmx] at this; simp [this.symm]
-      · have := ctx.μ₀.2 t; rw [h, ctx.fix_d] at this; simp [this.symm]
-  obtain ⟨hgy, hgv, hgw, hga, hgb, hgc, hgx, hgd⟩ := swap4_eval
-    hyw hya_ne hyb_ne hyc_ne hyx hyd_ne
-    hvw hva_ne hvb_ne hvc_ne hvx hvd_ne
-    hwb_ne hwc_ne hwx hwd_ne
-    ctx.hab ctx.hac hxa_ne.symm ctx.had
-    hxb_ne.symm ctx.hbd hxc_ne.symm ctx.hcd
-  let μ := patchMatching ctx.μ₀ S hS (swap4 y v w ctx.a ctx.b ctx.c x ctx.d)
-    (fun t ht ↦ by
-      simp only [S, Finset.mem_insert, Finset.mem_singleton] at ht
-      rcases ht with ht | ht | ht | ht | ht | ht | ht | ht <;> rw [ht]
-      · rw [hgy, hgv]
-      · rw [hgv, hgy]
-      · rw [hgw, hga]
-      · rw [hga, hgw]
-      · rw [hgb, hgc]
-      · rw [hgc, hgb]
-      · rw [hgx, hgd]
-      · rw [hgd, hgx])
-    (fun t ht ↦ by
-      simp only [S, Finset.mem_insert, Finset.mem_singleton] at ht ⊢
-      rcases ht with ht | ht | ht | ht | ht | ht | ht | ht <;> rw [ht]
-      · rw [hgy]; simp
-      · rw [hgv]; simp
-      · rw [hgw]; simp
-      · rw [hga]; simp [w]
-      · rw [hgb]; simp
-      · rw [hgc]; simp
-      · rw [hgx]; simp
-      · rw [hgd]; simp [x])
-  have hfy : μ.val y = v := by rw [patchMatching_of_mem (hx := by simp [S]), hgy]
-  have hfv : μ.val v = y := by rw [patchMatching_of_mem (hx := by simp [S]), hgv]
-  have hfw : μ.val w = ctx.a := by rw [patchMatching_of_mem (hx := by simp [S]), hgw]
-  have hfa : μ.val ctx.a = w := by rw [patchMatching_of_mem (hx := by simp [S]), hga]
-  have hfb : μ.val ctx.b = ctx.c := by rw [patchMatching_of_mem (hx := by simp [S]), hgb]
-  have hfc : μ.val ctx.c = ctx.b := by rw [patchMatching_of_mem (hx := by simp [S]), hgc]
-  have hfx : μ.val x = ctx.d := by rw [patchMatching_of_mem (hx := by simp [S]), hgx]
-  have hfd : μ.val ctx.d = x := by rw [patchMatching_of_mem (hx := by simp [S]), hgd]
-  have hfo : ∀ t, t ∉ S → μ.val t = ctx.μ₀.val t := fun t ht ↦ patchMatching_of_notMem _ _ _ _ _ _ ht
-  have hnotS_mv : ∀ t, t ∉ S → ctx.μ₀.val t ≠ t := fun t ht hf ↦ by
-    have htU : t ∈ ctx.U := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩
-    rcases (ctx.mem_U_iff t).1 htU with rfl | rfl | rfl | rfl <;> exact ht (by simp [S])
-  have hpm : ∀ t, μ.val t ≠ t := fun t ↦ by
-    by_cases htS : t ∈ S
-    · simp only [S, Finset.mem_insert, Finset.mem_singleton] at htS
-      rcases htS with ht | ht | ht | ht | ht | ht | ht | ht <;> rw [ht]
-      · rw [hfy]; exact hyv.symm
-      · rw [hfv]; exact hyv
-      · rw [hfw]; exact hwa_ne.symm
-      · rw [hfa]; exact hwa_ne
-      · rw [hfb]; exact ctx.hbc.symm
-      · rw [hfc]; exact ctx.hbc
-      · rw [hfx]; exact hxd_ne.symm
-      · rw [hfd]; exact hxd_ne
-    · rw [hfo t htS]; exact hnotS_mv t htS
-  have hacc : IsAcceptable G μ := fun t ↦ by
-    by_cases htS : t ∈ S
-    · simp only [S, Finset.mem_insert, Finset.mem_singleton] at htS
-      rcases htS with ht | ht | ht | ht | ht | ht | ht | ht <;> rw [ht]
-      · right; rw [hfy]; exact hvy.symm
-      · right; rw [hfv]; exact hvy
-      · right; rw [hfw]; exact hwa
-      · right; rw [hfa]; exact hwa.symm
-      · right; rw [hfb]; exact ctx.hbc_a
-      · right; rw [hfc]; exact ctx.hbc_a.symm
-      · right; rw [hfx]; exact (ctx.adj_d_of_mem_M hx).symm
-      · right; rw [hfd]; exact ctx.adj_d_of_mem_M hx
-    · rw [hfo t htS]; exact ctx.hmax.1 t
-  have hblk : ∃ s₁ s₂, IsKBlockingPair G p.rank k μ s₁ s₂ := by
-    by_contra hall; push_neg at hall; exact ctx.hno μ ⟨hacc, hall⟩
-  obtain ⟨s₁, s₂, hadj, hne_m, hs1, hs2⟩ := hblk
-  have hmk := perfect_matching_blocker_is_mk p (fun t ↦ (ctx.hreg t).le) hacc hpm ⟨hadj, hne_m, hs1, hs2⟩
-  have hin : ∀ t s, G.Adj t s → p.rank t s + k ≤ p.rank t (μ.val t) →
-      p.rank s t + k ≤ p.rank s (μ.val s) → t = v ∨ t = w ∨ t = ctx.a ∨ t = ctx.d := by
-    intro t s hts hgt hgs
-    have hpos := p.rank_pos t s hts
-    have hklt : k < p.rank t (μ.val t) := by omega
-    by_cases htS : t ∈ S
-    · simp only [S, Finset.mem_insert, Finset.mem_singleton] at htS
-      rcases htS with ht | ht | ht | ht | ht | ht | ht | ht
-      · rw [ht, hfy] at hklt; omega
-      · exact Or.inl ht
-      · exact Or.inr (Or.inl ht)
-      · exact Or.inr (Or.inr (Or.inl ht))
-      · rw [ht, hfb, ctx.hr_bc] at hklt; have := ctx.hk; omega
-      · rw [ht] at hts hgt hgs hpos
-        rw [hfc, ctx.hr_cb] at hgt
-        have hteq : s = ctx.a := p.rank_inj ctx.c s ctx.a hts ctx.hca_a (by rw [ctx.hr_ca]; omega)
-        rw [hteq, hfa, ctx.hr_ac] at hgs
-        have := p.rank_le ctx.a w hwa.symm; have := ctx.hreg ctx.a; omega
-      · rw [ht, hfx] at hklt; change k < p.rank (ctx.μ₀.val y) ctx.d at hklt; omega
-      · exact Or.inr (Or.inr (Or.inr ht))
-    · rw [hfo t htS] at hklt
-      have := ctx.hmax.2.1 t (hnotS_mv t htS); omega
-  have hin1 := hin s₁ s₂ hadj hs1 hs2
-  have hin2 := hin s₂ s₁ hadj.symm hs2 hs1
-  have hwnRd' : k < p.rank w ctx.d := hwnRd
-  rcases hin1 with h1 | h1 | h1 | h1 <;> rcases hin2 with h2 | h2 | h2 | h2 <;>
-  rw [h1, h2] at hadj hne_m hs1 hs2 hmk
-  · exact absurd hadj (G.loopless _)
-  · rw [hfv] at hs1; exact hs1
-  · exact absurd ⟨hmk.2, hmk.1⟩ (ctx.hno_cross_B ctx.a (Or.inl rfl) v hv_mv hadj.symm)
-  · omega
-  · rw [hfv] at hs2; exact hs2
-  · exact absurd hadj (G.loopless _)
-  · exact absurd hfw hne_m
-  · omega
-  · exact absurd hmk (ctx.hno_cross_B ctx.a (Or.inl rfl) v hv_mv hadj)
-  · exact absurd hfa hne_m
-  · exact absurd hadj (G.loopless _)
-  · exact absurd hadj.symm ctx.hda
-  · omega
-  · omega
-  · exact absurd hadj ctx.hda
-  · exact absurd hadj (G.loopless _)
-
-/-- **Law 7 (`oneWay_Rd_kill`, direct)**: Same as `oneWay_Rd_kill_a` for any `w = μ₀(v)` with `adjB w`. -/
-private lemma oneWay_Rd_kill (ctx : K3K1Ctx G p k) {v y : α}
-    (hv : v ∈ ctx.M) (hy : y ∈ ctx.M) (hyv : y ≠ v) (hyw : y ≠ ctx.μ₀.val v)
-    (hvy : G.Adj v y) (hryv : p.rank y v ≤ k) (hrvy : k < p.rank v y)
-    (hvnRd : k < p.rank v ctx.d) (hwB : ctx.adjB (ctx.μ₀.val v))
-    (hwnRd : k < p.rank (ctx.μ₀.val v) ctx.d) (hxRd : p.rank (ctx.μ₀.val y) ctx.d ≤ k) :
-    p.rank v (ctx.μ₀.val v) + k ≤ p.rank v y := by
-  rcases hwB with h | h | h
-  · exact ctx.oneWay_Rd_kill_a hv hy hyv hyw hvy hryv hrvy hvnRd h hwnRd hxRd
-  · exact ctx.rot.oneWay_Rd_kill_a hv hy hyv hyw hvy hryv hrvy hvnRd h hwnRd hxRd
-  · exact ctx.rot.rot.oneWay_Rd_kill_a hv hy hyv hyw hvy hryv hrvy hvnRd h hwnRd hxRd
-
-/-- **Law 7 (`oneWay_Rd_kill_qswap`)**: Applying `oneWay_Rd_kill` after a single `Q`-swap of a
-Pure-Good pair `{v, μ₀ v}` with `{q, μ₀ q}` (`q ∈ Qnbrs v`, `adjB q`). -/
-private lemma oneWay_Rd_kill_qswap (ctx : K3K1Ctx G p k) {v q y : α}
-    (hv : v ∈ ctx.M) (hvB : ctx.adjB v) (hv'B : ctx.adjB (ctx.μ₀.val v))
-    (hqM : q ∈ ctx.Qnbrs v) (hqB : ctx.adjB q)
-    (hy : y ∈ ctx.M) (hyv : y ≠ v) (hyw : y ≠ ctx.μ₀.val v)
-    (hvy : G.Adj v y) (hryv : p.rank y v ≤ k) (hrvy : k < p.rank v y)
-    (hxRd : p.rank (ctx.μ₀.val y) ctx.d ≤ k) :
-    p.rank v q + k ≤ p.rank v y := by
-  have hq : ctx.IsQ v q := (Finset.mem_filter.mp hqM).2
-  have hqnRd : k < p.rank q ctx.d := ((ctx.pureGood_props hv hvB hv'B).1 q hqM).1
-  have hqx : q ≠ ctx.μ₀.val y := fun h ↦ by rw [h] at hqnRd; omega
-  let v' := ctx.μ₀.val v
-  let q' := ctx.μ₀.val q
-  have hv' : v' ∈ ctx.M := ctx.mate_mem_M hv
-  have hmv' : ctx.μ₀.val v' = v := ctx.μ₀.2 v
-  have hvnRd : k < p.rank v ctx.d := ctx.not_Rd_of_adjB_pair hv hvB hv'B
-  have hv'nRd : k < p.rank v' ctx.d := ctx.not_Rd_of_adjB_pair hv' hv'B (hmv'.symm ▸ hvB)
-  obtain ⟨hq', _, _⟩ := ctx.Q_mate hq hv'B hv'nRd
-  obtain ⟨hvq, hvv', hqq', hvq', hqv', hv'q'⟩ := ctx.IsQ_ne_mate hq
-  obtain ⟨μ₀', hmax', _, _, hvy', _, hrest, hfix'⟩ := swapTwo_maxGood ctx.hmax
-    (x := v') (y := v) (z := q) (w := q') hmv' rfl
-    hvv'.symm hqv'.symm hv'q' hvq hvq' hqq'
-    hq.2.2.2.1 hq.2.2.2.2.1 hq.2.2.2.2.2 hq'.2.2.2.1 hq'.2.2.2.2.1 hq'.2.2.2.2.2
-  let ctx' := ctx.withMatching μ₀' hmax' hfix'
-  have hqy : q ≠ y := fun h ↦ by have := hq.2.2.2.2.1; rw [h] at this; omega
-  have hq'y : q' ≠ y := fun h ↦ hqx (by rw [← ctx.μ₀.2 q]; exact congrArg ctx.μ₀.val h)
-  have hy_unch : ctx'.μ₀.val y = ctx.μ₀.val y := hrest y hyw hyv hqy.symm hq'y.symm
-  have hvM' : v ∈ ctx'.M := Finset.mem_filter.mpr
-    ⟨Finset.mem_univ _, fun h ↦ (Finset.mem_filter.mp hv).2 ((hfix' v).1 h)⟩
-  have hyM' : y ∈ ctx'.M := Finset.mem_filter.mpr
-    ⟨Finset.mem_univ _, fun h ↦ (Finset.mem_filter.mp hy).2 ((hfix' y).1 h)⟩
-  have hv_ctx' : ctx'.μ₀.val v = q := hvy'
-  have hres := ctx'.oneWay_Rd_kill hvM' hyM' hyv (by rw [hv_ctx']; exact hqy.symm)
-    hvy hryv hrvy hvnRd (hv_ctx'.symm ▸ hqB) (hv_ctx'.symm ▸ hqnRd) (hy_unch.symm ▸ hxRd)
-  rwa [hv_ctx'] at hres
-
 /-- Gap to all of `U` for a Pure-Good vertex `v` with `(Qnbrs v).Nonempty`: for `q = μ₀(v)` and
 every `q ∈ Qnbrs v` with `adjB q`, `rank_v(q) + k ≤ rank_v(u)` for all `u ∈ N(v) ∩ U`. -/
 private lemma pureGood_U_gap (ctx : K3K1Ctx G p k) {v : α} (hv : v ∈ ctx.M)
@@ -5223,71 +4800,238 @@ private lemma pureGood_U_gap (ctx : K3K1Ctx G p k) {v : α} (hv : v ∈ ctx.M)
   · exact hBd.1 ctx.c (by simp [B]) hvu
   · exact hBd.2
 
-/-- **Unified `degBot` lower bound (`degBot_of_Sgood`)**: For any Pure-Good `v ∈ M` and any
-`S ⊆ Qnbrs v` with `∀ q ∈ S, adjB q`, every rank slot in `(k, k + r_max)` contains a `Bot`-neighbor
-of `v`, a one-way arc `μ₀(x) → v` with `x ∈ S`, or a one-way arc `y → v` with `μ₀(y) ∈ Qnbrs v \ S`
-and `rank_v(μ₀ y) < r_max` (which forces an extra rank slot below `r_max` and cancels out!). -/
-private lemma degBot_of_Sgood (ctx : K3K1Ctx G p k) {v : α} (hv : v ∈ ctx.M)
+/-- **Two-`Q` one-way elimination (`oneWay_two_q_wB`)**: If `y → v` (`rank_y(v) ≤ k < rank_v(y)`),
+`v ∉ R_d`, `μ₀(v)` has `adjB ∧ ∉ R_d`, `v` is `B`-adjacent or `y` has `adjB ∧ ∉ R_d`, `x' = μ₀(y)`
+has `adjB ∧ ∉ R_d`, and `q₁ ≠ q₂` are two `M_k`-neighbors of `v` in `M` with `adjB ∧ ∉ R_d`, then
+`rank_v(q₁) + k ≤ rank_v(y) ∨ rank_v(q₂) + k ≤ rank_v(y)`.
+Uses at most three `swapTwo_maxGood` moves to construct `μ₂` with `μ₂(v) = q₁` and `μ₂(y) = q₂`,
+then applies `oneWay_kill_wB`. -/
+private lemma oneWay_two_q_wB (ctx : K3K1Ctx G p k) {v y q₁ q₂ : α}
+    (hv : v ∈ ctx.M) (hvnRd : k < p.rank v ctx.d)
+    (hwB : ctx.adjB (ctx.μ₀.val v)) (hwnRd : k < p.rank (ctx.μ₀.val v) ctx.d)
+    (hy : y ∈ ctx.M) (hyv : y ≠ v) (hyw : y ≠ ctx.μ₀.val v)
+    (hvy : G.Adj v y) (hryv : p.rank y v ≤ k) (hrvy : k < p.rank v y)
+    (hvB_or_hyB : ctx.adjB v ∨ (ctx.adjB y ∧ k < p.rank y ctx.d))
+    (hx'B : ctx.adjB (ctx.μ₀.val y)) (hx'nRd : k < p.rank (ctx.μ₀.val y) ctx.d)
+    (hq1M : q₁ ∈ ctx.M) (hvq1 : G.Adj v q₁) (hrvq1 : p.rank v q₁ ≤ k) (hrq1v : p.rank q₁ v ≤ k)
+    (hq1B : ctx.adjB q₁) (hq1nRd : k < p.rank q₁ ctx.d)
+    (hq2M : q₂ ∈ ctx.M) (hvq2 : G.Adj v q₂) (hrvq2 : p.rank v q₂ ≤ k) (hrq2v : p.rank q₂ v ≤ k)
+    (hq2B : ctx.adjB q₂) (hq2nRd : k < p.rank q₂ ctx.d)
+    (hq12 : q₁ ≠ q₂) :
+    p.rank v q₁ + k ≤ p.rank v y ∨ p.rank v q₂ + k ≤ p.rank v y := by
+  have hstep : ∀ {q : α}, q ∈ ctx.M → G.Adj v q → p.rank v q ≤ k → p.rank q v ≤ k →
+      ctx.adjB q → k < p.rank q ctx.d → q ≠ ctx.μ₀.val y →
+      p.rank v q + k ≤ p.rank v y ∨
+      (ctx.IsQ v (ctx.μ₀.val y) ∧ p.rank v (ctx.μ₀.val y) + k ≤ p.rank v y) := by
+    intro q hqM hvq hrvq hrqv hqB hqnRd hqx
+    by_cases hqm : ctx.μ₀.val v = q
+    · rw [← hqm]
+      exact ctx.oneWay_kill_wB hv hy hyv hyw hvy hryv hrvy hvnRd hwB hwnRd hvB_or_hyB
+    · have hq_isQ : ctx.IsQ v q :=
+        ⟨(Finset.mem_filter.mp hv).2, (Finset.mem_filter.mp hqM).2, hqm, hvq, hrvq, hrqv⟩
+      exact ctx.oneWay_kill_wB_qswap hv hvnRd hwB hwnRd
+        (Finset.mem_filter.mpr ⟨hqM, hq_isQ⟩) hqB hqnRd hy hyv hyw hqx hvy hryv hrvy hvB_or_hyB
+  by_cases hq1x : q₁ = ctx.μ₀.val y
+  · rcases hstep hq2M hvq2 hrvq2 hrq2v hq2B hq2nRd (hq1x ▸ hq12.symm) with h | ⟨_, h⟩
+    · exact Or.inr h
+    · exact Or.inl (hq1x ▸ h)
+  · by_cases hq2x : q₂ = ctx.μ₀.val y
+    · rcases hstep hq1M hvq1 hrvq1 hrq1v hq1B hq1nRd (hq2x ▸ hq12) with h | ⟨_, h⟩
+      · exact Or.inl h
+      · exact Or.inr (hq2x ▸ h)
+    · rcases hstep hq1M hvq1 hrvq1 hrq1v hq1B hq1nRd hq1x with h | ⟨hq_vx', _⟩
+      · exact Or.inl h
+      · let x' := ctx.μ₀.val y
+        have hx'M : x' ∈ ctx.M := ctx.mate_mem_M hy
+        -- Step 1: obtain `μ₁` with the same `U`, `μ₁ v = q₁`, and `μ₁ y = x'`.
+        have hex1 : ∃ μ₁ : Matching α, IsMaxGoodMatching G p k μ₁ ∧
+            (∀ w, μ₁.val w = w ↔ ctx.μ₀.val w = w) ∧ μ₁.val v = q₁ ∧ μ₁.val y = x' := by
+          by_cases hqm : ctx.μ₀.val v = q₁
+          · exact ⟨ctx.μ₀, ctx.hmax, fun _ ↦ Iff.rfl, hqm, rfl⟩
+          · let v' := ctx.μ₀.val v
+            let q₁' := ctx.μ₀.val q₁
+            have hmv' : ctx.μ₀.val v' = v := ctx.μ₀.2 v
+            have hmq1' : ctx.μ₀.val q₁' = q₁ := ctx.μ₀.2 q₁
+            have hq1_isQ : ctx.IsQ v q₁ :=
+              ⟨(Finset.mem_filter.mp hv).2, (Finset.mem_filter.mp hq1M).2, hqm, hvq1, hrvq1, hrq1v⟩
+            obtain ⟨hq1', _, _⟩ := ctx.Q_mate hq1_isQ hwB hwnRd
+            obtain ⟨hvq1_ne, hvv', hqq', hvq', hqv', hv'q'⟩ := ctx.IsQ_ne_mate hq1_isQ
+            have hq1y : q₁ ≠ y := fun h ↦ by rw [h] at hrvq1; omega
+            have hq1'y : q₁' ≠ y := fun h ↦ hq1x (by rw [← hmq1', h])
+            obtain ⟨μ₁, hmax1, _, _, hvq1_, _, hrest1, hfix1⟩ := swapTwo_maxGood ctx.hmax
+              (x := v') (y := v) (z := q₁) (w := q₁') hmv' rfl
+              hvv'.symm hqv'.symm hv'q' hvq1_ne hvq' hqq'
+              hvq1 hrvq1 hrq1v hq1'.2.2.2.1 hq1'.2.2.2.2.1 hq1'.2.2.2.2.2
+            exact ⟨μ₁, hmax1, hfix1, hvq1_, hrest1 y hyw hyv hq1y.symm hq1'y.symm⟩
+        obtain ⟨μ₁, hmax1, hfix1, hμ1_v, hμ1_y⟩ := hex1
+        let ctx₁ := ctx.withMatching μ₁ hmax1 hfix1
+        have hM1 : ∀ u, u ∈ ctx.M → u ∈ ctx₁.M := fun u hu ↦
+          Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun h ↦ (Finset.mem_filter.mp hu).2 ((hfix1 u).1 h)⟩
+        have hv1 : v ∈ ctx₁.M := hM1 v hv
+        have hy1 : y ∈ ctx₁.M := hM1 y hy
+        have hx'1 : x' ∈ ctx₁.M := hM1 x' hx'M
+        have hq1_1 : q₁ ∈ ctx₁.M := hM1 q₁ hq1M
+        have hq2_1 : q₂ ∈ ctx₁.M := hM1 q₂ hq2M
+        have hμ1_v' : ctx₁.μ₀.val v = q₁ := hμ1_v
+        have hμ1_y' : ctx₁.μ₀.val y = x' := hμ1_y
+        have hμ1_q1 : ctx₁.μ₀.val q₁ = v := by rw [← hμ1_v', ctx₁.μ₀.2 v]
+        have hμ1_x' : ctx₁.μ₀.val x' = y := by rw [← hμ1_y', ctx₁.μ₀.2 y]
+        let s := ctx₁.μ₀.val q₂
+        have hs1 : s ∈ ctx₁.M := ctx₁.mate_mem_M hq2_1
+        have hμ1_s : ctx₁.μ₀.val s = q₂ := ctx₁.μ₀.2 q₂
+        have hvq1_ne : v ≠ q₁ := G.ne_of_adj hvq1
+        have hvq2_ne : v ≠ q₂ := G.ne_of_adj hvq2
+        have hvx'_ne : v ≠ x' := G.ne_of_adj hq_vx'.2.2.2.1
+        have hyx'_ne : y ≠ x' := (Finset.mem_filter.mp hy1).2.symm |> fun h ↦ hμ1_y' ▸ h
+        have hq1y_ne : q₁ ≠ y := fun h ↦ by rw [h] at hrvq1; omega
+        have hq2y_ne : q₂ ≠ y := fun h ↦ by rw [h] at hrvq2; omega
+        have hq2s_ne : q₂ ≠ s := (Finset.mem_filter.mp hq2_1).2.symm
+        have hvs_ne : v ≠ s := fun h ↦ hq12 (by rw [← hμ1_v', h, hμ1_s])
+        have hys_ne : y ≠ s := fun h ↦ hq2x (by rw [← hμ1_s, ← h, hμ1_y'])
+        have hx's_ne : x' ≠ s := fun h ↦ hq2y_ne (by rw [← hμ1_s, ← h, hμ1_x'])
+        -- Step 2: `ctx₁.Q_mate` on `(v, x')` gives `{q₁, y}` is an `M_k`-edge;
+        -- swap `{q₁, v}` and `{x', y}` to get `ctx₁'` with `μ₁' v = x'`, `μ₁' y = q₁`, `μ₁' q₂ = s`.
+        have hq1_vx' : ctx₁.IsQ v x' :=
+          ⟨(Finset.mem_filter.mp hv1).2, (Finset.mem_filter.mp hx'1).2,
+            by rw [hμ1_v']; exact hq1x,
+            hq_vx'.2.2.2.1, hq_vx'.2.2.2.2.1, hq_vx'.2.2.2.2.2⟩
+        obtain ⟨hq1y_isQ, _, _⟩ := ctx₁.Q_mate hq1_vx' (hμ1_v'.symm ▸ hq1B) (hμ1_v'.symm ▸ hq1nRd)
+        rw [hμ1_v', hμ1_x'] at hq1y_isQ
+        obtain ⟨μ₁', hmax1', _, _, hvx'_, _, hrest1', hfix1'⟩ := swapTwo_maxGood ctx₁.hmax
+          (x := q₁) (y := v) (z := x') (w := y) hμ1_q1 hμ1_x'
+          hvq1_ne.symm hq1x hq1y_ne hvx'_ne hyv.symm hyx'_ne.symm
+          hq_vx'.2.2.2.1 hq_vx'.2.2.2.2.1 hq_vx'.2.2.2.2.2
+          hq1y_isQ.2.2.2.1 hq1y_isQ.2.2.2.2.1 hq1y_isQ.2.2.2.2.2
+        let ctx₁' := ctx₁.withMatching μ₁' hmax1' hfix1'
+        have hM1' : ∀ u, u ∈ ctx₁.M → u ∈ ctx₁'.M := fun u hu ↦
+          Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun h ↦ (Finset.mem_filter.mp hu).2 ((hfix1' u).1 h)⟩
+        have hv1' : v ∈ ctx₁'.M := hM1' v hv1
+        have hq2_1' : q₂ ∈ ctx₁'.M := hM1' q₂ hq2_1
+        have hμ1'_v : ctx₁'.μ₀.val v = x' := hvx'_
+        have hμ1'_q2 : ctx₁'.μ₀.val q₂ = s := hrest1' q₂ hq12.symm hvq2_ne.symm hq2x hq2y_ne
+        -- Step 3: `ctx₁'.Q_mate` on `(v, q₂)` gives `{x', s}` is an `M_k`-edge.
+        have hq1'_vq2 : ctx₁'.IsQ v q₂ :=
+          ⟨(Finset.mem_filter.mp hv1').2, (Finset.mem_filter.mp hq2_1').2,
+            by rw [hμ1'_v]; exact Ne.symm hq2x, hvq2, hrvq2, hrq2v⟩
+        obtain ⟨hx's_isQ, _, _⟩ := ctx₁'.Q_mate hq1'_vq2 (hμ1'_v.symm ▸ hx'B) (hμ1'_v.symm ▸ hx'nRd)
+        rw [hμ1'_v, hμ1'_q2] at hx's_isQ
+        -- Step 4: `ctx₁.Q_mate` on `(s, x')` gives `{q₂, y}` is an `M_k`-edge.
+        have hq1_sx' : ctx₁.IsQ s x' :=
+          ⟨(Finset.mem_filter.mp hs1).2, (Finset.mem_filter.mp hx'1).2,
+            by rw [hμ1_s]; exact hq2x,
+            hx's_isQ.2.2.2.1.symm, hx's_isQ.2.2.2.2.2, hx's_isQ.2.2.2.2.1⟩
+        obtain ⟨hq2y_isQ, _, _⟩ := ctx₁.Q_mate hq1_sx' (hμ1_s.symm ▸ hq2B) (hμ1_s.symm ▸ hq2nRd)
+        rw [hμ1_s, hμ1_x'] at hq2y_isQ
+        -- Step 5: under `ctx₁`, swap `{x', y}` and `{q₂, s}` to get `ctx₂` with `μ₂ v = q₁`, `μ₂ y = q₂`.
+        obtain ⟨μ₂, hmax2, _, _, hyq2_, _, hrest2, hfix2⟩ := swapTwo_maxGood ctx₁.hmax
+          (x := x') (y := y) (z := q₂) (w := s) hμ1_x' rfl
+          hyx'_ne.symm (Ne.symm hq2x) hx's_ne hq2y_ne.symm hys_ne hq2s_ne
+          hq2y_isQ.2.2.2.1.symm hq2y_isQ.2.2.2.2.2 hq2y_isQ.2.2.2.2.1
+          hx's_isQ.2.2.2.1 hx's_isQ.2.2.2.2.1 hx's_isQ.2.2.2.2.2
+        let ctx₂ := ctx₁.withMatching μ₂ hmax2 hfix2
+        have hv2 : v ∈ ctx₂.M := Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, fun h ↦ (Finset.mem_filter.mp hv1).2 ((hfix2 v).1 h)⟩
+        have hy2 : y ∈ ctx₂.M := Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, fun h ↦ (Finset.mem_filter.mp hy1).2 ((hfix2 y).1 h)⟩
+        have hμ2_v : ctx₂.μ₀.val v = q₁ := (hrest2 v hvx'_ne hyv.symm hvq2_ne hvs_ne).trans hμ1_v'
+        have hμ2_y : ctx₂.μ₀.val y = q₂ := hyq2_
+        have hres := ctx₂.oneWay_kill_wB hv2 hy2 hyv (by rw [hμ2_v]; exact hq1y_ne.symm)
+          hvy hryv hrvy hvnRd (hμ2_v.symm ▸ hq1B) (hμ2_v.symm ▸ hq1nRd) hvB_or_hyB
+        rw [hμ2_v, hμ2_y] at hres
+        rcases hres with hle | ⟨_, hle⟩
+        · exact Or.inl hle
+        · exact Or.inr hle
+
+/-- **Sharp `degBot` lower bound (`degBot_of_Sgood_sharp`)**: For any Pure-Good `v ∈ M` and any
+`S ⊆ Qnbrs v` with `∀ q ∈ S, adjB q`, applying `oneWay_two_q_wB` to the two largest-rank elements
+of `T = {μ₀(v)} ∪ S` eliminates every `W2_in` one-way arc completely, giving `S.card ≤ 1 + degBot v`
+(zero `IP` term!). -/
+private lemma degBot_of_Sgood_sharp (ctx : K3K1Ctx G p k) {v : α} (hv : v ∈ ctx.M)
     (hvB : ctx.adjB v) (hv'B : ctx.adjB (ctx.μ₀.val v))
     (S : Finset α) (hS_sub : S ⊆ ctx.Qnbrs v) (hS_adjB : ∀ q ∈ S, ctx.adjB q) :
-    S.card ≤ ctx.degBot v +
-      (S.filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-        p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card := by
-  by_cases hS_empty : S = ∅
-  · rw [hS_empty, Finset.card_empty]; exact Nat.zero_le _
-  have hS_ne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hS_empty
+    S.card ≤ 1 + ctx.degBot v := by
+  by_cases hS1 : S.card ≤ 1
+  · omega
+  have hS_ne : S.Nonempty := Finset.card_pos.mp (by omega)
   have hQ_ne : (ctx.Qnbrs v).Nonempty := hS_ne.mono hS_sub
   let T : Finset α := insert (ctx.μ₀.val v) S
   have hmv_notS : ctx.μ₀.val v ∉ S := fun h ↦ (Finset.mem_filter.mp (hS_sub h)).2.2.2.1 rfl
   have hT_card : T.card = S.card + 1 := Finset.card_insert_of_notMem hmv_notS
   have hT_ne : T.Nonempty := ⟨ctx.μ₀.val v, Finset.mem_insert_self _ _⟩
-  obtain ⟨q_max, hqm_mem, hqm_max⟩ := Finset.exists_max_image T (p.rank v) hT_ne
-  let r := p.rank v q_max
-  have hT_adj : ∀ q ∈ T, G.Adj v q := fun q hq ↦ by
+  have hvnRd : k < p.rank v ctx.d := ctx.not_Rd_of_adjB_pair hv hvB hv'B
+  have hv'nRd : k < p.rank (ctx.μ₀.val v) ctx.d :=
+    ctx.not_Rd_of_adjB_pair (ctx.mate_mem_M hv) hv'B (by rw [ctx.μ₀.2 v]; exact hvB)
+  have hT_props : ∀ q ∈ T, q ∈ ctx.M ∧ G.Adj v q ∧ p.rank v q ≤ k ∧ p.rank q v ≤ k ∧
+      ctx.adjB q ∧ k < p.rank q ctx.d := by
+    intro q hq
     rcases Finset.mem_insert.mp hq with rfl | hqS
-    · exact ctx.mate_adj hv
-    · exact (Finset.mem_filter.mp (hS_sub hqS)).2.2.2.2.1
-  have hqm_gap : ∀ u ∈ ctx.U, G.Adj v u → r + k ≤ p.rank v u := by
+    · refine ⟨ctx.mate_mem_M hv, ctx.mate_adj hv, ctx.mate_rank_le hv, ?_, hv'B, hv'nRd⟩
+      have h := ctx.mate_rank_le (ctx.mate_mem_M hv); rwa [ctx.μ₀.2 v] at h
+    · have hqM := hS_sub hqS
+      have hqQ : ctx.IsQ v q := (Finset.mem_filter.mp hqM).2
+      exact ⟨(Finset.mem_filter.mp hqM).1, hqQ.2.2.2.1, hqQ.2.2.2.2.1, hqQ.2.2.2.2.2,
+        hS_adjB q hqS, ((ctx.pureGood_props hv hvB hv'B).1 q hqM).1⟩
+  obtain ⟨q_max, hqm_mem, hqm_max⟩ := Finset.exists_max_image T (p.rank v) hT_ne
+  let T_sub : Finset α := T.erase q_max
+  have hTsub_card : T_sub.card = S.card := by
+    rw [Finset.card_erase_of_mem hqm_mem, hT_card]; omega
+  have hTsub_ne : T_sub.Nonempty := Finset.card_pos.mp (by omega)
+  obtain ⟨q₂, hq2_mem, hq2_max⟩ := Finset.exists_max_image T_sub (p.rank v) hTsub_ne
+  have hq2_T : q₂ ∈ T := Finset.mem_of_mem_erase hq2_mem
+  have hq12 : q_max ≠ q₂ := (Finset.mem_erase.mp hq2_mem).1.symm
+  let r₂ := p.rank v q₂
+  have hr2_lt_rmax : r₂ < p.rank v q_max := by
+    have hle := hqm_max q₂ hq2_T
+    have hne : p.rank v q₂ ≠ p.rank v q_max := fun h ↦
+      hq12.symm (p.rank_inj v q₂ q_max (hT_props q₂ hq2_T).2.1 (hT_props q_max hqm_mem).2.1 h)
+    omega
+  have hqm_gap : ∀ u ∈ ctx.U, G.Adj v u → p.rank v q_max + k ≤ p.rank v u := by
     apply ctx.pureGood_U_gap hv hvB hv'B hQ_ne
     rcases Finset.mem_insert.mp hqm_mem with rfl | hqS
     · exact Or.inl rfl
     · exact Or.inr ⟨hS_sub hqS, hS_adjB q_max hqS⟩
-  have hr_add_le : r + k ≤ 2 * k := by
+  have hr2_add_le : r₂ + k ≤ 2 * k := by
     have hd_gap := hqm_gap ctx.d ((ctx.mem_U_iff ctx.d).2 (Or.inr (Or.inr (Or.inr rfl))))
       (ctx.adj_d_of_mem_M hv).symm
     have hd_le := p.rank_le v ctx.d (ctx.adj_d_of_mem_M hv).symm
     have := ctx.hreg v; omega
-  let W : Finset α := (G.neighborFinset v).filter fun y ↦ k < p.rank v y ∧ p.rank v y ≤ r + k - 1
-  have hW_card : W.card = r - 1 := by
-    have h : W.card = (r + k - 1) - k := card_rank_Ioc p v (a := k) (b := r + k - 1) (by rw [ctx.hreg v]; omega)
+  let W : Finset α := (G.neighborFinset v).filter fun y ↦ k < p.rank v y ∧ p.rank v y ≤ r₂ + k - 1
+  have hW_card : W.card = r₂ - 1 := by
+    have h : W.card = (r₂ + k - 1) - k := card_rank_Ioc p v (a := k) (b := r₂ + k - 1) (by rw [ctx.hreg v]; omega)
     omega
   have hW_props : ∀ y ∈ W, y ∈ ctx.M ∧ y ≠ v ∧ y ≠ ctx.μ₀.val v ∧ G.Adj v y ∧
-      k < p.rank v y ∧ p.rank v y ≤ r + k - 1 := by
+      k < p.rank v y ∧ p.rank v y ≤ r₂ + k - 1 := by
     intro y hyW
     rcases Finset.mem_filter.mp hyW with ⟨hnb, hgt, hle⟩
     have hvy : G.Adj v y := (SimpleGraph.mem_neighborFinset G v y).mp hnb
     have hyM : y ∈ ctx.M := by
       refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun hfix ↦ ?_⟩
       have hyU : y ∈ ctx.U := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hfix⟩
-      have := hqm_gap y hyU hvy
-      omega
+      have := hqm_gap y hyU hvy; omega
     have hyv : y ≠ v := (G.ne_of_adj hvy).symm
     have hyw : y ≠ ctx.μ₀.val v := fun h ↦ by have := ctx.mate_rank_le hv; rw [← h] at this; omega
     exact ⟨hyM, hyv, hyw, hvy, hgt, hle⟩
-  have hvnRd : k < p.rank v ctx.d := ctx.not_Rd_of_adjB_pair hv hvB hv'B
-  have hv'nRd : k < p.rank (ctx.μ₀.val v) ctx.d :=
-    ctx.not_Rd_of_adjB_pair (ctx.mate_mem_M hv) hv'B (by rw [ctx.μ₀.2 v]; exact hvB)
   let W1 : Finset α := W.filter fun y ↦ k < p.rank y v
-  let W2_in : Finset α := W.filter fun y ↦ p.rank y v ≤ k ∧ ctx.μ₀.val y ∈ S
   let W2_out : Finset α := W.filter fun y ↦ p.rank y v ≤ k ∧ ctx.μ₀.val y ∉ S
-  have hW_sub : W ⊆ W1 ∪ W2_in ∪ W2_out := by
+  have hW_sub : W ⊆ W1 ∪ W2_out := by
     intro y hyW
-    simp only [Finset.mem_union, W1, W2_in, W2_out, Finset.mem_filter]
+    simp only [Finset.mem_union, W1, W2_out, Finset.mem_filter]
     by_cases h1 : p.rank y v ≤ k
     · by_cases h2 : ctx.μ₀.val y ∈ S
-      · exact Or.inl (Or.inr ⟨hyW, h1, h2⟩)
+      · exfalso
+        obtain ⟨hyM, hyv, hyw, hvy, hrvy, hle⟩ := hW_props y hyW
+        have hqm_p := hT_props q_max hqm_mem
+        have hq2_p := hT_props q₂ hq2_T
+        have hx'B : ctx.adjB (ctx.μ₀.val y) := hS_adjB _ h2
+        have hx'nRd : k < p.rank (ctx.μ₀.val y) ctx.d :=
+          ((ctx.pureGood_props hv hvB hv'B).1 _ (hS_sub h2)).1
+        have htwo := ctx.oneWay_two_q_wB hv hvnRd hv'B hv'nRd hyM hyv hyw hvy h1 hrvy
+          (Or.inl hvB) hx'B hx'nRd
+          hqm_p.1 hqm_p.2.1 hqm_p.2.2.1 hqm_p.2.2.2.1 hqm_p.2.2.2.2.1 hqm_p.2.2.2.2.2
+          hq2_p.1 hq2_p.2.1 hq2_p.2.2.1 hq2_p.2.2.2.1 hq2_p.2.2.2.2.1 hq2_p.2.2.2.2.2 hq12
+        omega
       · exact Or.inr ⟨hyW, h1, h2⟩
-    · exact Or.inl (Or.inl ⟨hyW, by omega⟩)
+    · exact Or.inl ⟨hyW, by omega⟩
   have hW1_le : W1.card ≤ ctx.degBot v := by
     apply Finset.card_le_card
     intro y hy1
@@ -5295,20 +5039,8 @@ private lemma degBot_of_Sgood (ctx : K3K1Ctx G p k) {v : α} (hv : v ∈ ctx.M)
     obtain ⟨hyM, _, hyw, hvy, hrvy, _⟩ := hW_props y hyW
     exact Finset.mem_filter.mpr ⟨hyM, (Finset.mem_filter.mp hv).2, (Finset.mem_filter.mp hyM).2,
       hyw.symm, hvy, hrvy, hryv⟩
-  have hW2_in_le : W2_in.card ≤ (S.filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-      p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card := by
-    have hsub : W2_in.image ctx.μ₀.val ⊆ S.filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-        p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x) := by
-      intro x hx
-      rcases Finset.mem_image.mp hx with ⟨y, hy2, rfl⟩
-      rcases Finset.mem_filter.mp hy2 with ⟨hyW, hryv, hmyS⟩
-      obtain ⟨_, _, _, hvy, hrvy, _⟩ := hW_props y hyW
-      have hmy : ctx.μ₀.val (ctx.μ₀.val y) = y := ctx.μ₀.2 y
-      exact Finset.mem_filter.mpr ⟨hmyS, hmy.symm ▸ hvy, hmy.symm ▸ hryv, hmy.symm ▸ hrvy⟩
-    calc W2_in.card = (W2_in.image ctx.μ₀.val).card := (Finset.card_image_of_injective _ ctx.μ₀.1.injective).symm
-      _ ≤ _ := Finset.card_le_card hsub
-  have hW2_out_props : ∀ y ∈ W2_out, G.Adj v (ctx.μ₀.val y) ∧ p.rank v (ctx.μ₀.val y) ≤ r ∧
-      ctx.μ₀.val y ∉ T := by
+  have hW2_out_props : ∀ y ∈ W2_out, G.Adj v (ctx.μ₀.val y) ∧ p.rank v (ctx.μ₀.val y) ≤ r₂ ∧
+      ctx.μ₀.val y ∉ T_sub := by
     intro y hy2
     rcases Finset.mem_filter.mp hy2 with ⟨hyW, hryv, hmy_notS⟩
     obtain ⟨hyM, hyv, hyw, hvy, hrvy, hle⟩ := hW_props y hyW
@@ -5316,67 +5048,58 @@ private lemma degBot_of_Sgood (ctx : K3K1Ctx G p k) {v : α} (hv : v ∈ ctx.M)
       rcases Finset.mem_insert.mp hqm_mem with hqeq | hqS
       · rcases ctx.oneWay_kill_wB hv hyM hyv hyw hvy hryv hrvy hvnRd hv'B hv'nRd (Or.inl hvB) with
           hgap | hok
-        · have : r + k ≤ p.rank v y := by change p.rank v q_max + k ≤ p.rank v y; rw [hqeq]; exact hgap
-          omega
+        · rw [← hqeq] at hgap; omega
         · exact hok
       · have hqx : q_max ≠ ctx.μ₀.val y := fun h ↦ hmy_notS (h ▸ hqS)
-        have hqnRd : k < p.rank q_max ctx.d :=
-          ((ctx.pureGood_props hv hvB hv'B).1 q_max (hS_sub hqS)).1
+        have hqnRd : k < p.rank q_max ctx.d := ((ctx.pureGood_props hv hvB hv'B).1 q_max (hS_sub hqS)).1
         rcases ctx.oneWay_kill_wB_qswap hv hvnRd hv'B hv'nRd
             (hS_sub hqS) (hS_adjB q_max hqS) hqnRd hyM hyv hyw hqx hvy hryv hrvy (Or.inl hvB) with
           hgap | hok
         · omega
         · exact hok
-    refine ⟨hres.1.2.2.2.1, by omega, ?_⟩
-    simp only [T, Finset.mem_insert]
-    rintro (heq | hS)
+    refine ⟨hres.1.2.2.2.1, by omega, fun hmem ↦ ?_⟩
+    rcases Finset.mem_insert.mp (Finset.mem_of_mem_erase hmem) with heq | hS
     · exact hyv (ctx.μ₀.1.injective heq)
     · exact hmy_notS hS
-  let T' : Finset α := T ∪ W2_out.image ctx.μ₀.val
-  have hT'_disj : Disjoint T (W2_out.image ctx.μ₀.val) :=
+  let T' : Finset α := T_sub ∪ W2_out.image ctx.μ₀.val
+  have hT'_disj : Disjoint T_sub (W2_out.image ctx.μ₀.val) :=
     Finset.disjoint_right.mpr fun w hw ↦ by
       rcases Finset.mem_image.mp hw with ⟨y, hy2, rfl⟩
       exact (hW2_out_props y hy2).2.2
-  have hT'_card : T'.card = S.card + 1 + W2_out.card := by
-    rw [Finset.card_union_of_disjoint hT'_disj, hT_card,
+  have hT'_card : T'.card = S.card + W2_out.card := by
+    rw [Finset.card_union_of_disjoint hT'_disj, hTsub_card,
       Finset.card_image_of_injective _ ctx.μ₀.1.injective]
   have hT'_adj : ∀ w ∈ T', G.Adj v w := fun w hw ↦ by
     rcases Finset.mem_union.mp hw with hwT | hwO
-    · exact hT_adj w hwT
+    · exact (hT_props w (Finset.mem_of_mem_erase hwT)).2.1
     · rcases Finset.mem_image.mp hwO with ⟨y, hy2, rfl⟩; exact (hW2_out_props y hy2).1
-  have hT'_le_r : T'.card ≤ r := by
+  have hT'_le_r2 : T'.card ≤ r₂ := by
     have hinj : Set.InjOn (p.rank v) (T' : Set α) := fun w₁ hw₁ w₂ hw₂ heq ↦
       p.rank_inj v w₁ w₂ (hT'_adj w₁ hw₁) (hT'_adj w₂ hw₂) heq
-    have hmaps : Set.MapsTo (p.rank v) (T' : Set α) (Finset.Icc 1 r : Set ℕ) := fun w hw ↦ by
+    have hmaps : Set.MapsTo (p.rank v) (T' : Set α) (Finset.Icc 1 r₂ : Set ℕ) := fun w hw ↦ by
       refine Finset.mem_Icc.mpr ⟨p.rank_pos v w (hT'_adj w hw), ?_⟩
       rcases Finset.mem_union.mp hw with hwT | hwO
-      · exact hqm_max w hwT
+      · exact hq2_max w hwT
       · rcases Finset.mem_image.mp hwO with ⟨y, hy2, rfl⟩; exact (hW2_out_props y hy2).2.1
     have hle := Finset.card_le_card_of_injOn (p.rank v) hmaps hinj
     rw [Nat.card_Icc] at hle; omega
-  have hW_union : W.card ≤ W1.card + W2_in.card + W2_out.card :=
-    (Finset.card_le_card hW_sub).trans
-      ((Finset.card_union_le _ _).trans (Nat.add_le_add_right (Finset.card_union_le _ _) _))
+  have hW_union : W.card ≤ W1.card + W2_out.card :=
+    (Finset.card_le_card hW_sub).trans (Finset.card_union_le _ _)
   omega
 
-/-- **Unified `degBot` lower bound at `z ∈ Z` (`degBot_at_Z`)**: For `z ∈ Z` whose mate `μ₀(z)`
-has `adjB (μ₀ z)` and `μ₀(z) ∉ R_d`, and any `S ⊆ Qnbrs z` with `∀ q ∈ S, adjB q ∧ q ∉ R_d`,
-every rank slot in `(k, k + r_max)` contains a `Bot`-neighbor of `z`, a one-way arc `μ₀(w) → z`
-with `w ∈ S` and `adjB (μ₀ w) ∧ μ₀(w) ∉ R_d`, a one-way arc `y → z` with `y ∈ Z ∪ R_d`, or a
-one-way arc `y → z` with `adjB y ∧ y ∉ R_d ∧ μ₀(y) ∉ S` (which cancels out via `T'`). -/
-private lemma degBot_at_Z (ctx : K3K1Ctx G p k) {z : α} (hz : z ∈ ctx.M)
+/-- **Sharp `degBot` lower bound at `z ∈ Z` (`degBot_at_Z_sharp`)**: Same improvement as
+`degBot_of_Sgood_sharp` at `z ∈ Z` (with `adjB (μ₀ z)` and `μ₀(z) ∉ R_d`), eliminating all `W2_in`
+one-way arcs via `oneWay_two_q_wB` and leaving only `1 + degBot z + |W_bad|`. -/
+private lemma degBot_at_Z_sharp (ctx : K3K1Ctx G p k) {z : α} (hz : z ∈ ctx.M)
     (hzZ : ¬ctx.adjB z) (hxB : ctx.adjB (ctx.μ₀.val z))
     (hxnRd : k < p.rank (ctx.μ₀.val z) ctx.d)
     (S : Finset α) (hS_sub : S ⊆ ctx.Qnbrs z)
     (hS_good : ∀ q ∈ S, ctx.adjB q ∧ k < p.rank q ctx.d) :
-    S.card ≤ ctx.degBot z +
-      (S.filter fun w ↦ ctx.adjB (ctx.μ₀.val w) ∧ k < p.rank (ctx.μ₀.val w) ctx.d ∧
-        G.Adj z (ctx.μ₀.val w) ∧ p.rank (ctx.μ₀.val w) z ≤ k ∧ k < p.rank z (ctx.μ₀.val w)).card +
+    S.card ≤ 1 + ctx.degBot z +
       (ctx.M.filter fun y ↦ y ≠ z ∧ y ≠ ctx.μ₀.val z ∧ G.Adj z y ∧
         p.rank y z ≤ k ∧ k < p.rank z y ∧ (¬ctx.adjB y ∨ p.rank y ctx.d ≤ k)).card := by
-  by_cases hS_empty : S = ∅
-  · rw [hS_empty, Finset.card_empty]; exact Nat.zero_le _
-  have hS_ne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hS_empty
+  by_cases hS1 : S.card ≤ 1
+  · omega
   have hznRd : k < p.rank z ctx.d := by
     by_contra hle; push_neg at hle
     have := (ctx.Rd_mate hz hle hxB).1; omega
@@ -5384,16 +5107,33 @@ private lemma degBot_at_Z (ctx : K3K1Ctx G p k) {z : α} (hz : z ∈ ctx.M)
   have hmz_notS : ctx.μ₀.val z ∉ S := fun h ↦ (Finset.mem_filter.mp (hS_sub h)).2.2.2.1 rfl
   have hT_card : T.card = S.card + 1 := Finset.card_insert_of_notMem hmz_notS
   have hT_ne : T.Nonempty := ⟨ctx.μ₀.val z, Finset.mem_insert_self _ _⟩
-  obtain ⟨q_max, hqm_mem, hqm_max⟩ := Finset.exists_max_image T (p.rank z) hT_ne
-  let r := p.rank z q_max
-  have hT_adj : ∀ q ∈ T, G.Adj z q := fun q hq ↦ by
+  have hT_props : ∀ q ∈ T, q ∈ ctx.M ∧ G.Adj z q ∧ p.rank z q ≤ k ∧ p.rank q z ≤ k ∧
+      ctx.adjB q ∧ k < p.rank q ctx.d := by
+    intro q hq
     rcases Finset.mem_insert.mp hq with rfl | hqS
-    · exact ctx.mate_adj hz
-    · exact (Finset.mem_filter.mp (hS_sub hqS)).2.2.2.2.1
-  have hqm_gap : r + k ≤ p.rank z ctx.d := by
+    · refine ⟨ctx.mate_mem_M hz, ctx.mate_adj hz, ctx.mate_rank_le hz, ?_, hxB, hxnRd⟩
+      have h := ctx.mate_rank_le (ctx.mate_mem_M hz); rwa [ctx.μ₀.2 z] at h
+    · have hqM := hS_sub hqS
+      have hqQ : ctx.IsQ z q := (Finset.mem_filter.mp hqM).2
+      exact ⟨(Finset.mem_filter.mp hqM).1, hqQ.2.2.2.1, hqQ.2.2.2.2.1, hqQ.2.2.2.2.2,
+        (hS_good q hqS).1, (hS_good q hqS).2⟩
+  obtain ⟨q_max, hqm_mem, hqm_max⟩ := Finset.exists_max_image T (p.rank z) hT_ne
+  let T_sub : Finset α := T.erase q_max
+  have hTsub_card : T_sub.card = S.card := by
+    rw [Finset.card_erase_of_mem hqm_mem, hT_card]; omega
+  have hTsub_ne : T_sub.Nonempty := Finset.card_pos.mp (by omega)
+  obtain ⟨q₂, hq2_mem, hq2_max⟩ := Finset.exists_max_image T_sub (p.rank z) hTsub_ne
+  have hq2_T : q₂ ∈ T := Finset.mem_of_mem_erase hq2_mem
+  have hq12 : q_max ≠ q₂ := (Finset.mem_erase.mp hq2_mem).1.symm
+  let r₂ := p.rank z q₂
+  have hr2_lt_rmax : r₂ < p.rank z q_max := by
+    have hle := hqm_max q₂ hq2_T
+    have hne : p.rank z q₂ ≠ p.rank z q_max := fun h ↦
+      hq12.symm (p.rank_inj z q₂ q_max (hT_props q₂ hq2_T).2.1 (hT_props q_max hqm_mem).2.1 h)
+    omega
+  have hqm_gap : p.rank z q_max + k ≤ p.rank z ctx.d := by
     rcases Finset.mem_insert.mp hqm_mem with hqeq | hqS
-    · change p.rank z q_max + k ≤ p.rank z ctx.d
-      rw [hqeq]; exact ctx.mate_d_gap hz hxB hxnRd
+    · rw [hqeq]; exact ctx.mate_d_gap hz hxB hxnRd
     · have hqM := hS_sub hqS
       have hq : ctx.IsQ z q_max := (Finset.mem_filter.mp hqM).2
       have ⟨hqB, hqnRd⟩ := hS_good q_max hqS
@@ -5412,15 +5152,15 @@ private lemma degBot_at_Z (ctx : K3K1Ctx G p k) {z : α} (hz : z ∈ ctx.M)
       have hz_ctx' : ctx'.μ₀.val z = q_max := hzy'
       have hgap := ctx'.mate_d_gap hzM' (hz_ctx'.symm ▸ hqB) (hz_ctx'.symm ▸ hqnRd)
       rwa [hz_ctx'] at hgap
-  have hr_add_le : r + k ≤ 2 * k := by
+  have hr2_add_le : r₂ + k ≤ 2 * k := by
     have hd_le := p.rank_le z ctx.d (ctx.adj_d_of_mem_M hz).symm
     have := ctx.hreg z; omega
-  let W : Finset α := (G.neighborFinset z).filter fun y ↦ k < p.rank z y ∧ p.rank z y ≤ r + k - 1
-  have hW_card : W.card = r - 1 := by
-    have h : W.card = (r + k - 1) - k := card_rank_Ioc p z (a := k) (b := r + k - 1) (by rw [ctx.hreg z]; omega)
+  let W : Finset α := (G.neighborFinset z).filter fun y ↦ k < p.rank z y ∧ p.rank z y ≤ r₂ + k - 1
+  have hW_card : W.card = r₂ - 1 := by
+    have h : W.card = (r₂ + k - 1) - k := card_rank_Ioc p z (a := k) (b := r₂ + k - 1) (by rw [ctx.hreg z]; omega)
     omega
   have hW_props : ∀ y ∈ W, y ∈ ctx.M ∧ y ≠ z ∧ y ≠ ctx.μ₀.val z ∧ G.Adj z y ∧
-      k < p.rank z y ∧ p.rank z y ≤ r + k - 1 := by
+      k < p.rank z y ∧ p.rank z y ≤ r₂ + k - 1 := by
     intro y hyW
     rcases Finset.mem_filter.mp hyW with ⟨hnb, hgt, hle⟩
     have hzy : G.Adj z y := (SimpleGraph.mem_neighborFinset G z y).mp hnb
@@ -5437,22 +5177,30 @@ private lemma degBot_at_Z (ctx : K3K1Ctx G p k) {z : α} (hz : z ∈ ctx.M)
     exact ⟨hyM, hyz, hyw, hzy, hgt, hle⟩
   let W1 : Finset α := W.filter fun y ↦ k < p.rank y z
   let W_bad : Finset α := W.filter fun y ↦ p.rank y z ≤ k ∧ (¬ctx.adjB y ∨ p.rank y ctx.d ≤ k)
-  let W2_in : Finset α := W.filter fun y ↦ p.rank y z ≤ k ∧ ctx.adjB y ∧ k < p.rank y ctx.d ∧ ctx.μ₀.val y ∈ S
   let W2_out : Finset α := W.filter fun y ↦ p.rank y z ≤ k ∧ ctx.adjB y ∧ k < p.rank y ctx.d ∧ ctx.μ₀.val y ∉ S
-  have hW_sub : W ⊆ W1 ∪ W_bad ∪ W2_in ∪ W2_out := by
+  have hW_sub : W ⊆ W1 ∪ W_bad ∪ W2_out := by
     intro y hyW
-    simp only [Finset.mem_union, W1, W_bad, W2_in, W2_out, Finset.mem_filter]
+    simp only [Finset.mem_union, W1, W_bad, W2_out, Finset.mem_filter]
     by_cases h1 : p.rank y z ≤ k
     · by_cases h2 : ctx.adjB y ∧ k < p.rank y ctx.d
       · by_cases h3 : ctx.μ₀.val y ∈ S
-        · exact Or.inl (Or.inr ⟨hyW, h1, h2.1, h2.2, h3⟩)
+        · exfalso
+          obtain ⟨hyM, hyz, hyw, hzy, hrzy, hle⟩ := hW_props y hyW
+          have hqm_p := hT_props q_max hqm_mem
+          have hq2_p := hT_props q₂ hq2_T
+          have ⟨hx'B, hx'nRd⟩ := hS_good _ h3
+          have htwo := ctx.oneWay_two_q_wB hz hznRd hxB hxnRd hyM hyz hyw hzy h1 hrzy
+            (Or.inr h2) hx'B hx'nRd
+            hqm_p.1 hqm_p.2.1 hqm_p.2.2.1 hqm_p.2.2.2.1 hqm_p.2.2.2.2.1 hqm_p.2.2.2.2.2
+            hq2_p.1 hq2_p.2.1 hq2_p.2.2.1 hq2_p.2.2.2.1 hq2_p.2.2.2.2.1 hq2_p.2.2.2.2.2 hq12
+          omega
         · exact Or.inr ⟨hyW, h1, h2.1, h2.2, h3⟩
       · have hbad : ¬ctx.adjB y ∨ p.rank y ctx.d ≤ k := by
           by_cases hB : ctx.adjB y
           · right; have : ¬(k < p.rank y ctx.d) := fun h ↦ h2 ⟨hB, h⟩; omega
           · exact Or.inl hB
-        exact Or.inl (Or.inl (Or.inr ⟨hyW, h1, hbad⟩))
-    · exact Or.inl (Or.inl (Or.inl ⟨hyW, by omega⟩))
+        exact Or.inl (Or.inr ⟨hyW, h1, hbad⟩)
+    · exact Or.inl (Or.inl ⟨hyW, by omega⟩)
   have hW1_le : W1.card ≤ ctx.degBot z := by
     apply Finset.card_le_card
     intro y hy1
@@ -5467,23 +5215,8 @@ private lemma degBot_at_Z (ctx : K3K1Ctx G p k) {z : α} (hz : z ∈ ctx.M)
     rcases Finset.mem_filter.mp hyb with ⟨hyW, hryz, hbad⟩
     obtain ⟨hyM, hyz, hyw, hzy, hrzy, _⟩ := hW_props y hyW
     exact Finset.mem_filter.mpr ⟨hyM, hyz, hyw, hzy, hryz, hrzy, hbad⟩
-  have hW2_in_le : W2_in.card ≤ (S.filter fun w ↦ ctx.adjB (ctx.μ₀.val w) ∧
-      k < p.rank (ctx.μ₀.val w) ctx.d ∧ G.Adj z (ctx.μ₀.val w) ∧
-      p.rank (ctx.μ₀.val w) z ≤ k ∧ k < p.rank z (ctx.μ₀.val w)).card := by
-    have hsub : W2_in.image ctx.μ₀.val ⊆ S.filter fun w ↦ ctx.adjB (ctx.μ₀.val w) ∧
-        k < p.rank (ctx.μ₀.val w) ctx.d ∧ G.Adj z (ctx.μ₀.val w) ∧
-        p.rank (ctx.μ₀.val w) z ≤ k ∧ k < p.rank z (ctx.μ₀.val w) := by
-      intro w hw
-      rcases Finset.mem_image.mp hw with ⟨y, hy2, rfl⟩
-      rcases Finset.mem_filter.mp hy2 with ⟨hyW, hryz, hyB, hynRd, hmyS⟩
-      obtain ⟨_, _, _, hzy, hrzy, _⟩ := hW_props y hyW
-      have hmy : ctx.μ₀.val (ctx.μ₀.val y) = y := ctx.μ₀.2 y
-      exact Finset.mem_filter.mpr ⟨hmyS, hmy.symm ▸ hyB, hmy.symm ▸ hynRd,
-        hmy.symm ▸ hzy, hmy.symm ▸ hryz, hmy.symm ▸ hrzy⟩
-    calc W2_in.card = (W2_in.image ctx.μ₀.val).card := (Finset.card_image_of_injective _ ctx.μ₀.1.injective).symm
-      _ ≤ _ := Finset.card_le_card hsub
-  have hW2_out_props : ∀ y ∈ W2_out, G.Adj z (ctx.μ₀.val y) ∧ p.rank z (ctx.μ₀.val y) ≤ r ∧
-      ctx.μ₀.val y ∉ T := by
+  have hW2_out_props : ∀ y ∈ W2_out, G.Adj z (ctx.μ₀.val y) ∧ p.rank z (ctx.μ₀.val y) ≤ r₂ ∧
+      ctx.μ₀.val y ∉ T_sub := by
     intro y hy2
     rcases Finset.mem_filter.mp hy2 with ⟨hyW, hryz, hyB, hynRd, hmy_notS⟩
     obtain ⟨hyM, hyz, hyw, hzy, hrzy, hle⟩ := hW_props y hyW
@@ -5491,8 +5224,7 @@ private lemma degBot_at_Z (ctx : K3K1Ctx G p k) {z : α} (hz : z ∈ ctx.M)
       rcases Finset.mem_insert.mp hqm_mem with hqeq | hqS
       · rcases ctx.oneWay_kill_wB hz hyM hyz hyw hzy hryz hrzy hznRd hxB hxnRd (Or.inr ⟨hyB, hynRd⟩) with
           hgap | hok
-        · have : r + k ≤ p.rank z y := by change p.rank z q_max + k ≤ p.rank z y; rw [hqeq]; exact hgap
-          omega
+        · rw [← hqeq] at hgap; omega
         · exact hok
       · have hqx : q_max ≠ ctx.μ₀.val y := fun h ↦ hmy_notS (h ▸ hqS)
         have ⟨hqB, hqnRd⟩ := hS_good q_max hqS
@@ -5501,230 +5233,43 @@ private lemma degBot_at_Z (ctx : K3K1Ctx G p k) {z : α} (hz : z ∈ ctx.M)
           hgap | hok
         · omega
         · exact hok
-    refine ⟨hres.1.2.2.2.1, by omega, ?_⟩
-    simp only [T, Finset.mem_insert]
-    rintro (heq | hS)
+    refine ⟨hres.1.2.2.2.1, by omega, fun hmem ↦ ?_⟩
+    rcases Finset.mem_insert.mp (Finset.mem_of_mem_erase hmem) with heq | hS
     · exact hyz (ctx.μ₀.1.injective heq)
     · exact hmy_notS hS
-  let T' : Finset α := T ∪ W2_out.image ctx.μ₀.val
-  have hT'_disj : Disjoint T (W2_out.image ctx.μ₀.val) :=
+  let T' : Finset α := T_sub ∪ W2_out.image ctx.μ₀.val
+  have hT'_disj : Disjoint T_sub (W2_out.image ctx.μ₀.val) :=
     Finset.disjoint_right.mpr fun w hw ↦ by
       rcases Finset.mem_image.mp hw with ⟨y, hy2, rfl⟩
       exact (hW2_out_props y hy2).2.2
-  have hT'_card : T'.card = S.card + 1 + W2_out.card := by
-    rw [Finset.card_union_of_disjoint hT'_disj, hT_card,
+  have hT'_card : T'.card = S.card + W2_out.card := by
+    rw [Finset.card_union_of_disjoint hT'_disj, hTsub_card,
       Finset.card_image_of_injective _ ctx.μ₀.1.injective]
   have hT'_adj : ∀ w ∈ T', G.Adj z w := fun w hw ↦ by
     rcases Finset.mem_union.mp hw with hwT | hwO
-    · exact hT_adj w hwT
+    · exact (hT_props w (Finset.mem_of_mem_erase hwT)).2.1
     · rcases Finset.mem_image.mp hwO with ⟨y, hy2, rfl⟩; exact (hW2_out_props y hy2).1
-  have hT'_le_r : T'.card ≤ r := by
+  have hT'_le_r2 : T'.card ≤ r₂ := by
     have hinj : Set.InjOn (p.rank z) (T' : Set α) := fun w₁ hw₁ w₂ hw₂ heq ↦
       p.rank_inj z w₁ w₂ (hT'_adj w₁ hw₁) (hT'_adj w₂ hw₂) heq
-    have hmaps : Set.MapsTo (p.rank z) (T' : Set α) (Finset.Icc 1 r : Set ℕ) := fun w hw ↦ by
+    have hmaps : Set.MapsTo (p.rank z) (T' : Set α) (Finset.Icc 1 r₂ : Set ℕ) := fun w hw ↦ by
       refine Finset.mem_Icc.mpr ⟨p.rank_pos z w (hT'_adj w hw), ?_⟩
       rcases Finset.mem_union.mp hw with hwT | hwO
-      · exact hqm_max w hwT
+      · exact hq2_max w hwT
       · rcases Finset.mem_image.mp hwO with ⟨y, hy2, rfl⟩; exact (hW2_out_props y hy2).2.1
     have hle := Finset.card_le_card_of_injOn (p.rank z) hmaps hinj
     rw [Nat.card_Icc] at hle; omega
-  have hW_union : W.card ≤ W1.card + W_bad.card + W2_in.card + W2_out.card :=
+  have hW_union : W.card ≤ W1.card + W_bad.card + W2_out.card :=
     (Finset.card_le_card hW_sub).trans
-      ((Finset.card_union_le _ _).trans (Nat.add_le_add_right
-        ((Finset.card_union_le _ _).trans (Nat.add_le_add_right (Finset.card_union_le _ _) _)) _))
+      ((Finset.card_union_le _ _).trans (Nat.add_le_add_right (Finset.card_union_le _ _) _))
   omega
 
-/-- **Involution bound on internal `Q`-edges (`two_mul_sum_IP_le`)**: For any `μ₀`-invariant subset
-`P ⊆ M` of Pure-Good vertices, the involution `(v, x) ↦ (μ₀ x, μ₀ v)` on `{(v, x) ∈ P × P : IsQ v x}`
-shows `2 * ∑ v ∈ P, #{x ∈ Qnbrs v ∩ P : μ₀ x → v} ≤ ∑ v ∈ P, (Qnbrs v ∩ P).card`. -/
-private lemma two_mul_sum_IP_le (ctx : K3K1Ctx G p k) (P : Finset α)
-    (hP_sub : P ⊆ ctx.M)
-    (hP_mate : ∀ v ∈ P, ctx.μ₀.val v ∈ P)
-    (hP_pg : ∀ v ∈ P, ctx.adjB v ∧ ctx.adjB (ctx.μ₀.val v)) :
-    2 * (∑ v ∈ P, ((ctx.Qnbrs v ∩ P).filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-        p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card) ≤
-      ∑ v ∈ P, (ctx.Qnbrs v ∩ P).card := by
-  let E : Finset (α × α) := (P ×ˢ P).filter fun q ↦ ctx.IsQ q.1 q.2
-  let pred : α × α → Prop := fun q ↦
-    G.Adj q.1 (ctx.μ₀.val q.2) ∧ p.rank (ctx.μ₀.val q.2) q.1 ≤ k ∧ k < p.rank q.1 (ctx.μ₀.val q.2)
-  letI : DecidablePred pred := fun q ↦ by unfold pred; infer_instance
-  let φ : α × α → α × α := fun q ↦ (ctx.μ₀.val q.2, ctx.μ₀.val q.1)
-  have hφ_mem : ∀ q ∈ E, φ q ∈ E := by
-    rintro ⟨v, x⟩ hq
-    rcases Finset.mem_filter.mp hq with ⟨hvxP, hIsQ⟩
-    rcases Finset.mem_product.mp hvxP with ⟨hvP, hxP⟩
-    have hv'M : ctx.μ₀.val v ∈ ctx.M := hP_sub (hP_mate v hvP)
-    have hv'nRd : k < p.rank (ctx.μ₀.val v) ctx.d :=
-      ctx.not_Rd_of_adjB_pair hv'M (hP_pg v hvP).2 (by rw [ctx.μ₀.2 v]; exact (hP_pg v hvP).1)
-    obtain ⟨hq', _, _⟩ := ctx.Q_mate hIsQ (hP_pg v hvP).2 hv'nRd
-    exact Finset.mem_filter.mpr
-      ⟨Finset.mem_product.mpr ⟨hP_mate x hxP, hP_mate v hvP⟩, ctx.IsQ_symm hq'⟩
-  have hφ_inv : ∀ q, φ (φ q) = q := fun ⟨v, x⟩ ↦ by
-    simp only [φ, ctx.μ₀.2 v, ctx.μ₀.2 x]
-  have hsum_eq : (∑ q ∈ E, if pred (φ q) then 1 else 0) = ∑ q ∈ E, if pred q then 1 else 0 := by
-    refine Finset.sum_bij (fun q _ ↦ φ q) hφ_mem ?_ ?_ (fun _ _ ↦ rfl)
-    · intro q₁ _ q₂ _ heq; dsimp only at heq; rw [← hφ_inv q₁, ← hφ_inv q₂, heq]
-    · intro q hq; exact ⟨φ q, hφ_mem q hq, hφ_inv q⟩
-  have hpair_le : ∀ q ∈ E, (if pred q then 1 else 0) + (if pred (φ q) then 1 else 0) ≤ 1 := by
-    rintro ⟨v, x⟩ _
-    by_cases h1 : pred (v, x)
-    · have h2 : ¬pred (φ (v, x)) := by
-        intro h
-        have ha : p.rank (ctx.μ₀.val x) v ≤ k := h1.2.1
-        have hb : k < p.rank v (ctx.μ₀.val x) := h1.2.2
-        have hc : p.rank (ctx.μ₀.val (ctx.μ₀.val v)) (ctx.μ₀.val x) ≤ k := h.2.1
-        rw [ctx.μ₀.2 v] at hc
-        omega
-      simp [h1, h2]
-    · by_cases h2 : pred (φ (v, x)) <;> simp [h1, h2]
-  have hE_bound : 2 * (∑ q ∈ E, if pred q then 1 else 0) ≤ E.card := by
-    have hS := Finset.sum_le_sum hpair_le
-    rw [Finset.sum_add_distrib, hsum_eq, Finset.sum_const, smul_eq_mul, mul_one] at hS
-    omega
-  have hE_card : E.card = ∑ v ∈ P, (ctx.Qnbrs v ∩ P).card := by
-    have h1 : E.card = ∑ q ∈ P ×ˢ P, if ctx.IsQ q.1 q.2 then 1 else 0 := Finset.card_filter _ _
-    rw [h1, Finset.sum_product]
-    refine Finset.sum_congr rfl fun v _ ↦ ?_
-    rw [← Finset.card_filter]; congr 1; ext x
-    simp only [Finset.mem_filter, Finset.mem_inter, Qnbrs]
-    exact ⟨fun ⟨hxP, hq⟩ ↦ ⟨⟨hP_sub hxP, hq⟩, hxP⟩, fun ⟨⟨_, hq⟩, hxP⟩ ↦ ⟨hxP, hq⟩⟩
-  have hE_pred : (∑ q ∈ E, if pred q then 1 else 0) =
-      ∑ v ∈ P, ((ctx.Qnbrs v ∩ P).filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-        p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card := by
-    have h1 : (∑ q ∈ E, if pred q then 1 else 0) =
-        ∑ q ∈ P ×ˢ P, if (ctx.IsQ q.1 q.2 ∧ pred q) then 1 else 0 := by
-      rw [← Finset.card_filter, ← Finset.card_filter]; congr 1; ext q
-      simp only [E, Finset.mem_filter]; tauto
-    rw [h1, Finset.sum_product]
-    refine Finset.sum_congr rfl fun v _ ↦ ?_
-    rw [← Finset.card_filter]; congr 1; ext x
-    simp only [Finset.mem_filter, Finset.mem_inter, Qnbrs, pred]
-    exact ⟨fun ⟨hxP, hq, hp⟩ ↦ ⟨⟨⟨hP_sub hxP, hq⟩, hxP⟩, hp⟩,
-      fun ⟨⟨⟨_, hq⟩, hxP⟩, hp⟩ ↦ ⟨hxP, hq, hp⟩⟩
-  rw [hE_card, hE_pred] at hE_bound
-  exact hE_bound
+/-! ### Part 4: Elimination of `K_3 ⊔ K_1` for all `k ≥ 2` -/
 
-
-/-- Exact partition of the `k` top-`k` neighbors of a vertex `u ∈ M` relative to a disjoint
-partition `M = P₁ ∪ P₂` with `μ₀(u) ∈ P₂`:
-`1 + 1_{u ∈ R_d} + |Qnbrs(u) ∩ P₁| + |owOut(u, P₁)| + |out(u, P₂ \ {μ₀ u})| = k`. -/
-private lemma top_partition_card (ctx : K3K1Ctx G p k) {u : α} (hu : u ∈ ctx.M)
-    (P₁ P₂ : Finset α) (hdisj : Disjoint P₁ P₂) (hun : P₁ ∪ P₂ = ctx.M) (hmuB : ctx.μ₀.val u ∈ P₂) :
-    1 + (if p.rank u ctx.d ≤ k then 1 else 0) +
-      (ctx.Qnbrs u ∩ P₁).card +
-      (P₁.filter fun w ↦ G.Adj u w ∧ p.rank u w ≤ k ∧ k < p.rank w u).card +
-      (P₂.filter fun w ↦ G.Adj u w ∧ w ≠ ctx.μ₀.val u ∧ p.rank u w ≤ k).card = k := by
-  let topU := (G.neighborFinset u).filter fun w ↦ p.rank u w ≤ k
-  have htop_card : topU.card = k := card_rank_le_k p u (by rw [ctx.hreg u]; have := ctx.hk; omega)
-  let S1 := ctx.Qnbrs u ∩ P₁
-  let S2 := P₁.filter fun w ↦ G.Adj u w ∧ p.rank u w ≤ k ∧ k < p.rank w u
-  let S3 := P₂.filter fun w ↦ G.Adj u w ∧ w ≠ ctx.μ₀.val u ∧ p.rank u w ≤ k
-  have hS1_eq : S1 = P₁.filter fun w ↦ G.Adj u w ∧ p.rank u w ≤ k ∧ p.rank w u ≤ k := by
-    ext w; simp only [S1, Qnbrs, IsQ, Finset.mem_inter, Finset.mem_filter]
-    constructor
-    · rintro ⟨⟨_, _, _, _, hadj, h1, h2⟩, hwA⟩; exact ⟨hwA, hadj, h1, h2⟩
-    · rintro ⟨hwA, hadj, h1, h2⟩
-      have hwM : w ∈ ctx.M := hun ▸ Finset.mem_union_left P₂ hwA
-      have hne : ctx.μ₀.val u ≠ w := fun h ↦ Finset.disjoint_left.mp hdisj hwA (h ▸ hmuB)
-      exact ⟨⟨hwM, (Finset.mem_filter.mp hu).2, (Finset.mem_filter.mp hwM).2, hne, hadj, h1, h2⟩, hwA⟩
-  have hdisj12 : Disjoint S1 S2 := by
-    rw [hS1_eq]
-    exact Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ by omega
-  have hdisj12_3 : Disjoint (S1 ∪ S2) S3 := by
-    refine Finset.disjoint_left.mpr fun w hw12 hw3 ↦ ?_
-    have hwB : w ∈ P₂ := (Finset.mem_filter.mp hw3).1
-    rcases Finset.mem_union.mp hw12 with hw1 | hw2
-    · exact Finset.disjoint_left.mp hdisj (Finset.mem_inter.mp hw1).2 hwB
-    · exact Finset.disjoint_left.mp hdisj (Finset.mem_filter.mp hw2).1 hwB
-  have hS123_card : ((S1 ∪ S2) ∪ S3).card = S1.card + S2.card + S3.card := by
-    rw [Finset.card_union_of_disjoint hdisj12_3, Finset.card_union_of_disjoint hdisj12]
-  have hmu_not123 : ctx.μ₀.val u ∉ (S1 ∪ S2) ∪ S3 := by
-    intro h
-    rcases Finset.mem_union.mp h with h12 | h3
-    · rcases Finset.mem_union.mp h12 with h1 | h2
-      · exact Finset.disjoint_left.mp hdisj (Finset.mem_inter.mp h1).2 hmuB
-      · exact Finset.disjoint_left.mp hdisj (Finset.mem_filter.mp h2).1 hmuB
-    · exact (Finset.mem_filter.mp h3).2.2.1 rfl
-  have hd_not123 : ctx.d ∉ (S1 ∪ S2) ∪ S3 := by
-    intro h
-    have hdM : ctx.d ∈ ctx.M := by
-      rcases Finset.mem_union.mp h with h12 | h3
-      · rcases Finset.mem_union.mp h12 with h1 | h2
-        · exact hun ▸ Finset.mem_union_left P₂ (Finset.mem_inter.mp h1).2
-        · exact hun ▸ Finset.mem_union_left P₂ (Finset.mem_filter.mp h2).1
-      · exact hun ▸ Finset.mem_union_right P₁ (Finset.mem_filter.mp h3).1
-    exact (Finset.mem_filter.mp hdM).2 ctx.fix_d
-  have hd_ne_mu : ctx.d ≠ ctx.μ₀.val u := (ctx.ne_U_of_mem_M (ctx.mate_mem_M hu)).2.2.2.symm
-  have hmem123 : ∀ w, w ∈ (S1 ∪ S2) ∪ S3 ↔ w ∈ ctx.M ∧ G.Adj u w ∧ w ≠ ctx.μ₀.val u ∧ p.rank u w ≤ k := by
-    intro w
-    simp only [Finset.mem_union, hS1_eq, S2, S3, Finset.mem_filter]
-    constructor
-    · rintro ((⟨hwA, hadj, h1, _⟩ | ⟨hwA, hadj, h1, _⟩) | ⟨hwB, hadj, hne, h1⟩)
-      · exact ⟨hun ▸ Finset.mem_union_left P₂ hwA, hadj,
-          fun h ↦ Finset.disjoint_left.mp hdisj hwA (h.symm ▸ hmuB), h1⟩
-      · exact ⟨hun ▸ Finset.mem_union_left P₂ hwA, hadj,
-          fun h ↦ Finset.disjoint_left.mp hdisj hwA (h.symm ▸ hmuB), h1⟩
-      · exact ⟨hun ▸ Finset.mem_union_right P₁ hwB, hadj, hne, h1⟩
-    · rintro ⟨hwM, hadj, hne, h1⟩
-      rw [← hun, Finset.mem_union] at hwM
-      rcases hwM with hwA | hwB
-      · by_cases h2 : p.rank w u ≤ k
-        · exact Or.inl (Or.inl ⟨hwA, hadj, h1, h2⟩)
-        · exact Or.inl (Or.inr ⟨hwA, hadj, h1, by omega⟩)
-      · exact Or.inr ⟨hwB, hadj, hne, h1⟩
-  by_cases hrd : p.rank u ctx.d ≤ k
-  · have heq : topU = insert (ctx.μ₀.val u) (insert ctx.d ((S1 ∪ S2) ∪ S3)) := by
-      ext w
-      simp only [topU, Finset.mem_filter, SimpleGraph.mem_neighborFinset, Finset.mem_insert, hmem123]
-      constructor
-      · rintro ⟨hadj, hrk⟩
-        by_cases h1 : w = ctx.μ₀.val u; · exact Or.inl h1
-        by_cases h2 : w = ctx.d; · exact Or.inr (Or.inl h2)
-        right; right
-        refine ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun hfix ↦ ?_⟩, hadj, h1, hrk⟩
-        rcases (ctx.mem_U_iff w).1 (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hfix⟩) with rfl | rfl | rfl | rfl
-        · have := ctx.no_top_B hu (by simp [B]) hadj; omega
-        · have := ctx.no_top_B hu (by simp [B]) hadj; omega
-        · have := ctx.no_top_B hu (by simp [B]) hadj; omega
-        · exact h2 rfl
-      · rintro (rfl | rfl | ⟨_, hadj, _, hrk⟩)
-        · exact ⟨ctx.mate_adj hu, ctx.mate_rank_le hu⟩
-        · exact ⟨(ctx.adj_d_of_mem_M hu).symm, hrd⟩
-        · exact ⟨hadj, hrk⟩
-    have hnot_ins : ctx.μ₀.val u ∉ insert ctx.d ((S1 ∪ S2) ∪ S3) :=
-      fun h ↦ (Finset.mem_insert.mp h).elim hd_ne_mu.symm hmu_not123
-    have hcard : topU.card = 2 + ((S1 ∪ S2) ∪ S3).card := by
-      rw [heq, Finset.card_insert_of_notMem hnot_ins, Finset.card_insert_of_notMem hd_not123]; omega
-    rw [if_pos hrd]
-    change 1 + 1 + S1.card + S2.card + S3.card = k
-    omega
-  · have heq : topU = insert (ctx.μ₀.val u) ((S1 ∪ S2) ∪ S3) := by
-      ext w
-      simp only [topU, Finset.mem_filter, SimpleGraph.mem_neighborFinset, Finset.mem_insert, hmem123]
-      constructor
-      · rintro ⟨hadj, hrk⟩
-        by_cases h1 : w = ctx.μ₀.val u; · exact Or.inl h1
-        right
-        refine ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun hfix ↦ ?_⟩, hadj, h1, hrk⟩
-        rcases (ctx.mem_U_iff w).1 (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hfix⟩) with rfl | rfl | rfl | rfl
-        · have := ctx.no_top_B hu (by simp [B]) hadj; omega
-        · have := ctx.no_top_B hu (by simp [B]) hadj; omega
-        · have := ctx.no_top_B hu (by simp [B]) hadj; omega
-        · exact hrd hrk
-      · rintro (rfl | ⟨_, hadj, _, hrk⟩)
-        · exact ⟨ctx.mate_adj hu, ctx.mate_rank_le hu⟩
-        · exact ⟨hadj, hrk⟩
-    have hcard : topU.card = 1 + ((S1 ∪ S2) ∪ S3).card := by
-      rw [heq, Finset.card_insert_of_notMem hmu_not123]; omega
-    rw [if_neg hrd]
-    change 1 + 0 + S1.card + S2.card + S3.card = k
-    omega
-
-
-/-! ### Part 4: Elimination of `K_3 ⊔ K_1` for `2 ≤ k ≤ 6` -/
-
-/-- Case `|Z| = 0`: every vertex of `M` is in a Pure-Good mate pair and `R_d = ∅`. -/
-private lemma elim_Z0 (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) (hZ : ctx.Z.card = 0) : False := by
+/-- Case `|Z| = 0` (all `k ≥ 2`): every vertex of `M` is in a Pure-Good mate pair and `R_d = ∅`,
+so `degBot_of_Sgood_sharp` gives `degQ v ≤ 1 + degBot v` for all `v ∈ M`, contradicting
+`6k - 6 + ∑_M degBot = ∑_M degQ ≤ 2k + ∑_M degBot`. -/
+private lemma elim_Z0 (ctx : K3K1Ctx G p k) (hZ : ctx.Z.card = 0) : False := by
   have hallB : ∀ v ∈ ctx.M, ctx.adjB v := by
     intro v hv
     by_contra hna
@@ -5737,89 +5282,28 @@ private lemma elim_Z0 (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) (hZ : ctx.Z.card = 0
     rcases Finset.mem_filter.mp hv with ⟨hvM, hrvd⟩
     have := ctx.not_Rd_of_adjB_pair hvM (hallB v hvM) (hallB _ (ctx.mate_mem_M hvM))
     omega
-  have hdeg_disj : ∀ v ∈ ctx.M, ctx.degQ v = 0 ∨ ctx.degQ v + ctx.eU v ≤ k := by
-    intro v hv
-    exact (ctx.pureGood_props hv (hallB v hv) (hallB _ (ctx.mate_mem_M hv))).2.2.2
-      fun q hq ↦ hallB q (Finset.mem_filter.mp hq).1
-  have hdc := ctx.double_count
   have hdc_bot := ctx.double_count_bot
-  rw [hRd0] at hdc hdc_bot
-  have hsum_eU := ctx.sum_eB_and_Z.2.1
-  have hsum_def := ctx.sum_eB_and_Z.2.2.1
-  have hk2 := ctx.hk
-  have heU_ge2 : ∀ v ∈ ctx.M, 2 ≤ ctx.eU v := fun v hv ↦ by
-    rw [ctx.eU_eq_eB_add_one hv]
-    have := (ctx.eB_pos_iff_adjB v).2 (hallB v hv)
-    omega
-  have heU_le4 : ∀ v ∈ ctx.M, ctx.eU v ≤ 4 := fun v hv ↦ by
-    rw [ctx.eU_eq_eB_add_one hv]; have := ctx.eB_le_three v; omega
-  rcases (by omega : k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ (6 ≤ k ∧ k ≤ 7)) with
-    rfl | rfl | rfl | rfl | ⟨hk_ge6, hk_le7⟩
-  · have h0 : ∀ v ∈ ctx.M, ctx.degQ v = 0 := fun v hv ↦ by
-      rcases hdeg_disj v hv with h | h
-      · exact h
-      · have := heU_ge2 v hv; omega
-    rw [Finset.sum_congr rfl h0, Finset.sum_const_zero] at hdc; omega
-  · have hle : ∀ v ∈ ctx.M, ctx.degQ v ≤ 4 - ctx.eU v := fun v hv ↦ by
-      rcases hdeg_disj v hv with h | h <;> have := heU_ge2 v hv <;> have := heU_le4 v hv <;> omega
-    have hsum := Finset.sum_le_sum hle
-    rw [hsum_def] at hsum; omega
-  · have hle : ∀ v ∈ ctx.M, ctx.degQ v + ctx.eU v ≤ 4 := fun v hv ↦ by
-      rcases hdeg_disj v hv with h | h <;> have := heU_le4 v hv <;> omega
-    have hsum := Finset.sum_le_sum hle
-    rw [Finset.sum_add_distrib, Finset.sum_const, ctx.card_M, smul_eq_mul, hsum_eU] at hsum
-    omega
-  · have hle : ∀ v ∈ ctx.M, ctx.degQ v + ctx.eU v ≤ 5 := fun v hv ↦ by
-      rcases hdeg_disj v hv with h | h <;> have := heU_le4 v hv <;> omega
-    have hsum := Finset.sum_le_sum hle
-    rw [Finset.sum_add_distrib, Finset.sum_const, ctx.card_M, smul_eq_mul, hsum_eU] at hsum
-    omega
-  · -- `k ∈ {6, 7}`: `degBot_of_Sgood` + `two_mul_sum_IP_le` on `P = M` gives `60 ≤ 30` (`k = 6`)
-    -- and `72 ≤ 48` (`k = 7`).
-    have hle : ∀ v ∈ ctx.M, ctx.degQ v + ctx.eU v ≤ k := fun v hv ↦ by
-      rcases hdeg_disj v hv with h | h <;> have := heU_le4 v hv <;> omega
-    have hsum_degQ : (∑ v ∈ ctx.M, ctx.degQ v) ≤ if k = 6 then 30 else 48 := by
-      have hsum := Finset.sum_le_sum hle
-      rw [Finset.sum_add_distrib, Finset.sum_const, ctx.card_M, smul_eq_mul, hsum_eU] at hsum
-      have hmul : 2 * k * k = if k = 6 then 72 else 98 := by
-        rcases (by omega : k = 6 ∨ k = 7) with rfl | rfl <;> rfl
-      split_ifs at hmul ⊢ <;> omega
-    have hbot_le : ∀ v ∈ ctx.M, ctx.degQ v ≤ ctx.degBot v +
-        ((ctx.Qnbrs v ∩ ctx.M).filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-          p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card := by
-      intro v hv
-      have h := ctx.degBot_of_Sgood hv (hallB v hv) (hallB _ (ctx.mate_mem_M hv))
-        (ctx.Qnbrs v) (Finset.Subset.refl _) (fun q hq ↦ hallB q (Finset.mem_filter.mp hq).1)
-      have h2_eq : ((ctx.Qnbrs v).filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-          p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card =
-          ((ctx.Qnbrs v ∩ ctx.M).filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-          p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card := by
-        congr 1; ext x; simp only [Finset.mem_filter, Finset.mem_inter]
-        constructor
-        · rintro ⟨hxQ, hrest⟩; exact ⟨⟨hxQ, (Finset.mem_filter.mp hxQ).1⟩, hrest⟩
-        · rintro ⟨⟨hxQ, _⟩, hrest⟩; exact ⟨hxQ, hrest⟩
-      rw [h2_eq] at h; exact h
-    have hsum_bot := Finset.sum_le_sum hbot_le
-    rw [Finset.sum_add_distrib] at hsum_bot
-    have hinv := ctx.two_mul_sum_IP_le ctx.M (Finset.Subset.refl _)
-      (fun v hv ↦ ctx.mate_mem_M hv) (fun v hv ↦ ⟨hallB v hv, hallB _ (ctx.mate_mem_M hv)⟩)
-    have hQM : (∑ v ∈ ctx.M, (ctx.Qnbrs v ∩ ctx.M).card) = ∑ v ∈ ctx.M, ctx.degQ v :=
-      Finset.sum_congr rfl fun v _ ↦ by
-        unfold degQ Qnbrs; rw [Finset.inter_eq_left.mpr (Finset.filter_subset _ _)]
-    rw [hQM] at hinv
-    split_ifs at hsum_degQ <;> omega
+  rw [hRd0] at hdc_bot
+  have hbot_le : ∀ v ∈ ctx.M, ctx.degQ v ≤ 1 + ctx.degBot v := fun v hv ↦
+    ctx.degBot_of_Sgood_sharp hv (hallB v hv) (hallB _ (ctx.mate_mem_M hv))
+      (ctx.Qnbrs v) (Finset.Subset.refl _) (fun q hq ↦ hallB q (Finset.mem_filter.mp hq).1)
+  have hsum_bot := Finset.sum_le_sum hbot_le
+  rw [Finset.sum_add_distrib, Finset.sum_const, ctx.card_M, smul_eq_mul, mul_one] at hsum_bot
+  have := ctx.hk; omega
 
-/-- Case `|Z| = 1`: `Z = {z₀}`, mate `x₀ = μ₀(z₀) ∉ Z`, `M' = M \ {z₀, x₀}` is all Pure-Good. -/
-private lemma elim_Z1 (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) (hZ : ctx.Z.card = 1) : False := by
+/-- Case `|Z| = 1` (all `k ≥ 2`): `Z = {z₀}`, mate `x₀ = μ₀(z₀) ∉ Z`, `M' = M \ {z₀, x₀}` is all
+Pure-Good.
+- `R_d ≠ ∅`: `degQ z₀ = degQ x₀ = 0`; `k = 2` gives `degQ = 0` on `M'`, and `k ≥ 3` gives
+  `6k - 6 ≤ (2k - 2) + 4 = 2k + 2` via `degBot_of_Sgood_sharp`.
+- `R_d = ∅`: `degQ x₀ = degQ z₀ = t ≤ k - 1`, `degBot_of_Sgood_sharp` on `M'` with
+  `S_v = (Qnbrs v).erase z₀` gives `∑_{M'} degQ ≤ (2k - 2) + ∑_{M'} degBot + t`, and
+  `degBot_at_Z_sharp` at `z₀` gives `t ≤ 1 + degBot z₀`; combined with `double_count_bot` this
+  yields `6k - 6 ≤ 4k - 3`, impossible for all `k ≥ 2`. -/
+private lemma elim_Z1 (ctx : K3K1Ctx G p k) (hZ : ctx.Z.card = 1) : False := by
   obtain ⟨z₀, hZeq⟩ := Finset.card_eq_one.mp hZ
   have hz₀Z : z₀ ∈ ctx.Z := hZeq ▸ Finset.mem_singleton_self z₀
   have hz₀M : z₀ ∈ ctx.M := (Finset.mem_filter.mp hz₀Z).1
   have hz₀nB : ¬ctx.adjB z₀ := (Finset.mem_filter.mp hz₀Z).2
-  have hz₀_eU : ctx.eU z₀ = 1 := by
-    rw [ctx.eU_eq_eB_add_one hz₀M]
-    have : ctx.eB z₀ = 0 := by
-      by_contra hpos; exact hz₀nB ((ctx.eB_pos_iff_adjB z₀).1 (Nat.pos_of_ne_zero hpos))
-    omega
   have hallB_ne : ∀ v ∈ ctx.M, v ≠ z₀ → ctx.adjB v := by
     intro v hv hne
     by_contra hna
@@ -5834,7 +5318,6 @@ private lemma elim_Z1 (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) (hZ : ctx.Z.card = 1
   let M' : Finset α := (ctx.M.erase z₀).erase x₀
   have hM'_mem : ∀ v, v ∈ M' ↔ v ∈ ctx.M ∧ v ≠ z₀ ∧ v ≠ x₀ := by
     intro v; simp only [M', Finset.mem_erase]; tauto
-  have hM'_sub : M' ⊆ ctx.M := fun v hv ↦ ((hM'_mem v).1 hv).1
   have hM'_mate : ∀ v ∈ M', ctx.μ₀.val v ∈ M' := by
     intro v hv
     rcases (hM'_mem v).1 hv with ⟨hvM, hvz, hvx⟩
@@ -5848,19 +5331,6 @@ private lemma elim_Z1 (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) (hZ : ctx.Z.card = 1
   have hM'_pg : ∀ v ∈ M', ctx.adjB v ∧ ctx.adjB (ctx.μ₀.val v) := fun v hv ↦
     ⟨hallB_ne v ((hM'_mem v).1 hv).1 ((hM'_mem v).1 hv).2.1,
      hallB_ne _ ((hM'_mem _).1 (hM'_mate v hv)).1 ((hM'_mem _).1 (hM'_mate v hv)).2.1⟩
-  have hdisj_M' : Disjoint M' ({z₀, x₀} : Finset α) :=
-    Finset.disjoint_left.mpr fun v hv h2 ↦ by
-      simp only [Finset.mem_insert, Finset.mem_singleton] at h2
-      rcases h2 with h2 | h2
-      · exact ((hM'_mem v).1 hv).2.1 h2
-      · exact ((hM'_mem v).1 hv).2.2 h2
-  have hun_M' : M' ∪ ({z₀, x₀} : Finset α) = ctx.M := by
-    ext v; simp only [Finset.mem_union, hM'_mem, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro (⟨h1, _, _⟩ | rfl | rfl) <;> assumption
-    · intro hvM; by_cases h1 : v = z₀; · exact Or.inr (Or.inl h1)
-      by_cases h2 : v = x₀; · exact Or.inr (Or.inr h2)
-      exact Or.inl ⟨hvM, h1, h2⟩
   have hRd_sub : ctx.Rd ⊆ {z₀, x₀} := by
     intro v hv
     rcases Finset.mem_filter.mp hv with ⟨hvM, hrvd⟩
@@ -5878,8 +5348,6 @@ private lemma elim_Z1 (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) (hZ : ctx.Z.card = 1
     have h2 := Finset.add_sum_erase (ctx.M.erase z₀) f hx₀_in
     change f x₀ + ∑ v ∈ M', f v = ∑ v ∈ ctx.M.erase z₀, f v at h2
     omega
-  have hsum_eU := ctx.sum_eB_and_Z.2.1
-  have hsum_def := ctx.sum_eB_and_Z.2.2.1
   have hdc := ctx.double_count
   have hdc_bot := ctx.double_count_bot
   have hk2 := ctx.hk
@@ -5888,10 +5356,6 @@ private lemma elim_Z1 (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) (hZ : ctx.Z.card = 1
     have := (ctx.eB_pos_iff_adjB v).2 (hallB_ne v hv hne); omega
   have heU_le4 : ∀ v ∈ ctx.M, ctx.eU v ≤ 4 := fun v hv ↦ by
     rw [ctx.eU_eq_eB_add_one hv]; have := ctx.eB_le_three v; omega
-  have hM'_eU_sum : ctx.eU x₀ + (∑ v ∈ M', ctx.eU v) = 8 * k - 7 := by
-    have := hsplit_sum ctx.eU; rw [hsum_eU, hz₀_eU] at this; omega
-  have hM'_def_sum : (4 - ctx.eU x₀) + (∑ v ∈ M', (4 - ctx.eU v)) = 3 := by
-    have := hsplit_sum (fun v ↦ 4 - ctx.eU v); rw [hsum_def, hz₀_eU] at this; omega
   by_cases hRd_ne : ctx.Rd.Nonempty
   · -- Subcase 2a: `R_d ≠ ∅` ⇒ `x₀ ∈ R_d` ⇒ `degQ z₀ = degQ x₀ = 0`.
     have hx₀Rd : p.rank x₀ ctx.d ≤ k := by
@@ -5911,10 +5375,10 @@ private lemma elim_Z1 (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) (hZ : ctx.Z.card = 1
       have hqM' : q ∈ M' := (hM'_mem q).2 ⟨hqM_mem, hzq.symm, hqx⟩
       have hq'M' : ctx.μ₀.val q ∈ M' := hM'_mate q hqM'
       have hq'B : ctx.adjB (ctx.μ₀.val q) := (hM'_pg _ hq'M').1
-      have hq'nRd : k < p.rank (ctx.μ₀.val q) ctx.d :=
-        ctx.not_Rd_of_adjB_pair ((hM'_mem _).1 hq'M').1 hq'B (hM'_pg _ hq'M').2
       have hq_from_mx₀ : ctx.IsQ (ctx.μ₀.val x₀) q := hmx₀.symm ▸ hq
       have hkill := (ctx.Rd_Q_killer hx₀M hx₀Rd hq_from_mx₀ hq'B).1
+      have hq'nRd : k < p.rank (ctx.μ₀.val q) ctx.d :=
+        ctx.not_Rd_of_adjB_pair ((hM'_mem _).1 hq'M').1 hq'B (hM'_pg _ hq'M').2
       omega
     have hdegQ_x₀ : ctx.degQ x₀ = 0 := by
       rw [degQ, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
@@ -5939,40 +5403,13 @@ private lemma elim_Z1 (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) (hZ : ctx.Z.card = 1
     have hsumQ : (∑ v ∈ ctx.M, ctx.degQ v) = ∑ v ∈ M', ctx.degQ v := by
       have := hsplit_sum ctx.degQ; rw [hdegQ_z₀, hdegQ_x₀] at this; omega
     rw [hsumQ] at hdc hdc_bot
-    have hx₀_le4 := heU_le4 x₀ hx₀M
-    rcases (by omega : k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ (6 ≤ k ∧ k ≤ 7)) with
-      hk | hk | hk | hk | ⟨hk_ge6, hk_le7⟩
+    by_cases hk_eq2 : k = 2
     · have h0 : ∀ v ∈ M', ctx.degQ v = 0 := fun v hv ↦ by
         rcases hM'_noZ v hv with h | h
         · exact h
         · have := heU_ge2 v ((hM'_mem v).1 hv).1 ((hM'_mem v).1 hv).2.1; omega
       rw [Finset.sum_congr rfl h0, Finset.sum_const_zero] at hdc; omega
-    · have hle : ∀ v ∈ M', ctx.degQ v ≤ 4 - ctx.eU v := fun v hv ↦ by
-        rcases hM'_noZ v hv with h | h <;>
-        have := heU_ge2 v ((hM'_mem v).1 hv).1 ((hM'_mem v).1 hv).2.1 <;>
-        have := heU_le4 v ((hM'_mem v).1 hv).1 <;> omega
-      have hsum := Finset.sum_le_sum hle; omega
-    · have hle : ∀ v ∈ M', ctx.degQ v + ctx.eU v ≤ 4 := fun v hv ↦ by
-        rcases hM'_noZ v hv with h | h <;> have := heU_le4 v ((hM'_mem v).1 hv).1 <;> omega
-      have hsum := Finset.sum_le_sum hle
-      rw [Finset.sum_add_distrib, Finset.sum_const, hM'_card, smul_eq_mul] at hsum
-      omega
-    · have hle : ∀ v ∈ M', ctx.degQ v + ctx.eU v ≤ 5 := fun v hv ↦ by
-        rcases hM'_noZ v hv with h | h <;> have := heU_le4 v ((hM'_mem v).1 hv).1 <;> omega
-      have hsum := Finset.sum_le_sum hle
-      rw [Finset.sum_add_distrib, Finset.sum_const, hM'_card, smul_eq_mul] at hsum
-      omega
-    · -- `k ∈ {6, 7}`: `degBot_of_Sgood` + `two_mul_sum_IP_le` on `P = M'` gives `52 ≤ 23` (`k = 6`)
-      -- and `64 ≤ 39` (`k = 7`).
-      have hle : ∀ v ∈ M', ctx.degQ v + ctx.eU v ≤ k := fun v hv ↦ by
-        rcases hM'_noZ v hv with h | h <;> have := heU_le4 v ((hM'_mem v).1 hv).1 <;> omega
-      have hsum_degQ : (∑ v ∈ M', ctx.degQ v) ≤ if k = 6 then 23 else 39 := by
-        have hsum := Finset.sum_le_sum hle
-        rw [Finset.sum_add_distrib, Finset.sum_const, hM'_card, smul_eq_mul] at hsum
-        have hmul : (2 * k - 2) * k = if k = 6 then 60 else 84 := by
-          rcases (by omega : k = 6 ∨ k = 7) with rfl | rfl <;> rfl
-        split_ifs at hmul ⊢ <;> omega
-      have hQ_sub_M' : ∀ v ∈ M', ctx.Qnbrs v ⊆ M' := by
+    · have hQ_sub_M' : ∀ v ∈ M', ctx.Qnbrs v ⊆ M' := by
         intro v hv q hq
         have hqM := (Finset.mem_filter.mp hq).1
         refine (hM'_mem q).2 ⟨hqM, ?_, ?_⟩
@@ -5984,33 +5421,16 @@ private lemma elim_Z1 (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) (hZ : ctx.Z.card = 1
           have hpos : 0 < ctx.degQ x₀ := Finset.card_pos.mpr
             ⟨v, Finset.mem_filter.mpr ⟨((hM'_mem v).1 hv).1, ctx.IsQ_symm (Finset.mem_filter.mp hq).2⟩⟩
           omega
-      have hbot_v : ∀ v ∈ M', ctx.degQ v ≤ ctx.degBot v +
-          ((ctx.Qnbrs v ∩ M').filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-            p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card := by
-        intro v hv
-        have h := ctx.degBot_of_Sgood ((hM'_mem v).1 hv).1 (hM'_pg v hv).1 (hM'_pg v hv).2
+      have hbot_v : ∀ v ∈ M', ctx.degQ v ≤ 1 + ctx.degBot v := fun v hv ↦
+        ctx.degBot_of_Sgood_sharp ((hM'_mem v).1 hv).1 (hM'_pg v hv).1 (hM'_pg v hv).2
           (ctx.Qnbrs v) (Finset.Subset.refl _) (fun q hq ↦ (hM'_pg q (hQ_sub_M' v hv hq)).1)
-        have h2_le : ((ctx.Qnbrs v).filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-            p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card ≤
-            ((ctx.Qnbrs v ∩ M').filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-            p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card := by
-          apply Finset.card_le_card; intro x hx
-          rcases Finset.mem_filter.mp hx with ⟨hxQ, hrest⟩
-          exact Finset.mem_filter.mpr ⟨Finset.mem_inter.mpr ⟨hxQ, hQ_sub_M' v hv hxQ⟩, hrest⟩
-        change (ctx.Qnbrs v).card ≤ _
-        omega
       have hsum_bot := Finset.sum_le_sum hbot_v
-      rw [Finset.sum_add_distrib] at hsum_bot
-      have hinv := ctx.two_mul_sum_IP_le M' hM'_sub hM'_mate hM'_pg
-      have hQM' : (∑ v ∈ M', (ctx.Qnbrs v ∩ M').card) = ∑ v ∈ M', ctx.degQ v :=
-        Finset.sum_congr rfl fun v hv ↦ by
-          rw [Finset.inter_eq_left.mpr (hQ_sub_M' v hv)]; rfl
-      rw [hQM'] at hinv
+      rw [Finset.sum_add_distrib, Finset.sum_const, hM'_card, smul_eq_mul, mul_one] at hsum_bot
       have hbot_split := hsplit_sum ctx.degBot
-      split_ifs at hsum_degQ <;> omega
-  · -- Subcase 2b: `R_d = ∅` ⇒ `x₀ ∈ Good`, `degQ x₀ = degQ z₀ = t`, `t + eU x₀ ≤ k + 1`.
+      omega
+  · -- Subcase 2b: `R_d = ∅` ⇒ `x₀ ∈ Good`, `degQ x₀ = degQ z₀ = t ≤ k - 1`.
     have hRd0 : ctx.Rd.card = 0 := by rw [Finset.not_nonempty_iff_eq_empty.mp hRd_ne, Finset.card_empty]
-    rw [hRd0] at hdc hdc_bot
+    rw [hRd0] at hdc_bot
     have hx₀nRd : k < p.rank x₀ ctx.d := by
       by_contra hle; push_neg at hle
       exact hRd_ne ⟨x₀, Finset.mem_filter.mpr ⟨hx₀M, hle⟩⟩
@@ -6043,199 +5463,56 @@ private lemma elim_Z1 (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) (hZ : ctx.Z.card = 1
         calc ctx.degQ z₀ = ((ctx.Qnbrs z₀).image ctx.μ₀.val).card :=
               (Finset.card_image_of_injective _ ctx.μ₀.1.injective).symm
           _ ≤ ctx.degQ x₀ := Finset.card_le_card hsub
-    have ht_le : ctx.degQ z₀ + ctx.eU x₀ ≤ k + 1 := by
-      rcases ht_bound with h | h
-      · have h1 := ctx.eU_le_twoK_sub_one hx₀M
-        have h2 := heU_le4 x₀ hx₀M
-        omega
-      · exact h
+    have hx₀_ge2 := heU_ge2 x₀ hx₀M hzx.symm
+    have ht_le : ctx.degQ z₀ ≤ k - 1 := by
+      change ctx.degQ z₀ = 0 ∨ ctx.degQ z₀ + ctx.eU x₀ ≤ k + 1 at ht_bound
+      rcases ht_bound with h | h <;> omega
     have hQz₀_sub : ctx.Qnbrs z₀ ⊆ M' := by
       intro q hqM
       have hq : ctx.IsQ z₀ q := (Finset.mem_filter.mp hqM).2
       have ⟨hzq, _, _, _, hqx, _⟩ := ctx.IsQ_ne_mate hq
       exact (hM'_mem q).2 ⟨(Finset.mem_filter.mp hqM).1, hzq.symm, hqx⟩
-    have hQx₀_sub : ctx.Qnbrs x₀ ⊆ M' := by
-      intro q hqM
-      have hq : ctx.IsQ x₀ q := (Finset.mem_filter.mp hqM).2
-      have ⟨hxq, _, _, _, hqz, _⟩ := ctx.IsQ_ne_mate hq
-      rw [hmx₀] at hqz
-      exact (hM'_mem q).2 ⟨(Finset.mem_filter.mp hqM).1, hqz, hxq.symm⟩
-    have hM'_bound : ∀ v ∈ M',
-        (v ∈ ctx.Qnbrs z₀ → ctx.degQ v = 0 ∨ ctx.degQ v + ctx.eU v ≤ k + 1) ∧
-        (v ∉ ctx.Qnbrs z₀ → ctx.degQ v = 0 ∨ ctx.degQ v + ctx.eU v ≤ k) := by
-      intro v hv
-      have hpg := ctx.pureGood_props ((hM'_mem v).1 hv).1 (hM'_pg v hv).1 (hM'_pg v hv).2
-      refine ⟨fun _ ↦ hpg.2.2.1, fun hvnot ↦ hpg.2.2.2 fun q hq ↦ hallB_ne q (Finset.mem_filter.mp hq).1 ?_⟩
-      rintro rfl
-      exact hvnot (Finset.mem_filter.mpr ⟨((hM'_mem v).1 hv).1, ctx.IsQ_symm (Finset.mem_filter.mp hq).2⟩)
-    have hsumQ := hsplit_sum ctx.degQ
-    rw [hdeg_eq] at hsumQ
-    have hx₀_ge2 := heU_ge2 x₀ hx₀M hzx.symm
-    have hx₀_le4 := heU_le4 x₀ hx₀M
     have hcard_ind : (∑ v ∈ M', if v ∈ ctx.Qnbrs z₀ then 1 else 0) = ctx.degQ z₀ := by
       rw [← Finset.card_filter]; unfold degQ; congr 1; ext v
       simp only [Finset.mem_filter]; exact ⟨fun h ↦ h.2, fun h ↦ ⟨hQz₀_sub h, h⟩⟩
-    have hcard_ind_x : (∑ v ∈ M', if v ∈ ctx.Qnbrs x₀ then 1 else 0) = ctx.degQ z₀ := by
-      rw [← hdeg_eq, ← Finset.card_filter]; unfold degQ; congr 1; ext v
-      simp only [Finset.mem_filter]; exact ⟨fun h ↦ h.2, fun h ↦ ⟨hQx₀_sub h, h⟩⟩
-    rcases (by omega : k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ (6 ≤ k ∧ k ≤ 7)) with
-      hk | hk | hk | hk | ⟨hk_ge6, hk_le7⟩
-    · have hle : ∀ v ∈ M', ctx.degQ v ≤ if v ∈ ctx.Qnbrs z₀ then 1 else 0 := by
-        intro v hv
-        have hv2 := heU_ge2 v ((hM'_mem v).1 hv).1 ((hM'_mem v).1 hv).2.1
+    have hbot_v : ∀ v ∈ M', ctx.degQ v ≤ 1 + ctx.degBot v + (if v ∈ ctx.Qnbrs z₀ then 1 else 0) := by
+      intro v hv
+      have hvM := ((hM'_mem v).1 hv).1
+      let Sv := (ctx.Qnbrs v).erase z₀
+      have hSv_sub : Sv ⊆ ctx.Qnbrs v := Finset.erase_subset _ _
+      have hSv_adj : ∀ q ∈ Sv, ctx.adjB q := fun q hq ↦
+        hallB_ne q (Finset.mem_filter.mp (Finset.mem_erase.mp hq).2).1 (Finset.mem_erase.mp hq).1
+      have hSv_card : ctx.degQ v ≤ Sv.card + if v ∈ ctx.Qnbrs z₀ then 1 else 0 := by
         by_cases hmem : v ∈ ctx.Qnbrs z₀
-        · rw [if_pos hmem]; rcases (hM'_bound v hv).1 hmem with h | h <;> omega
-        · rw [if_neg hmem]; rcases (hM'_bound v hv).2 hmem with h | h <;> omega
-      have hsum := Finset.sum_le_sum hle; rw [hcard_ind] at hsum; omega
-    · have hle : ∀ v ∈ M', ctx.degQ v ≤ 4 - ctx.eU v := by
-        intro v hv
-        have hv4 := heU_le4 v ((hM'_mem v).1 hv).1
-        by_cases hmem : v ∈ ctx.Qnbrs z₀
-        · rcases (hM'_bound v hv).1 hmem with h | h <;> omega
-        · rcases (hM'_bound v hv).2 hmem with h | h <;> omega
-      have hsum := Finset.sum_le_sum hle; omega
-    · have hle : ∀ v ∈ M', ctx.degQ v + ctx.eU v ≤ 4 + if v ∈ ctx.Qnbrs z₀ then 1 else 0 := by
-        intro v hv
-        have hv4 := heU_le4 v ((hM'_mem v).1 hv).1
-        by_cases hmem : v ∈ ctx.Qnbrs z₀
-        · rw [if_pos hmem]; rcases (hM'_bound v hv).1 hmem with h | h <;> omega
-        · rw [if_neg hmem]; rcases (hM'_bound v hv).2 hmem with h | h <;> omega
-      have hsum := Finset.sum_le_sum hle
-      rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, hM'_card,
-        smul_eq_mul, hcard_ind] at hsum
+        · have hz_in : z₀ ∈ ctx.Qnbrs v :=
+            Finset.mem_filter.mpr ⟨hz₀M, ctx.IsQ_symm (Finset.mem_filter.mp hmem).2⟩
+          rw [if_pos hmem]; unfold Sv degQ; have := Finset.card_erase_add_one hz_in; omega
+        · have hz_not : z₀ ∉ ctx.Qnbrs v := fun h ↦ hmem
+            (Finset.mem_filter.mpr ⟨hvM, ctx.IsQ_symm (Finset.mem_filter.mp h).2⟩)
+          rw [if_neg hmem]; unfold Sv degQ; rw [Finset.erase_eq_of_notMem hz_not]; omega
+      have h := ctx.degBot_of_Sgood_sharp hvM (hM'_pg v hv).1 (hM'_pg v hv).2 Sv hSv_sub hSv_adj
       omega
-    · have hle : ∀ v ∈ M', ctx.degQ v + ctx.eU v ≤ 5 + if v ∈ ctx.Qnbrs z₀ then 1 else 0 := by
-        intro v hv
-        have hv4 := heU_le4 v ((hM'_mem v).1 hv).1
-        by_cases hmem : v ∈ ctx.Qnbrs z₀
-        · rw [if_pos hmem]; rcases (hM'_bound v hv).1 hmem with h | h <;> omega
-        · rw [if_neg hmem]; rcases (hM'_bound v hv).2 hmem with h | h <;> omega
-      have hsum := Finset.sum_le_sum hle
-      rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, hM'_card,
-        smul_eq_mul, hcard_ind] at hsum
-      omega
-    · -- `k ∈ {6, 7}`: `degBot_of_Sgood` + `two_mul_sum_IP_le` on `M'` gives `60 ≤ 46` (`k = 6`)
-      -- and `72 ≤ 67` (`k = 7`).
-      have hle : ∀ v ∈ M', ctx.degQ v + ctx.eU v ≤ k + if v ∈ ctx.Qnbrs z₀ then 1 else 0 := by
-        intro v hv
-        have hv4 := heU_le4 v ((hM'_mem v).1 hv).1
-        by_cases hmem : v ∈ ctx.Qnbrs z₀
-        · rw [if_pos hmem]; rcases (hM'_bound v hv).1 hmem with h | h <;> omega
-        · rw [if_neg hmem]; rcases (hM'_bound v hv).2 hmem with h | h <;> omega
-      have hsum_degQ_M' : (∑ v ∈ M', ctx.degQ v) ≤ if k = 6 then 26 else 43 := by
-        have hsum := Finset.sum_le_sum hle
-        rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, hM'_card,
-          smul_eq_mul, hcard_ind] at hsum
-        have hmul : (2 * k - 2) * k = if k = 6 then 60 else 84 := by
-          rcases (by omega : k = 6 ∨ k = 7) with rfl | rfl <;> rfl
-        split_ifs at hmul ⊢ <;> omega
-      let ow_z0 := M'.filter fun v ↦ G.Adj z₀ v ∧ p.rank z₀ v ≤ k ∧ k < p.rank v z₀
-      let ow_x0 := M'.filter fun v ↦ G.Adj x₀ v ∧ p.rank x₀ v ≤ k ∧ k < p.rank v x₀
-      have how_z0 : ctx.degQ z₀ + ow_z0.card ≤ k - 1 := by
-        have hp := ctx.top_partition_card hz₀M M' {z₀, x₀} hdisj_M' hun_M' (by simp [x₀])
-        rw [if_neg (not_le.mpr hz₀nRd), Finset.inter_eq_left.mpr hQz₀_sub] at hp
-        change 1 + 0 + ctx.degQ z₀ + ow_z0.card + _ = k at hp; omega
-      have how_x0 : ctx.degQ z₀ + ow_x0.card ≤ k - 1 := by
-        have hp := ctx.top_partition_card hx₀M M' {z₀, x₀} hdisj_M' hun_M' (by rw [hmx₀]; simp)
-        rw [if_neg (not_le.mpr hx₀nRd), Finset.inter_eq_left.mpr hQx₀_sub] at hp
-        change 1 + 0 + ctx.degQ x₀ + ow_x0.card + _ = k at hp; omega
-      have hQ_split : ∀ v ∈ M', ctx.degQ v = (ctx.Qnbrs v ∩ M').card +
-          (if v ∈ ctx.Qnbrs z₀ then 1 else 0) + (if v ∈ ctx.Qnbrs x₀ then 1 else 0) := by
-        intro v hv
-        have hvM := ((hM'_mem v).1 hv).1
-        have hdisj_q : Disjoint (ctx.Qnbrs v ∩ M') (ctx.Qnbrs v ∩ {z₀, x₀}) :=
-          Finset.disjoint_left.mpr fun w hw1 hw2 ↦
-            Finset.disjoint_left.mp hdisj_M' (Finset.mem_inter.mp hw1).2 (Finset.mem_inter.mp hw2).2
-        have hQ_sub_M : ctx.Qnbrs v ⊆ ctx.M := Finset.filter_subset _ _
-        have hun_q : (ctx.Qnbrs v ∩ M') ∪ (ctx.Qnbrs v ∩ {z₀, x₀}) = ctx.Qnbrs v := by
-          rw [← Finset.inter_union_distrib_left, hun_M', Finset.inter_eq_left.mpr hQ_sub_M]
-        have hcard_pair : (ctx.Qnbrs v ∩ {z₀, x₀}).card =
-            (if v ∈ ctx.Qnbrs z₀ then 1 else 0) + (if v ∈ ctx.Qnbrs x₀ then 1 else 0) := by
-          have heq : ctx.Qnbrs v ∩ ({z₀, x₀} : Finset α) = ({z₀, x₀} : Finset α).filter fun w ↦ v ∈ ctx.Qnbrs w := by
-            ext w; simp only [Finset.mem_inter, Finset.mem_filter, Qnbrs, Finset.mem_insert, Finset.mem_singleton]
-            constructor
-            · rintro ⟨⟨_, hq⟩, hw⟩; exact ⟨hw, hvM, ctx.IsQ_symm hq⟩
-            · rintro ⟨hw, _, hq⟩; exact ⟨⟨by rcases hw with rfl | rfl <;> assumption, ctx.IsQ_symm hq⟩, hw⟩
-          rw [heq, Finset.card_filter, Finset.sum_pair hzx]
-        have hcard := Finset.card_union_of_disjoint hdisj_q
-        rw [hun_q, hcard_pair] at hcard; unfold degQ; omega
-      have hsum_QM' : (∑ v ∈ M', (ctx.Qnbrs v ∩ M').card) + 2 * ctx.degQ z₀ = ∑ v ∈ M', ctx.degQ v := by
-        have h : (∑ v ∈ M', ctx.degQ v) =
-            (∑ v ∈ M', (ctx.Qnbrs v ∩ M').card) +
-            (∑ v ∈ M', if v ∈ ctx.Qnbrs z₀ then 1 else 0) +
-            (∑ v ∈ M', if v ∈ ctx.Qnbrs x₀ then 1 else 0) := by
-          rw [Finset.sum_congr rfl hQ_split]; simp_rw [Finset.sum_add_distrib]
-        rw [hcard_ind, hcard_ind_x] at h; omega
-      have hbot_v : ∀ v ∈ M', ctx.degQ v ≤ ctx.degBot v +
-          (if v ∈ ctx.Qnbrs z₀ then 1 else 0) +
-          ((ctx.Qnbrs v ∩ M').filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-            p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card +
-          (if v ∈ ow_z0 then 1 else 0) + (if v ∈ ow_x0 then 1 else 0) := by
-        intro v hv
-        have hvM := ((hM'_mem v).1 hv).1
-        let Sv := (ctx.Qnbrs v).erase z₀
-        have hSv_sub : Sv ⊆ ctx.Qnbrs v := Finset.erase_subset _ _
-        have hSv_adj : ∀ q ∈ Sv, ctx.adjB q := fun q hq ↦
-          hallB_ne q (Finset.mem_filter.mp (Finset.mem_erase.mp hq).2).1 (Finset.mem_erase.mp hq).1
-        have hSv_card : ctx.degQ v ≤ Sv.card + if v ∈ ctx.Qnbrs z₀ then 1 else 0 := by
-          by_cases hmem : v ∈ ctx.Qnbrs z₀
-          · have hz_in : z₀ ∈ ctx.Qnbrs v :=
-              Finset.mem_filter.mpr ⟨hz₀M, ctx.IsQ_symm (Finset.mem_filter.mp hmem).2⟩
-            rw [if_pos hmem]; unfold Sv degQ; have := Finset.card_erase_add_one hz_in; omega
-          · have hz_not : z₀ ∉ ctx.Qnbrs v := fun h ↦ hmem
-              (Finset.mem_filter.mpr ⟨hvM, ctx.IsQ_symm (Finset.mem_filter.mp h).2⟩)
-            rw [if_neg hmem]; unfold Sv degQ; rw [Finset.erase_eq_of_notMem hz_not]; omega
-        have h := ctx.degBot_of_Sgood hvM (hM'_pg v hv).1 (hM'_pg v hv).2 Sv hSv_sub hSv_adj
-        have hSv_filt_le : (Sv.filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-            p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card ≤
-            ((ctx.Qnbrs v).filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-            p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card :=
-          Finset.card_le_card (Finset.filter_subset_filter _ hSv_sub)
-        have h2_le : ((ctx.Qnbrs v).filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-            p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card ≤
-            ((ctx.Qnbrs v ∩ M').filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-            p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card +
-            (if v ∈ ow_z0 then 1 else 0) + (if v ∈ ow_x0 then 1 else 0) := by
-          let F := (ctx.Qnbrs v).filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-            p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)
-          let G1 := (ctx.Qnbrs v ∩ M').filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-            p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)
-          let E1 : Finset α := if v ∈ ow_z0 then {x₀} else ∅
-          let E2 : Finset α := if v ∈ ow_x0 then {z₀} else ∅
-          have hsub : F ⊆ G1 ∪ E1 ∪ E2 := by
-            intro x hx
-            rcases Finset.mem_filter.mp hx with ⟨hxQ, hvy, hryv, hrvy⟩
-            have hxM := (Finset.mem_filter.mp hxQ).1
-            by_cases hxx : x = x₀
-            · rw [hxx, hmx₀] at hvy hryv hrvy
-              have hmem : v ∈ ow_z0 := Finset.mem_filter.mpr ⟨hv, hvy.symm, hryv, hrvy⟩
-              exact Finset.mem_union_left E2 (Finset.mem_union_right G1 (by simp [E1, hmem, hxx]))
-            · by_cases hxz : x = z₀
-              · rw [hxz] at hvy hryv hrvy
-                have hmem : v ∈ ow_x0 := Finset.mem_filter.mpr ⟨hv, hvy.symm, hryv, hrvy⟩
-                exact Finset.mem_union_right (G1 ∪ E1) (by simp [E2, hmem, hxz])
-              · exact Finset.mem_union_left E2 (Finset.mem_union_left E1
-                  (Finset.mem_filter.mpr ⟨Finset.mem_inter.mpr
-                    ⟨hxQ, (hM'_mem x).2 ⟨hxM, hxz, hxx⟩⟩, hvy, hryv, hrvy⟩))
-          have hE1 : E1.card = if v ∈ ow_z0 then 1 else 0 := by dsimp only [E1]; split_ifs <;> simp
-          have hE2 : E2.card = if v ∈ ow_x0 then 1 else 0 := by dsimp only [E2]; split_ifs <;> simp
-          have hle := (Finset.card_le_card hsub).trans
-            ((Finset.card_union_le _ _).trans (Nat.add_le_add_right (Finset.card_union_le _ _) _))
-          change F.card ≤ G1.card + _ + _
-          omega
-        omega
-      have hsum_bot := Finset.sum_le_sum hbot_v
-      simp_rw [Finset.sum_add_distrib] at hsum_bot
-      have hsum_owz : (∑ v ∈ M', if v ∈ ow_z0 then 1 else 0) = ow_z0.card := by
-        rw [← Finset.card_filter]; congr 1; ext v
-        simp only [Finset.mem_filter]; exact ⟨fun h ↦ h.2, fun h ↦ ⟨(Finset.mem_filter.mp h).1, h⟩⟩
-      have hsum_owx : (∑ v ∈ M', if v ∈ ow_x0 then 1 else 0) = ow_x0.card := by
-        rw [← Finset.card_filter]; congr 1; ext v
-        simp only [Finset.mem_filter]; exact ⟨fun h ↦ h.2, fun h ↦ ⟨(Finset.mem_filter.mp h).1, h⟩⟩
-      rw [hcard_ind, hsum_owz, hsum_owx] at hsum_bot
-      have hinv := ctx.two_mul_sum_IP_le M' hM'_sub hM'_mate hM'_pg
-      have hbot_split := hsplit_sum ctx.degBot
-      split_ifs at hsum_degQ_M' <;> omega
+    have hsum_bot := Finset.sum_le_sum hbot_v
+    simp_rw [Finset.sum_add_distrib] at hsum_bot
+    rw [Finset.sum_const, hM'_card, smul_eq_mul, mul_one, hcard_ind] at hsum_bot
+    have hz₀_bot : ctx.degQ z₀ ≤ 1 + ctx.degBot z₀ := by
+      have h := ctx.degBot_at_Z_sharp hz₀M hz₀nB hx₀B hx₀nRd (ctx.Qnbrs z₀) (Finset.Subset.refl _)
+        (fun q hq ↦ by
+          have hqM' := hQz₀_sub hq
+          exact ⟨(hM'_pg q hqM').1,
+            ctx.not_Rd_of_adjB_pair ((hM'_mem q).1 hqM').1 (hM'_pg q hqM').1 (hM'_pg q hqM').2⟩)
+      have hbad0 : (ctx.M.filter fun y ↦ y ≠ z₀ ∧ y ≠ ctx.μ₀.val z₀ ∧ G.Adj z₀ y ∧
+          p.rank y z₀ ≤ k ∧ k < p.rank z₀ y ∧ (¬ctx.adjB y ∨ p.rank y ctx.d ≤ k)).card = 0 := by
+        rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+        intro y hy
+        rcases Finset.mem_filter.mp hy with ⟨hyM, hyz, _, _, _, _, hbad⟩
+        rcases hbad with hnb | hyRd
+        · exact hnb (hallB_ne y hyM hyz)
+        · exact hRd_ne ⟨y, Finset.mem_filter.mpr ⟨hyM, hyRd⟩⟩
+      rw [hbad0, add_zero] at h; exact h
+    have hsumQ := hsplit_sum ctx.degQ
+    have hbot_split := hsplit_sum ctx.degBot
+    omega
 
 /-- Helper for `|Z| = 2`: when `Z = {z₁, z₂}` (`z₁ ≠ z₂`), every `v ∈ M \ {z₁, z₂}` has
 `adjB v` and `eU v = 4`. -/
@@ -6327,441 +5604,116 @@ private lemma degQ_add_eU_le_of_Qnbr_pg (ctx : K3K1Ctx G p k) {x q₀' : α}
   · omega
   · unfold degQ; omega
 
-/-- Helper for `elim_Z2_nonmates`: applies `degBot_at_Z` at a `Z`-vertex `zi` whose mate `xi ∉ R_d`
-to bound `|S| + |A_i ∩ B_i| + |B_i ∩ ow_{M''}(zi)| ≤ |B_i| + degBot(zi) + [zj → zi] + [xj ∈ R_d ∧ xj → zi]`. -/
-private lemma z2_bot_bound (ctx : K3K1Ctx G p k)
-    (S4 M'' : Finset α) (hM''_def : M'' = ctx.M \ S4)
-    (hM''_mate : ∀ v ∈ M'', ctx.μ₀.val v ∈ M'')
-    (hM''_pg : ∀ v ∈ M'', ctx.adjB v ∧ ctx.adjB (ctx.μ₀.val v) ∧ ctx.eU v = 4)
-    {zi xi zj xj : α} (hziM : zi ∈ ctx.M) (hziZ : ¬ctx.adjB zi)
-    (hxi : xi = ctx.μ₀.val zi) (hxiB : ctx.adjB xi) (hxinRd : k < p.rank xi ctx.d)
-    (hzjZ : ¬ctx.adjB zj) (hxj : xj = ctx.μ₀.val zj) (hxjB : ctx.adjB xj)
-    (hS4_all : ∀ w ∈ S4, w = zi ∨ w = xi ∨ w = zj ∨ w = xj)
-    (S : Finset α) (hS_Q : S ⊆ ctx.Qnbrs zi)
-    (hS_loc : ∀ q ∈ S, q ∈ M'' ∨ q = xj)
-    (hS_good : ∀ q ∈ S, ctx.adjB q ∧ k < p.rank q ctx.d) :
-    S.card + ((ctx.Qnbrs zi ∩ M'') ∩ (ctx.Qnbrs xi ∩ M'')).card +
-      (ctx.Qnbrs xi ∩ M''.filter fun v ↦ G.Adj zi v ∧ p.rank zi v ≤ k ∧ k < p.rank v zi).card ≤
-    (ctx.Qnbrs xi ∩ M'').card + ctx.degBot zi +
-      (if G.Adj zi zj ∧ p.rank zj zi ≤ k ∧ k < p.rank zi zj then 1 else 0) +
-      (if p.rank xj ctx.d ≤ k ∧ G.Adj zi xj ∧ p.rank xj zi ≤ k ∧ k < p.rank zi xj then 1 else 0) := by
-  have hdb := ctx.degBot_at_Z hziM hziZ (hxi ▸ hxiB) (hxi ▸ hxinRd) S hS_Q hS_good
-  let B_i := ctx.Qnbrs xi ∩ M''
-  let C_i := (ctx.Qnbrs zi ∩ M'') ∩ B_i
-  let O_i := ctx.Qnbrs xi ∩ M''.filter fun v ↦ G.Adj zi v ∧ p.rank zi v ≤ k ∧ k < p.rank v zi
-  let R_i := B_i.filter fun y ↦ G.Adj zi y ∧ p.rank y zi ≤ k ∧ k < p.rank zi y
-  have hdisj_CO : Disjoint C_i O_i := Finset.disjoint_left.mpr fun y h1 h2 ↦ by
-    have hq := (Finset.mem_filter.mp (Finset.mem_inter.mp (Finset.mem_inter.mp h1).1).1).2
-    have ho := (Finset.mem_filter.mp (Finset.mem_inter.mp h2).2).2
-    have := hq.2.2.2.2.2; have := ho.2.2; omega
-  have hdisj_CR : Disjoint C_i R_i := Finset.disjoint_left.mpr fun y h1 h2 ↦ by
-    have hq := (Finset.mem_filter.mp (Finset.mem_inter.mp (Finset.mem_inter.mp h1).1).1).2
-    have hr := (Finset.mem_filter.mp h2).2
-    have := hq.2.2.2.2.1; have := hr.2.2; omega
-  have hdisj_OR : Disjoint O_i R_i := Finset.disjoint_left.mpr fun y h1 h2 ↦ by
-    have ho := (Finset.mem_filter.mp (Finset.mem_inter.mp h1).2).2
-    have hr := (Finset.mem_filter.mp h2).2
-    have := ho.2.1; have := hr.2.2; omega
-  have hCOR_sub : C_i ∪ O_i ∪ R_i ⊆ B_i := by
-    intro y hy
-    rcases Finset.mem_union.mp hy with h12 | h3
-    · rcases Finset.mem_union.mp h12 with h1 | h2
-      · exact (Finset.mem_inter.mp h1).2
-      · rcases Finset.mem_inter.mp h2 with ⟨hyQx, hyow⟩
-        exact Finset.mem_inter.mpr ⟨hyQx, (Finset.mem_filter.mp hyow).1⟩
-    · exact (Finset.mem_filter.mp h3).1
-  have hCOR_le : C_i.card + O_i.card + R_i.card ≤ B_i.card := by
-    have hle := Finset.card_le_card hCOR_sub
-    rw [Finset.card_union_of_disjoint (Finset.disjoint_union_left.mpr ⟨hdisj_CR, hdisj_OR⟩),
-      Finset.card_union_of_disjoint hdisj_CO] at hle
-    exact hle
-  have hW2_le_R : (S.filter fun w ↦ ctx.adjB (ctx.μ₀.val w) ∧ k < p.rank (ctx.μ₀.val w) ctx.d ∧
-      G.Adj zi (ctx.μ₀.val w) ∧ p.rank (ctx.μ₀.val w) zi ≤ k ∧ k < p.rank zi (ctx.μ₀.val w)).card ≤ R_i.card := by
-    let F2 := S.filter fun w ↦ ctx.adjB (ctx.μ₀.val w) ∧ k < p.rank (ctx.μ₀.val w) ctx.d ∧
-      G.Adj zi (ctx.μ₀.val w) ∧ p.rank (ctx.μ₀.val w) zi ≤ k ∧ k < p.rank zi (ctx.μ₀.val w)
-    have hsub : F2.image ctx.μ₀.val ⊆ R_i := by
-      intro y hy
-      rcases Finset.mem_image.mp hy with ⟨w, hw, rfl⟩
-      rcases Finset.mem_filter.mp hw with ⟨hwS, hmwB, _, hzy, hryz, hrzy⟩
-      have hwM'' : w ∈ M'' := by
-        rcases hS_loc w hwS with h | rfl
-        · exact h
-        · rw [hxj, ctx.μ₀.2 zj] at hmwB; exact absurd hmwB hzjZ
-      have hq : ctx.IsQ zi w := (Finset.mem_filter.mp (hS_Q hwS)).2
-      obtain ⟨hq', _, _⟩ := ctx.Q_mate hq (hxi ▸ hxiB) (hxi ▸ hxinRd)
-      rw [← hxi] at hq'
-      have hmwM'' : ctx.μ₀.val w ∈ M'' := hM''_mate w hwM''
-      have hmwM : ctx.μ₀.val w ∈ ctx.M := (Finset.mem_sdiff.mp (hM''_def ▸ hmwM'')).1
-      exact Finset.mem_filter.mpr ⟨Finset.mem_inter.mpr ⟨Finset.mem_filter.mpr ⟨hmwM, hq'⟩, hmwM''⟩,
-        hzy, hryz, hrzy⟩
-    calc F2.card = (F2.image ctx.μ₀.val).card := (Finset.card_image_of_injective _ ctx.μ₀.1.injective).symm
-      _ ≤ R_i.card := Finset.card_le_card hsub
-  have hbad_le : (ctx.M.filter fun y ↦ y ≠ zi ∧ y ≠ ctx.μ₀.val zi ∧ G.Adj zi y ∧
-      p.rank y zi ≤ k ∧ k < p.rank zi y ∧ (¬ctx.adjB y ∨ p.rank y ctx.d ≤ k)).card ≤
-      (if G.Adj zi zj ∧ p.rank zj zi ≤ k ∧ k < p.rank zi zj then 1 else 0) +
-      (if p.rank xj ctx.d ≤ k ∧ G.Adj zi xj ∧ p.rank xj zi ≤ k ∧ k < p.rank zi xj then 1 else 0) := by
-    let Fb := ctx.M.filter fun y ↦ y ≠ zi ∧ y ≠ ctx.μ₀.val zi ∧ G.Adj zi y ∧
-      p.rank y zi ≤ k ∧ k < p.rank zi y ∧ (¬ctx.adjB y ∨ p.rank y ctx.d ≤ k)
-    let E1 : Finset α := if G.Adj zi zj ∧ p.rank zj zi ≤ k ∧ k < p.rank zi zj then {zj} else ∅
-    let E2 : Finset α := if p.rank xj ctx.d ≤ k ∧ G.Adj zi xj ∧ p.rank xj zi ≤ k ∧ k < p.rank zi xj then {xj} else ∅
-    have hsub : Fb ⊆ E1 ∪ E2 := by
-      intro y hy
-      rcases Finset.mem_filter.mp hy with ⟨hyM, hyzi, hyxi, hzy, hryz, hrzy, hbad⟩
-      have hyS4 : y ∈ S4 := by
-        by_contra hnot
-        have hyM'' : y ∈ M'' := hM''_def.symm ▸ Finset.mem_sdiff.mpr ⟨hyM, hnot⟩
-        have hpg := hM''_pg y hyM''
-        have hynRd := ctx.not_Rd_of_adjB_pair hyM hpg.1 hpg.2.1
-        rcases hbad with hnb | hrd
-        · exact hnb hpg.1
-        · omega
-      rcases hS4_all y hyS4 with rfl | h | rfl | rfl
-      · exact absurd rfl hyzi
-      · exact absurd (h.trans hxi) hyxi
-      · exact Finset.mem_union_left E2 (by simp [E1, hzy, hryz, hrzy])
-      · have hxRd : p.rank y ctx.d ≤ k := by
-          rcases hbad with hnb | hrd
-          · exact absurd hxjB hnb
-          · exact hrd
-        exact Finset.mem_union_right E1 (by simp [E2, hxRd, hzy, hryz, hrzy])
-    have hE1 : E1.card = if G.Adj zi zj ∧ p.rank zj zi ≤ k ∧ k < p.rank zi zj then 1 else 0 := by
-      dsimp only [E1]; split_ifs <;> simp
-    have hE2 : E2.card = if p.rank xj ctx.d ≤ k ∧ G.Adj zi xj ∧ p.rank xj zi ≤ k ∧ k < p.rank zi xj then 1 else 0 := by
-      dsimp only [E2]; split_ifs <;> simp
-    have hle := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
-    change Fb.card ≤ _
-    omega
-  change S.card + C_i.card + O_i.card ≤ B_i.card + _ + _ + _
-  omega
-
-/-- Helper for `elim_Z2_nonmates` (`g = 2`, `¬IsQ x₁ x₂ ∧ ¬IsQ z₁ x₂`): the `M''`-`Q`-neighborhoods
-`A₁ ∪ B₁` and `A₂ ∪ B₂` are disjoint (otherwise one `Q`-swap creates `IsQ z₁ x₂` or `IsQ x₁ x₂`). -/
-private lemma z2_disj_AB (ctx : K3K1Ctx G p k)
-    {z₁ z₂ x₁ x₂ : α} (M'' : Finset α)
-    (hz1M : z₁ ∈ ctx.M) (hx1M : x₁ ∈ ctx.M) (hx2M : x₂ ∈ ctx.M)
-    (hx1 : x₁ = ctx.μ₀.val z₁) (hx2 : x₂ = ctx.μ₀.val z₂)
-    (hz12 : z₁ ≠ z₂) (hx1z2 : x₁ ≠ z₂) (hz1x2 : z₁ ≠ x₂) (hx1x2 : x₁ ≠ x₂)
+/-- Helper for `elim_Z2_nonmates`: sharp `degBot` sum bound on `M''` (all `k ≥ 4`, zero `IP` term):
+`∑_{v ∈ M''} degQ v ≤ (2k - 4) + ∑_{v ∈ M''} degBot v + |Qnbrs z₁ ∩ M''| + |Qnbrs z₂ ∩ M''|`. -/
+private lemma z2_M''_sharp (ctx : K3K1Ctx G p k)
+    {z₁ x₁ z₂ x₂ : α} (S4 M'' : Finset α)
+    (hz1M : z₁ ∈ ctx.M) (hM''_card : M''.card = 2 * k - 4)
     (hM''_mem : ∀ v, v ∈ M'' ↔ v ∈ ctx.M ∧ v ≠ z₁ ∧ v ≠ x₁ ∧ v ≠ z₂ ∧ v ≠ x₂)
-    (hM''_mate : ∀ v ∈ M'', ctx.μ₀.val v ∈ M'')
     (hM''_pg : ∀ v ∈ M'', ctx.adjB v ∧ ctx.adjB (ctx.μ₀.val v) ∧ ctx.eU v = 4)
-    (hx1B : ctx.adjB x₁) (hx2B : ctx.adjB x₂)
-    (h1 : k < p.rank x₁ ctx.d) (h2 : k < p.rank x₂ ctx.d)
-    (hn_xx : ¬ctx.IsQ x₁ x₂) (hn_z1x2 : ¬ctx.IsQ z₁ x₂) :
-    Disjoint ((ctx.Qnbrs z₁ ∩ M'') ∪ (ctx.Qnbrs x₁ ∩ M''))
-      ((ctx.Qnbrs z₂ ∩ M'') ∪ (ctx.Qnbrs x₂ ∩ M'')) := by
-  have hmx1 : ctx.μ₀.val x₁ = z₁ := by rw [hx1, ctx.μ₀.2 z₁]
-  have hmx2 : ctx.μ₀.val x₂ = z₂ := by rw [hx2, ctx.μ₀.2 z₂]
-  refine Finset.disjoint_left.mpr fun w hw1 hw2 ↦ ?_
-  have hmem_A1B1 : ∀ u ∈ M'', (u ∈ ctx.Qnbrs z₁ ∩ M'' ↔ ctx.μ₀.val u ∈ ctx.Qnbrs x₁ ∩ M'') ∧
-      (u ∈ ctx.Qnbrs x₁ ∩ M'' ↔ ctx.μ₀.val u ∈ ctx.Qnbrs z₁ ∩ M'') ∧
-      (u ∈ ctx.Qnbrs z₂ ∩ M'' ↔ ctx.μ₀.val u ∈ ctx.Qnbrs x₂ ∩ M'') ∧
-      (u ∈ ctx.Qnbrs x₂ ∩ M'' ↔ ctx.μ₀.val u ∈ ctx.Qnbrs z₂ ∩ M'') := by
-    intro u huM''
-    have hu'M'' := hM''_mate u huM''
-    have hu'nRd := ctx.not_Rd_of_adjB_pair ((hM''_mem _).1 hu'M'').1
-      (hM''_pg _ hu'M'').1 (hM''_pg _ hu'M'').2.1
-    have hunRd := ctx.not_Rd_of_adjB_pair ((hM''_mem u).1 huM'').1
-      (hM''_pg u huM'').1 (hM''_pg u huM'').2.1
-    have hstep : ∀ (zi xi : α), xi = ctx.μ₀.val zi → ctx.adjB xi → k < p.rank xi ctx.d →
-        (u ∈ ctx.Qnbrs zi ∩ M'' ↔ ctx.μ₀.val u ∈ ctx.Qnbrs xi ∩ M'') ∧
-        (u ∈ ctx.Qnbrs xi ∩ M'' ↔ ctx.μ₀.val u ∈ ctx.Qnbrs zi ∩ M'') := by
-      intro zi xi hxi hxiB hxinRd
-      have hmxi : ctx.μ₀.val xi = zi := by rw [hxi, ctx.μ₀.2 zi]
-      refine ⟨⟨fun h ↦ ?_, fun h ↦ ?_⟩, ⟨fun h ↦ ?_, fun h ↦ ?_⟩⟩
-      · obtain ⟨hq', _, _⟩ := ctx.Q_mate (Finset.mem_filter.mp (Finset.mem_inter.mp h).1).2
-          (hxi ▸ hxiB) (hxi ▸ hxinRd)
-        rw [← hxi] at hq'
-        exact Finset.mem_inter.mpr ⟨Finset.mem_filter.mpr ⟨((hM''_mem _).1 hu'M'').1, hq'⟩, hu'M''⟩
-      · obtain ⟨hq', _, _⟩ := ctx.Q_mate (ctx.IsQ_symm (Finset.mem_filter.mp (Finset.mem_inter.mp h).1).2)
-          (by rw [ctx.μ₀.2 u]; exact (hM''_pg u huM'').1) (by rw [ctx.μ₀.2 u]; exact hunRd)
-        rw [ctx.μ₀.2 u, hmxi] at hq'
-        exact Finset.mem_inter.mpr ⟨Finset.mem_filter.mpr ⟨((hM''_mem u).1 huM'').1, ctx.IsQ_symm hq'⟩, huM''⟩
-      · obtain ⟨hq', _, _⟩ := ctx.Q_mate (ctx.IsQ_symm (Finset.mem_filter.mp (Finset.mem_inter.mp h).1).2)
-          (hM''_pg _ hu'M'').1 hu'nRd
-        rw [hmxi] at hq'
-        exact Finset.mem_inter.mpr ⟨Finset.mem_filter.mpr ⟨((hM''_mem _).1 hu'M'').1, ctx.IsQ_symm hq'⟩, hu'M''⟩
-      · obtain ⟨hq', _, _⟩ := ctx.Q_mate (Finset.mem_filter.mp (Finset.mem_inter.mp h).1).2
-          (hxi ▸ hxiB) (hxi ▸ hxinRd)
-        rw [← hxi, ctx.μ₀.2 u] at hq'
-        exact Finset.mem_inter.mpr ⟨Finset.mem_filter.mpr ⟨((hM''_mem u).1 huM'').1, hq'⟩, huM''⟩
-    exact ⟨(hstep z₁ x₁ hx1 hx1B h1).1, (hstep z₁ x₁ hx1 hx1B h1).2,
-      (hstep z₂ x₂ hx2 hx2B h2).1, (hstep z₂ x₂ hx2 hx2B h2).2⟩
-  have hwM'' : w ∈ M'' := by
-    rcases Finset.mem_union.mp hw1 with h | h <;> exact (Finset.mem_inter.mp h).2
-  have hkill_A1 : ∀ u ∈ M'', u ∈ ctx.Qnbrs z₁ ∩ M'' →
-      (u ∈ ctx.Qnbrs z₂ ∩ M'' ∨ u ∈ ctx.Qnbrs x₂ ∩ M'') → False := by
-    intro u huM'' huA1 hu2
-    let u' := ctx.μ₀.val u
-    have hu'M'' : u' ∈ M'' := hM''_mate u huM''
-    have hmu' : ctx.μ₀.val u' = u := ctx.μ₀.2 u
-    have huB1 : u' ∈ ctx.Qnbrs x₁ ∩ M'' := (hmem_A1B1 u huM'').1.1 huA1
-    rcases hu2 with huA2 | huB2
-    · have hq2 : ctx.IsQ z₂ u := (Finset.mem_filter.mp (Finset.mem_inter.mp huA2).1).2
-      obtain ⟨hq2', _, _⟩ := ctx.Q_mate hq2 (hx2 ▸ hx2B) (hx2 ▸ h2)
-      rw [← hx2] at hq2'
-      obtain ⟨hz2u, hz2x2_, huu', hz2u', hux2, hx2u'⟩ := ctx.IsQ_ne_mate hq2
-      rw [← hx2] at hz2x2_ hux2 hx2u'
-      obtain ⟨μ₀', hmax', _, hu'x2_, _, _, hrest, hfix'⟩ := swapTwo_maxGood ctx.hmax
-        (x := x₂) (y := z₂) (z := u) (w := u') hmx2 rfl
-        hz2x2_.symm hux2.symm hx2u' hz2u hz2u' huu'
-        hq2.2.2.2.1 hq2.2.2.2.2.1 hq2.2.2.2.2.2 hq2'.2.2.2.1 hq2'.2.2.2.2.1 hq2'.2.2.2.2.2
-      let ctx' := ctx.withMatching μ₀' hmax' hfix'
-      have hu'x1 : ctx.IsQ u' x₁ := ctx.IsQ_symm (Finset.mem_filter.mp (Finset.mem_inter.mp huB1).1).2
-      have hx1_unch : ctx'.μ₀.val x₁ = z₁ :=
-        (hrest x₁ hx1x2 hx1z2 ((hM''_mem u).1 huM'').2.2.1.symm ((hM''_mem u').1 hu'M'').2.2.1.symm).trans hmx1
-      have hu'_mate : ctx'.μ₀.val u' = x₂ := hu'x2_
-      have hq'_u'x1 : ctx'.IsQ u' x₁ :=
-        ⟨fun h ↦ hu'x1.1 ((hfix' u').1 h), fun h ↦ hu'x1.2.1 ((hfix' x₁).1 h),
-         by rw [hu'_mate]; exact hx1x2.symm, hu'x1.2.2.2.1, hu'x1.2.2.2.2.1, hu'x1.2.2.2.2.2⟩
-      obtain ⟨hq_x2z1, _, _⟩ := ctx'.Q_mate hq'_u'x1 (hu'_mate.symm ▸ hx2B) (hu'_mate.symm ▸ h2)
-      rw [hu'_mate, hx1_unch] at hq_x2z1
-      exact hn_z1x2 ⟨(Finset.mem_filter.mp hz1M).2, (Finset.mem_filter.mp hx2M).2,
-        by rw [← hx1]; exact hx1x2, hq_x2z1.2.2.2.1.symm, hq_x2z1.2.2.2.2.2, hq_x2z1.2.2.2.2.1⟩
-    · have hq2 : ctx.IsQ x₂ u := (Finset.mem_filter.mp (Finset.mem_inter.mp huB2).1).2
-      have hu'nRd := ctx.not_Rd_of_adjB_pair ((hM''_mem u').1 hu'M'').1
-        (hM''_pg u' hu'M'').1 (hM''_pg u' hu'M'').2.1
-      obtain ⟨hq2', _, _⟩ := ctx.Q_mate (ctx.IsQ_symm hq2) (hM''_pg u' hu'M'').1 hu'nRd
-      rw [hmx2] at hq2'
-      obtain ⟨hx2u, hx2z2_, huu', hx2u', huz2, hz2u'⟩ := ctx.IsQ_ne_mate hq2
-      rw [hmx2] at hx2z2_ huz2 hz2u'
-      obtain ⟨μ₀', hmax', _, hux2_, _, _, hrest, hfix'⟩ := swapTwo_maxGood ctx.hmax
-        (x := x₂) (y := z₂) (z := u') (w := u) hmx2 hmu'
-        hx2z2_ hx2u' hx2u hz2u' huz2.symm huu'.symm
-        hq2'.2.2.2.1.symm hq2'.2.2.2.2.2 hq2'.2.2.2.2.1 hq2.2.2.2.1 hq2.2.2.2.2.1 hq2.2.2.2.2.2
-      let ctx' := ctx.withMatching μ₀' hmax' hfix'
-      have huz1 : ctx.IsQ u z₁ := ctx.IsQ_symm (Finset.mem_filter.mp (Finset.mem_inter.mp huA1).1).2
-      have hz1_unch : ctx'.μ₀.val z₁ = x₁ :=
-        (hrest z₁ hz1x2 hz12 ((hM''_mem u').1 hu'M'').2.1.symm ((hM''_mem u).1 huM'').2.1.symm).trans hx1.symm
-      have hu_mate : ctx'.μ₀.val u = x₂ := hux2_
-      have hq'_uz1 : ctx'.IsQ u z₁ :=
-        ⟨fun h ↦ huz1.1 ((hfix' u).1 h), fun h ↦ huz1.2.1 ((hfix' z₁).1 h),
-         by rw [hu_mate]; exact hz1x2.symm, huz1.2.2.2.1, huz1.2.2.2.2.1, huz1.2.2.2.2.2⟩
-      obtain ⟨hq_x2x1, _, _⟩ := ctx'.Q_mate hq'_uz1 (hu_mate.symm ▸ hx2B) (hu_mate.symm ▸ h2)
-      rw [hu_mate, hz1_unch] at hq_x2x1
-      exact hn_xx ⟨(Finset.mem_filter.mp hx1M).2, (Finset.mem_filter.mp hx2M).2,
-        by rw [hmx1]; exact hz1x2, hq_x2x1.2.2.2.1.symm, hq_x2x1.2.2.2.2.2, hq_x2x1.2.2.2.2.1⟩
-  rcases Finset.mem_union.mp hw1 with hwA1 | hwB1
-  · exact hkill_A1 w hwM'' hwA1 (Finset.mem_union.mp hw2)
-  · have hw'M'' : ctx.μ₀.val w ∈ M'' := hM''_mate w hwM''
-    have hw'A1 : ctx.μ₀.val w ∈ ctx.Qnbrs z₁ ∩ M'' := (hmem_A1B1 w hwM'').2.1.1 hwB1
-    have hw'2 : ctx.μ₀.val w ∈ ctx.Qnbrs z₂ ∩ M'' ∨ ctx.μ₀.val w ∈ ctx.Qnbrs x₂ ∩ M'' := by
-      rcases Finset.mem_union.mp hw2 with h | h
-      · exact Or.inr ((hmem_A1B1 w hwM'').2.2.1.1 h)
-      · exact Or.inl ((hmem_A1B1 w hwM'').2.2.2.1 h)
-    exact hkill_A1 (ctx.μ₀.val w) hw'M'' hw'A1 hw'2
-
-/-- Helper for `elim_Z2_nonmates`: sums the `W2_out`-sharpened `degBot_of_Sgood` inequality over
-all `v ∈ M''` and pairs it with `two_mul_sum_IP_le` on `M''`. -/
-private lemma z2_M''_two_bot (ctx : K3K1Ctx G p k)
-    {z₁ z₂ x₁ x₂ : α} (S4 M'' : Finset α)
-    (hz1M : z₁ ∈ ctx.M) (hz2M : z₂ ∈ ctx.M) (hz12 : z₁ ≠ z₂)
-    (hmx1 : ctx.μ₀.val x₁ = z₁) (hmx2 : ctx.μ₀.val x₂ = z₂)
     (hall4 : ∀ v ∈ ctx.M, v ≠ z₁ → v ≠ z₂ → ctx.adjB v ∧ ctx.eU v = 4)
-    (hS4_sub : S4 ⊆ ctx.M) (hS4_disj : Disjoint M'' S4) (hS4_un : M'' ∪ S4 = ctx.M)
-    (hM''_sub : M'' ⊆ ctx.M)
-    (hM''_mem : ∀ v, v ∈ M'' ↔ v ∈ ctx.M ∧ v ≠ z₁ ∧ v ≠ x₁ ∧ v ≠ z₂ ∧ v ≠ x₂)
-    (hM''_mate : ∀ v ∈ M'', ctx.μ₀.val v ∈ M'')
-    (hM''_pg : ∀ v ∈ M'', ctx.adjB v ∧ ctx.adjB (ctx.μ₀.val v) ∧ ctx.eU v = 4)
-    (hS4_sum : ∀ f : α → ℕ, (∑ v ∈ S4, f v) = f z₁ + f x₁ + f z₂ + f x₂) :
-    (∑ v ∈ M'', ctx.degQ v) + (ctx.Qnbrs x₁ ∩ M'').card + (ctx.Qnbrs x₂ ∩ M'').card ≤
-    2 * (∑ v ∈ M'', ctx.degBot v) + (ctx.Qnbrs z₁ ∩ M'').card + (ctx.Qnbrs z₂ ∩ M'').card +
-    2 * ((ctx.Qnbrs x₁ ∩ M''.filter fun v ↦ G.Adj z₁ v ∧ p.rank z₁ v ≤ k ∧ k < p.rank v z₁).card +
-         (ctx.Qnbrs x₂ ∩ M''.filter fun v ↦ G.Adj z₂ v ∧ p.rank z₂ v ≤ k ∧ k < p.rank v z₂).card) := by
-  let ow_M'' (u : α) : Finset α := M''.filter fun v ↦ G.Adj u v ∧ p.rank u v ≤ k ∧ k < p.rank v u
-  have hM''_pg2 : ∀ v ∈ M'', ctx.adjB v ∧ ctx.adjB (ctx.μ₀.val v) := fun v hv ↦
-    ⟨(hM''_pg v hv).1, (hM''_pg v hv).2.1⟩
-  have hQ_split_v : ∀ v ∈ M'', ctx.degQ v = (ctx.Qnbrs v ∩ M'').card +
-      (if v ∈ ctx.Qnbrs z₁ then 1 else 0) + (if v ∈ ctx.Qnbrs x₁ then 1 else 0) +
-      (if v ∈ ctx.Qnbrs z₂ then 1 else 0) + (if v ∈ ctx.Qnbrs x₂ then 1 else 0) := by
-    intro v hv
-    have hvM := ((hM''_mem v).1 hv).1
-    have hdisj_q : Disjoint (ctx.Qnbrs v ∩ M'') (ctx.Qnbrs v ∩ S4) :=
-      Finset.disjoint_left.mpr fun w hw1 hw2 ↦
-        Finset.disjoint_left.mp hS4_disj (Finset.mem_inter.mp hw1).2 (Finset.mem_inter.mp hw2).2
-    have hQ_sub_M : ctx.Qnbrs v ⊆ ctx.M := Finset.filter_subset _ _
-    have hun_q : (ctx.Qnbrs v ∩ M'') ∪ (ctx.Qnbrs v ∩ S4) = ctx.Qnbrs v := by
-      rw [← Finset.inter_union_distrib_left, hS4_un, Finset.inter_eq_left.mpr hQ_sub_M]
-    have hS4_q : (ctx.Qnbrs v ∩ S4).card =
-        (if v ∈ ctx.Qnbrs z₁ then 1 else 0) + (if v ∈ ctx.Qnbrs x₁ then 1 else 0) +
-        (if v ∈ ctx.Qnbrs z₂ then 1 else 0) + (if v ∈ ctx.Qnbrs x₂ then 1 else 0) := by
-      have heq : ctx.Qnbrs v ∩ S4 = S4.filter fun w ↦ v ∈ ctx.Qnbrs w := by
-        ext w; simp only [Finset.mem_inter, Finset.mem_filter, Qnbrs]
-        constructor
-        · rintro ⟨⟨_, hq⟩, hwS4⟩; exact ⟨hwS4, hvM, ctx.IsQ_symm hq⟩
-        · rintro ⟨hwS4, _, hq⟩; exact ⟨⟨hS4_sub hwS4, ctx.IsQ_symm hq⟩, hwS4⟩
-      rw [heq, Finset.card_filter, hS4_sum]
-    have hcard := Finset.card_union_of_disjoint hdisj_q
-    rw [hun_q, hS4_q] at hcard; unfold degQ; omega
-  have hsum_ind : ∀ u : α, (∑ v ∈ M'', if v ∈ ctx.Qnbrs u then 1 else 0) = (ctx.Qnbrs u ∩ M'').card := by
-    intro u; rw [← Finset.card_filter]; congr 1; ext v
-    simp [Finset.mem_filter, Finset.mem_inter, and_comm]
-  have hsum_QM'' : (∑ v ∈ M'', (ctx.Qnbrs v ∩ M'').card) +
-      (ctx.Qnbrs z₁ ∩ M'').card + (ctx.Qnbrs x₁ ∩ M'').card +
-      (ctx.Qnbrs z₂ ∩ M'').card + (ctx.Qnbrs x₂ ∩ M'').card = ∑ v ∈ M'', ctx.degQ v := by
-    have h : (∑ v ∈ M'', ctx.degQ v) =
-        (∑ v ∈ M'', (ctx.Qnbrs v ∩ M'').card) +
-        (∑ v ∈ M'', if v ∈ ctx.Qnbrs z₁ then 1 else 0) +
-        (∑ v ∈ M'', if v ∈ ctx.Qnbrs x₁ then 1 else 0) +
-        (∑ v ∈ M'', if v ∈ ctx.Qnbrs z₂ then 1 else 0) +
-        (∑ v ∈ M'', if v ∈ ctx.Qnbrs x₂ then 1 else 0) := by
-      rw [Finset.sum_congr rfl hQ_split_v]; simp_rw [Finset.sum_add_distrib]
-    rw [hsum_ind z₁, hsum_ind x₁, hsum_ind z₂, hsum_ind x₂] at h; omega
-  have hbot_v : ∀ v ∈ M'', ctx.degQ v ≤ ctx.degBot v +
-      (if v ∈ ctx.Qnbrs z₁ then 1 else 0) + (if v ∈ ctx.Qnbrs z₂ then 1 else 0) +
-      ((ctx.Qnbrs v ∩ M'').filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-        p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card +
-      (if v ∈ ctx.Qnbrs x₁ ∩ ow_M'' z₁ then 1 else 0) +
-      (if v ∈ ctx.Qnbrs x₂ ∩ ow_M'' z₂ then 1 else 0) := by
+    (hc1_ind : (∑ v ∈ M'', if v ∈ ctx.Qnbrs z₁ then 1 else 0) = (ctx.Qnbrs z₁ ∩ M'').card)
+    (hc2_ind : (∑ v ∈ M'', if v ∈ ctx.Qnbrs z₂ then 1 else 0) = (ctx.Qnbrs z₂ ∩ M'').card) :
+    (∑ v ∈ M'', ctx.degQ v) ≤
+      (2 * k - 4) + (∑ v ∈ M'', ctx.degBot v) +
+      (ctx.Qnbrs z₁ ∩ M'').card + (ctx.Qnbrs z₂ ∩ M'').card := by
+  let _ := S4
+  have hbot_v : ∀ v ∈ M'', ctx.degQ v ≤ 1 + ctx.degBot v +
+      (if v ∈ ctx.Qnbrs z₁ then 1 else 0) + (if v ∈ ctx.Qnbrs z₂ then 1 else 0) := by
     intro v hv
     have hvM := ((hM''_mem v).1 hv).1
     let Sv := ((ctx.Qnbrs v).erase z₁).erase z₂
-    have hSv_sub : Sv ⊆ ctx.Qnbrs v := (Finset.erase_subset _ _).trans (Finset.erase_subset _ _)
+    have hSv_sub : Sv ⊆ ctx.Qnbrs v :=
+      (Finset.erase_subset _ _).trans (Finset.erase_subset _ _)
     have hSv_adj : ∀ q ∈ Sv, ctx.adjB q := fun q hq ↦ by
-      have hq1 := Finset.mem_erase.mp hq
-      have hq2 := Finset.mem_erase.mp hq1.2
-      exact (hall4 q (Finset.mem_filter.mp hq2.2).1 hq2.1 hq1.1).1
-    have hSv_card : ctx.degQ v ≤ Sv.card +
-        (if v ∈ ctx.Qnbrs z₁ then 1 else 0) + (if v ∈ ctx.Qnbrs z₂ then 1 else 0) := by
-      have h1 : (ctx.Qnbrs v).card ≤ ((ctx.Qnbrs v).erase z₁).card + if v ∈ ctx.Qnbrs z₁ then 1 else 0 := by
-        by_cases hm1 : v ∈ ctx.Qnbrs z₁
-        · have hz_in : z₁ ∈ ctx.Qnbrs v :=
-            Finset.mem_filter.mpr ⟨hz1M, ctx.IsQ_symm (Finset.mem_filter.mp hm1).2⟩
-          rw [if_pos hm1]; have := Finset.card_erase_add_one hz_in; omega
-        · have hz_not : z₁ ∉ ctx.Qnbrs v := fun h ↦ hm1
-            (Finset.mem_filter.mpr ⟨hvM, ctx.IsQ_symm (Finset.mem_filter.mp h).2⟩)
-          rw [if_neg hm1, Finset.erase_eq_of_notMem hz_not]; omega
-      have h2 : ((ctx.Qnbrs v).erase z₁).card ≤ Sv.card + if v ∈ ctx.Qnbrs z₂ then 1 else 0 := by
-        by_cases hm2 : v ∈ ctx.Qnbrs z₂
-        · have hz_in : z₂ ∈ (ctx.Qnbrs v).erase z₁ := Finset.mem_erase.mpr
-            ⟨hz12.symm, Finset.mem_filter.mpr ⟨hz2M, ctx.IsQ_symm (Finset.mem_filter.mp hm2).2⟩⟩
-          rw [if_pos hm2]; unfold Sv; have := Finset.card_erase_add_one hz_in; omega
-        · have hz_not : z₂ ∉ (ctx.Qnbrs v).erase z₁ := fun h ↦ hm2
-            (Finset.mem_filter.mpr ⟨hvM, ctx.IsQ_symm (Finset.mem_filter.mp (Finset.mem_erase.mp h).2).2⟩)
-          rw [if_neg hm2]; unfold Sv; rw [Finset.erase_eq_of_notMem hz_not]; omega
-      unfold degQ; omega
-    have h := ctx.degBot_of_Sgood hvM (hM''_pg v hv).1 (hM''_pg v hv).2.1 Sv hSv_sub hSv_adj
-    have h2_le : (Sv.filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-        p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card ≤
-        ((ctx.Qnbrs v ∩ M'').filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-        p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card +
-        (if v ∈ ctx.Qnbrs x₁ ∩ ow_M'' z₁ then 1 else 0) +
-        (if v ∈ ctx.Qnbrs x₂ ∩ ow_M'' z₂ then 1 else 0) := by
-      let F := Sv.filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-        p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)
-      let G1 := (ctx.Qnbrs v ∩ M'').filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-        p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)
-      let E1 : Finset α := if v ∈ ctx.Qnbrs x₁ ∩ ow_M'' z₁ then {x₁} else ∅
-      let E2 : Finset α := if v ∈ ctx.Qnbrs x₂ ∩ ow_M'' z₂ then {x₂} else ∅
-      have hsub : F ⊆ G1 ∪ E1 ∪ E2 := by
-        intro x hx
-        rcases Finset.mem_filter.mp hx with ⟨hxSv, hvy, hryv, hrvy⟩
-        have hx1 := Finset.mem_erase.mp hxSv
-        have hx2 := Finset.mem_erase.mp hx1.2
-        have hxQ := hx2.2
-        have hxM := (Finset.mem_filter.mp hxQ).1
-        by_cases hxx1 : x = x₁
-        · rw [hxx1, hmx1] at hvy hryv hrvy
-          rw [hxx1] at hxQ
-          have hmem1 : v ∈ ctx.Qnbrs x₁ ∩ ow_M'' z₁ := Finset.mem_inter.mpr
-            ⟨Finset.mem_filter.mpr ⟨hvM, ctx.IsQ_symm (Finset.mem_filter.mp hxQ).2⟩,
-             Finset.mem_filter.mpr ⟨hv, hvy.symm, hryv, hrvy⟩⟩
-          exact Finset.mem_union_left E2 (Finset.mem_union_right G1 (by simp [E1, hmem1, hxx1]))
-        · by_cases hxx2 : x = x₂
-          · rw [hxx2, hmx2] at hvy hryv hrvy
-            rw [hxx2] at hxQ
-            have hmem2 : v ∈ ctx.Qnbrs x₂ ∩ ow_M'' z₂ := Finset.mem_inter.mpr
-              ⟨Finset.mem_filter.mpr ⟨hvM, ctx.IsQ_symm (Finset.mem_filter.mp hxQ).2⟩,
-               Finset.mem_filter.mpr ⟨hv, hvy.symm, hryv, hrvy⟩⟩
-            exact Finset.mem_union_right (G1 ∪ E1) (by simp [E2, hmem2, hxx2])
-          · exact Finset.mem_union_left E2 (Finset.mem_union_left E1
-              (Finset.mem_filter.mpr ⟨Finset.mem_inter.mpr
-                ⟨hxQ, (hM''_mem x).2 ⟨hxM, hx2.1, hxx1, hx1.1, hxx2⟩⟩, hvy, hryv, hrvy⟩))
-      have hE1 : E1.card = if v ∈ ctx.Qnbrs x₁ ∩ ow_M'' z₁ then 1 else 0 := by dsimp only [E1]; split_ifs <;> simp
-      have hE2 : E2.card = if v ∈ ctx.Qnbrs x₂ ∩ ow_M'' z₂ then 1 else 0 := by dsimp only [E2]; split_ifs <;> simp
-      have hle := (Finset.card_le_card hsub).trans
-        ((Finset.card_union_le _ _).trans (Nat.add_le_add_right (Finset.card_union_le _ _) _))
-      change F.card ≤ G1.card + _ + _
-      omega
+      have h1 := Finset.mem_erase.mp hq
+      have h2 := Finset.mem_erase.mp h1.2
+      exact (hall4 q (Finset.mem_filter.mp h2.2).1 h2.1 h1.1).1
+    have hcard1 : ((ctx.Qnbrs v).erase z₁).card ≤ Sv.card + if v ∈ ctx.Qnbrs z₂ then 1 else 0 := by
+      by_cases h2 : v ∈ ctx.Qnbrs z₂
+      · rw [if_pos h2]
+        by_cases h2' : z₂ ∈ (ctx.Qnbrs v).erase z₁
+        · have := Finset.card_erase_add_one h2'; dsimp only [Sv]; omega
+        · dsimp only [Sv]; rw [Finset.erase_eq_of_notMem h2']; omega
+      · have h2n : z₂ ∉ (ctx.Qnbrs v).erase z₁ := fun h ↦ h2
+          (Finset.mem_filter.mpr ⟨hvM, ctx.IsQ_symm (Finset.mem_filter.mp (Finset.mem_of_mem_erase h)).2⟩)
+        rw [if_neg h2]; dsimp only [Sv]; rw [Finset.erase_eq_of_notMem h2n]; omega
+    have hcard0 : ctx.degQ v ≤ ((ctx.Qnbrs v).erase z₁).card + if v ∈ ctx.Qnbrs z₁ then 1 else 0 := by
+      by_cases h1 : v ∈ ctx.Qnbrs z₁
+      · have h1' : z₁ ∈ ctx.Qnbrs v :=
+          Finset.mem_filter.mpr ⟨hz1M, ctx.IsQ_symm (Finset.mem_filter.mp h1).2⟩
+        rw [if_pos h1]; unfold degQ; have := Finset.card_erase_add_one h1'; omega
+      · have h1n : z₁ ∉ ctx.Qnbrs v := fun h ↦ h1
+          (Finset.mem_filter.mpr ⟨hvM, ctx.IsQ_symm (Finset.mem_filter.mp h).2⟩)
+        rw [if_neg h1]; unfold degQ; rw [Finset.erase_eq_of_notMem h1n]; omega
+    have hsharp := ctx.degBot_of_Sgood_sharp hvM (hM''_pg v hv).1 (hM''_pg v hv).2.1 Sv hSv_sub hSv_adj
     omega
-  have hsum_bot := Finset.sum_le_sum hbot_v
-  simp_rw [Finset.sum_add_distrib] at hsum_bot
-  have hsum_sub : ∀ T : Finset α, T ⊆ M'' → (∑ v ∈ M'', if v ∈ T then 1 else 0) = T.card := by
-    intro T hT; rw [← Finset.card_filter]; congr 1; ext v
-    simp only [Finset.mem_filter]; exact ⟨fun h ↦ h.2, fun h ↦ ⟨hT h, h⟩⟩
-  have hsub_qow : ∀ u w : α, ctx.Qnbrs u ∩ ow_M'' w ⊆ M'' := fun _ _ ↦
-    Finset.inter_subset_right.trans (Finset.filter_subset _ _)
-  rw [hsum_ind z₁, hsum_ind z₂,
-    hsum_sub _ (hsub_qow x₁ z₁), hsum_sub _ (hsub_qow x₂ z₂)] at hsum_bot
-  dsimp only [ow_M''] at hsum_bot
-  have hinv := ctx.two_mul_sum_IP_le M'' hM''_sub hM''_mate hM''_pg2
+  have hsum := Finset.sum_le_sum hbot_v
+  simp_rw [Finset.sum_add_distrib] at hsum
+  rw [Finset.sum_const, hM''_card, smul_eq_mul, mul_one, hc1_ind, hc2_ind] at hsum
+  exact hsum
+
+/-- Helper for `elim_Z2_nonmates`: sharp `degBot_at_Z_sharp` wrapper at `zi ∈ {z₁, z₂}`. -/
+private lemma z2_Z_sharp (ctx : K3K1Ctx G p k)
+    (S4 M'' : Finset α) (hM''_def : M'' = ctx.M \ S4)
+    (hM''_pg : ∀ v ∈ M'', ctx.adjB v ∧ ctx.adjB (ctx.μ₀.val v) ∧ ctx.eU v = 4)
+    {zi xi zj xj : α} (hziM : zi ∈ ctx.M) (hziZ : ¬ctx.adjB zi)
+    (hxi : xi = ctx.μ₀.val zi) (hxiB : ctx.adjB xi) (hxinRd : k < p.rank xi ctx.d)
+    (hxjB : ctx.adjB xj)
+    (hS4_all : ∀ w ∈ S4, w = zi ∨ w = xi ∨ w = zj ∨ w = xj)
+    (S : Finset α) (hS_sub : S ⊆ ctx.Qnbrs zi)
+    (hS_good : ∀ q ∈ S, ctx.adjB q ∧ k < p.rank q ctx.d) :
+    S.card ≤ 1 + ctx.degBot zi +
+      (if G.Adj zi zj ∧ p.rank zj zi ≤ k ∧ k < p.rank zi zj then 1 else 0) +
+      (if p.rank xj ctx.d ≤ k ∧ G.Adj zi xj ∧ p.rank xj zi ≤ k ∧ k < p.rank zi xj then 1 else 0) := by
+  have hbase := ctx.degBot_at_Z_sharp hziM hziZ (hxi ▸ hxiB) (hxi ▸ hxinRd) S hS_sub hS_good
+  let Bbad := ctx.M.filter fun y ↦ y ≠ zi ∧ y ≠ ctx.μ₀.val zi ∧ G.Adj zi y ∧
+    p.rank y zi ≤ k ∧ k < p.rank zi y ∧ (¬ctx.adjB y ∨ p.rank y ctx.d ≤ k)
+  let E1 : Finset α := if G.Adj zi zj ∧ p.rank zj zi ≤ k ∧ k < p.rank zi zj then {zj} else ∅
+  let E2 : Finset α := if p.rank xj ctx.d ≤ k ∧ G.Adj zi xj ∧ p.rank xj zi ≤ k ∧ k < p.rank zi xj then {xj} else ∅
+  have hB_sub : Bbad ⊆ E1 ∪ E2 := by
+    intro y hy
+    rcases Finset.mem_filter.mp hy with ⟨hyM, hyzi, hyxi, hziy, hryz, hrzy, hbad⟩
+    have hyS4 : y ∈ S4 := by
+      by_contra hy_not
+      have hyM'' : y ∈ M'' := hM''_def ▸ Finset.mem_sdiff.mpr ⟨hyM, hy_not⟩
+      rcases hbad with hnb | hyRd
+      · exact hnb (hM''_pg y hyM'').1
+      · have := ctx.not_Rd_of_adjB_pair hyM (hM''_pg y hyM'').1 (hM''_pg y hyM'').2.1; omega
+    rcases hS4_all y hyS4 with rfl | rfl | rfl | rfl
+    · exact absurd rfl hyzi
+    · exact absurd hxi hyxi
+    · exact Finset.mem_union_left E2 (by simp [E1, hziy, hryz, hrzy])
+    · have hyRd : p.rank y ctx.d ≤ k := hbad.resolve_left (not_not.mpr hxjB)
+      exact Finset.mem_union_right E1 (by simp [E2, hyRd, hziy, hryz, hrzy])
+  have hE1 : E1.card = if G.Adj zi zj ∧ p.rank zj zi ≤ k ∧ k < p.rank zi zj then 1 else 0 := by
+    dsimp only [E1]; split_ifs <;> simp
+  have hE2 : E2.card = if p.rank xj ctx.d ≤ k ∧ G.Adj zi xj ∧ p.rank xj zi ≤ k ∧ k < p.rank zi xj then 1 else 0 := by
+    dsimp only [E2]; split_ifs <;> simp
+  have hB_le : Bbad.card ≤ E1.card + E2.card := (Finset.card_le_card hB_sub).trans (Finset.card_union_le _ _)
+  change S.card ≤ 1 + ctx.degBot zi + Bbad.card at hbase
   omega
 
-private lemma two_mul_add_two_mul_le {u1 u2 c1 c2 t1 t2 m : ℕ}
-    (h : u1 + u2 ≤ m) (h1 : u1 + c1 = t1 + t1) (h2 : u2 + c2 = t2 + t2) :
-    2 * t1 + 2 * t2 ≤ m + c1 + c2 := by omega
-
-/-- Pure arithmetic closure for `elim_Z2_nonmates` (`g = 0`, `4 ≤ k ≤ 7`). -/
-private lemma z2_g0_arith {k sumM botM botS4 qS4 rd : ℕ}
-    (hk4 : 4 ≤ k) (hk7 : k ≤ 7)
-    (hdc : 6 * k - 6 + (botM + botS4) = sumM + 0 + qS4 + 2 * rd)
-    (hsum : sumM ≤ (if k = 7 then 30 else if k = 6 then 16 else if k = 5 then 6 else 0) + 0 + 0)
-    (htwo : sumM + 0 + 0 ≤ 2 * botM + 0 + 0 + 2 * (0 + 0))
-    (hqS4 : qS4 ≤ 8) (hrd : rd ≤ 4) : False := by
-  rcases (by omega : k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7) with rfl | rfl | rfl | rfl <;>
-    split_ifs at hsum <;> omega
-
-/-- Pure arithmetic closure for `elim_Z2_nonmates` (`g = 1`, `4 ≤ k ≤ 7`). -/
-private lemma z2_g1_arith
-    {k t2 q12 q21 qxx sumM botM botS4 bz1 bx1 bz2 bx2 o2 w1 w2 c2 dz2 rd : ℕ}
-    (hk4 : 4 ≤ k) (hk7 : k ≤ 7)
-    (hdc : 6 * k - 6 + (botM + botS4) =
-      sumM + 2 * t2 + ((0 + q12) + (q21 + qxx) + (0 + q21) + (q12 + qxx)) + 2 * rd)
-    (hsum : sumM ≤ (if k = 7 then 30 else if k = 6 then 16 else if k = 5 then 6 else 0) + 0 + t2)
-    (htwo : sumM + 0 + t2 ≤ 2 * botM + 0 + t2 + 2 * (0 + o2))
-    (hzb2 : t2 + c2 + o2 ≤ t2 + bz2 + w1 + w2)
-    (hbz : botS4 = bz1 + bx1 + bz2 + bx2)
-    (htz2 : t2 + (0 + q21) = dz2) (hdz2 : dz2 ≤ k - 3)
-    (hq_excl : q21 + w2 ≤ 1) (hw1 : w1 ≤ 1) (hqxx : qxx ≤ 1) (hq12 : q12 ≤ 1)
-    (hrd : rd ≤ 2) : False := by
-  rcases (by omega : k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7) with rfl | rfl | rfl | rfl <;>
-    split_ifs at hsum <;> omega
-
-/-- Pure arithmetic closure for `elim_Z2_nonmates` (`g = 2`, `k ∈ {4, 5}`). -/
-private lemma z2_g2_low_arith {k t1 t2 qzz q12 qxx sumM botM botS4 dz1 dz2 : ℕ}
-    (hk4 : 4 ≤ k) (hk5 : k ≤ 5)
+/-- Pure arithmetic closure for `elim_Z2_nonmates` (`g = 2`, all `k ≥ 5`): `6k - 6 ≤ 6k - 12`. -/
+private lemma z2_g2_allk_arith
+    {k sumM botM botS4 bz1 bx1 bz2 bx2 t1 t2 qzz q12 qxx dz2 w1 w2 : ℕ}
+    (hk5 : 5 ≤ k)
     (hdc : 6 * k - 6 + (botM + botS4) =
       sumM + 2 * (t1 + t2) + ((qzz + q12) + (q12 + qxx) + (qzz + q12) + (q12 + qxx)) + 2 * 0)
-    (hsum : sumM ≤ (if k = 7 then 30 else if k = 6 then 16 else if k = 5 then 6 else 0) + t1 + t2)
-    (htz1 : t1 + (qzz + q12) = dz1) (hdz1 : dz1 ≤ k - 3)
-    (htz2 : t2 + (qzz + q12) = dz2) (hdz2 : dz2 ≤ k - 3)
-    (hqxx : qxx ≤ 1) : False := by
-  rcases (by omega : k = 4 ∨ k = 5) with rfl | rfl <;> split_ifs at hsum <;> omega
-
-/-- Pure arithmetic closure for `elim_Z2_nonmates` (`g = 2`, `k ∈ {6, 7}`):
-- `qxx + q12 ≥ 1`: `72 ≤ 68` (`k = 7`) and `60 ≤ 44` (`k = 6`);
-- `qxx = q12 = qzz = 0` with disjoint `A₁ ∪ B₁`, `A₂ ∪ B₂`: `72 ≤ 60` (`k = 7`) and `60 ≤ 40` (`k = 6`). -/
-private lemma z2_g2_arith
-    {k t1 t2 qzz q12 qxx sumM botM botS4 bz1 bx1 bz2 bx2 o1 o2 w1 w2 c1 c2 dz1 dz2 : ℕ}
-    (hk : k = 6 ∨ k = 7)
-    (hdc : 6 * k - 6 + (botM + botS4) =
-      sumM + 2 * (t1 + t2) + ((qzz + q12) + (q12 + qxx) + (qzz + q12) + (q12 + qxx)) + 2 * 0)
-    (hsum : sumM ≤ (if k = 7 then 30 else 16) + t1 + t2)
-    (htwo : sumM + t1 + t2 ≤ 2 * botM + t1 + t2 + 2 * (o1 + o2))
-    (hzb1 : t1 + q12 + c1 + o1 ≤ t1 + bz1 + w1 + 0)
-    (hzb2 : t2 + q12 + c2 + o2 ≤ t2 + bz2 + w2 + 0)
+    (hsharp : sumM ≤ 2 * k - 4 + botM + t1 + t2)
     (hbz : botS4 = bz1 + bx1 + bz2 + bx2)
-    (hzz : w1 + w2 + qzz ≤ 1)
-    (htz1 : t1 + (qzz + q12) = dz1) (hdz1 : dz1 ≤ k - 3)
+    (hzb1 : t1 + q12 ≤ 1 + bz1 + w1 + 0)
+    (hzb2 : t2 + q12 ≤ 1 + bz2 + w2 + 0)
+    (hw1 : w1 ≤ 1) (hw2 : w2 ≤ 1)
     (htz2 : t2 + (qzz + q12) = dz2) (hdz2 : dz2 ≤ k - 3)
-    (htx1 : t1 + (q12 + qxx) ≤ k - 3) (htx2 : t2 + (q12 + qxx) ≤ k - 3)
-    (hqzz : qzz ≤ qxx) (hqxx : qxx ≤ 1) (hq12 : q12 ≤ 1)
-    (hcase : 1 ≤ qxx + q12 ∨ (qzz = 0 ∧ q12 = 0 ∧ qxx = 0 ∧ 2 * t1 + 2 * t2 ≤ 2 * k - 4 + c1 + c2)) :
-    False := by
-  rcases hk with rfl | rfl <;> split_ifs at hsum <;>
-    rcases hcase with h | ⟨rfl, rfl, rfl, hdisj⟩ <;> omega
+    (htx1 : t1 + (q12 + qxx) ≤ k - 3) : False := by omega
 
-/-- Case `|Z| = 2`, non-mates (`z₁, z₂ ∈ Z`, `μ₀(z₁) ≠ z₂`). -/
-private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ : α}
+/-- Case `|Z| = 2`, non-mates (`z₁, z₂ ∈ Z`, `μ₀(z₁) ≠ z₂`), for ALL `k ≥ 2`:
+- `k = 2, 3` are ruled out immediately by `eU = 4 ≤ 2k - 1` (`k = 2`) and `eU = 4 ≤ k` on `M''` (`k = 3`).
+- `g = 0` (`x₁, x₂ ∈ R_d`): `k = 4` gives `18 ≤ 16` via `hM''_sum_bound`; `k ≥ 5` gives `6k - 6 ≤ 2k + 12` via `degBot_of_Sgood_sharp`.
+- `g = 1` (`x₁ ∈ R_d`, `x₂ ∉ R_d`): `degBot_of_Sgood_sharp` on `M''` + `degBot_at_Z_sharp` at `z₂` + `degQ z₂ ≤ k - 3` gives `6k - 6 ≤ 4k + 1` (impossible for all `k ≥ 4`).
+- `g = 2` (`x₁, x₂ ∉ R_d`, `R_d = ∅`): `k = 4` gives `18 ≤ 8`; `k ≥ 5` gives `6k - 6 ≤ 6k - 12` via `degBot_of_Sgood_sharp` on `M''`, `degBot_at_Z_sharp` at `z₁, z₂`, and `degQ u ≤ k - 3` on `u ∈ {z₁, x₁, z₂, x₂}`. -/
+private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) {z₁ z₂ : α}
     (hZ : ctx.Z = {z₁, z₂}) (hz12 : z₁ ≠ z₂) (hnm : ctx.μ₀.val z₁ ≠ z₂) : False := by
   wlog hsym : p.rank (ctx.μ₀.val z₂) ctx.d ≤ k → p.rank (ctx.μ₀.val z₁) ctx.d ≤ k generalizing z₁ z₂
   · push_neg at hsym
@@ -6781,7 +5733,6 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
   have hx1x2 : x₁ ≠ x₂ := fun h ↦ hz12 (by have := ctx.μ₀.2 z₁; change ctx.μ₀.val x₁ = z₁ at this; rw [h, hmx2] at this; exact this.symm)
   have hx1_4 := hall4 x₁ hx1M hz1x1.symm hx1z2
   have hx2_4 := hall4 x₂ hx2M hz1x2.symm hz2x2.symm
-  -- Immediate kill for `k = 2`: `eU x₁ = 4 ≤ 2k - 1 = 3` is impossible!
   have hk2 := ctx.hk
   have hk_ge3 : 3 ≤ k := by have := ctx.eU_le_twoK_sub_one hx1M; omega
   let S4 : Finset α := {z₁, x₁, z₂, x₂}
@@ -6809,7 +5760,6 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
     have hv' := (hM''_mem _).1 (hM''_mate v hv)
     exact ⟨(hall4 v hv1.1 hv1.2.1 hv1.2.2.2.1).1, (hall4 _ hv'.1 hv'.2.1 hv'.2.2.2.1).1,
       (hall4 v hv1.1 hv1.2.1 hv1.2.2.2.1).2⟩
-  -- Immediate kill for `k = 3`: `M''` is nonempty (`|M''| = 2`), so any `v ∈ M''` gives `4 = eU v ≤ 3`!
   have hk_ge4 : 4 ≤ k := by
     by_contra hlt
     have hk3 : k = 3 := by omega
@@ -6819,7 +5769,6 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
     have hnRd := ctx.not_Rd_of_adjB_pair hvM hpg.1 hpg.2.1
     have := ctx.eU_le_k_of_not_Rd hvM hnRd
     omega
-  -- Now `k ∈ {4, 5}`!
   have hRd_sub : ctx.Rd ⊆ S4 := by
     intro v hv
     rcases Finset.mem_filter.mp hv with ⟨hvM, hrvd⟩
@@ -6845,7 +5794,6 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
   have hS4_sum : ∀ f : α → ℕ, (∑ v ∈ S4, f v) = f z₁ + f x₁ + f z₂ + f x₂ := by
     intro f
     simp [S4, Finset.sum_insert, hz1x1, hz12, hz1x2, hx1z2, hx1x2, hz2x2, add_assoc]
-  -- Helper properties for each pair `(zi, xi)`:
   have hpair_good : ∀ (zi xi : α), zi ∈ ctx.M → xi = ctx.μ₀.val zi → ctx.adjB xi → ctx.eU xi = 4 →
       k < p.rank xi ctx.d →
       k < p.rank zi ctx.d ∧ ctx.degQ zi ≤ k - 3 ∧
@@ -6888,7 +5836,6 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
       (ctx.Qnbrs zi ∩ M'').card = 0 ∧ (ctx.Qnbrs xi ∩ M'').card = 0 := by
     intro zi xi hziM hxi hxiRd
     have hxiM : xi ∈ ctx.M := hxi ▸ ctx.mate_mem_M hziM
-    have hmxi : ctx.μ₀.val xi = zi := by rw [hxi, ctx.μ₀.2 zi]
     constructor
     · rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
       intro v hv
@@ -6906,7 +5853,11 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
       have := ((ctx.pureGood_props ((hM''_mem v).1 hvM'').1
         (hM''_pg v hvM'').1 (hM''_pg v hvM'').2.1).1 xi hxi_in).1
       omega
-  -- For any `v ∈ M''`: `degQ v ≤ (k - 4) + 1_{v ∈ Qnbrs z₁} + 1_{v ∈ Qnbrs z₂}`.
+  have hc1_ind : (∑ v ∈ M'', if v ∈ ctx.Qnbrs z₁ then 1 else 0) = (ctx.Qnbrs z₁ ∩ M'').card := by
+    rw [← Finset.card_filter]; congr 1; ext v; simp [Finset.mem_filter, Finset.mem_inter, and_comm]
+  have hc2_ind : (∑ v ∈ M'', if v ∈ ctx.Qnbrs z₂ then 1 else 0) = (ctx.Qnbrs z₂ ∩ M'').card := by
+    rw [← Finset.card_filter]; congr 1; ext v; simp [Finset.mem_filter, Finset.mem_inter, and_comm]
+  -- Direct sum bound for `k = 4`: `∑_{M''} degQ v ≤ (2k - 4)(k - 4) + t₁ + t₂`.
   have hM''_sum_bound : (∑ v ∈ M'', ctx.degQ v) ≤
       (2 * k - 4) * (k - 4) + (ctx.Qnbrs z₁ ∩ M'').card + (ctx.Qnbrs z₂ ∩ M'').card := by
     have hle : ∀ v ∈ M'', ctx.degQ v ≤ (k - 4) +
@@ -6930,28 +5881,12 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
           rcases hpg.2.2.2 hallq with h | h <;> omega
     have hsum := Finset.sum_le_sum hle
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, hM''_card, smul_eq_mul] at hsum
-    have hc1 : (∑ v ∈ M'', if v ∈ ctx.Qnbrs z₁ then 1 else 0) = (ctx.Qnbrs z₁ ∩ M'').card := by
-      rw [← Finset.card_filter]; congr 1; ext v; simp [Finset.mem_filter, Finset.mem_inter, and_comm]
-    have hc2 : (∑ v ∈ M'', if v ∈ ctx.Qnbrs z₂ then 1 else 0) = (ctx.Qnbrs z₂ ∩ M'').card := by
-      rw [← Finset.card_filter]; congr 1; ext v; simp [Finset.mem_filter, Finset.mem_inter, and_comm]
-    rw [hc1, hc2] at hsum; exact hsum
-  -- Partition and `degBot` bookkeeping on `M''` vs `S4`.
-  have hS4_disj : Disjoint M'' S4 :=
-    Finset.disjoint_left.mpr fun _ h1 h2 ↦ (Finset.mem_sdiff.mp h1).2 h2
-  have hS4_un : M'' ∪ S4 = ctx.M := Finset.sdiff_union_of_subset hS4_sub
-  have hM''_sub : M'' ⊆ ctx.M := Finset.sdiff_subset
-  let ow_M'' (u : α) : Finset α := M''.filter fun v ↦ G.Adj u v ∧ p.rank u v ≤ k ∧ k < p.rank v u
-  have hM''_two_bot :
-      (∑ v ∈ M'', ctx.degQ v) + (ctx.Qnbrs x₁ ∩ M'').card + (ctx.Qnbrs x₂ ∩ M'').card ≤
-      2 * (∑ v ∈ M'', ctx.degBot v) + (ctx.Qnbrs z₁ ∩ M'').card + (ctx.Qnbrs z₂ ∩ M'').card +
-      2 * ((ctx.Qnbrs x₁ ∩ ow_M'' z₁).card + (ctx.Qnbrs x₂ ∩ ow_M'' z₂).card) :=
-    ctx.z2_M''_two_bot S4 M'' hz1M hz2M hz12 hmx1 hmx2 hall4
-      hS4_sub hS4_disj hS4_un hM''_sub hM''_mem hM''_mate hM''_pg hS4_sum
-  have hdc := ctx.double_count
+    rw [hc1_ind, hc2_ind] at hsum; exact hsum
+  have hM''_sharp := ctx.z2_M''_sharp S4 M'' hz1M hM''_card hM''_mem hM''_pg hall4 hc1_ind hc2_ind
   have hdc_bot := ctx.double_count_bot
   have hbot_split : (∑ v ∈ ctx.M, ctx.degBot v) =
       (∑ v ∈ M'', ctx.degBot v) + ∑ v ∈ S4, ctx.degBot v := (Finset.sum_sdiff hS4_sub).symm
-  rw [hsum_split] at hdc hdc_bot
+  rw [hsum_split] at hdc_bot
   rw [hbot_split] at hdc_bot
   have hz1Z : z₁ ∈ ctx.Z := hZ ▸ by simp
   have hz2Z : z₂ ∈ ctx.Z := hZ ▸ by simp
@@ -6978,29 +5913,20 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
         · exact ⟨⟨hS4_sub hw2S, hq⟩, hw2S⟩
     rw [heq, Finset.card_filter, Finset.sum_pair hw12]
   have hIsQ_iff : ∀ u v : α, ctx.IsQ v u ↔ ctx.IsQ u v := fun u v ↦ ⟨ctx.IsQ_symm, ctx.IsQ_symm⟩
-  -- Shared `degBot_at_Z` consequence for a `Z`-vertex `zi` whose mate `xi ∉ R_d`.
-  have hZ_bot_bound : ∀ (zi xi zj xj : α), zi ∈ ctx.M → ¬ctx.adjB zi →
+  have hZ_sharp : ∀ (zi xi zj xj : α), zi ∈ ctx.M → ¬ctx.adjB zi →
       xi = ctx.μ₀.val zi → ctx.adjB xi → k < p.rank xi ctx.d →
-      zj ∈ ctx.M → ¬ctx.adjB zj → xj = ctx.μ₀.val zj → ctx.adjB xj →
-      zj ≠ xj → (∀ w ∈ S4, w = zi ∨ w = xi ∨ w = zj ∨ w = xj) →
-      ∀ (S : Finset α), ctx.Qnbrs zi ∩ M'' ⊆ S → S ⊆ ctx.Qnbrs zi →
-      (∀ q ∈ S, q ∈ M'' ∨ q = xj) →
-      (∀ q ∈ S, ctx.adjB q ∧ k < p.rank q ctx.d) →
-      S.card + ((ctx.Qnbrs zi ∩ M'') ∩ (ctx.Qnbrs xi ∩ M'')).card +
-        (ctx.Qnbrs xi ∩ ow_M'' zi).card ≤
-      (ctx.Qnbrs xi ∩ M'').card + ctx.degBot zi +
+      ¬ctx.adjB zj → ctx.adjB xj →
+      (∀ w ∈ S4, w = zi ∨ w = xi ∨ w = zj ∨ w = xj) →
+      ∀ (S : Finset α), S ⊆ ctx.Qnbrs zi → (∀ q ∈ S, ctx.adjB q ∧ k < p.rank q ctx.d) →
+      S.card ≤ 1 + ctx.degBot zi +
         (if G.Adj zi zj ∧ p.rank zj zi ≤ k ∧ k < p.rank zi zj then 1 else 0) +
         (if p.rank xj ctx.d ≤ k ∧ G.Adj zi xj ∧ p.rank xj zi ≤ k ∧ k < p.rank zi xj then 1 else 0) :=
-    fun _ _ _ _ hziM hziZ hxi hxiB hxinRd _ hzjZ hxj hxjB _ hS4_all S _ hS_Q hS_loc hS_good ↦
-      ctx.z2_bot_bound S4 M'' rfl hM''_mate hM''_pg hziM hziZ hxi hxiB hxinRd hzjZ hxj hxjB
-        hS4_all S hS_Q hS_loc hS_good
+    fun _ _ _ _ hziM hziZ hxi hxiB hxinRd _ hxjB hS4_all S hS_sub hS_good ↦
+      ctx.z2_Z_sharp S4 M'' rfl hM''_pg hziM hziZ hxi hxiB hxinRd hxjB hS4_all S hS_sub hS_good
   have hz1S4 : z₁ ∈ S4 := Finset.mem_insert_self _ _
   have hx1S4 : x₁ ∈ S4 := Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
   have hz2S4 : z₂ ∈ S4 := Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))
   have hx2S4 : x₂ ∈ S4 := Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)))
-  have hmul_val : (2 * k - 4) * (k - 4) =
-      if k = 7 then 30 else if k = 6 then 16 else if k = 5 then 6 else 0 := by
-    rcases (by omega : k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7) with hk | hk | hk | hk <;> rw [hk] <;> rfl
   have hc_z1 := hS4_Q_card z₁ z₂ x₂ hz1S4 hz2S4 hx2S4 hz2x2 hx1z2 hx1x2 (fun w hw ↦ hS4_mem w hw)
   have hc_x1 := hS4_Q_card x₁ z₂ x₂ hx1S4 hz2S4 hx2S4 hz2x2
     (by rw [hmx1]; exact hz12) (by rw [hmx1]; exact hz1x2)
@@ -7038,6 +5964,10 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
       rw [← Finset.inter_union_distrib_left, Finset.sdiff_union_of_subset hS4_sub]
       exact Finset.inter_eq_left.mpr hQ_sub_M
     rw [← Finset.card_union_of_disjoint hdisj, hun]; rfl
+  have h1_le : ∀ (P : Prop) [Decidable P], (if P then 1 else 0) ≤ 1 := fun P _ ↦ by
+    split_ifs
+    · exact le_rfl
+    · exact Nat.zero_le 1
   by_cases h1 : p.rank x₁ ctx.d ≤ k <;> by_cases h2 : p.rank x₂ ctx.d ≤ k
   · -- `g = 0`: both `x₁, x₂ ∈ R_d`.
     have hRd_le4 : ctx.Rd.card ≤ 4 := (Finset.card_le_card hRd_sub).trans hS4_card.le
@@ -7046,19 +5976,16 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
     have hS4_M'' : (∑ v ∈ S4, (ctx.Qnbrs v ∩ M'').card) = 0 := by
       rw [hS4_sum, hb1z, hb1x, hb2z, hb2x]
     have hS4_int : (∑ v ∈ S4, (ctx.Qnbrs v ∩ S4).card) ≤ 8 := by
-      have h1_le : ∀ P : Prop, [Decidable P] → (if P then 1 else 0) ≤ 1 := fun P _ ↦ by split_ifs <;> omega
       rw [hqS_sum, hc_z1, hc_x1, hc_z2, hc_x2]
       have := h1_le (ctx.IsQ z₁ z₂); have := h1_le (ctx.IsQ z₁ x₂)
       have := h1_le (ctx.IsQ x₁ z₂); have := h1_le (ctx.IsQ x₁ x₂); omega
     rw [hS4_M''] at hdc_bot
-    rw [hb1z, hb2z, hmul_val] at hM''_sum_bound
-    have hqow1 : (ctx.Qnbrs x₁ ∩ ow_M'' z₁).card = 0 :=
-      Nat.eq_zero_of_le_zero ((Finset.card_le_card (Finset.inter_subset_inter_left (Finset.filter_subset _ _))).trans hb1x.le)
-    have hqow2 : (ctx.Qnbrs x₂ ∩ ow_M'' z₂).card = 0 :=
-      Nat.eq_zero_of_le_zero ((Finset.card_le_card (Finset.inter_subset_inter_left (Finset.filter_subset _ _))).trans hb2x.le)
-    rw [hb1z, hb1x, hb2z, hb2x, hqow1, hqow2] at hM''_two_bot
-    exact z2_g0_arith hk_ge4 hk7 hdc_bot hM''_sum_bound hM''_two_bot hS4_int hRd_le4
-  · -- `g = 1`: `x₁ ∈ R_d`, `x₂ ∉ R_d`.
+    rw [hb1z, hb2z] at hM''_sum_bound hM''_sharp
+    by_cases hk4 : k = 4
+    · have hmul0 : (2 * k - 4) * (k - 4) = 0 := by rw [hk4]
+      omega
+    · omega
+  · -- `g = 1`: `x₁ ∈ R_d`, `x₂ ∉ R_d` (`6k - 6 ≤ 4k + 1`, dead for all `k ≥ 4`).
     push_neg at h2
     obtain ⟨hz2nRd, hdeg_z2, hcard_x2⟩ := hpair_good z₂ x₂ hz2M rfl hx2_4.1 hx2_4.2 h2
     obtain ⟨hb1z, hb1x⟩ := hpair_bad_zero z₁ x₁ hz1M rfl h1
@@ -7078,13 +6005,10 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
     have hS4_M'' : (∑ v ∈ S4, (ctx.Qnbrs v ∩ M'').card) = 2 * (ctx.Qnbrs z₂ ∩ M'').card := by
       rw [hS4_sum, hb1z, hb1x, hcard_x2]; omega
     rw [hS4_M''] at hdc_bot
-    rw [hb1z, hmul_val] at hM''_sum_bound
-    have hqow1 : (ctx.Qnbrs x₁ ∩ ow_M'' z₁).card = 0 :=
-      Nat.eq_zero_of_le_zero ((Finset.card_le_card (Finset.inter_subset_inter_left (Finset.filter_subset _ _))).trans hb1x.le)
-    have hzb2 := hZ_bot_bound z₂ x₂ z₁ x₁ hz2M hz2_notB rfl hx2_4.1 h2 hz1M hz1_notB rfl hx1_4.1 hz1x1
+    rw [hb1z] at hM''_sharp
+    have hzb2 := hZ_sharp z₂ x₂ z₁ x₁ hz2M hz2_notB rfl hx2_4.1 h2 hz1_notB hx1_4.1
       (fun w hw ↦ by rcases hS4_mem w hw with h | h | h | h <;> simp [h])
-      (ctx.Qnbrs z₂ ∩ M'') (Finset.Subset.refl _) Finset.inter_subset_left
-      (fun q hq ↦ Or.inl (Finset.mem_inter.mp hq).2)
+      (ctx.Qnbrs z₂ ∩ M'') Finset.inter_subset_left
       (fun q hq ↦ by
         have hqM'' := (Finset.mem_inter.mp hq).2
         exact ⟨(hM''_pg q hqM'').1,
@@ -7094,22 +6018,14 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
       have hq1 : ctx.IsQ (ctx.μ₀.val x₁) z₂ := hmx1.symm ▸ hq12
       have hx2Rd : p.rank x₂ ctx.d ≤ k := (ctx.Rd_Q_killer hx1M h1 hq1 hx2_4.1).1
       omega
-    have hq_excl : (if ctx.IsQ x₁ z₂ then 1 else 0) +
-        (if p.rank x₁ ctx.d ≤ k ∧ G.Adj z₂ x₁ ∧ p.rank x₁ z₂ ≤ k ∧ k < p.rank z₂ x₁ then 1 else 0) ≤ 1 := by
-      by_cases hq : ctx.IsQ x₁ z₂
-      · rw [if_pos hq, if_neg (fun h ↦ by have := hq.2.2.2.2.2; omega)]
-      · rw [if_neg hq]; split_ifs <;> omega
-    have ho_le1 : (if G.Adj z₂ z₁ ∧ p.rank z₁ z₂ ≤ k ∧ k < p.rank z₂ z₁ then 1 else 0) ≤ 1 := by
-      split_ifs <;> omega
-    have hqxx_le1 : (if ctx.IsQ x₁ x₂ then 1 else 0) ≤ 1 := by split_ifs <;> omega
-    have hq12_le1 : (if ctx.IsQ z₁ x₂ then 1 else 0) ≤ 1 := by split_ifs <;> omega
-    rw [hb1z, hb1x, hcard_x2, hqow1] at hM''_two_bot
-    rw [hcard_x2] at hzb2
     rw [if_neg hnot_z1z2] at hc_z1 hc_z2
     rw [hqS_sum, hc_z1, hc_x1, hc_z2, hc_x2] at hdc_bot
     rw [hc_z2] at hsplit_z2
-    exact z2_g1_arith hk_ge4 hk7 hdc_bot hM''_sum_bound hM''_two_bot hzb2 hbot_S4_sum
-      hsplit_z2 hdeg_z2 hq_excl ho_le1 hqxx_le1 hq12_le1 hRd_le2
+    have hw1_le := h1_le (G.Adj z₂ z₁ ∧ p.rank z₁ z₂ ≤ k ∧ k < p.rank z₂ z₁)
+    have hw2_le := h1_le (p.rank x₁ ctx.d ≤ k ∧ G.Adj z₂ x₁ ∧ p.rank x₁ z₂ ≤ k ∧ k < p.rank z₂ x₁)
+    have hqxx_le := h1_le (ctx.IsQ x₁ x₂)
+    have hq12_le := h1_le (ctx.IsQ z₁ x₂)
+    omega
   · -- `g = 1`: `x₁ ∉ R_d`, `x₂ ∈ R_d` — ruled out by `hsym`.
     exact absurd (hsym h2) h1
   · -- `g = 2`: both `x₁, x₂ ∉ R_d` (`R_d = ∅`).
@@ -7128,8 +6044,7 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
     have hS4_M'' : (∑ v ∈ S4, (ctx.Qnbrs v ∩ M'').card) =
         2 * ((ctx.Qnbrs z₁ ∩ M'').card + (ctx.Qnbrs z₂ ∩ M'').card) := by
       rw [hS4_sum, hcard_x1, hcard_x2]; omega
-    rw [hRd0, hS4_M''] at hdc hdc_bot
-    rw [hmul_val] at hM''_sum_bound
+    rw [hRd0, hS4_M''] at hdc_bot
     have hq_12_iff : ctx.IsQ z₁ x₂ ↔ ctx.IsQ x₁ z₂ := by
       constructor
       · intro hq
@@ -7138,62 +6053,40 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
       · intro hq
         obtain ⟨hq', _, _⟩ := ctx.Q_mate (ctx.IsQ_symm hq) hx2_4.1 h2
         rw [hmx1] at hq'; exact ctx.IsQ_symm hq'
-    have hq_zz_imp_xx : ctx.IsQ z₁ z₂ → ctx.IsQ x₁ x₂ := fun hq ↦ (ctx.Q_mate hq hx1_4.1 h1).1
     have hq_12_eq : (if ctx.IsQ x₁ z₂ then 1 else 0) = (if ctx.IsQ z₁ x₂ then 1 else 0) := by
       by_cases hq : ctx.IsQ z₁ x₂
       · rw [if_pos hq, if_pos (hq_12_iff.1 hq)]
       · rw [if_neg hq, if_neg (fun h ↦ hq (hq_12_iff.2 h))]
-    have hq_zz_le_xx : (if ctx.IsQ z₁ z₂ then 1 else 0) ≤ (if ctx.IsQ x₁ x₂ then 1 else 0) := by
-      by_cases hq : ctx.IsQ z₁ z₂
-      · rw [if_pos hq, if_pos (hq_zz_imp_xx hq)]
-      · rw [if_neg hq]; exact Nat.zero_le _
-    by_cases hk_hi : k = 6 ∨ k = 7
-    · have htx1 := hsplit_z x₁ hx1S4
-      have htx2 := hsplit_z x₂ hx2S4
-      have hle_k3 : ∀ (a b c d : ℕ), a + b = d → d + 4 ≤ k + 1 → a + b ≤ k - 3 := by omega
-      have hle_zero : ∀ (a b c : ℕ), a = 0 → b ≤ 1 → c ≤ 1 → a + (b + c) ≤ k - 3 := by
-        intro a b c ha hb hc; rcases hk_hi with hk6 | hk7 <;> omega
-      have h1_le : ∀ (P : Prop) [Decidable P], (if P then 1 else 0) ≤ 1 := fun P _ ↦ by
-        split_ifs
-        · exact le_rfl
-        · exact Nat.zero_le 1
+    by_cases hk4 : k = 4
+    · have hmul0 : (2 * k - 4) * (k - 4) = 0 := by rw [hk4]
+      have hqxx_le := h1_le (ctx.IsQ x₁ x₂)
+      rw [hqS_sum, hc_z1, hc_x1, hc_z2, hc_x2, hq_12_eq] at hdc_bot
+      rw [hc_z1] at htz1
+      rw [hc_z2, hq_12_eq] at htz2
+      omega
+    · -- `k ≥ 5`: `6k - 6 ≤ 6k - 12`!
+      have htx1 := hsplit_z x₁ hx1S4
       have hx1_deg : (ctx.Qnbrs x₁ ∩ M'').card + (ctx.Qnbrs x₁ ∩ S4).card ≤ k - 3 := by
         by_cases ht0 : (ctx.Qnbrs x₁ ∩ M'').card = 0
-        · rw [hc_x1]; exact hle_zero _ _ _ ht0 (h1_le _) (h1_le _)
+        · rw [hc_x1]; have := h1_le (ctx.IsQ x₁ z₂); have := h1_le (ctx.IsQ x₁ x₂); omega
         · obtain ⟨q₀', hq₀'⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero ht0)
           rcases Finset.mem_inter.mp hq₀' with ⟨hq₀'Q, hq₀'M''⟩
           have hle := ctx.degQ_add_eU_le_of_Qnbr_pg hx1M hx1_4.1 hq₀'Q
             (hM''_pg q₀' hq₀'M'').1 (hM''_pg q₀' hq₀'M'').2.1
-          rw [hx1_4.2] at hle
-          exact hle_k3 _ _ 0 _ htx1 hle
-      have hx2_deg : (ctx.Qnbrs x₂ ∩ M'').card + (ctx.Qnbrs x₂ ∩ S4).card ≤ k - 3 := by
-        by_cases ht0 : (ctx.Qnbrs x₂ ∩ M'').card = 0
-        · rw [hc_x2]; exact hle_zero _ _ _ ht0 (h1_le _) (h1_le _)
-        · obtain ⟨q₀', hq₀'⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero ht0)
-          rcases Finset.mem_inter.mp hq₀' with ⟨hq₀'Q, hq₀'M''⟩
-          have hle := ctx.degQ_add_eU_le_of_Qnbr_pg hx2M hx2_4.1 hq₀'Q
-            (hM''_pg q₀' hq₀'M'').1 (hM''_pg q₀' hq₀'M'').2.1
-          rw [hx2_4.2] at hle
-          exact hle_k3 _ _ 0 _ htx2 hle
+          rw [hx1_4.2] at hle; omega
       let S₁ : Finset α := (ctx.Qnbrs z₁ ∩ M'') ∪ (if ctx.IsQ z₁ x₂ then {x₂} else ∅)
       have hS₁_card : S₁.card = (ctx.Qnbrs z₁ ∩ M'').card + if ctx.IsQ z₁ x₂ then 1 else 0 := by
         dsimp only [S₁]; split_ifs with hq
         · rw [Finset.card_union_of_disjoint (Finset.disjoint_singleton_right.mpr fun h ↦
             (Finset.mem_sdiff.mp (Finset.mem_inter.mp h).2).2 (by simp [S4])), Finset.card_singleton]
         · rw [Finset.union_empty, add_zero]
-      have hzb1 := hZ_bot_bound z₁ x₁ z₂ x₂ hz1M hz1_notB rfl hx1_4.1 h1 hz2M hz2_notB rfl hx2_4.1 hz2x2
-        (fun w hw ↦ hS4_mem w hw) S₁ Finset.subset_union_left
+      have hzb1 := hZ_sharp z₁ x₁ z₂ x₂ hz1M hz1_notB rfl hx1_4.1 h1 hz2_notB hx2_4.1
+        (fun w hw ↦ hS4_mem w hw) S₁
         (fun q hq ↦ by
           rcases Finset.mem_union.mp hq with h | h
           · exact (Finset.mem_inter.mp h).1
           · split_ifs at h with hq12
             · rw [Finset.mem_singleton.mp h]; exact Finset.mem_filter.mpr ⟨hx2M, hq12⟩
-            · exact absurd h (Finset.notMem_empty _))
-        (fun q hq ↦ by
-          rcases Finset.mem_union.mp hq with h | h
-          · exact Or.inl (Finset.mem_inter.mp h).2
-          · split_ifs at h with hq12
-            · exact Or.inr (Finset.mem_singleton.mp h)
             · exact absurd h (Finset.notMem_empty _))
         (fun q hq ↦ by
           rcases Finset.mem_union.mp hq with h | h
@@ -7209,19 +6102,13 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
         · rw [Finset.card_union_of_disjoint (Finset.disjoint_singleton_right.mpr fun h ↦
             (Finset.mem_sdiff.mp (Finset.mem_inter.mp h).2).2 (by simp [S4])), Finset.card_singleton]
         · rw [Finset.union_empty, add_zero]
-      have hzb2 := hZ_bot_bound z₂ x₂ z₁ x₁ hz2M hz2_notB rfl hx2_4.1 h2 hz1M hz1_notB rfl hx1_4.1 hz1x1
-        (fun w hw ↦ by rcases hS4_mem w hw with h | h | h | h <;> simp [h]) S₂ Finset.subset_union_left
+      have hzb2 := hZ_sharp z₂ x₂ z₁ x₁ hz2M hz2_notB rfl hx2_4.1 h2 hz1_notB hx1_4.1
+        (fun w hw ↦ by rcases hS4_mem w hw with h | h | h | h <;> simp [h]) S₂
         (fun q hq ↦ by
           rcases Finset.mem_union.mp hq with h | h
           · exact (Finset.mem_inter.mp h).1
           · split_ifs at h with hq21
             · rw [Finset.mem_singleton.mp h]; exact Finset.mem_filter.mpr ⟨hx1M, hq21⟩
-            · exact absurd h (Finset.notMem_empty _))
-        (fun q hq ↦ by
-          rcases Finset.mem_union.mp hq with h | h
-          · exact Or.inl (Finset.mem_inter.mp h).2
-          · split_ifs at h with hq21
-            · exact Or.inr (Finset.mem_singleton.mp h)
             · exact absurd h (Finset.notMem_empty _))
         (fun q hq ↦ by
           rcases Finset.mem_union.mp hq with h | h
@@ -7239,74 +6126,20 @@ private lemma elim_Z2_nonmates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ 
         by_cases h : ctx.IsQ z₁ x₂
         · rw [if_pos h, if_pos (ctx.IsQ_symm (hq_12_iff.mp h))]
         · rw [if_neg h, if_neg (fun h2 ↦ h (hq_12_iff.mpr (ctx.IsQ_symm h2)))]
-      rw [hS₁_card, hcard_x1, if_neg hnr2] at hzb1
-      rw [hS₂_card, hcard_x2, hq21_eq, if_neg hnr1] at hzb2
-      have hzz_ow : (if G.Adj z₁ z₂ ∧ p.rank z₂ z₁ ≤ k ∧ k < p.rank z₁ z₂ then 1 else 0) +
-          (if G.Adj z₂ z₁ ∧ p.rank z₁ z₂ ≤ k ∧ k < p.rank z₂ z₁ then 1 else 0) +
-          (if ctx.IsQ z₁ z₂ then 1 else 0) ≤ 1 := by
-        by_cases hq : ctx.IsQ z₁ z₂
-        · rw [if_pos hq, if_neg (fun h ↦ by have := hq.2.2.2.2.1; omega),
-            if_neg (fun h ↦ by have := hq.2.2.2.2.2; omega)]
-        · rw [if_neg hq]; split_ifs <;> omega
-      have hqxx_le1 : (if ctx.IsQ x₁ x₂ then 1 else 0) ≤ 1 := by split_ifs <;> omega
-      have hq12_le1 : (if ctx.IsQ z₁ x₂ then 1 else 0) ≤ 1 := by split_ifs <;> omega
-      rw [hcard_x1, hcard_x2] at hM''_two_bot
-      rw [hcard_x1] at hx1_deg
-      rw [hcard_x2] at hx2_deg
-      have hsum_hi : ∑ v ∈ M'', ctx.degQ v ≤
-          (if k = 7 then 30 else 16) + (ctx.Qnbrs z₁ ∩ M'').card + (ctx.Qnbrs z₂ ∩ M'').card := by
-        rcases hk_hi with hk6_eq | hk7_eq
-        · rw [if_neg (by omega : k ≠ 7), if_pos hk6_eq] at hM''_sum_bound
-          rw [if_neg (by omega : k ≠ 7)]; exact hM''_sum_bound
-        · rw [if_pos hk7_eq] at hM''_sum_bound ⊢; exact hM''_sum_bound
-      have hcase : 1 ≤ (if ctx.IsQ x₁ x₂ then 1 else 0) + (if ctx.IsQ z₁ x₂ then 1 else 0) ∨
-          ((if ctx.IsQ z₁ z₂ then 1 else 0) = 0 ∧ (if ctx.IsQ z₁ x₂ then 1 else 0) = 0 ∧
-           (if ctx.IsQ x₁ x₂ then 1 else 0) = 0 ∧
-           2 * (ctx.Qnbrs z₁ ∩ M'').card + 2 * (ctx.Qnbrs z₂ ∩ M'').card ≤
-             2 * k - 4 + ((ctx.Qnbrs z₁ ∩ M'') ∩ (ctx.Qnbrs x₁ ∩ M'')).card +
-               ((ctx.Qnbrs z₂ ∩ M'') ∩ (ctx.Qnbrs x₂ ∩ M'')).card) := by
-        by_cases hq_any : ctx.IsQ x₁ x₂ ∨ ctx.IsQ z₁ x₂
-        · left
-          rcases hq_any with h | h
-          · rw [if_pos h]; exact Nat.le_add_right 1 _
-          · rw [if_pos h]; exact Nat.le_add_left 1 _
-        · right
-          push_neg at hq_any
-          obtain ⟨hn_xx, hn_z1x2⟩ := hq_any
-          have hdisj_AB := ctx.z2_disj_AB M'' hz1M hx1M hx2M rfl rfl hz12 hx1z2 hz1x2 hx1x2
-            hM''_mem hM''_mate hM''_pg hx1_4.1 hx2_4.1 h1 h2 hn_xx hn_z1x2
-          have hsub_M'' : ((ctx.Qnbrs z₁ ∩ M'') ∪ (ctx.Qnbrs x₁ ∩ M'')) ∪
-              ((ctx.Qnbrs z₂ ∩ M'') ∪ (ctx.Qnbrs x₂ ∩ M'')) ⊆ M'' :=
-            Finset.union_subset (Finset.union_subset Finset.inter_subset_right Finset.inter_subset_right)
-              (Finset.union_subset Finset.inter_subset_right Finset.inter_subset_right)
-          have hle_M'' := Finset.card_le_card hsub_M''
-          rw [Finset.card_union_of_disjoint hdisj_AB, hM''_card] at hle_M''
-          have hu1 := Finset.card_union_add_card_inter (ctx.Qnbrs z₁ ∩ M'') (ctx.Qnbrs x₁ ∩ M'')
-          have hu2 := Finset.card_union_add_card_inter (ctx.Qnbrs z₂ ∩ M'') (ctx.Qnbrs x₂ ∩ M'')
-          rw [hcard_x1] at hu1
-          rw [hcard_x2] at hu2
-          have hnot_zz : ¬ctx.IsQ z₁ z₂ := fun h ↦ hn_xx (hq_zz_imp_xx h)
-          have hdisj_ineq := two_mul_add_two_mul_le hle_M'' hu1 hu2
-          exact ⟨if_neg hnot_zz, if_neg hn_z1x2, if_neg hn_xx, hdisj_ineq⟩
-      rw [hqS_sum, hc_z1, hc_x1, hc_z2, hc_x2, hq_12_eq] at hdc_bot
-      rw [hc_z1] at htz1
+      rw [hS₁_card, if_neg hnr2] at hzb1
+      rw [hS₂_card, hq21_eq, if_neg hnr1] at hzb2
+      have hw1_le := h1_le (G.Adj z₁ z₂ ∧ p.rank z₂ z₁ ≤ k ∧ k < p.rank z₁ z₂)
+      have hw2_le := h1_le (G.Adj z₂ z₁ ∧ p.rank z₁ z₂ ≤ k ∧ k < p.rank z₂ z₁)
+      rw [hcard_x1, hc_x1, hq_12_eq] at hx1_deg
       rw [hc_z2, hq_12_eq] at htz2
-      rw [hc_x1, hq_12_eq] at hx1_deg
-      rw [hc_x2] at hx2_deg
-      exact z2_g2_arith hk_hi hdc_bot hsum_hi hM''_two_bot hzb1 hzb2 hbot_S4_sum hzz_ow
-        htz1 hdeg_z1 htz2 hdeg_z2 hx1_deg hx2_deg hq_zz_le_xx hqxx_le1 hq12_le1 hcase
-    · -- `k ∈ {4, 5}`: direct sum bound (`k = 4`: `36 ≤ 32`, `k = 5`: `48 ≤ 46`).
-      have hk5 : k ≤ 5 := by push_neg at hk_hi; omega
-      have hqxx_le1 : (if ctx.IsQ x₁ x₂ then 1 else 0) ≤ 1 := by split_ifs <;> omega
       rw [hqS_sum, hc_z1, hc_x1, hc_z2, hc_x2, hq_12_eq] at hdc_bot
-      rw [hc_z1] at htz1
-      rw [hc_z2, hq_12_eq] at htz2
-      exact z2_g2_low_arith hk_ge4 hk5 hdc_bot hM''_sum_bound htz1 hdeg_z1 htz2 hdeg_z2 hqxx_le1
+      exact z2_g2_allk_arith (by omega) hdc_bot hM''_sharp hbot_S4_sum hzb1 hzb2 hw1_le hw2_le
+        htz2 hdeg_z2 hx1_deg
 
-/-- Case `|Z| = 2`, mates (`Z = {z₁, z₂}`, `μ₀(z₁) = z₂`).
-If `R_d = ∅` and `Qnbrs z₁ ≠ ∅`, a single 2-mate-pair swap (`swapTwo_maxGood`) reduces directly to
-`elim_Z2_nonmates`! -/
-private lemma elim_Z2_mates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ : α}
+/-- Case `|Z| = 2`, mates (`Z = {z₁, z₂}`, `μ₀(z₁) = z₂`), for ALL `k ≥ 2`.
+If `degQ z₁ = degQ z₂ = 0`, `degBot_of_Sgood_sharp` on `M'` gives `6k - 6 ≤ 2k + 2` (contradicting
+`k ≥ 4`); otherwise a single `swapTwo_maxGood` reduces directly to `elim_Z2_nonmates`. -/
+private lemma elim_Z2_mates (ctx : K3K1Ctx G p k) {z₁ z₂ : α}
     (hZ : ctx.Z = {z₁, z₂}) (hz12 : z₁ ≠ z₂) (hm : ctx.μ₀.val z₁ = z₂) : False := by
   obtain ⟨hz1M, hz2M, hall4⟩ := ctx.eU_eq_four_of_Z2 hZ hz12
   have hm2 : ctx.μ₀.val z₂ = z₁ := by rw [← hm, ctx.μ₀.2 z₁]
@@ -7329,7 +6162,6 @@ private lemma elim_Z2_mates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ : �
     have hv' := (hM'_mem _).1 (hM'_mate v hv)
     exact ⟨(hall4 v hv1.1 hv1.2.1 hv1.2.2).1, (hall4 _ hv'.1 hv'.2.1 hv'.2.2).1,
       (hall4 v hv1.1 hv1.2.1 hv1.2.2).2⟩
-  -- Immediate kill for `k ≤ 3`: `M'` is nonempty, any `v ∈ M'` has `4 = eU v ≤ k`.
   have hk2 := ctx.hk
   have hk_ge4 : 4 ≤ k := by
     by_contra hlt
@@ -7356,9 +6188,6 @@ private lemma elim_Z2_mates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ : �
     have h2 := Finset.add_sum_erase (ctx.M.erase z₁) ctx.degQ hz2_in
     change ctx.degQ z₂ + ∑ v ∈ M', ctx.degQ v = ∑ v ∈ ctx.M.erase z₁, ctx.degQ v at h2
     omega
-  -- Helper: if `degQ z₁ = 0 ∧ degQ z₂ = 0`, `degBot_of_Sgood` + `two_mul_sum_IP_le` on `M'`
-  -- gives `∑_{v ∈ M'} degQ v ≤ 2 ∑_{v ∈ M'} degBot v`, hence `12k - 12 ≤ (2k-2)(k-4) + 4|R_d|`,
-  -- contradicting `4 ≤ k ≤ 7` (`k = 7`: `72 ≤ 44`; `k = 6`: `60 ≤ 28`).
   have hkill_zero : ctx.degQ z₁ = 0 → ctx.degQ z₂ = 0 → False := by
     intro hd1 hd2
     have hQ_sub_M' : ∀ v ∈ M', ctx.Qnbrs v ⊆ M' := by
@@ -7373,41 +6202,19 @@ private lemma elim_Z2_mates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ : �
         have : 0 < ctx.degQ z₂ := Finset.card_pos.mpr
           ⟨v, Finset.mem_filter.mpr ⟨((hM'_mem v).1 hv).1, ctx.IsQ_symm (Finset.mem_filter.mp hq).2⟩⟩
         omega
-    have hle : ∀ v ∈ M', ctx.degQ v ≤ k - 4 := by
-      intro v hv
-      have hpg := ctx.pureGood_props ((hM'_mem v).1 hv).1 (hM'_pg' v hv).1 (hM'_pg' v hv).2.1
-      have heU4 := (hM'_pg' v hv).2.2
-      have hallB : ∀ q ∈ ctx.Qnbrs v, ctx.adjB q := fun q hq ↦ (hM'_pg' q (hQ_sub_M' v hv hq)).1
-      rcases hpg.2.2.2 hallB with h | h <;> omega
-    have hsum := Finset.sum_le_sum hle
-    rw [Finset.sum_const, hM'_card, smul_eq_mul] at hsum
-    have hbot_v : ∀ v ∈ M', ctx.degQ v ≤ ctx.degBot v +
-        ((ctx.Qnbrs v ∩ M').filter fun x ↦ G.Adj v (ctx.μ₀.val x) ∧
-          p.rank (ctx.μ₀.val x) v ≤ k ∧ k < p.rank v (ctx.μ₀.val x)).card := by
-      intro v hv
-      have h := ctx.degBot_of_Sgood ((hM'_mem v).1 hv).1 (hM'_pg' v hv).1 (hM'_pg' v hv).2.1
+    have hbot_v : ∀ v ∈ M', ctx.degQ v ≤ 1 + ctx.degBot v := fun v hv ↦
+      ctx.degBot_of_Sgood_sharp ((hM'_mem v).1 hv).1 (hM'_pg' v hv).1 (hM'_pg' v hv).2.1
         (ctx.Qnbrs v) (Finset.Subset.refl _) (fun q hq ↦ (hM'_pg' q (hQ_sub_M' v hv hq)).1)
-      rw [Finset.inter_eq_left.mpr (hQ_sub_M' v hv)]
-      exact h
     have hsum_bot := Finset.sum_le_sum hbot_v
-    rw [Finset.sum_add_distrib] at hsum_bot
+    rw [Finset.sum_add_distrib, Finset.sum_const, hM'_card, smul_eq_mul, mul_one] at hsum_bot
     have hM'_sub : M' ⊆ ctx.M := fun v hv ↦ ((hM'_mem v).1 hv).1
-    have hinv := ctx.two_mul_sum_IP_le M' hM'_sub hM'_mate
-      (fun v hv ↦ ⟨(hM'_pg' v hv).1, (hM'_pg' v hv).2.1⟩)
-    have hsum_Q_eq : (∑ v ∈ M', (ctx.Qnbrs v ∩ M').card) = ∑ v ∈ M', ctx.degQ v :=
-      Finset.sum_congr rfl fun v hv ↦ by rw [Finset.inter_eq_left.mpr (hQ_sub_M' v hv)]; rfl
-    rw [hsum_Q_eq] at hinv
     have hbot_le : (∑ v ∈ M', ctx.degBot v) ≤ ∑ v ∈ ctx.M, ctx.degBot v :=
       Finset.sum_le_sum_of_subset hM'_sub
     have hdc_bot := ctx.double_count_bot
     rw [hsplit_sum, hd1, hd2] at hdc_bot
-    have hmul : (2 * k - 2) * (k - 4) =
-        if k = 7 then 36 else if k = 6 then 20 else if k = 5 then 8 else 0 := by
-      rcases (by omega : k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7) with hk | hk | hk | hk <;> rw [hk] <;> rfl
-    split_ifs at hmul <;> omega
+    omega
   by_cases hRd_ne : ctx.Rd.Nonempty
-  · -- Subcase A: `R_d ≠ ∅` ⇒ `degQ z₁ = degQ z₂ = 0`.
-    have hkill_pair : ∀ (z_bad z_other : α), z_bad ∈ ctx.M → ctx.μ₀.val z_bad = z_other →
+  · have hkill_pair : ∀ (z_bad z_other : α), z_bad ∈ ctx.M → ctx.μ₀.val z_bad = z_other →
         (∀ v ∈ ctx.M, v ≠ z_bad → v ≠ z_other → v ∈ M') →
         p.rank z_bad ctx.d ≤ k → ctx.degQ z_bad = 0 ∧ ctx.degQ z_other = 0 := by
       intro zb zo hzbM hmbo htoM' hzbRd
@@ -7451,8 +6258,7 @@ private lemma elim_Z2_mates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ : �
     · rw [hr2] at hrrd
       obtain ⟨hd2, hd1⟩ := hkill_pair z₂ z₁ hz2M hm2 (fun v hv h1 h2 ↦ (hM'_mem v).2 ⟨hv, h2, h1⟩) hrrd
       exact hkill_zero hd1 hd2
-  · -- Subcase B: `R_d = ∅`. Either `Qnbrs z₁ = ∅` (so `Qnbrs z₂ = ∅`, kill) or swap to `elim_Z2_nonmates`!
-    by_cases hne1 : (ctx.Qnbrs z₁).Nonempty
+  · by_cases hne1 : (ctx.Qnbrs z₁).Nonempty
     · obtain ⟨q, hqM⟩ := hne1
       have hq : ctx.IsQ z₁ q := (Finset.mem_filter.mp hqM).2
       have ⟨hz1q, _, hqq', hz1q', hqz2, hz2q'⟩ := ctx.IsQ_ne_mate hq
@@ -7464,7 +6270,6 @@ private lemma elim_Z2_mates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ : �
         (hM'_pg' q' hq'M').1 (hM'_pg' q' hq'M').2.1
       obtain ⟨hq', _, _⟩ := ctx.Q_mate (ctx.IsQ_symm hq) (hM'_pg' q' hq'M').1 hq'nRd
       rw [hm] at hq'
-      -- Swap `{{z₁, z₂}, {q, q'}}` → `{{z₁, q}, {z₂, q'}}`!
       obtain ⟨μ₀', hmax', hz2q'_, hq'z2_, hz1q_, hqz1_, _, hfix'⟩ := swapTwo_maxGood ctx.hmax
         (x := z₂) (y := z₁) (z := q) (w := q') hm2 rfl
         hz12.symm hqz2.symm hz2q' hz1q hz1q' hqq'
@@ -7479,7 +6284,7 @@ private lemma elim_Z2_mates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ : �
         exact hZ_eq.trans hZ
       have hnm' : ctx'.μ₀.val z₁ ≠ z₂ := by
         change μ₀'.val z₁ ≠ z₂; rw [hz1q_]; exact hqz2
-      exact ctx'.elim_Z2_nonmates (by omega) hZ' hz12 hnm'
+      exact ctx'.elim_Z2_nonmates hZ' hz12 hnm'
     · have hd1 : ctx.degQ z₁ = 0 := by rw [degQ, Finset.not_nonempty_iff_eq_empty.mp hne1, Finset.card_empty]
       have hd2 : ctx.degQ z₂ = 0 := by
         rw [degQ, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
@@ -7496,34 +6301,31 @@ private lemma elim_Z2_mates (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) {z₁ z₂ : �
         exact hne1 ⟨ctx.μ₀.val p_v, Finset.mem_filter.mpr ⟨((hM'_mem _).1 hp'M').1, ctx.IsQ_symm hp'⟩⟩
       exact hkill_zero hd1 hd2
 
-/-- **Elimination of `K_3 ⊔ K_1` for `2 ≤ k ≤ 7` (`elim_le_seven`).** -/
-private lemma elim_le_seven (ctx : K3K1Ctx G p k) (hk7 : k ≤ 7) : False := by
+/-- **Full all-`k` elimination of `K_3 ⊔ K_1` (`elim_all`, all `k ≥ 2`).** -/
+private lemma elim_all (ctx : K3K1Ctx G p k) : False := by
   have hZle := ctx.sum_eB_and_Z.2.2.2
   interval_cases hZc : ctx.Z.card
-  · exact ctx.elim_Z0 hk7 hZc
-  · exact ctx.elim_Z1 hk7 hZc
+  · exact ctx.elim_Z0 hZc
+  · exact ctx.elim_Z1 hZc
   · obtain ⟨z₁, z₂, hz12, hZeq⟩ := Finset.card_eq_two.mp hZc
     by_cases hm : ctx.μ₀.val z₁ = z₂
-    · exact ctx.elim_Z2_mates hk7 hZeq hz12 hm
-    · exact ctx.elim_Z2_nonmates hk7 hZeq hz12 hm
-
-/-- **Elimination of `K_3 ⊔ K_1` for `2 ≤ k ≤ 6` (`elim_le_six`).** -/
-private lemma elim_le_six (ctx : K3K1Ctx G p k) (hk6 : k ≤ 6) : False :=
-  ctx.elim_le_seven (by omega)
+    · exact ctx.elim_Z2_mates hZeq hz12 hm
+    · exact ctx.elim_Z2_nonmates hZeq hz12 hm
 
 end K3K1Ctx
 
-/-! ### Part 5: Main theorems (Theorem 63 extended to `2 ≤ k ≤ 7`) -/
+/-! ### Part 5: Main theorems (Theorem 63 for ALL `k ≥ 2`) -/
 
-/-- **Theorem 63 extended (`graphBound_of_twoK_regular_order_add_four_le_seven`, pure Lean)**:
+/-- **Theorem 63 (full all-`k`, `graphBound_of_twoK_regular_order_add_four`, pure Lean)**:
 Every `2k`-regular simple graph `G` on `2k + 4` vertices (equivalently, every complement of a
-`3`-regular graph on `2k + 4` vertices) with `2 ≤ k ≤ 7` satisfies `GraphBound G k` (`K(G) ≤ k`).
+`3`-regular graph on `2k + 4` vertices) with `k ≥ 2` satisfies `GraphBound G k` (`K(G) ≤ k`).
 Sharp at `k = 1` (`K_3 ⊔ K_3`, `|V| = 6`, `2`-regular, `K(K_3 ⊔ K_3) = 2`).
-Combines `k3k3_forces_ge_ten` (which rules out `K_3 ⊔ K_3` unmatched sets for all `k ≤ 9`) with
-`K3K1Ctx.elim_le_seven` (which rules out `K_3 ⊔ K_1` unmatched sets for all `2 ≤ k ≤ 7`). -/
-theorem graphBound_of_twoK_regular_order_add_four_le_seven [DecidableEq α]
+Combines `not_k3k3_of_twoK_regular_order_add_four` (which rules out `K_3 ⊔ K_3` unmatched sets
+for all `k ≥ 2`) with `K3K1Ctx.elim_all` (which rules out `K_3 ⊔ K_1` unmatched sets for all
+`k ≥ 2`). -/
+theorem graphBound_of_twoK_regular_order_add_four [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
-    (hk2 : 2 ≤ k) (hk7 : k ≤ 7)
+    (hk2 : 2 ≤ k)
     (hcard : Fintype.card α = 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k) : GraphBound G k := by
   intro p
@@ -7560,7 +6362,7 @@ theorem graphBound_of_twoK_regular_order_add_four_le_seven [DecidableEq α]
           hda := hda, hdb := hdb, hdc := hdc,
           hr_ab := hr1, hr_bc := hr2, hr_ca := hr3, hr_ac := hr4, hr_ba := hr5, hr_cb := hr6,
           hno_cross_B := hno_cross }
-      exact ctx.elim_le_seven hk7
+      exact ctx.elim_all
     · have hU_sw : Finset.univ.filter (fun w ↦ μ₀.val w = w) = {a, c, b, d} :=
         hU.trans (by ext w; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto)
       let ctx : K3K1Ctx G p k :=
@@ -7572,26 +6374,26 @@ theorem graphBound_of_twoK_regular_order_add_four_le_seven [DecidableEq α]
           hr_ab := hr1, hr_bc := hr2, hr_ca := hr3, hr_ac := hr4, hr_ba := hr5, hr_cb := hr6,
           hno_cross_B := fun u hu y hy huy ↦
             hno_cross u (by rcases hu with h | h | h <;> simp [h]) y hy huy }
-      exact ctx.elim_le_seven hk7
-  · have h10 := k3k3_forces_ge_ten p hk2 hcard hreg hno hmaxCard hU hab hac hbc hxy hxz hyz
-      hax hay haz hbx hby hbz hcx hcy hcz hab_a hbc_a hca_a hxy_a hyz_a hzx_a
+      exact ctx.elim_all
+  · exact not_k3k3_of_twoK_regular_order_add_four p hk2 hcard hreg hno hmaxCard hU
+      hab hac hbc hxy hxz hyz hax hay haz hbx hby hbz hcx hcy hcz
+      hab_a hbc_a hca_a hxy_a hyz_a hzx_a
       hn_ax hn_ay hn_az hn_bx hn_by hn_bz hn_cx hn_cy hn_cz
-    omega
 
-/-- `graphThreshold` form of `graphBound_of_twoK_regular_order_add_four_le_seven`. -/
-theorem graphThreshold_le_of_twoK_regular_order_add_four_le_seven [DecidableEq α]
+/-- `graphThreshold` form of `graphBound_of_twoK_regular_order_add_four` (all `k ≥ 2`). -/
+theorem graphThreshold_le_of_twoK_regular_order_add_four [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
-    (hk2 : 2 ≤ k) (hk7 : k ≤ 7)
+    (hk2 : 2 ≤ k)
     (hcard : Fintype.card α = 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k) : graphThreshold G ≤ k :=
   graphThreshold_le (by omega)
-    (graphBound_of_twoK_regular_order_add_four_le_seven hk2 hk7 hcard hreg)
+    (graphBound_of_twoK_regular_order_add_four hk2 hcard hreg)
 
-/-- **Corollary**: Every even-order `2k`-regular simple graph `G` with `|V(G)| ≤ 2k + 4` and
-`2 ≤ k ≤ 7` satisfies `GraphBound G k` (`K(G) ≤ k`). -/
-theorem graphBound_of_twoK_regular_even_card_le_add_four_le_seven [DecidableEq α]
+/-- **Corollary (all `k ≥ 2`)**: Every even-order `2k`-regular simple graph `G` with
+`|V(G)| ≤ 2k + 4` and `k ≥ 2` satisfies `GraphBound G k` (`K(G) ≤ k`). -/
+theorem graphBound_of_twoK_regular_even_card_le_add_four [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
-    (hk2 : 2 ≤ k) (hk7 : k ≤ 7)
+    (hk2 : 2 ≤ k)
     (heven : 2 ∣ Fintype.card α)
     (hcard : Fintype.card α ≤ 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k) : GraphBound G k := by
@@ -7604,8 +6406,7 @@ theorem graphBound_of_twoK_regular_even_card_le_add_four_le_seven [DecidableEq �
     rcases heven with ⟨m, hm⟩
     have hcases : Fintype.card α = 2 * k + 2 ∨ Fintype.card α = 2 * k + 4 := by omega
     rcases hcases with h2 | h4
-    · -- `|V| = 2k + 2`: `Gᶜ` is `1`-regular, so `G` has no induced `K_3 ⊔ K_1`; apply Theorem 20.
-      apply graphBound_of_even_minDeg_sub_four_clawFree (k := k)
+    · apply graphBound_of_even_minDeg_sub_four_clawFree (k := k)
         ⟨m, hm⟩ (fun v ↦ by rw [hreg v, h2]; omega) (fun v ↦ (hreg v).le)
       rintro ⟨a, b, c, d, hab, hbc, hca, hda, hdb, hdc⟩
       have hab_ne : a ≠ b := G.ne_of_adj hab
@@ -7631,85 +6432,119 @@ theorem graphBound_of_twoK_regular_even_card_le_add_four_le_seven [DecidableEq �
       rw [Finset.card_union_of_disjoint hdisj, SimpleGraph.card_neighborFinset_eq_degree,
         hreg d, hS_card, h2] at hle
       omega
-    · exact graphBound_of_twoK_regular_order_add_four_le_seven hk2 hk7 h4 hreg
+    · exact graphBound_of_twoK_regular_order_add_four hk2 h4 hreg
 
-/-- `graphThreshold` form of `graphBound_of_twoK_regular_even_card_le_add_four_le_seven`. -/
-theorem graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_seven [DecidableEq α]
+/-- `graphThreshold` form of `graphBound_of_twoK_regular_even_card_le_add_four` (all `k ≥ 2`). -/
+theorem graphThreshold_le_of_twoK_regular_even_card_le_add_four [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
-    (hk2 : 2 ≤ k) (hk7 : k ≤ 7)
+    (hk2 : 2 ≤ k)
     (heven : 2 ∣ Fintype.card α)
     (hcard : Fintype.card α ≤ 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k) : graphThreshold G ≤ k :=
   graphThreshold_le (by omega)
-    (graphBound_of_twoK_regular_even_card_le_add_four_le_seven hk2 hk7 heven hcard hreg)
+    (graphBound_of_twoK_regular_even_card_le_add_four hk2 heven hcard hreg)
 
-/-- Corollary of `graphBound_of_twoK_regular_order_add_four_le_seven` for `2 ≤ k ≤ 6`. -/
-theorem graphBound_of_twoK_regular_order_add_four_le_six [DecidableEq α]
+/-- Corollary of `graphBound_of_twoK_regular_order_add_four` for `2 ≤ k ≤ 7`. -/
+theorem graphBound_of_twoK_regular_order_add_four_le_seven [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
-    (hk2 : 2 ≤ k) (hk6 : k ≤ 6)
+    (hk2 : 2 ≤ k) (_hk7 : k ≤ 7)
     (hcard : Fintype.card α = 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k) : GraphBound G k :=
-  graphBound_of_twoK_regular_order_add_four_le_seven hk2 (by omega) hcard hreg
+  graphBound_of_twoK_regular_order_add_four hk2 hcard hreg
+
+/-- `graphThreshold` form of `graphBound_of_twoK_regular_order_add_four_le_seven`. -/
+theorem graphThreshold_le_of_twoK_regular_order_add_four_le_seven [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
+    (hk2 : 2 ≤ k) (_hk7 : k ≤ 7)
+    (hcard : Fintype.card α = 2 * k + 4)
+    (hreg : ∀ v, G.degree v = 2 * k) : graphThreshold G ≤ k :=
+  graphThreshold_le_of_twoK_regular_order_add_four hk2 hcard hreg
+
+/-- Corollary of `graphBound_of_twoK_regular_even_card_le_add_four` for `2 ≤ k ≤ 7`. -/
+theorem graphBound_of_twoK_regular_even_card_le_add_four_le_seven [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
+    (hk2 : 2 ≤ k) (_hk7 : k ≤ 7)
+    (heven : 2 ∣ Fintype.card α)
+    (hcard : Fintype.card α ≤ 2 * k + 4)
+    (hreg : ∀ v, G.degree v = 2 * k) : GraphBound G k :=
+  graphBound_of_twoK_regular_even_card_le_add_four hk2 heven hcard hreg
+
+/-- `graphThreshold` form of `graphBound_of_twoK_regular_even_card_le_add_four_le_seven`. -/
+theorem graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_seven [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
+    (hk2 : 2 ≤ k) (_hk7 : k ≤ 7)
+    (heven : 2 ∣ Fintype.card α)
+    (hcard : Fintype.card α ≤ 2 * k + 4)
+    (hreg : ∀ v, G.degree v = 2 * k) : graphThreshold G ≤ k :=
+  graphThreshold_le_of_twoK_regular_even_card_le_add_four hk2 heven hcard hreg
+
+/-- Corollary of `graphBound_of_twoK_regular_order_add_four` for `2 ≤ k ≤ 6`. -/
+theorem graphBound_of_twoK_regular_order_add_four_le_six [DecidableEq α]
+    {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
+    (hk2 : 2 ≤ k) (_hk6 : k ≤ 6)
+    (hcard : Fintype.card α = 2 * k + 4)
+    (hreg : ∀ v, G.degree v = 2 * k) : GraphBound G k :=
+  graphBound_of_twoK_regular_order_add_four hk2 hcard hreg
 
 /-- `graphThreshold` form of `graphBound_of_twoK_regular_order_add_four_le_six`. -/
 theorem graphThreshold_le_of_twoK_regular_order_add_four_le_six [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
-    (hk2 : 2 ≤ k) (hk6 : k ≤ 6)
+    (hk2 : 2 ≤ k) (_hk6 : k ≤ 6)
     (hcard : Fintype.card α = 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k) : graphThreshold G ≤ k :=
-  graphThreshold_le_of_twoK_regular_order_add_four_le_seven hk2 (by omega) hcard hreg
+  graphThreshold_le_of_twoK_regular_order_add_four hk2 hcard hreg
 
-/-- Corollary of `graphBound_of_twoK_regular_even_card_le_add_four_le_seven` for `2 ≤ k ≤ 6`. -/
+/-- Corollary of `graphBound_of_twoK_regular_even_card_le_add_four` for `2 ≤ k ≤ 6`. -/
 theorem graphBound_of_twoK_regular_even_card_le_add_four_le_six [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
-    (hk2 : 2 ≤ k) (hk6 : k ≤ 6)
+    (hk2 : 2 ≤ k) (_hk6 : k ≤ 6)
     (heven : 2 ∣ Fintype.card α)
     (hcard : Fintype.card α ≤ 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k) : GraphBound G k :=
-  graphBound_of_twoK_regular_even_card_le_add_four_le_seven hk2 (by omega) heven hcard hreg
+  graphBound_of_twoK_regular_even_card_le_add_four hk2 heven hcard hreg
 
 /-- `graphThreshold` form of `graphBound_of_twoK_regular_even_card_le_add_four_le_six`. -/
 theorem graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_six [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
-    (hk2 : 2 ≤ k) (hk6 : k ≤ 6)
+    (hk2 : 2 ≤ k) (_hk6 : k ≤ 6)
     (heven : 2 ∣ Fintype.card α)
     (hcard : Fintype.card α ≤ 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k) : graphThreshold G ≤ k :=
-  graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_seven hk2 (by omega) heven hcard hreg
+  graphThreshold_le_of_twoK_regular_even_card_le_add_four hk2 heven hcard hreg
 
-/-- Corollary of `graphBound_of_twoK_regular_order_add_four_le_six` for `2 ≤ k ≤ 5`. -/
+/-- Corollary of `graphBound_of_twoK_regular_order_add_four` for `2 ≤ k ≤ 5`. -/
 theorem graphBound_of_twoK_regular_order_add_four_le_five [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
-    (hk2 : 2 ≤ k) (hk5 : k ≤ 5)
+    (hk2 : 2 ≤ k) (_hk5 : k ≤ 5)
     (hcard : Fintype.card α = 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k) : GraphBound G k :=
-  graphBound_of_twoK_regular_order_add_four_le_six hk2 (by omega) hcard hreg
+  graphBound_of_twoK_regular_order_add_four hk2 hcard hreg
 
 /-- `graphThreshold` form of `graphBound_of_twoK_regular_order_add_four_le_five`. -/
 theorem graphThreshold_le_of_twoK_regular_order_add_four_le_five [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
-    (hk2 : 2 ≤ k) (hk5 : k ≤ 5)
+    (hk2 : 2 ≤ k) (_hk5 : k ≤ 5)
     (hcard : Fintype.card α = 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k) : graphThreshold G ≤ k :=
-  graphThreshold_le_of_twoK_regular_order_add_four_le_six hk2 (by omega) hcard hreg
+  graphThreshold_le_of_twoK_regular_order_add_four hk2 hcard hreg
 
-/-- Corollary of `graphBound_of_twoK_regular_even_card_le_add_four_le_six` for `2 ≤ k ≤ 5`. -/
+/-- Corollary of `graphBound_of_twoK_regular_even_card_le_add_four` for `2 ≤ k ≤ 5`. -/
 theorem graphBound_of_twoK_regular_even_card_le_add_four_le_five [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
-    (hk2 : 2 ≤ k) (hk5 : k ≤ 5)
+    (hk2 : 2 ≤ k) (_hk5 : k ≤ 5)
     (heven : 2 ∣ Fintype.card α)
     (hcard : Fintype.card α ≤ 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k) : GraphBound G k :=
-  graphBound_of_twoK_regular_even_card_le_add_four_le_six hk2 (by omega) heven hcard hreg
+  graphBound_of_twoK_regular_even_card_le_add_four hk2 heven hcard hreg
 
 /-- `graphThreshold` form of `graphBound_of_twoK_regular_even_card_le_add_four_le_five`. -/
 theorem graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_five [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
-    (hk2 : 2 ≤ k) (hk5 : k ≤ 5)
+    (hk2 : 2 ≤ k) (_hk5 : k ≤ 5)
     (heven : 2 ∣ Fintype.card α)
     (hcard : Fintype.card α ≤ 2 * k + 4)
     (hreg : ∀ v, G.degree v = 2 * k) : graphThreshold G ≤ k :=
-  graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_six hk2 (by omega) heven hcard hreg
+  graphThreshold_le_of_twoK_regular_even_card_le_add_four hk2 heven hcard hreg
 
 end CubicComplementBound
 
