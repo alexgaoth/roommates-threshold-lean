@@ -3901,7 +3901,7 @@ the supervisor checked):
   false (COMPUTED).
 - ONE given target. Each sequence of moves ends in a `k`-stable matching.
 - The tests of formulas that are NOT satisfiable are complete searches for 2 clauses
-  only (the audit: 14 formulas; the supervisor: 8). With 3 clauses a search does not
+  only (the audit: 14 formulas; the supervisor: 6). With 3 clauses a search does not
   end (more than 150,000,000 reached matchings in a search of the supervisor). For
   larger formulas the statement rests on the Lean proof, which the audit read in full.
 - The instance is not a reduction for `k = 1`: with the moves of `k = 1` the target of a
@@ -5244,12 +5244,14 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   unsatisfiable formula with 2 clauses a search with 64-bit fingerprints: 52,395,576
   reached matchings (the count of the audit's exact search), the target not among them,
   for `k = 2` and `k = 3`; two satisfiable formulas with 2 clauses: the target is reached.
-  (3) The core statement on 167 instances with port tables of the supervisor that Lean
-  checks (17 hand-made, 150 random; 94 not satisfiable): the target is reached exactly
-  when the instance is satisfiable. (4) With no search, for 250 formulas (121 not
-  satisfiable): the count of vertices, symmetric lists, the 2-colouring, maximum degree at
-  most `2k`, the target has no `k`-blocking pair, and the instance read back from the
-  lists is satisfiable exactly when the formula is.
+  (3) The core statement on 166 different instances with port tables of the supervisor
+  that Lean checks (17 hand-made, 149 random; 94 not satisfiable): the target is reached
+  exactly when the instance is satisfiable. (4) With no search, for 227 different cases
+  of a formula and a `k` (99 not satisfiable): the count of vertices, symmetric lists, the
+  2-colouring, maximum degree at most `2k`, the target has no `k`-blocking pair, and the
+  instance read back from the lists is satisfiable exactly when the formula is.
+  (Corrected on 2026-12-10: an earlier text of this note counted repeated random cases as
+  different ones: 167 instances; 250 formulas, 121 not satisfiable.)
 - `ReachTargetBelow.lean` and `ReachTargetBelowCore.lean`: the forty-fourth audit judged
   their statements. Each of the 11 public theorems holds and uses the public definitions
   (`KReachable`, `IsKDynamics`, `IsAcceptable`; `activeJumpRel` of `SingleInstance.lean`);
@@ -5444,13 +5446,15 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   supervisor with no model: Lean printed the list, the colour, the start partner and the
   target partner of each vertex (the graph and the ranks of the end statement are made of
   these lists; the enumeration of the vertices was checked against `Fintype.card`); on
-  these lists, for 850 formulas with at most 5 clauses (152 not satisfiable; `k = 2`: 501,
-  `k = 3`: 253, `k = 4`: 96; largest degree 45; at most 3,782,881 reached matchings; each
-  search complete): the number of vertices is `(8k − 4) n + (18k − 18) m`, the lists are
-  symmetric, the colours are a 2-colouring, each vertex of colour `true` has degree below
-  `2k`, no two vertices of degree at least `2k` are neighbours, the target has no
-  `k`-blocking pair, and the target is reached exactly when the formula is satisfiable in
-  850 of 850.
+  these lists, for 804 different cases of a formula with at most 5 clauses and a `k` (125
+  not satisfiable; `k = 2`: 462, `k = 3`: 246, `k = 4`: 96; largest degree 45; at most
+  3,782,881 reached matchings; each search complete): the number of vertices is
+  `(8k − 4) n + (18k − 18) m`, the lists are symmetric, the colours are a 2-colouring, each
+  vertex of colour `true` has degree below `2k`, no two vertices of degree at least `2k`
+  are neighbours, the target has no `k`-blocking pair, and the target is reached exactly
+  when the formula is satisfiable in 804 of 804. (Corrected on 2026-12-10: an earlier text
+  of this note counted repeated random cases as different ones: 850 formulas, 152 not
+  satisfiable.)
 - `ReachTargetIndep2k.lean` and its three parts: the forty-seventh audit judged their
   statements. Each end statement holds and uses the public definitions; the 2-colouring,
   the degree bound `2k`, "two neighbours do not both have degree `2k`" and the equivalence
@@ -5494,16 +5498,17 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   A rerun of the audit's 11 programs from a copy gave the same output for each of the 11
   files. Checks of the supervisor with no model: Lean printed the list, the colour, the
   start partner and the target partner of each vertex (the enumeration of the vertices was
-  checked against `Fintype.card`); on these lists, for 76 formulas with 1 to 3 clauses (`k
-  = 2`: 39, `k = 3`: 19, `k = 4`: 18): the number of vertices is `(4k − 5)(4n + 24m)`, the
-  lists are symmetric, the colours are a 2-colouring, the largest degree is exactly `2k`,
-  no two vertices of degree `2k` are neighbours, and the target has no `k`-blocking pair,
-  in 76 of 76; a complete search ended for 62 of them (8 not satisfiable, each with 2
-  clauses; at most 1,759,555 reached matchings): the target is reached exactly when the
-  formula is satisfiable in 62 of 62. For the 14 others the search stopped at 3,000,000
-  matchings; for a formula with 3 clauses that is not satisfiable a compiled search of the
-  supervisor stopped at 150,000,000 matchings with the target not reached, which is no
-  result. So the tests of formulas that are not satisfiable are for 2 clauses only; for
-  larger formulas the statement rests on the Lean proof.
+  checked against `Fintype.card`); on these lists, for 70 different cases of a formula
+  with 1 to 3 clauses and a `k` (`k = 2`: 34, `k = 3`: 18, `k = 4`: 18): the number of
+  vertices is `(4k − 5)(4n + 24m)`, the lists are symmetric, the colours are a
+  2-colouring, the largest degree is exactly `2k`, no two vertices of degree `2k` are
+  neighbours, and the target has no `k`-blocking pair, in 70 of 70; a complete search
+  ended for 56 of them (6 not satisfiable, each with 2 clauses; at most 1,759,555 reached
+  matchings): the target is reached exactly when the formula is satisfiable in 56 of 56.
+  For the 14 others the search stopped at 3,000,000 matchings; for a formula with 3
+  clauses that is not satisfiable a compiled search of the supervisor stopped at
+  150,000,000 matchings with the target not reached, which is no result. So the tests of
+  formulas that are not satisfiable are for 2 clauses only; for larger formulas the
+  statement rests on the Lean proof.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
