@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, eight on 2026-12-10. Seventy-two Lean files (157,851 lines, 1,873 public theorems). They import
+2026-12-06, twenty on 2026-12-09, eleven on 2026-12-10. Seventy-five Lean files (159,876 lines, 1,900 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -41,7 +41,10 @@ only, each of `ShortestPathExpBipDead.lean`, `ShortestPathExpBipCfg.lean`,
 `ReachQBFLowerCallAuto.lean` import `ReachQBFLowerDefs.lean`, each of
 `ReachQBFLowerSoundCall.lean`, `ReachQBFLowerSoundBit.lean`, `ReachQBFLowerSound.lean`
 imports the one before it (the first of them `ReachQBFLowerCallAuto.lean`), and
-`ReachQBFLower.lean` imports `ReachQBFLowerComp.lean` and `ReachQBFLowerSound.lean`.
+`ReachQBFLower.lean` imports `ReachQBFLowerComp.lean` and `ReachQBFLowerSound.lean`;
+`BipartiteK1TargetCore.lean` imports `Defs.lean` and Mathlib only,
+`BipartiteK1TargetFire.lean` imports it, and `BipartiteK1Target.lean` imports these two
+and `BipartiteShort.lean`.
 
 | File | Content |
 |---|---|
@@ -50,6 +53,7 @@ imports the one before it (the first of them `ReachQBFLowerCallAuto.lean`), and
 | `ForestLength.lean` | Theorem 2: the number of moves on a forest |
 | `BipartiteWeak.lean` | Theorem 3: a path to a `k`-stable matching on a bipartite graph |
 | `BipartiteShort.lean` | Theorem 3 with a bound: on a bipartite graph, for each rank function and each `k ≥ 1`, a `k`-stable matching is reached from each acceptable matching by at most `n² / 2` moves (`kStable_reached_short_of_isBipartite`); for `k = 1` this is a known theorem, and the proof is the known proof with `k` added |
+| `BipartiteK1Target.lean` (with its parts `BipartiteK1TargetCore.lean`, `BipartiteK1TargetFire.lean`) | Ordinary blocking pairs (`k = 1`), a GIVEN stable target, on each graph: from a start that is a part of a stable matching, the target is reached exactly when a condition on a digraph of that stable matching holds (`kReachable_iff_dReach_of_submatching_kStable`), and then by at most `n² / 4 + n` moves (`kReachable_short_of_submatching_kStable`); on a bipartite graph, with two more hypotheses, from each unstable start by at most `3n² / 4 + n` moves. The digraph is the jealousy graph of Hoffman, Moeller and Paturi (2013); the question for each start stays open |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
 | `SingleInstance.lean` | Theorem 5: which single instances converge (second pull request, same day) |
@@ -259,6 +263,113 @@ supervisor read):
   matching (`k ≥ 1`); on a graph that is not bipartite, of maximum degree `2k + 1`, it
   can be `2^m` moves away (`k ≥ 2`, `(52m + 7)(2k − 1)` vertices).
 - No statement on the complexity of a decision problem.
+
+**Ordinary blocking pairs (`k = 1`): reaching a GIVEN stable matching from a part of a stable matching (`BipartiteK1Target.lean` and two files with its parts, added on 2026-12-10).**
+For `k = 1` only. The first two theorems are for each graph (no 2-colouring); the name of
+the files comes from the last theorems.
+
+```lean
+namespace Roommates.Convergence.BipartiteK1Target
+
+-- `IsSubmatching`, `missingVerts`, `dEdgeStep` and `dReach` are defined in `BipartiteK1TargetCore.lean`,
+-- `NoLockedFragment` in `BipartiteK1Target.lean` (in words below).
+theorem kReachable_iff_dReach_of_submatching_kStable
+    (G : SimpleGraph α) [DecidableRel G.Adj] (p : GraphProfile G)
+    {μ₀ μ₁ μ : Matching α}
+    (hstab₁ : IsKStable G p.rank 1 μ₁) (hstab : IsKStable G p.rank 1 μ)
+    (hsub : IsSubmatching μ₀ μ₁) :
+    KReachable G p.rank 1 μ₀ μ ↔
+      ∀ x, μ₁.val x ≠ x → μ₁.val x ≠ μ.val x → dReach G p μ₁ (missingVerts μ₁ μ₀) x
+
+theorem kReachable_short_of_submatching_kStable
+    (G : SimpleGraph α) [DecidableRel G.Adj] (p : GraphProfile G)
+    {μ₀ μ₁ μ : Matching α}
+    (hstab₁ : IsKStable G p.rank 1 μ₁) (hstab : IsKStable G p.rank 1 μ)
+    (hsub : IsSubmatching μ₀ μ₁)
+    (hreach : KReachable G p.rank 1 μ₀ μ) :
+    ∃ (h' : ℕ) (σ : Fin (h' + 1) → Matching α),
+      h' ≤ Fintype.card α ^ 2 / 4 + Fintype.card α ∧
+      IsKDynamics G p.rank 1 σ ∧ σ 0 = μ₀ ∧ σ (Fin.last h') = μ
+
+theorem kReachable_short_of_complete_bipartite_no_fragment
+    (G : SimpleGraph α) [DecidableRel G.Adj] (p : GraphProfile G)
+    (c : α → Bool) (hcomp : ∀ u v, G.Adj u v ↔ c u ≠ c v)
+    (hbal : (Finset.univ.filter (fun u => c u = false)).card =
+            (Finset.univ.filter (fun u => c u = true)).card)
+    {μ₀ μ : Matching α} (hacc : IsAcceptable G μ₀) (hstab : IsKStable G p.rank 1 μ)
+    (hnofrag : ∀ μ₁, IsKStable G p.rank 1 μ₁ → NoLockedFragment G p μ₁ μ)
+    (hreach : KReachable G p.rank 1 μ₀ μ) :
+    ∃ (h' : ℕ) (σ : Fin (h' + 1) → Matching α),
+      h' ≤ 3 * Fintype.card α ^ 2 / 4 + Fintype.card α ∧
+      IsKDynamics G p.rank 1 σ ∧ σ 0 = μ₀ ∧ σ (Fin.last h') = μ
+```
+
+In words:
+
+- `IsSubmatching μ₀ μ₁`: each pair of `μ₀` is a pair of `μ₁` (so `μ₀` is `μ₁` with some pairs
+  taken away; the empty matching and `μ₁` are two cases). `missingVerts μ₁ μ₀`: the agents
+  that have a partner in `μ₁` and are single in `μ₀`.
+- `dEdgeStep G p μ₁ a b` (a digraph on the agents that have a partner in `μ₁`): `b` is not
+  `a` and not the partner of `a`, and an agent of the pair of `b` is adjacent to an agent
+  of the pair of `a` and likes it more than its own partner in `μ₁`. `dReach G p μ₁ A x`:
+  `x` is reached from an agent of `A` along this digraph (in zero or more steps).
+- `kReachable_iff_dReach_of_submatching_kStable`: for 1-stable `μ₁` and `μ` and a start `μ₀`
+  that is a part of `μ₁`: `μ` is reached from `μ₀` by blocking pairs exactly when each agent
+  whose partner in `μ₁` is not its partner in `μ` is reached, in the digraph, from the
+  agents that `μ₀` leaves single. (The condition is a search in a digraph.)
+- `kReachable_short_of_submatching_kStable`: when `μ` is reached, some sequence has at most
+  `n² / 4 + n` moves.
+- `NoLockedFragment G p μ₁ μ`: EACH agent with a partner in `μ₁` reaches, in the digraph,
+  each agent whose partner in `μ₁` is not its partner in `μ`.
+  `kReachable_short_of_bipartite_perfect_no_fragment` and
+  `exists_short_of_unstable_bipartite_perfect_no_fragment`: on a graph with a 2-colouring,
+  when EACH 1-stable matching has no single agent and has `NoLockedFragment` for the target
+  `μ`, each acceptable matching that is not 1-stable reaches `μ` by at most `3n² / 4 + n`
+  moves. `kReachable_short_of_complete_bipartite_no_fragment`: the same on a complete
+  bipartite graph with two sides of equal size (there each 1-stable matching has no
+  single agent).
+- The proof: the agents that are not reached keep their partners in each move (the "only
+  if" half). For the other half, single agents are moved along the digraph until no
+  cycle of a certain kind is left between the matching and `μ`; then at most `n / 2` moves
+  that each make a pair of `μ` reach `μ`. The bipartite statements use
+  `BipartiteShort.lean` to reach some 1-stable `μ₁`; the matching one move before it is `μ₁`
+  without one pair.
+
+What this is, and what it is not (the judgments of the audit of these files, and what
+the supervisor read):
+
+- **Partly known.** The digraph is the "jealousy graph" of M. Hoffman, D. Moeller and
+  R. Paturi, "Jealousy graphs: structure and complexity of decentralized stable matching",
+  WINE 2013 (Definition 10: its vertices are the pairs of a stable matching of a two-sided
+  market), and the "only if" half rests on the fact of their Lemma 16 (an agent of a
+  strongly connected part of that graph prefers its stable partner to each agent outside
+  the downset of the part).
+  For the bipartite statements the closest text is K. Rudov, "Fragile stable matchings"
+  (arXiv:2403.12183), Theorem 1: each unstable matching reaches each stable matching
+  exactly when there is no non-trivial fragment; that statement has no bound on the
+  number of moves. No earlier statement found, in the audit's search, of the equivalence
+  for starts that are a part of a stable matching on all graphs, or of the two bounds.
+  The relation of `NoLockedFragment` to the fragments of Rudov's paper is not proved in
+  Lean.
+- **Not the open question.** The question "for `k = 1`, is EACH reached stable matching
+  reached by a polynomial number of moves from EACH start" stays open (for bipartite
+  graphs too). A start that is a part of a stable matching is a special start: in the
+  audit's instances such matchings are 61.71% of the acceptable matchings at `n = 4` and
+  3.09% at `n = 10` (complete bipartite graphs).
+- For a start that is not of this kind the equivalence can fail in each direction (the
+  audit has instances). It is known to be NP-hard to decide if a given stable matching is
+  reached from a given matching (Hoefer and Wagner, arXiv:1409.4304, Theorem 2.3, for
+  two-sided markets with strict preferences).
+- The bipartite statements have strong hypotheses (EACH stable matching with no single
+  agent; `NoLockedFragment` for EACH stable matching). With ONE stable matching they say
+  less than `BipartiteShort.lean` (the bound `3n² / 4 + n` is above `n² / 2`). They are a
+  short step from the first two theorems and `BipartiteShort.lean`.
+- Only upper bounds, not claimed best possible: in the searches the largest least number
+  of moves from a part of a stable matching is 10 (at `n = 10`, where the bound is 35).
+- For `k ≥ 2` a given reached `k`-stable matching can be exponentially far, also on a
+  bipartite graph (`ShortestPathExpBip.lean`).
+- No statement on the complexity of a decision problem.
+- 5 of the 27 public theorems are used in their own file only (code, not changed).
 
 **Theorem 4 (`NonMonotone.lean`).** Strong convergence is monotone in `k`. Weak convergence
 is not: a larger `k` can remove the moves that leave a cycle.
@@ -3017,7 +3128,9 @@ the supervisor read):
   rule, in the audit's search.
 - Not for `k = 1`: each theorem has the hypothesis `2 ≤ k`. Open: with `k = 1`, is each
   reached stable matching reached by a polynomial number of moves (no bound found in the
-  texts above for strict preferences that are not correlated). Not for `m = 0`.
+  texts above for strict preferences that are not correlated; for a start that is a
+  part of a stable matching see `BipartiteK1Target.lean`, above, added on 2026-12-10). Not
+  for `m = 0`.
 - No statement on the complexity of a decision problem.
 - 144 of the 154 public theorems are helper lemmas (code, not changed).
 
@@ -3174,6 +3287,12 @@ statement:
 - `WeakProfileDegPi2.lean`: the earlier work is the one named for `WeakProfilePi2.lean` and
   `WeakProfileDegNP.lean` (the audit of this file made no search of its own; it notes
   that no earlier search used the words "bounded degree" and "`Π₂ᵖ`" together).
+- `BipartiteK1Target.lean` and its two parts (`k = 1`): the digraph is the jealousy graph of
+  Hoffman, Moeller and Paturi (WINE 2013, Definition 10), and one half of the equivalence
+  rests on their Lemma 16; for the bipartite statements see Rudov (arXiv:2403.12183,
+  Theorem 1). No earlier statement found of the equivalence for starts that are a part
+  of a stable matching on all graphs, or of the bounds, in the search of the audit of
+  these files (30 minutes, 139 queries and fetches, 8 papers read in full).
 - `ShortestPathExpBip.lean` and its six parts: for `k = 1`, Hoefer and Wagner (arXiv:1409.4304,
   Theorem 2.3) show that it is NP-hard to decide if a given stable matching is reached in
   the two-sided case; their bound on the number of moves (Theorem 2.2) is for correlated
@@ -3321,7 +3440,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 1,873 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 1,900 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -4148,5 +4267,57 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   depth-first search found one. In 2 cases (`∀x∃y (x ↔ y)` and `∀x∀y (x ∨ ¬x ∨ y)`, both
   true) it found none within 6,000,000 matchings, so for these two the supervisor has no
   test.
+- `BipartiteK1Target.lean` and its two parts (`k = 1`): the thirty-ninth audit judged
+  their statements. Each of the 5 end statements holds and uses the public definitions. By
+  the record of its session the audit opened all 1,990 lines. Earlier work that the
+  worker's notes did not name: the digraph `dEdgeStep` is the "jealousy graph" of Hoffman,
+  Moeller and Paturi (WINE 2013, Definition 10; there for two-sided markets, with the
+  pairs of a stable matching as vertices), and the "only if" half of the equivalence rests
+  on the fact of their Lemma 16 (an agent of a strongly connected part of that graph
+  prefers its stable partner to each agent outside the downset of the part); for the
+  bipartite statements the closest text is Theorem 1 of Rudov (2024). The audit's judgment
+  for each claim: the equivalence is PARTLY KNOWN (the graph and this fact; no earlier
+  statement found of the equivalence for the starts that are a part of a stable matching,
+  on all graphs); for the bound `n² / 4 + n` no earlier statement found; the bipartite
+  statements are PARTLY KNOWN (Rudov's theorem; no earlier bound found). Its search: 30
+  minutes, 139 queries and fetches, 8 papers read in full, and the 158 works that cite 9
+  of the papers looked at. The supervisor read Definition 10 and Lemma 16 of the 2013
+  paper, Theorem 1 of Rudov's paper, Theorem 1 of Diamantoudi, Miyagawa and Xue (2004),
+  Theorem 1 of Biró and Norman (in the working paper of 2011) and Theorems 2 and 3 of the
+  journal form of the paper of Hoefer and Wagner. The audit's own tests (a program written
+  from the Lean definitions; its digraph is equal to the one that Lean computes on a test
+  instance): the equivalence on 86,370 triples (`μ₁`, `μ₀`, `μ`) of 5,940 instances with 4
+  to 10 vertices: 0 mismatches (2,173 of the triples are "not reached"); 0 above `n² / 4 +
+  n`; the largest least number of moves is 9 at `n = 10` in these, and 10 at `n = 10` in a
+  hill climb up to `n = 12` (the bound is 35 at `n = 10`), so the bounds are far from the
+  data. The matchings that are a part of a stable matching are a small share of the
+  acceptable matchings (complete bipartite: 61.71% at `n = 4`, 3.09% at `n = 10`), so the
+  first two theorems are about a small part of the starts. The bipartite statement on
+  536,926 unstable starts: the target is reached from each, 0 above the bound, and 0 above
+  `n² / 2`. Each hypothesis is needed: the audit has instances where the equivalence fails
+  in each direction for a start that is not a part of a stable matching, and where the
+  bipartite statement fails with a stable matching that is not perfect, and with a locked
+  fragment. In a 6-agent example that the audit took from Rudov's paper, the condition
+  `NoLockedFragment` holds for one of the two stable matchings as the target (each of the
+  32 unstable matchings reaches it) and not for the other (3 of the 32 do not reach it). 5
+  of 8 changed forms of the digraph give mismatches. 7 findings, none in a proof or a
+  statement: the earlier work that was not named; the worker's report gave a count of
+  tests to the wrong program and had no output file for one program; the worker's test of
+  the bipartite statement tests a weaker condition; docstrings that were not exact, and no
+  sentence that with ONE stable matching the bipartite statement is weaker than
+  `BipartiteShort.lean`; one generated lemma outside the namespace; 5 of the 27 public
+  theorems are used in their own file only; the two facts on the bounds and on the share
+  of the starts. Code not changed. Each public file is the audit's own repaired file,
+  which the audit compiled; `BipartiteK1Target.lean` has three comment corrections of the
+  supervisor (the entry on Rudov's paper says only what the supervisor read; the relation
+  of `NoLockedFragment` to the fragments of that paper is said to be not proved in Lean,
+  where the repaired text said "equivalent", "strictly weaker" and "weakens"; two more
+  lines on the bounds and on what is open). A program that removes comments found the code
+  of each of the three files identical to the frozen file. A rerun of the audit's 12
+  programs from a copy gave the same 12 output files. One more test of the supervisor,
+  written from the definitions (no program of the worker or of the audit): the equivalence
+  on 79,400 triples: 0 mismatches (2,380 "not reached"); the bipartite statement on
+  277,813 unstable starts: the target is reached from each; the largest least number of
+  moves is 7 at `n = 8`.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

@@ -70,3 +70,6 @@ import Convergence.ReachQBFLowerSoundCall
 import Convergence.ReachQBFLowerSoundBit
 import Convergence.ReachQBFLowerSound
 import Convergence.ReachQBFLower
+import Convergence.BipartiteK1TargetCore
+import Convergence.BipartiteK1TargetFire
+import Convergence.BipartiteK1Target
