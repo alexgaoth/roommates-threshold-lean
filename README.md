@@ -865,10 +865,11 @@ Also proved in Lean:
 - `RoommatesGraph/RelaxedTrapObstruction.lean` (Theorem 62): **unified relaxed-donation +
   interlocking multi-trap obstruction lemma, exact `K(K_{3, 5, 5}) = K(K_{3, 5, 6}) = 5`, and
   complete zero-exception classification of `K_{3, b, c}` and all `a ≤ 4` complete tripartite
-  graphs**. Strictly generalizes both `not_isKStable_of_party_relaxed` (Theorem 43.1,
-  `T = R = ∅`) and `not_isKStable_of_interlocking_traps` (Theorem 60a, `Don = ∅`), and weakens
-  pairwise disjointness `Disjoint (T r) (T s)` to cross-trap mate separation
-  `r ≠ s ⇒ ∀ w ∈ R r, mate w ∉ T s` (`not_isKStable_of_relaxed_interlocking_traps`,
+  graphs**. Strictly generalizes `not_isKStable_of_interlocking_traps` (Theorem 60a, `Don = ∅`,
+  weakening pairwise disjointness `Disjoint (T r) (T s)` to cross-trap mate separation
+  `r ≠ s ⇒ ∀ w ∈ R r, mate w ∉ T s`), and generalizes `not_isKStable_of_party_relaxed`
+  (Theorem 43.1, `T = R = ∅`) on instances satisfying `hpn` (`N(M) ⊆ B ∪ M`, genuinely required
+  when `T ≠ ∅`) (`not_isKStable_of_relaxed_interlocking_traps`,
   `not_graphBound_of_relaxed_interlocking_traps`). Applies this with an explicit `13`-vertex
   profile on `K_{3, 5, 5}` (`T_0 = {6, 7, 8}`, `R_0 = {10}`, `Don_0 = {5, 9}`) to prove
   `¬ GraphBound K_{3, 5, 5} 4` (`not_graphBound_completeTripartite_three_five_five_four`) and
