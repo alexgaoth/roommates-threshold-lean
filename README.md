@@ -888,7 +888,7 @@ Also proved in Lean:
   `M_k`-matching forces `9 ≤ k` (`k3k3_forces_ge_nine`, sharpening `k3k3_forces_ge_six` via a
   `4`-vertex rank gap `|Qnbrs(u)| ≤ k - 4` and global `Q`-degree double-counting), and eliminates
   `K_3 ⊔ K_1` for all `2 ≤ k ≤ 6` via matching-swap laws, exact mutual-bottom double-counting
-  `6k - 6 + ∑_{y ∈ Q} deg_Bot(y) = ∑_{y ∈ Q} deg_Q(y) + 2|R_d|`, one-way rank-gap laws, a
+  `6k - 6 + ∑_{v ∈ M} deg_Bot(v) = ∑_{v ∈ M} deg_Q(v) + 2|R_d|`, one-way rank-gap laws, a
   Pure-Good `Q`-involution bound, and exact algebraic `S_4` pair counting at `k = 6` (`g = 2`,
   `64 ≤ 62`), establishing `K(G) ≤ k` for every `2k`-regular `(2k + 4)`-vertex graph and every
   even-order `2k`-regular graph on `|V| ≤ 2k + 4` vertices for all `2 ≤ k ≤ 6`

@@ -36,8 +36,8 @@ This file proves purely in Lean (standard axioms only, no SAT/LRAT, no `native_d
 
 In particular, this settles all `6` cubic complements on `8` vertices (`k = 2`), all `21` on `10`
 vertices (`k = 3`), all `94` on `12` vertices (`k = 4`), all `540` on `14` vertices (`k = 5`),
-and all `4,207` (`4,060` connected + `147` disconnected) `12`-regular `16`-vertex cubic
-complements (`k = 6`), i.e. `4,868` cubic complements in total, purely in Lean.
+and all `4,207` on `16` vertices (`k = 6`, complements of the `4,060` connected + `147`
+disconnected `3`-regular `16`-vertex graphs), i.e. `4,868` cubic complements in total, in Lean.
 -/
 
 namespace Roommates
@@ -6157,8 +6157,8 @@ Every `2k`-regular simple graph `G` on `2k + 4` vertices (equivalently, every co
 Sharp at `k = 1` (`K_3 ⊔ K_3`, `|V| = 6`, `2`-regular, `K(K_3 ⊔ K_3) = 2`).
 In particular, this gives a pure Lean proof settling all `6` cubic complements on `8` vertices
 (`k = 2`), all `21` on `10` vertices (`k = 3`), all `94` on `12` vertices (`k = 4`), all `540`
-on `14` vertices (`k = 5`), and all `4,207` (`4,060` connected + `147` disconnected) `12`-regular
-`16`-vertex graphs (`k = 6`) — `4,868` cubic complements in total. -/
+on `14` vertices (`k = 5`), and all `4,207` on `16` vertices (`k = 6`, complements of the `4,060`
+connected + `147` disconnected `3`-regular graphs) — `4,868` cubic complements in total. -/
 theorem graphBound_of_twoK_regular_order_add_four_le_six [DecidableEq α]
     {G : SimpleGraph α} [DecidableRel G.Adj] {k : ℕ}
     (hk2 : 2 ≤ k) (hk6 : k ≤ 6)
