@@ -26,7 +26,7 @@ This file proves purely in Lean (standard axioms only, no SAT/LRAT, no `native_d
   double-counting (`6k - 6 ≤ ∑_{v ∈ M} degQ(v) + 2|R_d|`), and case analysis on the zero-`B`-degree
   set `Z = {v ∈ M : N(v) ∩ {a, b, c} = ∅}` (`|Z| ∈ {0, 1, 2}`, reducing the `|Z| = 2` mated case
   to the non-mated case via a single `2`-mate-pair `Q`-swap). Sharp at `k = 1` via `K_3 ⊔ K_3`
-  (`RoommatesGraph/EvenDense3.lean`, `two_le_graphThreshold_twoTrianglesGraph`).
+  (`RoommatesGraph/DenseBound.lean`, `two_le_graphThreshold_twoTrianglesGraph`).
 * `Roommates.graphBound_of_twoK_regular_even_card_le_add_four_le_five` and
   `Roommates.graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_five`: every even-order
   `2k`-regular simple graph `G` with `|V(G)| ≤ 2k + 4` and `2 ≤ k ≤ 5` satisfies `GraphBound G k`
