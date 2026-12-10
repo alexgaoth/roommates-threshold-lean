@@ -2387,3 +2387,58 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ReachTargetBipComplete.reach_target_bipCompSum_2_iff
 #print axioms Roommates.Convergence.ReachTargetBipComplete.exists_completeBip_balanced_reach_target_kStable_iff_qbf
 #print axioms Roommates.Convergence.ReachTargetBipComplete.exists_completeBip_balanced_reach_target_2Stable_iff_qbf
+
+-- `Convergence/ReachTargetForestCore.lean`
+#print axioms Roommates.Convergence.ReachTargetForest.card_ForestV_eq
+#print axioms Roommates.Convergence.ReachTargetForest.prev3_next3
+#print axioms Roommates.Convergence.ReachTargetForest.next3_prev3
+#print axioms Roommates.Convergence.ReachTargetForest.next3_ne
+#print axioms Roommates.Convergence.ReachTargetForest.prev3_ne
+#print axioms Roommates.Convergence.ReachTargetForest.mem_litOccs
+#print axioms Roommates.Convergence.ReachTargetForest.nodup_litOccs
+#print axioms Roommates.Convergence.ReachTargetForest.idxOfDec_lt_length_of_mem
+#print axioms Roommates.Convergence.ReachTargetForest.getElem_idxOfDec
+#print axioms Roommates.Convergence.ReachTargetForest.idxOfDec_append_of_mem
+#print axioms Roommates.Convergence.ReachTargetForest.idxOfDec_append_of_notMem
+#print axioms Roommates.Convergence.ReachTargetForest.forestList_color_ne
+#print axioms Roommates.Convergence.ReachTargetForest.forestList_mem_symm
+#print axioms Roommates.Convergence.ReachTargetForest.forestGraph_bipartite
+#print axioms Roommates.Convergence.ReachTargetForest.forestGraph_degree_eq
+#print axioms Roommates.Convergence.ReachTargetForest.forestList_length_lt_of_color_true
+#print axioms Roommates.Convergence.ReachTargetForest.forestGraph_degree_lt_of_color_true
+#print axioms Roommates.Convergence.ReachTargetForest.forestGraph_high_indep
+#print axioms Roommates.Convergence.ReachTargetForest.forestGraph_high_isAcyclic
+#print axioms Roommates.Convergence.ReachTargetForest.rank_eq_idxOfDec_add_one
+#print axioms Roommates.Convergence.ReachTargetForest.forestStart_apply
+#print axioms Roommates.Convergence.ReachTargetForest.forestTarget_apply
+#print axioms Roommates.Convergence.ReachTargetForest.forestStart_isAcceptable
+#print axioms Roommates.Convergence.ReachTargetForest.forestTarget_isAcceptable
+#print axioms Roommates.Convergence.ReachTargetForest.forestTarget_isKStable
+
+-- `Convergence/ReachTargetForestDyn.lean`
+#print axioms Roommates.Convergence.ReachTargetForest.rank_padA_padB
+#print axioms Roommates.Convergence.ReachTargetForest.rank_padB_padA
+#print axioms Roommates.Convergence.ReachTargetForest.rank_var_mate
+#print axioms Roommates.Convergence.ReachTargetForest.rank_var_opp
+#print axioms Roommates.Convergence.ReachTargetForest.rank_clX_lit
+#print axioms Roommates.Convergence.ReachTargetForest.rank_clX_nextY
+#print axioms Roommates.Convergence.ReachTargetForest.rank_clX_sameY
+#print axioms Roommates.Convergence.ReachTargetForest.rank_clY_prevX
+#print axioms Roommates.Convergence.ReachTargetForest.rank_clY_sameX
+#print axioms Roommates.Convergence.ReachTargetForest.rank_var_clX
+#print axioms Roommates.Convergence.ReachTargetForest.rank_self_var_false
+#print axioms Roommates.Convergence.ReachTargetForest.rank_self_var_true
+#print axioms Roommates.Convergence.ReachTargetForest.rank_self_clX
+#print axioms Roommates.Convergence.ReachTargetForest.rank_self_clY
+#print axioms Roommates.Convergence.ReachTargetForest.soundInv_start
+#print axioms Roommates.Convergence.ReachTargetForest.soundInv_step
+#print axioms Roommates.Convergence.ReachTargetForest.forest_sound
+#print axioms Roommates.Convergence.ReachTargetForest.forest_complete
+#print axioms Roommates.Convergence.ReachTargetForest.reach_target_forest_iff
+
+-- `Convergence/ReachTargetForest.lean`
+#print axioms Roommates.Convergence.ReachTargetForest.forestGraph_strongConverges
+#print axioms Roommates.Convergence.ReachTargetForest.card_ForestV_2_eq
+#print axioms Roommates.Convergence.ReachTargetForest.reach_target_forest_2_iff
+#print axioms Roommates.Convergence.ReachTargetForest.exists_bipartite_high_indep_reach_target_kStable_iff_3sat
+#print axioms Roommates.Convergence.ReachTargetForest.exists_bipartite_high_indep_reach_target_2Stable_iff_3sat
