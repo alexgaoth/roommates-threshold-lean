@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, forty-one on 2026-12-10. One hundred and five Lean files (184,714 lines, 2,414 public theorems). They import
+2026-12-06, twenty on 2026-12-09, forty-five on 2026-12-10. One hundred and nine Lean files (186,501 lines, 2,437 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -66,7 +66,10 @@ three and `AcyclicHighDegLength.lean`; `K1CompleteTargetProj.lean` imports
 `Complexity/NPComplete.lean`, and `K1CompleteTarget.lean` imports `K1CompleteTargetRed.lean`;
 `K1ShortPathNF.lean` and `K1ShortPathDeg2LCore.lean` import `BipartiteK1TargetCore.lean`,
 `K1ShortPathDeg2LStep.lean` imports `K1ShortPathDeg2LCore.lean`, and `K1ShortPath.lean` imports
-`K1ShortPathNF.lean` and `K1ShortPathDeg2LStep.lean`.
+`K1ShortPathNF.lean` and `K1ShortPathDeg2LStep.lean`; `K1TargetDeg3Core.lean` imports `Defs.lean`,
+`Complexity/NPComplete.lean` and `ReachTargetIndep2kCore.lean`, `K1TargetDeg3Sound.lean` imports
+it, `K1TargetDeg3Comp.lean` imports the two, and `K1TargetDeg3.lean` imports
+`K1TargetDeg3Sound.lean` and `K1TargetDeg3Comp.lean`.
 
 | File | Content |
 |---|---|
@@ -78,6 +81,7 @@ three and `AcyclicHighDegLength.lean`; `K1CompleteTargetProj.lean` imports
 | `NearestStable.lean` | Ordinary blocking pairs (`k = 1`), a KNOWN theorem with a count: on each graph with a stable matching, SOME stable matching is reached from each acceptable matching by at most `n` moves (`k1Stable_reached_linear`); on a bipartite graph with no hypothesis (`k1Stable_reached_linear_of_isBipartite`) |
 | `K1CompleteTarget.lean` (with its parts `K1CompleteTargetProj.lean`, `K1CompleteTargetRed.lean`) | Ordinary blocking pairs (`k = 1`), the marriage model with COMPLETE strict lists and two sides of the same size, the question "is this GIVEN stable matching reached from this matching": a KNOWN reduction from 3-SAT for incomplete lists (Hoefer and Wagner) proved again in Lean (`k1_reach_inc_iff`), a general lemma (for `k = 1`, lists made complete at their end reach the same acceptable matchings: `kReachable_k1_bipComplete_iff`), and with the two the statement for complete lists (`reach_target_k1_completeBip_iff`; sides of size `2n + 2m`) |
 | `K1ShortPath.lean` (with its parts `K1ShortPathNF.lean`, `K1ShortPathDeg2LCore.lean`, `K1ShortPathDeg2LStep.lean`) | Ordinary blocking pairs (`k = 1`). On each graph: a normal form (a sequence of `L` moves to a matching can be changed, with at most `L` moves, into one in which the moves of two single agents come last: `k1_normal_form`). On a bipartite graph in which EACH agent of ONE side has degree at most 2: a given stable matching is reached exactly when no "locked set" exists (`kReachable_iff_no_locked_of_degL_le_two`), and then by at most `2 nL² + 3 nL + n / 2` moves (`kReachable_short_of_degL_le_two`); the locked sets follow the fragments of Rudov's paper |
+| `K1TargetDeg3.lean` (with its parts `K1TargetDeg3Core.lean`, `K1TargetDeg3Sound.lean`, `K1TargetDeg3Comp.lean`) | Ordinary blocking pairs (`k = 1`), bipartite graphs in which EACH agent has degree at most 3: for each 3-CNF formula an instance with `4 numVars + 12 m` agents, a perfect start and a perfect 1-stable target that is reached exactly when the formula is satisfiable (`deg3_reach_iff`); the agents of a variable are those of the known instance of Hoefer and Wagner, the clause gadget and the chain of splitters are other ones |
 | `BipartiteK1Target.lean` (with its parts `BipartiteK1TargetCore.lean`, `BipartiteK1TargetFire.lean`) | Ordinary blocking pairs (`k = 1`), a GIVEN stable target, on each graph: from a start that is a part of a stable matching, the target is reached exactly when a condition on a digraph of that stable matching holds (`kReachable_iff_dReach_of_submatching_kStable`), and then by at most `n² / 4 + n` moves (`kReachable_short_of_submatching_kStable`); on a bipartite graph, with two more hypotheses, from each unstable start by at most `3n² / 4 + n` moves. The digraph is the jealousy graph of Hoffman, Moeller and Paturi (2013); the question for each start stays open |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
@@ -432,6 +436,150 @@ the supervisor checked):
   two given matchings, for general strict lists)? For the class "one side of degree at
   most 2" see `K1ShortPath.lean`, below (added later on 2026-12-10).
 
+**Ordinary blocking pairs (`k = 1`), bipartite graphs of maximum degree 3: "is this GIVEN stable matching reached" as a reduction from 3-SAT (`K1TargetDeg3.lean` and three files with its parts, added on 2026-12-10).**
+First what is known. With no bound on the degree the question is NP-hard: Hoefer and
+Wagner (arXiv:1409.4304, Theorem 3 of Section 2.2, case 5, with the proof in appendix
+A.5; stated there as NP-complete), proved again in `K1CompleteTargetRed.lean` (a section
+below). In that instance a clause agent has 5 neighbours, and the agent of a literal
+has 2 neighbours and one more for each clause of the literal. When EACH agent of ONE
+side has degree at most 2, `K1ShortPath.lean` (the next section) has an equivalence
+with "no locked set". These four files: a reduction in which EACH agent, on both
+sides, has degree at most 3.
+
+**PARTLY KNOWN.** The four agents of a variable (start "crossed", target "parallel"; the
+first move of a variable fixes one of its two literals) are those of the known
+instance. The clause gadget on six agents is the design that the audit of
+`K1ShortPath.lean` tested on 6 formulas. Added here: a chain of "splitters" of two
+agents for the places of a literal, in place of the edges from the agent of a literal
+to each of its clauses, and the Lean proof. The search of the audit of these files (30
+minutes, 54 queries, 8 texts opened) found no earlier statement with a bound on the
+degree. The four files import `Defs.lean`, `Complexity/NPComplete.lean`,
+`ReachTargetIndep2kCore.lean` and Mathlib.
+
+```lean
+namespace Roommates.Convergence.K1TargetDeg3
+
+-- `Formula`, `Formula.Satisfiable` are in `Complexity/NPComplete.lean`; `KReachable`, `IsKStable`,
+-- `IsAcceptable` are in `Defs.lean`; `firstOcc`, `nextInChain`, `next3`, `prev3` (the places of a
+-- literal, in a chain) are in the public `ReachTargetIndep2kCore.lean`.
+-- The agents: `dVar v pol isW` (variable `v`, literal `pol`: `u` for `isW = false`, `w` for `true`),
+-- `dSp c j isOne` (the splitter of place `j` of clause `c`: `sp0`, `sp1`), `dCl c j isB` (the six
+-- agents `a`, `b` of clause `c`).
+abbrev Deg3V (φ : Formula) :=
+  (Fin φ.numVars × Bool × Bool) ⊕
+  ((Fin φ.clauses.length × Fin 3) × Bool) ⊕
+  ((Fin φ.clauses.length × Fin 3) × Bool)
+
+-- The strict list of each agent (the graph is "membership in the list"):
+def deg3Pref (φ : Formula) : Deg3V φ → List (Deg3V φ)
+  | .inl (v, pol, false) => [dVar v pol true, dVar v (!pol) true]
+  | .inl (v, pol, true) =>
+      match firstOcc φ v pol with
+      | some (c, j) => [dVar v pol false, dVar v (!pol) false, dSp c j false]
+      | none => [dVar v pol false, dVar v (!pol) false]
+  | .inr (.inl ((c, j), false)) => [dSpIn φ c j, dSp c j true]
+  | .inr (.inl ((c, j), true)) =>
+      match nextInChain φ (c, j) with
+      | some (c', j') => [dSp c j false, dCl c j false, dSp c' j' false]
+      | none => [dSp c j false, dCl c j false]
+  | .inr (.inr ((c, j), false)) => [dSp c j true, dCl c j true, dCl c (next3 j) true]
+  | .inr (.inr ((c, j), true)) => [dCl c (prev3 j) false, dCl c j false]
+
+theorem card_Deg3V_eq (φ : Formula) :
+    Fintype.card (Deg3V φ) = 4 * φ.numVars + 12 * φ.clauses.length
+
+theorem deg3Graph_color_ne (φ : Formula) {x y : Deg3V φ} (h : (deg3Graph φ).Adj x y) :
+    deg3Color x ≠ deg3Color y
+
+theorem deg3Graph_degree_le (φ : Formula) (x : Deg3V φ) : (deg3Graph φ).degree x ≤ 3
+
+theorem deg3Target_isKStable (φ : Formula) :
+    IsKStable (deg3Graph φ) (deg3Profile φ).rank 1 (deg3Target φ)
+
+theorem deg3_reach_iff (φ : Formula) :
+    KReachable (deg3Graph φ) (deg3Profile φ).rank 1 (deg3Start φ) (deg3Target φ) ↔
+      φ.Satisfiable
+
+theorem exists_bipartite_deg3_k1_reach_target_iff_3sat (φ : Formula) :
+    ∃ (V : Type) (_ : DecidableEq V) (_ : Fintype V)
+      (G : SimpleGraph V) (_ : DecidableRel G.Adj)
+      (col : V → Bool) (p : GraphProfile G) (μ₀ μ : Matching V),
+      Fintype.card V = 4 * φ.numVars + 12 * φ.clauses.length ∧
+      (∀ u v, G.Adj u v → col u ≠ col v) ∧
+      (∀ v, G.degree v ≤ 3) ∧
+      IsAcceptable G μ₀ ∧
+      (∀ v, μ₀.val v ≠ v) ∧
+      IsAcceptable G μ ∧
+      (∀ v, μ.val v ≠ v) ∧
+      IsKStable G p.rank 1 μ ∧
+      (KReachable G p.rank 1 μ₀ μ ↔ φ.Satisfiable)
+```
+
+In words:
+
+- The instance of a formula with `m` clauses: for each variable four agents (`u`, `w` for
+  each of its two literals); for each place `(c, j)` of a literal in a clause a
+  "splitter" of two agents `sp0`, `sp1`; for each clause six agents `a(c, 0..2)`,
+  `b(c, 0..2)` on a cycle. `4 numVars + 12 m` agents (`card_Deg3V_eq`); each list has at
+  most 3 entries (`deg3Graph_degree_le`); the colour `deg3Color` (`u`, `sp0`, `a`: `false`;
+  `w`, `sp1`, `b`: `true`) is a 2-colouring (`deg3Graph_color_ne`).
+- The places of a literal form a chain: the agent `w` of the literal has, after its two
+  `u`, the `sp0` of the first place; the `sp1` of a place has, after its own `sp0` and the
+  clause agent `a` of the place, the `sp0` of the next place.
+- Start `deg3Start`: the pairs `u(v, pol)`–`w(v, not pol)`, each pair `sp0`–`sp1`, each pair
+  `a(c, j)`–`b(c, j)`. Target `deg3Target`: the pairs `u(v, pol)`–`w(v, pol)`, the SAME
+  splitter pairs, and the pairs `a(c, j)`–`b(c, j + 1)`. Both are perfect
+  (`deg3Start_perfect`, `deg3Target_perfect`). The target has no blocking pair, for each
+  formula (`deg3Target_isKStable`: each agent of colour `true` has its first choice).
+- `deg3_reach_iff`: the target is reached from the start by blocking-pair moves exactly
+  when the formula is satisfiable. `exists_bipartite_deg3_k1_reach_target_iff_3sat` is
+  the same with each property of the instance in one statement.
+- The proof. "Reached ⇒ satisfiable" (`deg3_sound`): the first move of a variable makes
+  a pair `u(v, b)`–`w(v, b)` in which each has its first choice, so the pair stays; for
+  the other literal of `v` the agent `w` then never meets its first splitter
+  (`exists_varLockedOn`); along the chain of such a literal each splitter pair stays
+  (`sp_frozen_of_varLocked`); a clause with three such places keeps its start pairs
+  (`clause_frozen_of_all_sp_frozen`), which are not the pairs of the target. So each
+  clause has a place on a literal that was freed: an assignment. "Satisfiable ⇒
+  reached" (`deg3_complete`): variable by variable, a signal goes down the chain of the
+  true literal, and on the way back each splitter returns to its start pair; at one
+  place of each clause (chosen once) the clause is turned by three moves.
+
+What this is, and what it is not (the judgments of the audit of these files, and what
+the supervisor checked):
+
+- **PARTLY KNOWN** (the second paragraph).
+- "NP-hard" needs facts that are NOT in Lean: 3-SAT is NP-hard; the instance is
+  computed from the formula in polynomial time (it has `4 numVars + 12 m` agents and
+  lists of length at most 3; each definition is a plain function of the formula, with
+  no use of satisfiability). NOT "NP-complete": no bound on the least number of moves
+  is in Lean for these graphs, so "in NP" stays open.
+- Degree 2 against degree 3. By `K1ShortPath.lean`, when one side has degree at most 2,
+  "reached" is the same as "no locked set". IF P ≠ NP, and IF that condition has a
+  polynomial test (one was computed; it is NOT in Lean), a family of instances on which
+  the question is NP-hard needs agents of degree at least 3 on both sides. The
+  instances of these files have exactly `3 m` agents of degree 3 of each colour
+  (COMPUTED by the audit and by the supervisor, on each formula of their tests).
+- In this instance each of the 8 kinds of edge at an agent of degree 3 is needed:
+  without it a check fails (COMPUTED by the audit). This says nothing on other
+  instances.
+- No locked set exists in the instances that the audit tested for it (4 formulas that
+  are not satisfiable, 2 that are): the reason for "not reached" is not a locked set
+  (COMPUTED).
+- ONE given target, `k = 1`, strict lists that are not complete.
+- The sequence of moves of the proof has at most `2 numVars + 10 m` moves by a hand
+  count (NOT in Lean; in the supervisor's searches the least number of moves is never
+  more).
+- The audit names NP-hardness results with short lists for OTHER processes (agents that
+  arrive one by one: a paper of C. Cheng; "divorce" operations: a paper of J. Chen,
+  arXiv:1906.12274). The supervisor did not open these two texts; by the audit's
+  account they are not about sequences of blocking pairs from a given start.
+- 55 helper statements of the two proof files are written with the word `lemma` and are
+  public (code, not changed). They are not in the count of public theorems;
+  `Convergence/Audit.lean` prints the axioms of the 23 theorems, which use them.
+- What was read: by the record of its session the audit opened each of the 1,769 lines
+  that it judged. The Lean kernel checks each proof.
+
 **Ordinary blocking pairs (`k = 1`): a normal form for sequences of moves; and, when ONE side has degree at most 2, an equivalence for "is this GIVEN stable matching reached" with a quadratic bound (`K1ShortPath.lean` and three files with its parts, added on 2026-12-10).**
 First what is known. For general strict lists the question is NP-hard (the section above),
 and this project knows no polynomial bound on the least number of moves to a reached
@@ -559,7 +707,9 @@ the supervisor checked):
   bound (NOT in Lean).
 - Open: one side of degree at most 3. The audit has a design for a reduction from 3-SAT
   there (the known reduction with another clause gadget), tested on 6 formulas: NOT in
-  Lean, not judged by a second reader.
+  Lean, not judged by a second reader. (Added later on 2026-12-10: `K1TargetDeg3.lean`, the
+  section above, has a reduction in Lean with degree at most 3 on BOTH sides; it uses
+  that clause gadget.)
 - The equivalence is for stable targets; the normal form is for any target.
 - No theorem of the four files is private: most of the 38 public theorems are helper
   lemmas (code, not changed).
@@ -4385,6 +4535,13 @@ statement:
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
   pairs, in the search of the audit of these files (20 minutes, 18 queries, 5 papers
   opened).
+- `K1TargetDeg3.lean` and its three parts (`k = 1`, each degree at most 3): NP-hardness with
+  no bound on the degree, and the four agents of a variable, are those of Hoefer and
+  Wagner (arXiv:1409.4304, Theorem 3 of Section 2.2, case 5, appendix A.5). No earlier
+  statement found with a bound on the degree, in the search of the audit of these files
+  (30 minutes, 54 queries, 8 texts opened). The audit names NP-hardness results with
+  short lists for other processes (C. Cheng: agents that arrive one by one; J. Chen,
+  arXiv:1906.12274: "divorce" operations); the supervisor did not open these two texts.
 - `K1ShortPath.lean` and its three parts (`k = 1`): the locked sets follow the fragments of
   K. Rudov, "Fragile stable matchings" (arXiv:2403.12183, Section 3.1, Lemma 1, Theorem 1).
   No earlier statement found of the equivalence on the class "one side of degree at most
@@ -4555,7 +4712,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,414 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,437 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -5910,5 +6067,57 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   30: these random instances are easy, so this says little on the size of the bound); with
   degree at most 3 (2,000 instances): 52 pairs not reached with no locked set; the normal
   form on 500 instances (230,802 pairs): no failure.
+- `K1TargetDeg3.lean` and its three parts: the fifty-first audit judged their statements.
+  Each of the 23 public theorems and of the 55 public lemmas holds and uses the public
+  definitions; the graph of the equivalence has the 2-colouring and the degree bound as
+  Lean statements; the target is 1-stable for each formula; the instance is a plain
+  function of the formula (no definition uses satisfiability). By the record of its
+  session the audit opened each of the 1,769 lines. The Lean kernel checks each proof. Its
+  judgment on earlier work: PARTLY KNOWN. NP-hardness with no degree bound and the four
+  agents of a variable are the theorem and the instance of Hoefer and Wagner; in that
+  instance a clause agent has degree 5 and the agent of a literal has 2 neighbours and one
+  more for each of its clauses, so the same instance with a formula in which each literal
+  has few clauses does not give degree 3; for a bound on the degree its search (30
+  minutes, 54 queries, 8 texts opened) found no earlier statement. The audit names
+  hardness results with short lists for two OTHER processes (agents that arrive one by
+  one: a paper of C. Cheng; "divorce" operations: a paper of J. Chen, arXiv:1906.12274);
+  the supervisor did not open these two texts. Its own tests (programs written from the
+  Lean definitions, one of them in C): the lists, colours, start and target that Lean
+  prints for 16 different formulas (no variable, no clause, a variable in no clause, a
+  literal with 6 places) against its own construction: the same for each of the 532
+  agents; complete searches on 500 different formulas with up to 7 clauses (349
+  satisfiable, 151 not; 105 of them by the connected parts of the graph, each searched
+  completely; 18 more formulas were too large and are not counted): the target is reached
+  exactly when the formula is satisfiable, 0 differences; the least number of moves to the
+  target is at most 62 there; the splitter chain alone (5 lengths); no locked set (the
+  notion of `K1ShortPath.lean`) exists in the instances of 4 formulas that are not
+  satisfiable and of 2 that are, so the reason for "not reached" is not a locked set (the
+  public class statement does not apply: both sides have agents of degree 3); each of the
+  8 kinds of edge at an agent of degree 3 is needed (without it a check fails); 8 of 8
+  changed lists, starts or targets caught. 5 findings, none in a proof or a statement: the
+  header said "the minimum maximum-degree regime where NP-hardness holds" with no
+  condition (repaired: it needs P ≠ NP and a test for locked sets that is not in Lean);
+  the header named a linear length of the sequence of the proof as if it were in Lean
+  (repaired: a hand count, not in Lean); the citation and the words "maximum degree 3" for
+  a formula with no clause (repaired: "degree at most 3"); the 55 helper lemmas are public
+  (code, not changed); gaps in the worker's own tests (closed by the audit's tests). Each
+  public file is the audit's own repaired file, which the audit compiled; two have comment
+  corrections of the supervisor (the two texts of Hoefer, Wagner and Vaz cited as the
+  supervisor read them, with no series or journal volume; the degrees of the known
+  instance said for the form that `K1CompleteTargetRed.lean` proves again; the sentence on
+  "degree 2 against degree 3" with its two conditions). A program that removes comments
+  found the code of each of the four files identical to the frozen file. A rerun of the
+  audit's 10 programs from a copy gave the same output for each of the 10 files. Checks of
+  the supervisor with no model (the lists from Lean by `#eval` with its own enumeration of
+  the agents; a program written from `Defs.lean`; different formulas only): 370 formulas
+  with 1 to 4 clauses and 1 to 3 variables (16 to 56 agents): for each, the count of
+  agents, the symmetry of the lists, the 2-colouring, the largest degree 3 with exactly `3
+  m` agents of degree 3 of EACH colour, the two perfect matchings, the target with no
+  blocking pair and the start with one; a complete search ended for 348 of them (195
+  satisfiable, 153 not; at most 2,830,532 reached matchings): the target is reached
+  exactly when the formula is satisfiable, 0 differences (8 to 32 moves, never more than
+  the hand count of the header); 22 satisfiable formulas stopped at the limit of 3,000,000
+  matchings (no result for them). Not covered by the supervisor's searches: a formula with
+  4 clauses and 3 variables, or more than 4 clauses (too many reached matchings).
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
