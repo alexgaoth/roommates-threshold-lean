@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, forty-nine on 2026-12-10. One hundred and thirteen Lean files (187,858 lines, 2,487 public theorems). They import
+2026-12-06, twenty on 2026-12-09, forty-nine on 2026-12-10. One hundred and thirteen Lean files (188,045 lines, 2,496 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -83,7 +83,7 @@ it, `K1TargetDeg3Comp.lean` imports the two, and `K1TargetDeg3.lean` imports
 | `BipartiteShort.lean` | Theorem 3 with a bound: on a bipartite graph, for each rank function and each `k ≥ 1`, a `k`-stable matching is reached from each acceptable matching by at most `n² / 2` moves (`kStable_reached_short_of_isBipartite`); for `k = 1` this is a known theorem, and the proof is the known proof with `k` added |
 | `NearestStable.lean` | Ordinary blocking pairs (`k = 1`), a KNOWN theorem with a count: on each graph with a stable matching, SOME stable matching is reached from each acceptable matching by at most `n` moves (`k1Stable_reached_linear`); on a bipartite graph with no hypothesis (`k1Stable_reached_linear_of_isBipartite`) |
 | `K1CompleteTarget.lean` (with its parts `K1CompleteTargetProj.lean`, `K1CompleteTargetRed.lean`) | Ordinary blocking pairs (`k = 1`), the marriage model with COMPLETE strict lists and two sides of the same size, the question "is this GIVEN stable matching reached from this matching": a KNOWN reduction from 3-SAT for incomplete lists (Hoefer and Wagner) proved again in Lean (`k1_reach_inc_iff`), a general lemma (for `k = 1`, lists made complete at their end reach the same acceptable matchings: `kReachable_k1_bipComplete_iff`), and with the two the statement for complete lists (`reach_target_k1_completeBip_iff`; sides of size `2n + 2m`) |
-| `K1ShortPath.lean` (with its parts `K1ShortPathNF.lean`, `K1ShortPathDeg2LCore.lean`, `K1ShortPathDeg2LStep.lean`) | Ordinary blocking pairs (`k = 1`). On each graph: a normal form (a sequence of `L` moves to a matching can be changed, with at most `L` moves, into one in which the moves of two single agents come last: `k1_normal_form`). On a bipartite graph in which EACH agent of ONE side has degree at most 2: a given stable matching is reached exactly when no "locked set" exists (`kReachable_iff_no_locked_of_degL_le_two`), and then by at most `2 nL² + 3 nL + n / 2` moves (`kReachable_short_of_degL_le_two`); the locked sets follow the fragments of Rudov's paper |
+| `K1ShortPath.lean` (with its parts `K1ShortPathNF.lean`, `K1ShortPathDeg2LCore.lean`, `K1ShortPathDeg2LStep.lean`) | Ordinary blocking pairs (`k = 1`). On each graph: a normal form (a sequence of `L` moves to a matching can be changed, with at most `L` moves, into one in which the moves of two single agents come last: `k1_normal_form`). On a bipartite graph in which EACH agent of ONE side has degree at most 2: a given stable matching is reached exactly when no "locked set" exists (`kReachable_iff_no_locked_of_degL_le_two`), and then by at most `2 nL + n / 2` moves (`kReachable_linear_of_degL_le_two`); "no locked set" has a test by a fixed point with at most as many rounds as agents (`lockedCore`, `kReachable_iff_lockedCore_of_degL_le_two`; its running time is not in Lean); the test and the linear bound were added by a change of two of the files later on 2026-12-10; the locked sets follow the fragments of Rudov's paper |
 | `K1TargetDeg3.lean` (with its parts `K1TargetDeg3Core.lean`, `K1TargetDeg3Sound.lean`, `K1TargetDeg3Comp.lean`) | Ordinary blocking pairs (`k = 1`), bipartite graphs in which EACH agent has degree at most 3: for each 3-CNF formula an instance with `4 numVars + 12 m` agents, a perfect start and a perfect 1-stable target that is reached exactly when the formula is satisfiable (`deg3_reach_iff`); the agents of a variable are those of the known instance of Hoefer and Wagner, the clause gadget and the chain of splitters are other ones |
 | `Fragment.lean` (with its parts `FragmentDefs.lean`, `FragmentGS.lean`, `FragmentCore.lean`) | Complete lists, as many firms as workers. "A non-trivial fragment exists" (the notion of Rudov's paper; by his Theorem 1, which is NOT in Lean, the same as "some stable matching is not reached from some unstable matching") holds exactly when a computed Boolean is true (`hasNontrivialFragment_iff_algo`); the Boolean uses Gale-Shapley runs and no list of all stable matchings. The structure statements of the file are known ones, proved again |
 | `BipartiteK1Target.lean` (with its parts `BipartiteK1TargetCore.lean`, `BipartiteK1TargetFire.lean`) | Ordinary blocking pairs (`k = 1`), a GIVEN stable target, on each graph: from a start that is a part of a stable matching, the target is reached exactly when a condition on a digraph of that stable matching holds (`kReachable_iff_dReach_of_submatching_kStable`), and then by at most `n² / 4 + n` moves (`kReachable_short_of_submatching_kStable`); on a bipartite graph, with two more hypotheses, from each unstable start by at most `3n² / 4 + n` moves. The digraph is the jealousy graph of Hoffman, Moeller and Paturi (2013); the question for each start stays open |
@@ -776,7 +776,8 @@ the supervisor checked):
   is in Lean for these graphs, so "in NP" stays open.
 - Degree 2 against degree 3. By `K1ShortPath.lean`, when one side has degree at most 2,
   "reached" is the same as "no locked set". IF P ≠ NP, and IF that condition has a
-  polynomial test (one was computed; it is NOT in Lean), a family of instances on which
+  polynomial test (the test by a fixed point is in Lean since a change of `K1ShortPath.lean`
+  later on 2026-12-10; its running time is NOT in Lean), a family of instances on which
   the question is NP-hard needs agents of degree at least 3 on both sides. The
   instances of these files have exactly `3 m` agents of degree 3 of each colour
   (COMPUTED by the audit and by the supervisor, on each formula of their tests).
@@ -800,7 +801,66 @@ the supervisor checked):
 - What was read: by the record of its session the audit opened each of the 1,769 lines
   that it judged. The Lean kernel checks each proof.
 
-**Ordinary blocking pairs (`k = 1`): a normal form for sequences of moves; and, when ONE side has degree at most 2, an equivalence for "is this GIVEN stable matching reached" with a quadratic bound (`K1ShortPath.lean` and three files with its parts, added on 2026-12-10).**
+**Ordinary blocking pairs (`k = 1`): a normal form for sequences of moves; and, when ONE side has degree at most 2, an equivalence for "is this GIVEN stable matching reached" with a test by a fixed point and a linear bound (`K1ShortPath.lean` and three files with its parts, added on 2026-12-10; two of the files changed later that day).**
+**Changed later on 2026-12-10.** `K1ShortPathDeg2LStep.lean` and `K1ShortPath.lean` were
+replaced by versions that have two more things, which the first version named as "not
+in Lean": a test for "some locked set exists" by a fixed point, and a linear bound.
+Each public name of the first version is there with the same statement (24
+declarations: compared as Lean terms by an audit and by the supervisor); the
+quadratic bounds are corollaries of the linear one now. The additions:
+
+```lean
+def lockStep (G : SimpleGraph α) [DecidableRel G.Adj] (c : α → Bool) (p : GraphProfile G)
+    (M : Matching α) (W : Finset α) : Finset α :=
+  W.filter fun w =>
+    c w = false ∧
+    M.val w ≠ w ∧
+    (∀ u : α, G.Adj w u → p.rank w u < p.rank w (M.val w) → M.val u ≠ u ∧ M.val u ∈ W) ∧
+    (∀ w' : α, G.Adj (M.val w) w' → p.rank (M.val w) w' < p.rank (M.val w) w →
+        w' ∈ W ∧ p.rank w' (M.val w') < p.rank w' (M.val w))
+
+def lockedCore (G : SimpleGraph α) [DecidableRel G.Adj] (c : α → Bool) (p : GraphProfile G)
+    (M : Matching α) : Finset α :=
+  (lockStep G c p M)^[Fintype.card α] Finset.univ
+
+theorem exists_round_le_card_lockStep (G : SimpleGraph α) [DecidableRel G.Adj]
+    (c : α → Bool) (p : GraphProfile G) (M : Matching α) :
+    ∃ r ≤ Fintype.card α,
+      (lockStep G c p M)^[r] Finset.univ = lockedCore G c p M ∧
+      lockStep G c p M ((lockStep G c p M)^[r] Finset.univ) =
+        (lockStep G c p M)^[r] Finset.univ
+
+theorem exists_isLocked_iff_lockedCore (G : SimpleGraph α) [DecidableRel G.Adj]
+    (c : α → Bool) (p : GraphProfile G) (M μ : Matching α) :
+    (∃ W : Finset α, IsLocked G c p M μ W) ↔
+      ∃ w ∈ lockedCore G c p M, M.val w ≠ μ.val w
+
+theorem kReachable_iff_lockedCore_of_degL_le_two {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v)
+    (hdegL : ∀ u, c u = true → G.degree u ≤ 2)
+    {p : GraphProfile G} {μ₀ μ : Matching α}
+    (hμ₀ : IsAcceptable G μ₀) (hstab : IsKStable G p.rank 1 μ) :
+    KReachable G p.rank 1 μ₀ μ ↔ ∀ w ∈ lockedCore G c p μ₀, μ₀.val w = μ.val w
+
+theorem kReachable_linear_of_degL_le_two {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v) (hdegL : ∀ u, c u = true → G.degree u ≤ 2)
+    {p : GraphProfile G} {μ₀ μ : Matching α} (hμ₀ : IsAcceptable G μ₀) (hstab : IsKStable G p.rank 1 μ)
+    (hreach : KReachable G p.rank 1 μ₀ μ) :
+    ∃ h : ℕ, h ≤ 2 * nL c + Fintype.card α / 2 ∧
+      KReachableIn G p.rank 1 h μ₀ μ
+```
+
+`lockStep` is one round (keep the agents of the set that pass clauses 1, 3 and 4 of
+`IsLocked` for the present set); `lockedCore` is the set after as many rounds as there
+are agents, from the set of all agents: the largest set with these clauses
+(`isPreLocked_lockedCore`, `subset_lockedCore_of_isPreLocked`). On EACH graph a locked set
+exists exactly when `M` and `μ` differ on an agent of it; on the class, the given
+stable matching is reached exactly when start and target are the same on it, and
+Lean can decide that (`decidable_lockedCore_agree`). The test is a routine step on the
+locked sets (a largest set that is kept by unions), not a result of its own; its
+running time is NOT in Lean. The text below is the text of the first version, with
+the passages that the change made out of date changed in place.
+
 First what is known. For general strict lists the question is NP-hard (the section above),
 and this project knows no polynomial bound on the least number of moves to a reached
 stable matching. For complete lists and two sides of the same size, K. Rudov, "Fragile
@@ -894,18 +954,23 @@ In words:
 - `kReachable_short_of_degL_le_two`: then a sequence of at most `2 nL² + 3 nL + n / 2` moves
   exists (`nL` the number of agents of colour `true`, `n` the number of agents);
   `kReachable_quadratic_of_degL_le_two` is the form with `2 n² + 4 n` and an explicit
-  sequence.
+  sequence. Since the change both are corollaries of `kReachable_linear_of_degL_le_two`
+  (at most `2 nL + n / 2` moves).
 - The proof of the class statement: a potential (`pot`: the number of matched agents of
   colour `true`, with weight `2 nL + 1`, plus the sum of the ranks on the other side);
   with no locked set a move that makes it smaller and keeps "no locked set" exists
   (`exists_safe_mono_step_of_not_noBWCycle`), until the public `acyclic_unraveling` of
-  `BipartiteK1Target.lean` applies.
+  `BipartiteK1Target.lean` applies. Since the change the induction is on the sum of the
+  ranks alone (`sumR`, at most `2 nL`: `exists_safe_sumR_step_of_not_noBWCycle`); the
+  statement with `pot` follows.
 
-With a fact that is NOT in Lean (the audit's test, equal to the search over all subsets
-on each of its 1,036,835 pairs: clauses 1, 3 and 4 of `IsLocked` do not use `μ` and are kept
-by unions, so there is a largest set with them, found by taking agents away one by one;
-a locked set exists exactly when `M` and `μ` differ on that set), the question "is this
-given stable matching reached" is decided in polynomial time on this class.
+The test (in Lean since the change; before it, the audit's program, equal to the search
+over all subsets on each of its 1,036,835 pairs): clauses 1, 3 and 4 of `IsLocked` do not
+use `μ` and are kept by unions, so there is a largest set with them, found by rounds
+that take agents away; a locked set exists exactly when `M` and `μ` differ on that set.
+With a fact that is NOT in Lean (the test runs in polynomial time: a hand count), the
+question "is this given stable matching reached" is decided in polynomial time on
+this class.
 
 What this is, and what it is not (the judgments of the audit of these files, and what
 the supervisor checked):
@@ -922,17 +987,19 @@ the supervisor checked):
   pairs that are not reached and have no locked set exist (COMPUTED: the audit, 20 pairs
   in 2,500 random instances, the smallest with 6 agents; the supervisor, 52 pairs in
   2,000).
-- The bound is probably far from the least number of moves: the largest that the audit
-  saw is 8 moves, where the bound is 70; the audit has a hand argument for a linear
-  bound (NOT in Lean).
+- The quadratic bound of the first version was far from the least number of moves (the
+  largest that the audit saw is 8 moves, where that bound is 70). The linear bound
+  `2 nL + n / 2` is in Lean since the change. Whether it is the least possible bound is
+  not in Lean; COMPUTED by the audit of the additions: instances of the class with a
+  least number of moves of `2 nL − 2`.
 - Open: one side of degree at most 3. The audit has a design for a reduction from 3-SAT
   there (the known reduction with another clause gadget), tested on 6 formulas: NOT in
   Lean, not judged by a second reader. (Added later on 2026-12-10: `K1TargetDeg3.lean`, the
   section above, has a reduction in Lean with degree at most 3 on BOTH sides; it uses
   that clause gadget.)
 - The equivalence is for stable targets; the normal form is for any target.
-- No theorem of the four files is private: most of the 38 public theorems are helper
-  lemmas (code, not changed).
+- The four files have 47 public theorems (most are helper statements) and 11 private
+  ones since the change (38 and none in the first version).
 - What was read: by the record of its session the audit opened each of the 2,100 lines
   that it judged. The Lean kernel checks each proof.
 
@@ -4774,7 +4841,12 @@ statement:
   K. Rudov, "Fragile stable matchings" (arXiv:2403.12183, Section 3.1, Lemma 1, Theorem 1).
   No earlier statement found of the equivalence on the class "one side of degree at most
   2", of the bound there, or of the normal form, in the search of the audit of these
-  files (25 minutes, 45 queries, at least 9 texts opened).
+  files (25 minutes, 45 queries, at least 9 texts opened). For the later change: the
+  test by a fixed point is a short step from the locked sets (the judgment of its
+  audit); for a linear bound to a GIVEN stable matching on this class the search of
+  that audit (25 minutes, 131 queries) found no earlier statement; it names a linear
+  bound for the ONE stable matching of an acyclic instance (Lebedev and others,
+  arXiv:cs/0612108, Theorem 3; not opened by the supervisor).
 - `K1CompleteTarget.lean` and its two parts (`k = 1`): the reduction for incomplete lists is
   the theorem of Hoefer and Wagner (arXiv:1409.4304, Theorem 3 of Section 2.2, case 5;
   appendix A.5; also Theorem 3, case 6, of the text with Vaz), proved again in Lean. For
@@ -4940,7 +5012,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,487 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,496 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -6402,5 +6474,56 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   on 14 markets: 14 of 14 the same; the four files load together with the 105 modules of
   the library at that time (no clash of names, though the files put their names directly
   in `Roommates.Convergence`).
+- `K1ShortPathDeg2LStep.lean` and `K1ShortPath.lean`, the change of 2026-12-10 (the test
+  for locked sets by a fixed point and the linear bound, inside the two files): two
+  audits. The fifty-second audit judged the two additions as a file of their own
+  (`K1LockTest.lean`, not public): each proof right, but MARGINAL as a file (more than
+  half of the lines of the linear bound were copies of the public proofs with another
+  potential; the test is a routine step on the public definition, which the public header
+  had sketched: a largest set that is kept by unions, found by rounds; a lower bound by a
+  count of pairs was another subject). Its advice: the two additions INTO the public
+  files, with no copy. Its judgment on earlier work: the test is a short step from the
+  locked sets (which follow Rudov's fragments); for a linear bound to a GIVEN stable
+  matching on this class its search (25 minutes, 131 queries) found no earlier statement;
+  it names a linear bound for the ONE stable matching of an acyclic instance (Lebedev and
+  others, arXiv:cs/0612108, Theorem 3), which the fifty-fourth audit opened and which does
+  not give this bound (the class has preference cycles and more than one stable matching);
+  the supervisor did not open that text. The fifty-fourth audit judged the CHANGE (the two
+  files as they are now): each of the 24 public declarations of the first version (20
+  theorems, 4 definitions) is there with the same type and, for a definition, the same
+  value (compared as Lean terms, and by an `example` for each theorem that is proved by
+  the name alone); 13 declarations are added, 12 of them with the type and value of the
+  file that the fifty-second audit judged (so its tests apply: the equivalence with the
+  search over all sets on 10,000 different cases on each kind of graph; the class
+  statement and the linear bound on 3,000 different instances, 73,797 pairs), and one step
+  statement that was private there; of the 20 theorems of the first version 11 have the
+  same proof, 3 a changed proof and 6 are short wrappers now (the step lemmas are proved
+  once, for the sum of the ranks; the quadratic bounds follow from the linear one); no
+  block of 6 equal lines is twice in the two files; the lower bound by a count of pairs is
+  left out; the lines on earlier work of the header are the lines of the first version. By
+  the record of its session the audit opened each of the 1,449 lines. The Lean kernel
+  checks each proof. Its own tests: Lean `#eval` of `lockedCore`, of one round and of the
+  `Decidable` instance on 16 different instances: the same as its program, and 4 of 4
+  changed tests caught; the class statement and the linear bound on 2,000 different random
+  instances (34,219 pairs, 195 not reached): no difference, never more than `2 nL + n / 2`
+  moves (at most 6 where the bound is 15). 6 findings, none in a proof or a statement: a
+  line of the header said a computed family as if for each size (repaired: "tested
+  instances"); two docstrings without their hypotheses (repaired); three added theorems
+  without a docstring (repaired); "and hence" for a step that needs one more fact
+  (repaired); passages of this README and of the header of `K1TargetDeg3.lean` that the
+  change made out of date (brought up to date in the same pull request; in
+  `K1TargetDeg3.lean` comments only); the worker's own test was small (the audit's tests
+  are wider). Each of the two files is the audit's own repaired file, which the audit
+  compiled. A program that removes comments found the code of each identical to the frozen
+  file, and the code of `K1TargetDeg3.lean` identical to its public version. A rerun of
+  the audit's programs from a copy gave the same output for 18 of 20 files; the
+  differences in the 2 others are not in a result (the order of the lines of one list, and
+  a count of bytes of compiler output). Checks of the supervisor with no model: the
+  declarations that Lean has in the two modules, printed as raw terms from the public
+  oleans and from the changed ones: each of the 24 is there with the same type and value,
+  13 are added; the whole library compiles against the changed files; `#eval` from the
+  changed files on 16 instances: the same as the supervisor's program; the supervisor's
+  test of the held file (20,000 different cases; 5,000 different instances of the class
+  with 130,893 pairs): 0 differences, never more than `2 nL + n / 2` moves.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

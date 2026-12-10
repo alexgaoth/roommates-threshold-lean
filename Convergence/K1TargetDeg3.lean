@@ -29,11 +29,12 @@ is reachable from `deg3Start φ` via ordinary (`k = 1`) blocking-pair moves if a
   degree `2` on L and at most `3` on R), keeping `G.degree v ≤ 3` for every vertex `v`.
 - By `Convergence.K1ShortPath.kReachable_iff_no_locked_of_degL_le_two`, whenever one side of a
   bipartite graph has maximum degree at most `2` (the `(2, ∞)` regime), `k = 1` reachability to
-  a given `1`-stable matching holds if and only if no locked subset exists, with quadratic
-  shortest paths. So, if `P ≠ NP` and if that locked-set condition has a polynomial-time test
-  (a test by a fixed point was computed; it is not in Lean), a family of instances on which
-  this question is NP-hard needs agents of degree at least `3` on both sides, as the instances
-  of this file have.
+  a given `1`-stable matching holds if and only if no locked subset exists, with a linear bound
+  on shortest paths. So, if `P ≠ NP` and if that locked-set condition has a polynomial-time test
+  (the test by a fixed point is in `Convergence.K1ShortPath`: `lockedCore`, with at most as many
+  rounds as agents; its running time is not in Lean), a family of instances on which this
+  question is NP-hard needs agents of degree at least `3` on both sides, as the instances of
+  this file have.
 
 ## Proof summary
 1. `Convergence.K1TargetDeg3Core`: defines `Deg3V φ`, `deg3Pref φ`, `deg3Graph φ`, `deg3Profile φ`,
@@ -55,9 +56,9 @@ is reachable from `deg3Start φ` via ordinary (`k = 1`) blocking-pair moves if a
 2. For every 3-CNF formula `φ`, the bipartite graph `deg3Graph φ`, preference profile
    `deg3Profile φ`, start matching `deg3Start φ`, and target matching `deg3Target φ` are
    computable in polynomial time in `φ.numVars + φ.clauses.length`.
-3. For the comparison with `Convergence.K1ShortPath` above: `P ≠ NP`, and a polynomial-time test
-   for "some locked set exists" when one side has maximum degree at most `2` (computed, not in
-   Lean).
+3. For the comparison with `Convergence.K1ShortPath` above: `P ≠ NP`, and a polynomial running
+   time of the test for "some locked set exists" when one side has maximum degree at most `2`
+   (the test is in Lean: `lockedCore`; its running time is not).
 
 ## What this file does not give
 - It does not prove membership in NP or PSPACE for `k = 1` target reachability at maximum

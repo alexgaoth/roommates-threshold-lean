@@ -4,10 +4,11 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # Safe monotone step on one-sided degree-at-most-2 bipartite graphs
 
-Proves `exists_safe_mono_step_of_not_noBWCycle`: on a finite bipartite graph with one side of
-degree at most 2, any acceptable matching `M` with no `μ`-locked set (for a `1`-stable target `μ`)
-and at least one `B-W` cycle admits a `1`-blocking step `M -> M'` preserving the absence of
-`μ`-locked sets and strictly decreasing the potential `pot = (2 * nL + 1) * matchedL + sumR`.
+Proves `exists_safe_sumR_step_of_not_noBWCycle` and `exists_safe_mono_step_of_not_noBWCycle`:
+on a finite bipartite graph with one side of degree at most 2, any acceptable matching `M` with no
+`μ`-locked set (for a `1`-stable target `μ`) and at least one `B-W` cycle admits a `1`-blocking
+step `M -> M'` preserving the absence of `μ`-locked sets, not increasing `matchedL`, and strictly
+decreasing `sumR` (and thus also `pot = (2 * nL + 1) * matchedL + sumR`).
 -/
 
 namespace Roommates.Convergence.K1ShortPath
@@ -119,6 +120,77 @@ theorem lFlat_agree_of_not_mem {G : SimpleGraph α} [DecidableRel G.Adj]
       have := (hW1 w hw).1; rw [h, hcm] at this; exact Bool.noConfusion this
   exact blockingMove_apply_other M (G.ne_of_adj hadj) hneq hwi hwj hwmi hwmj
 
+/-- If an `L`-FLAT step `(a, b)` creates a `μ`-locked set `W` when `M` has no `μ`-locked set,
+then `b ∈ W`. -/
+theorem mem_of_lFlat_locked {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v)
+    {p : GraphProfile G} {M μ : Matching α}
+    (hM : IsAcceptable G M) (hno : ∀ W, ¬ IsLocked G c p M μ W)
+    {a b : α} (hca : c a = true) (hMa : M.val a = a)
+    (hb : IsKBlockingPair G p.rank 1 M a b)
+    {W : Finset α} (hL : IsLocked G c p (blockingMove M (G.ne_of_adj hb.1) hb.2.1) μ W) :
+    b ∈ W := by
+  set M' := blockingMove M (G.ne_of_adj hb.1) hb.2.1
+  by_contra hnot
+  have hag := lFlat_agree_of_not_mem hc hM hca hMa hb.1 hb.2.1 hnot hL.1
+  apply hno W
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro w hw; rw [← hag w hw]; exact hL.1 w hw
+  · rcases hL.2.1 with ⟨w, hw, hne⟩; exact ⟨w, hw, by rw [← hag w hw]; exact hne⟩
+  · intro w hw u hadj hlt
+    rw [← hag w hw] at hlt
+    have ⟨hmu_ne, hmuW⟩ := hL.2.2.1 w hw u hadj hlt
+    have hu_eq : M'.val u = M.val u := by
+      have h1 := hag (M'.val u) hmuW; rw [M'.2] at h1
+      exact (M.2 (M'.val u)).symm.trans (congrArg M.val h1.symm)
+    rw [← hu_eq]; exact ⟨hmu_ne, hmuW⟩
+  · intro w hw w' hadj hlt
+    rw [← hag w hw] at hadj hlt ⊢
+    have ⟨hw'W, hlt'⟩ := hL.2.2.2 w hw w' hadj hlt
+    rw [← hag w' hw'W]; exact ⟨hw'W, hlt'⟩
+
+/-- Helper for `L`-FLAT peeling: when `M' b = μ b` inside a locked set `W`, peeling `b` yields
+another matched neighbor `w ≠ b` of `a` that prefers `a` over `M w`. -/
+private theorem exists_peeled_witness_of_lFlat_eq_target {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v) (hdegL : ∀ u, c u = true → G.degree u ≤ 2)
+    {p : GraphProfile G} {M μ : Matching α} (hM : IsAcceptable G M) (hstab : IsKStable G p.rank 1 μ)
+    (hno : ∀ W, ¬ IsLocked G c p M μ W) {a b : α} (hca : c a = true) (hMa : M.val a = a)
+    (hb : IsKBlockingPair G p.rank 1 M a b)
+    {W : Finset α} (hL : IsLocked G c p (blockingMove M (G.ne_of_adj hb.1) hb.2.1) μ W)
+    (hbW : b ∈ W) (hb_eq : (blockingMove M (G.ne_of_adj hb.1) hb.2.1).val b = μ.val b) :
+    ∃ w : α, w ≠ b ∧ G.Adj a w ∧ M.val w ≠ w ∧ p.rank w a < p.rank w (M.val w) := by
+  set M' := blockingMove M (G.ne_of_adj hb.1) hb.2.1
+  have hM' : IsAcceptable G M' := blockingMove_isAcceptable hM hb.1 hb.2.1
+  have hM'b : M'.val b = a := blockingMove_apply_right M (G.ne_of_adj hb.1) hb.2.1
+  obtain ⟨Wrem, hsub, hb_not, hdiff, hcl4, hcl3⟩ :=
+    peel_D_of_eq_target hc hdegL hM' hstab hL hbW hb_eq
+  have hW1 : ∀ w ∈ Wrem, c w = false ∧ M'.val w ≠ w := fun w hw => hL.1 w (hsub hw)
+  have hag := lFlat_agree_of_not_mem hc hM hca hMa hb.1 hb.2.1 hb_not hW1
+  by_contra hall
+  push_neg at hall
+  apply hno Wrem
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro w hw; rw [← hag w hw]; exact hW1 w hw
+  · rcases hdiff with ⟨w, hw, hne⟩; exact ⟨w, hw, by rw [← hag w hw]; exact hne⟩
+  · intro w hw u hadj hlt
+    rw [← hag w hw] at hlt
+    rcases hcl3 w hw u hadj hlt with ⟨hmu_ne, hmuW⟩ | hu_eq
+    · have hu_eqM : M'.val u = M.val u := by
+        have h1 := hag (M'.val u) hmuW; rw [M'.2] at h1
+        exact (M.2 (M'.val u)).symm.trans (congrArg M.val h1.symm)
+      rw [← hu_eqM]; exact ⟨hmu_ne, hmuW⟩
+    · exfalso
+      rw [hu_eq, hM'b] at hadj hlt
+      have hwb : w ≠ b := fun h => hb_not (h ▸ hw)
+      have hMw : M.val w ≠ w := by rw [← hag w hw]; exact (hW1 w hw).2
+      have hge := hall w hwb hadj.symm hMw
+      rw [hag w hw] at hlt
+      omega
+  · intro w hw w' hadj hlt
+    rw [← hag w hw] at hadj hlt ⊢
+    have ⟨hw'W, hlt'⟩ := hcl4 w hw w' hadj hlt
+    rw [← hag w' hw'W]; exact ⟨hw'W, hlt'⟩
+
 /-- Lemma 2.6(1): if an `L`-FLAT step `(a, b)` with `p.rank a b = 1` creates a `μ`-locked set `W`,
 then `a` has a second neighbor `b₂ ≠ b` such that `(a, b₂)` is also an `L`-FLAT step at `M`. -/
 theorem exists_bot_lFlat_of_rank_one_locked {G : SimpleGraph α} [DecidableRel G.Adj]
@@ -133,56 +205,10 @@ theorem exists_bot_lFlat_of_rank_one_locked {G : SimpleGraph α} [DecidableRel G
     ∃ b₂ : α, b₂ ≠ b ∧ G.Adj a b₂ ∧ M.val b₂ ≠ b₂ ∧ p.rank b₂ a < p.rank b₂ (M.val b₂) := by
   set M' := blockingMove M (G.ne_of_adj hb.1) hb.2.1
   have hM' : IsAcceptable G M' := blockingMove_isAcceptable hM hb.1 hb.2.1
-  have hbW : b ∈ W := by
-    by_contra hnot
-    have hag := lFlat_agree_of_not_mem hc hM hca hMa hb.1 hb.2.1 hnot hL.1
-    apply hno W
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · intro w hw; rw [← hag w hw]; exact hL.1 w hw
-    · rcases hL.2.1 with ⟨w, hw, hne⟩; exact ⟨w, hw, by rw [← hag w hw]; exact hne⟩
-    · intro w hw u hadj hlt
-      rw [← hag w hw] at hlt
-      have ⟨hmu_ne, hmuW⟩ := hL.2.2.1 w hw u hadj hlt
-      have hu_eq : M'.val u = M.val u := by
-        have h1 := hag (M'.val u) hmuW; rw [M'.2] at h1
-        exact (M.2 (M'.val u)).symm.trans (congrArg M.val h1.symm)
-      rw [← hu_eq]; exact ⟨hmu_ne, hmuW⟩
-    · intro w hw w' hadj hlt
-      rw [← hag w hw] at hadj hlt ⊢
-      have ⟨hw'W, hlt'⟩ := hL.2.2.2 w hw w' hadj hlt
-      rw [← hag w' hw'W]; exact ⟨hw'W, hlt'⟩
+  have hbW : b ∈ W := mem_of_lFlat_locked hc hM hno hca hMa hb hL
   have hM'b : M'.val b = a := blockingMove_apply_right M (G.ne_of_adj hb.1) hb.2.1
   by_cases hb_eq : M'.val b = μ.val b
-  · -- Case 2.1: `M'.val b = μ.val b`; peel `D` via Lemma 2.4.
-    obtain ⟨Wrem, hsub, hb_not, hdiff, hcl4, hcl3⟩ :=
-      peel_D_of_eq_target hc hdegL hM' hstab hL hbW hb_eq
-    have hW1 : ∀ w ∈ Wrem, c w = false ∧ M'.val w ≠ w := fun w hw => hL.1 w (hsub hw)
-    have hag := lFlat_agree_of_not_mem hc hM hca hMa hb.1 hb.2.1 hb_not hW1
-    -- Since `¬ IsLocked M μ Wrem`, Clause 3 must hit `u = M'.val b = a` at some `b₂ ∈ Wrem`.
-    by_contra hall
-    push_neg at hall
-    apply hno Wrem
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · intro w hw; rw [← hag w hw]; exact hW1 w hw
-    · rcases hdiff with ⟨w, hw, hne⟩; exact ⟨w, hw, by rw [← hag w hw]; exact hne⟩
-    · intro w hw u hadj hlt
-      rw [← hag w hw] at hlt
-      rcases hcl3 w hw u hadj hlt with ⟨hmu_ne, hmuW⟩ | hu_eq
-      · have hu_eqM : M'.val u = M.val u := by
-          have h1 := hag (M'.val u) hmuW; rw [M'.2] at h1
-          exact (M.2 (M'.val u)).symm.trans (congrArg M.val h1.symm)
-        rw [← hu_eqM]; exact ⟨hmu_ne, hmuW⟩
-      · exfalso
-        rw [hu_eq, hM'b] at hadj hlt
-        have hwb : w ≠ b := fun h => hb_not (h ▸ hw)
-        have hMw : M.val w ≠ w := by rw [← hag w hw]; exact (hW1 w hw).2
-        have hge := hall w hwb hadj.symm hMw
-        rw [hag w hw] at hlt
-        omega
-    · intro w hw w' hadj hlt
-      rw [← hag w hw] at hadj hlt ⊢
-      have ⟨hw'W, hlt'⟩ := hcl4 w hw w' hadj hlt
-      rw [← hag w' hw'W]; exact ⟨hw'W, hlt'⟩
+  · exact exists_peeled_witness_of_lFlat_eq_target hc hdegL hM hstab hno hca hMa hb hL hbW hb_eq
   · -- Case 2.2a: `M'.val b ≠ μ.val b`, so `b₂ := μ.val a ∈ W \ {b}` cannot be in `BSet`.
     set b₂ := μ.val a
     have hb₂W : b₂ ∈ W := by
@@ -227,34 +253,6 @@ theorem exists_bot_lFlat_of_rank_one_locked {G : SimpleGraph α} [DecidableRel G
       omega
     exact ⟨b₂, hb₂_ne_b, hadj_ab₂, hMb₂_ne, hlt⟩
 
-/-- Helper: if `M ->_{a, b} M'` is an `L`-FLAT step and `IsLocked G c p M' μ W` holds while
-`M` has no `μ`-locked set, then `b ∈ W`. -/
-theorem mem_of_lFlat_locked {G : SimpleGraph α} [DecidableRel G.Adj]
-    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v)
-    {p : GraphProfile G} {M μ : Matching α}
-    (hM : IsAcceptable G M) (hno : ∀ W, ¬ IsLocked G c p M μ W)
-    {a b : α} (hca : c a = true) (hMa : M.val a = a)
-    (hb : IsKBlockingPair G p.rank 1 M a b)
-    {W : Finset α} (hL : IsLocked G c p (blockingMove M (G.ne_of_adj hb.1) hb.2.1) μ W) :
-    b ∈ W := by
-  set M' := blockingMove M (G.ne_of_adj hb.1) hb.2.1
-  by_contra hnot
-  have hag := lFlat_agree_of_not_mem hc hM hca hMa hb.1 hb.2.1 hnot hL.1
-  apply hno W
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro w hw; rw [← hag w hw]; exact hL.1 w hw
-  · rcases hL.2.1 with ⟨w, hw, hne⟩; exact ⟨w, hw, by rw [← hag w hw]; exact hne⟩
-  · intro w hw u hadj hlt
-    rw [← hag w hw] at hlt
-    have ⟨hmu_ne, hmuW⟩ := hL.2.2.1 w hw u hadj hlt
-    have hu_eq : M'.val u = M.val u := by
-      have h1 := hag (M'.val u) hmuW; rw [M'.2] at h1
-      exact (M.2 (M'.val u)).symm.trans (congrArg M.val h1.symm)
-    rw [← hu_eq]; exact ⟨hmu_ne, hmuW⟩
-  · intro w hw w' hadj hlt
-    rw [← hag w hw] at hadj hlt ⊢
-    have ⟨hw'W, hlt'⟩ := hL.2.2.2 w hw w' hadj hlt
-    rw [← hag w' hw'W]; exact ⟨hw'W, hlt'⟩
 
 /-- Lemma 2.6(2a): if an `L`-FLAT step `(a, b)` with `p.rank a b₁ < p.rank a b` creates a
 `μ`-locked set `W`, then `b₁ ∈ W`, `M'.val b₁ = M.val b₁`, and `p.rank b₁ (M.val b₁) < p.rank b₁ a`. -/
@@ -311,31 +309,11 @@ theorem not_bwCycle_of_lFlat_rank_two_locked {G : SimpleGraph α} [DecidableRel 
   have hμa_ne_b : μ.val a ≠ b := by
     intro hμa_eq
     have hb_eq : M'.val b = μ.val b := by rw [hM'b, ← hμa_eq, μ.2]
-    obtain ⟨Wrem, hsub, hb_not, hdiff, hcl4, hcl3⟩ :=
-      peel_D_of_eq_target hc hdegL hM' hstab hL hbW hb_eq
-    have hW1 : ∀ w ∈ Wrem, c w = false ∧ M'.val w ≠ w := fun w hw => hL.1 w (hsub hw)
-    have hag := lFlat_agree_of_not_mem hc hM hca hMa hb.1 hb.2.1 hb_not hW1
-    apply hno Wrem
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · intro w hw; rw [← hag w hw]; exact hW1 w hw
-    · rcases hdiff with ⟨w, hw, hne⟩; exact ⟨w, hw, by rw [← hag w hw]; exact hne⟩
-    · intro w hw u hadj hlt
-      rw [← hag w hw] at hlt
-      rcases hcl3 w hw u hadj hlt with ⟨hmu_ne, hmuW⟩ | hu_eq
-      · have hu_eqM : M'.val u = M.val u := by
-          have h1 := hag (M'.val u) hmuW; rw [M'.2] at h1
-          exact (M.2 (M'.val u)).symm.trans (congrArg M.val h1.symm)
-        rw [← hu_eqM]; exact ⟨hmu_ne, hmuW⟩
-      · exfalso
-        rw [hu_eq, hM'b] at hadj hlt
-        have hor := adj_eq_or_eq_of_deg_le_two p (hdegL a hca) hb.1 hb₁_adj hadj.symm hb₁_ne_b.symm
-        rcases hor with h1 | h2
-        · exact hb_not (h1 ▸ hw)
-        · rw [h2, hag₁] at hlt; omega
-    · intro w hw w' hadj hlt
-      rw [← hag w hw] at hadj hlt ⊢
-      have ⟨hw'W, hlt'⟩ := hcl4 w hw w' hadj hlt
-      rw [← hag w' hw'W]; exact ⟨hw'W, hlt'⟩
+    rcases exists_peeled_witness_of_lFlat_eq_target hc hdegL hM hstab hno hca hMa hb hL hbW hb_eq with
+      ⟨w, hwb, hadj, _, hlt⟩
+    rcases adj_eq_or_eq_of_deg_le_two p (hdegL a hca) hb.1 hb₁_adj hadj hb₁_ne_b.symm with h1 | h2
+    · exact hwb h1
+    · rw [h2] at hlt; omega
   -- Hence `μ.val a = b₁`, so `b₁ ∈ BSet p M' μ` and we trace `g w = μ (M' w)` around `W`.
   have hμa_eq_b₁ : μ.val a = b₁ := by
     have hμaW : μ.val a ∈ W := by
@@ -531,10 +509,8 @@ theorem bwStep_color_eq {G : SimpleGraph α} [DecidableRel G.Adj]
 no `UP` move, and a `B-W` cycle (`¬ NoBWCycle p M μ`). Either `p.rank (M.val b) b = 1` or
 `M.val b` lies on a `B-W` cycle of `M` relative to `μ`. -/
 theorem exists_lFlat_entry_of_not_noBWCycle {G : SimpleGraph α} [DecidableRel G.Adj]
-    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v)
-    (hdegL : ∀ u, c u = true → G.degree u ≤ 2)
-    {p : GraphProfile G} {M μ : Matching α}
-    (hM : IsAcceptable G M) (hstab : IsKStable G p.rank 1 μ)
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v) (hdegL : ∀ u, c u = true → G.degree u ≤ 2)
+    {p : GraphProfile G} {M μ : Matching α} (hM : IsAcceptable G M) (hstab : IsKStable G p.rank 1 μ)
     (hno : ∀ W, ¬ IsLocked G c p M μ W)
     (hnoUP : ∀ u w, c u = true → M.val u ≠ u → M.val w ≠ w → ¬ IsKBlockingPair G p.rank 1 M u w)
     (hcyc_ex : ¬ NoBWCycle p M μ) :
@@ -867,6 +843,118 @@ theorem pot_le {G : SimpleGraph α} [DecidableRel G.Adj]
   have hring : (2 * nL c + 1) * nL c = 2 * nL c * nL c + nL c := by ring
   omega
 
+omit [DecidableEq α] [Fintype α] in
+private theorem color_rMatched_step {G : SimpleGraph α}
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v)
+    {M : Matching α} (hM : IsAcceptable G M)
+    {u w : α} (hcu : c u = true) (hadj : G.Adj u w) (hMw : M.val w ≠ w) :
+    c w = false ∧ c (M.val w) = true := by
+  have hcw : c w = false := by
+    have := hc u w hadj; revert this; cases c w <;> simp [hcu]
+  have hcMw : c (M.val w) = true := by
+    have := hc w (M.val w) (adj_partner_of_ne hM hMw)
+    revert this; cases c (M.val w) <;> simp [hcw]
+  exact ⟨hcw, hcMw⟩
+
+/-- Any `1`-blocking move `(u, w)` with `u` on side `L` and `w` matched in `M`
+(covering both `UP` and `L`-FLAT steps) strictly decreases `sumR`. -/
+private theorem sumR_lt_of_rMatched_step {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v)
+    (p : GraphProfile G) {M : Matching α} (hM : IsAcceptable G M)
+    {u w : α} (hcu : c u = true) (hMw : M.val w ≠ w)
+    (hbp : IsKBlockingPair G p.rank 1 M u w) :
+    sumR p c (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) < sumR p c M := by
+  set M' := blockingMove M (G.ne_of_adj hbp.1) hbp.2.1
+  have hne_uw : u ≠ w := G.ne_of_adj hbp.1
+  have ⟨hcw, hcMw⟩ := color_rMatched_step hc hM hcu hbp.1 hMw
+  have hother : ∀ x, c x = false → M'.val x ≠ x → x ≠ w → M'.val x = M.val x := by
+    intro x hcx hM'x hxw
+    have hxu : x ≠ u := fun h => by rw [h, hcu] at hcx; cases hcx
+    have hxMw : x ≠ M.val w := fun h => by rw [h, hcMw] at hcx; cases hcx
+    have hxMu : x ≠ M.val u := by
+      intro h
+      by_cases hMu : M.val u = u
+      · exact hxu (h.trans hMu)
+      · apply hM'x; rw [h]
+        change blockingMoveFun M u w (M.val u) = M.val u
+        simp [blockingMoveFun, hMu, hbp.2.1]
+    exact blockingMove_apply_other M hne_uw hbp.2.1 hxu hxw hxMu hxMw
+  let R := Finset.univ.filter (fun x => c x = false ∧ M.val x ≠ x)
+  let R' := Finset.univ.filter (fun x => c x = false ∧ M'.val x ≠ x)
+  have hR_sub : R' ⊆ R := by
+    intro x hx
+    rcases Finset.mem_filter.mp hx with ⟨_, hcx, hM'x⟩
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ x, hcx, ?_⟩
+    by_cases hxw : x = w
+    · exact hxw ▸ hMw
+    · rw [← hother x hcx hM'x hxw]; exact hM'x
+  have hlt1 : ∑ x ∈ R', (p.rank x (M'.val x) - 1) < ∑ x ∈ R', (p.rank x (M.val x) - 1) := by
+    apply Finset.sum_lt_sum
+    · intro x hx
+      rcases Finset.mem_filter.mp hx with ⟨_, hcx, hM'x⟩
+      by_cases hxw : x = w
+      · subst hxw; rw [blockingMove_apply_right M hne_uw hbp.2.1]
+        have := hbp.2.2.2; omega
+      · rw [hother x hcx hM'x hxw]
+    · refine ⟨w, Finset.mem_filter.mpr ⟨Finset.mem_univ w, hcw, ?_⟩, ?_⟩
+      · rw [blockingMove_apply_right M hne_uw hbp.2.1]; exact hne_uw
+      · rw [blockingMove_apply_right M hne_uw hbp.2.1]
+        have hpos := p.rank_pos w u hbp.1.symm
+        have := hbp.2.2.2; omega
+  exact lt_of_lt_of_le hlt1 (Finset.sum_le_sum_of_subset hR_sub)
+
+/-- Any `1`-blocking move `(u, w)` with `u` on side `L` and `w` matched in `M`
+does not increase `matchedL`. -/
+private theorem matchedL_le_of_rMatched_step {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v)
+    {p : GraphProfile G} {M : Matching α} (hM : IsAcceptable G M)
+    {u w : α} (hcu : c u = true) (hMw : M.val w ≠ w)
+    (hbp : IsKBlockingPair G p.rank 1 M u w) :
+    matchedL c (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) ≤ matchedL c M := by
+  set M' := blockingMove M (G.ne_of_adj hbp.1) hbp.2.1
+  have hne_uw : u ≠ w := G.ne_of_adj hbp.1
+  have ⟨hcw, hcMw⟩ := color_rMatched_step hc hM hcu hbp.1 hMw
+  have hne_Mw_u : M.val w ≠ u := fun h => hbp.2.1 (by rw [← h, M.2])
+  have hM'_Mw : M'.val (M.val w) = M.val w := by
+    change blockingMoveFun M u w (M.val w) = M.val w
+    simp [blockingMoveFun, hne_Mw_u, hMw]
+  let S := Finset.univ.filter (fun x => c x = true ∧ M.val x ≠ x)
+  let S' := Finset.univ.filter (fun x => c x = true ∧ M'.val x ≠ x)
+  have hsub : S' ⊆ insert u (S.erase (M.val w)) := by
+    intro x hx
+    rcases Finset.mem_filter.mp hx with ⟨_, hcx, hM'x⟩
+    by_cases hxu : x = u
+    · exact Finset.mem_insert.mpr (Or.inl hxu)
+    · have hx_ne_Mw : x ≠ M.val w := fun h => hM'x (by rw [h]; exact hM'_Mw)
+      have hx_ne_w : x ≠ w := fun h => by rw [h, hcw] at hcx; cases hcx
+      have hx_ne_Mu : x ≠ M.val u := by
+        intro h
+        by_cases hMu : M.val u = u
+        · exact hxu (h.trans hMu)
+        · have hcMu := hc u (M.val u) (adj_partner_of_ne hM hMu)
+          rw [hcu, ← h, hcx] at hcMu; exact hcMu rfl
+      rw [blockingMove_apply_other M hne_uw hbp.2.1 hxu hx_ne_w hx_ne_Mu hx_ne_Mw] at hM'x
+      exact Finset.mem_insert.mpr (Or.inr (Finset.mem_erase.mpr
+        ⟨hx_ne_Mw, Finset.mem_filter.mpr ⟨Finset.mem_univ x, hcx, hM'x⟩⟩))
+  have hmem_Mw : M.val w ∈ S :=
+    Finset.mem_filter.mpr ⟨Finset.mem_univ _, hcMw, by rw [M.2]; exact Ne.symm hMw⟩
+  calc matchedL c M' = S'.card := rfl
+    _ ≤ (insert u (S.erase (M.val w))).card := Finset.card_le_card hsub
+    _ ≤ (S.erase (M.val w)).card + 1 := Finset.card_insert_le _ _
+    _ = matchedL c M := Finset.card_erase_add_one hmem_Mw
+
+private theorem pot_lt_of_rMatched_step {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v)
+    (p : GraphProfile G) {M : Matching α} (hM : IsAcceptable G M)
+    {u w : α} (hcu : c u = true) (hMw : M.val w ≠ w)
+    (hbp : IsKBlockingPair G p.rank 1 M u w) :
+    pot p c (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) < pot p c M := by
+  have hL := matchedL_le_of_rMatched_step hc hM hcu hMw hbp
+  have hR := sumR_lt_of_rMatched_step hc p hM hcu hMw hbp
+  have hmul : (2 * nL c + 1) * matchedL c (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) ≤
+      (2 * nL c + 1) * matchedL c M := Nat.mul_le_mul_left _ hL
+  unfold pot; omega
+
 /-- Any `UP` blocking move strictly decreases `pot`. -/
 theorem pot_lt_of_up_step {G : SimpleGraph α} [DecidableRel G.Adj]
     {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v)
@@ -875,62 +963,8 @@ theorem pot_lt_of_up_step {G : SimpleGraph α} [DecidableRel G.Adj]
     {u w : α} (hcu : c u = true) (hMu : M.val u ≠ u) (hMw : M.val w ≠ w)
     (hbp : IsKBlockingPair G p.rank 1 M u w) :
     pot p c (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) < pot p c M := by
-  set M' := blockingMove M (G.ne_of_adj hbp.1) hbp.2.1
-  have hM' : IsAcceptable G M' := blockingMove_isAcceptable hM hbp.1 hbp.2.1
-  have hne_uw : u ≠ w := G.ne_of_adj hbp.1
-  have hcw : c w = false := by
-    have hneq := hc u w hbp.1
-    cases hc' : c w
-    · rfl
-    · exact absurd (hcu.trans hc'.symm) hneq
-  have hcMu : c (M.val u) = false := by
-    have hneq := hc u (M.val u) (adj_partner_of_ne hM hMu)
-    cases hc' : c (M.val u)
-    · rfl
-    · exact absurd (hcu.trans hc'.symm) hneq
-  have hcMw : c (M.val w) = true := by
-    have hneq := hc w (M.val w) (adj_partner_of_ne hM hMw)
-    cases hc' : c (M.val w)
-    · exact absurd (hcw.trans hc'.symm) hneq
-    · rfl
-  have hne_Mw_u : M.val w ≠ u := fun h => hbp.2.1 (by rw [← h, M.2])
-  have hM'_Mw : M'.val (M.val w) = M.val w := by
-    change blockingMoveFun M u w (M.val w) = M.val w
-    simp [blockingMoveFun, hne_Mw_u, hMw]
-  have hset : Finset.univ.filter (fun x => c x = true ∧ M'.val x ≠ x) =
-      (Finset.univ.filter (fun x => c x = true ∧ M.val x ≠ x)).erase (M.val w) := by
-    ext x
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase]
-    constructor
-    · rintro ⟨hcx, hM'x⟩
-      have hx_ne_Mw : x ≠ M.val w := fun h => hM'x (by rw [h]; exact hM'_Mw)
-      refine ⟨hx_ne_Mw, hcx, ?_⟩
-      by_cases hxu : x = u
-      · rw [hxu]; exact hMu
-      · have hx_ne_w : x ≠ w := fun h => by rw [h, hcw] at hcx; cases hcx
-        have hx_ne_Mu : x ≠ M.val u := fun h => by rw [h, hcMu] at hcx; cases hcx
-        rw [blockingMove_apply_other M hne_uw hbp.2.1 hxu hx_ne_w hx_ne_Mu hx_ne_Mw] at hM'x
-        exact hM'x
-    · rintro ⟨hx_ne_Mw, hcx, hMx⟩
-      refine ⟨hcx, ?_⟩
-      by_cases hxu : x = u
-      · subst hxu; rw [blockingMove_apply_left M hne_uw hbp.2.1]; exact hne_uw.symm
-      · have hx_ne_w : x ≠ w := fun h => by rw [h, hcw] at hcx; cases hcx
-        have hx_ne_Mu : x ≠ M.val u := fun h => by rw [h, hcMu] at hcx; cases hcx
-        rw [blockingMove_apply_other M hne_uw hbp.2.1 hxu hx_ne_w hx_ne_Mu hx_ne_Mw]
-        exact hMx
-  have hmem_Mw : M.val w ∈ Finset.univ.filter (fun x => c x = true ∧ M.val x ≠ x) := by
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨hcMw, by rw [M.2]; exact Ne.symm hMw⟩
-  have hcard : matchedL c M' + 1 = matchedL c M := by
-    unfold matchedL
-    rw [hset, Finset.card_erase_add_one hmem_Mw]
-  have hsum := sumR_le_two_mul_nL hc hdegL p hM'
-  unfold pot
-  rw [← hcard]
-  have hring : (2 * nL c + 1) * (matchedL c M' + 1) = (2 * nL c + 1) * matchedL c M' + (2 * nL c + 1) := by
-    ring
-  omega
+  have _ := hdegL; have _ := hMu
+  exact pot_lt_of_rMatched_step hc p hM hcu hMw hbp
 
 /-- Any `L`-FLAT blocking move strictly decreases `pot`. -/
 theorem pot_lt_of_lFlat_step {G : SimpleGraph α} [DecidableRel G.Adj]
@@ -939,119 +973,24 @@ theorem pot_lt_of_lFlat_step {G : SimpleGraph α} [DecidableRel G.Adj]
     {a b : α} (hca : c a = true) (hMa : M.val a = a) (hMb : M.val b ≠ b)
     (hbp : IsKBlockingPair G p.rank 1 M a b) :
     pot p c (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) < pot p c M := by
-  set M' := blockingMove M (G.ne_of_adj hbp.1) hbp.2.1
-  have hne_ab : a ≠ b := G.ne_of_adj hbp.1
-  have hcb : c b = false := by
-    have hneq := hc a b hbp.1
-    cases hc' : c b
-    · rfl
-    · exact absurd (hca.trans hc'.symm) hneq
-  have hcMb : c (M.val b) = true := by
-    have hneq := hc b (M.val b) (adj_partner_of_ne hM hMb)
-    cases hc' : c (M.val b)
-    · exact absurd (hcb.trans hc'.symm) hneq
-    · rfl
-  have hMb_ne_a : M.val b ≠ a := fun h => hbp.2.1 (by rw [← h, M.2])
-  have hM'_Mb : M'.val (M.val b) = M.val b := by
-    change blockingMoveFun M a b (M.val b) = M.val b
-    simp [blockingMoveFun, hMb_ne_a, hMb]
-  have hL_eq : matchedL c M' = matchedL c M := by
-    let S := Finset.univ.filter (fun x => c x = true ∧ M.val x ≠ x)
-    let S' := Finset.univ.filter (fun x => c x = true ∧ M'.val x ≠ x)
-    have hset : S' = insert a (S.erase (M.val b)) := by
-      ext x
-      simp only [S, S', Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-        Finset.mem_erase]
-      constructor
-      · rintro ⟨hcx, hM'x⟩
-        by_cases hxa : x = a
-        · exact Or.inl hxa
-        · have hx_ne_Mb : x ≠ M.val b := fun h => hM'x (by rw [h]; exact hM'_Mb)
-          have hx_ne_b : x ≠ b := fun h => by rw [h, hcb] at hcx; cases hcx
-          have hx_ne_Ma : x ≠ M.val a := by rw [hMa]; exact hxa
-          rw [blockingMove_apply_other M hne_ab hbp.2.1 hxa hx_ne_b hx_ne_Ma hx_ne_Mb] at hM'x
-          exact Or.inr ⟨hx_ne_Mb, hcx, hM'x⟩
-      · rintro (rfl | ⟨hx_ne_Mb, hcx, hMx⟩)
-        · exact ⟨hca, by rw [blockingMove_apply_left M hne_ab hbp.2.1]; exact hne_ab.symm⟩
-        · have hxa : x ≠ a := fun h => hMx (by rw [h]; exact hMa)
-          have hx_ne_b : x ≠ b := fun h => by rw [h, hcb] at hcx; cases hcx
-          have hx_ne_Ma : x ≠ M.val a := by rw [hMa]; exact hxa
-          exact ⟨hcx, by rw [blockingMove_apply_other M hne_ab hbp.2.1 hxa hx_ne_b hx_ne_Ma hx_ne_Mb]; exact hMx⟩
-    have hmem_Mb : M.val b ∈ S := by
-      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨hcMb, by rw [M.2]; exact Ne.symm hMb⟩
-    have hnotmem_a : a ∉ S.erase (M.val b) := by
-      simp only [S, Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, true_and]
-      intro h; exact h.2.2 hMa
-    show S'.card = S.card
-    rw [hset, Finset.card_insert_of_notMem hnotmem_a, Finset.card_erase_add_one hmem_Mb]
-  have hR_set : Finset.univ.filter (fun w => c w = false ∧ M'.val w ≠ w) =
-      Finset.univ.filter (fun w => c w = false ∧ M.val w ≠ w) := by
-    ext w
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    by_cases hwb : w = b
-    · subst hwb
-      have hM'w : M'.val w = a := blockingMove_apply_right M hne_ab hbp.2.1
-      rw [hM'w]
-      simp only [hcb, true_and]
-      exact ⟨fun _ => hMb, fun _ => hne_ab⟩
-    · constructor
-      · rintro ⟨hcw, hM'w⟩
-        have hwa : w ≠ a := fun h => by rw [h, hca] at hcw; cases hcw
-        have hwMa : w ≠ M.val a := by rw [hMa]; exact hwa
-        have hwMb : w ≠ M.val b := fun h => by rw [h, hcMb] at hcw; cases hcw
-        rw [blockingMove_apply_other M hne_ab hbp.2.1 hwa hwb hwMa hwMb] at hM'w
-        exact ⟨hcw, hM'w⟩
-      · rintro ⟨hcw, hMw⟩
-        have hwa : w ≠ a := fun h => by rw [h, hca] at hcw; cases hcw
-        have hwMa : w ≠ M.val a := by rw [hMa]; exact hwa
-        have hwMb : w ≠ M.val b := fun h => by rw [h, hcMb] at hcw; cases hcw
-        exact ⟨hcw, by rw [blockingMove_apply_other M hne_ab hbp.2.1 hwa hwb hwMa hwMb]; exact hMw⟩
-  have hsum_lt : sumR p c M' < sumR p c M := by
-    unfold sumR
-    rw [hR_set]
-    apply Finset.sum_lt_sum
-    · intro w hw
-      have hcw : c w = false := (Finset.mem_filter.mp hw).2.1
-      by_cases hwb : w = b
-      · subst hwb; rw [blockingMove_apply_right M hne_ab hbp.2.1]
-        have := hbp.2.2.2; omega
-      · have hwa : w ≠ a := fun h => by rw [h, hca] at hcw; cases hcw
-        have hwMa : w ≠ M.val a := by rw [hMa]; exact hwa
-        have hwMb : w ≠ M.val b := fun h => by rw [h, hcMb] at hcw; cases hcw
-        rw [blockingMove_apply_other M hne_ab hbp.2.1 hwa hwb hwMa hwMb]
-    · refine ⟨b, Finset.mem_filter.mpr ⟨Finset.mem_univ b, hcb, hMb⟩, ?_⟩
-      rw [blockingMove_apply_right M hne_ab hbp.2.1]
-      have hpos := p.rank_pos b a hbp.1.symm
-      have := hbp.2.2.2
-      omega
-  unfold pot
-  rw [hL_eq]
-  omega
+  have _ := hMa
+  exact pot_lt_of_rMatched_step hc p hM hca hMb hbp
 
-/-- Main step lemma (Lemma B): if `M` has no `μ`-locked set and `¬ NoBWCycle p M μ`, then there
-exists a `1`-blocking pair `(u, v)` of `M` whose execution `M'` preserves
-`∀ W, ¬ IsLocked G c p M' μ W` and strictly decreases `pot p c`. -/
-theorem exists_safe_mono_step_of_not_noBWCycle {G : SimpleGraph α} [DecidableRel G.Adj]
-    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v)
-    (hdegL : ∀ u, c u = true → G.degree u ≤ 2)
-    {p : GraphProfile G} {M μ : Matching α}
-    (hM : IsAcceptable G M) (hstab : IsKStable G p.rank 1 μ)
-    (hno : ∀ W, ¬ IsLocked G c p M μ W)
-    (hcyc_ex : ¬ NoBWCycle p M μ) :
+private theorem exists_safe_rMatched_step_of_not_noBWCycle {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v) (hdegL : ∀ u, c u = true → G.degree u ≤ 2)
+    {p : GraphProfile G} {M μ : Matching α} (hM : IsAcceptable G M) (hstab : IsKStable G p.rank 1 μ)
+    (hno : ∀ W, ¬ IsLocked G c p M μ W) (hcyc_ex : ¬ NoBWCycle p M μ) :
     ∃ (u v : α) (hbp : IsKBlockingPair G p.rank 1 M u v),
-      (∀ W, ¬ IsLocked G c p (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) μ W) ∧
-      pot p c (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) < pot p c M := by
+      c u = true ∧ M.val v ≠ v ∧
+      (∀ W, ¬ IsLocked G c p (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) μ W) := by
   by_cases hUP : ∃ u w, c u = true ∧ M.val u ≠ u ∧ M.val w ≠ w ∧ IsKBlockingPair G p.rank 1 M u w
   · rcases hUP with ⟨u, w, hcu, hMu, hMw, hbp⟩
-    exact ⟨u, w, hbp,
-      not_isLocked_of_lMatched_step hc hdegL hM hstab hno hcu hMu hbp,
-      pot_lt_of_up_step hc hdegL p hM hcu hMu hMw hbp⟩
+    exact ⟨u, w, hbp, hcu, hMw, not_isLocked_of_lMatched_step hc hdegL hM hstab hno hcu hMu hbp⟩
   · push_neg at hUP
     rcases exists_lFlat_entry_of_not_noBWCycle hc hdegL hM hstab hno hUP hcyc_ex with
       ⟨a, b, hca, hMa, hMb, hbp, hrank_or_cyc⟩
     by_cases hsafe_ab : ∀ W, ¬ IsLocked G c p (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) μ W
-    · exact ⟨a, b, hbp, hsafe_ab, pot_lt_of_lFlat_step hc p hM hca hMa hMb hbp⟩
+    · exact ⟨a, b, hbp, hca, hMb, hsafe_ab⟩
     · push_neg at hsafe_ab
       rcases hsafe_ab with ⟨W, hlock_ab⟩
       have hr_pos := p.rank_pos a b hbp.1
@@ -1068,7 +1007,7 @@ theorem exists_safe_mono_step_of_not_noBWCycle {G : SimpleGraph α} [DecidableRe
           have hne : p.rank a b₂ ≠ p.rank a b :=
             fun h => hb₂_ne (p.rank_inj a b₂ b hb₂_adj hbp.1 h)
           omega
-        refine ⟨a, b₂, hbp₂, ?_, pot_lt_of_lFlat_step hc p hM hca hMa hb₂_M hbp₂⟩
+        refine ⟨a, b₂, hbp₂, hca, hb₂_M, ?_⟩
         intro W₂ hlock₂
         have htop := (rank_top_lt_of_lFlat_rank_two_locked hc hM hno hca hMa hbp₂ hbp.1 hr_lt hlock₂).2.2.2
         have := hbp.2.2.2
@@ -1095,5 +1034,37 @@ theorem exists_safe_mono_step_of_not_noBWCycle {G : SimpleGraph α} [DecidableRe
         rcases hrank_or_cyc with hrMb1 | hcyc
         · omega
         · exact absurd hcyc hno_cyc
+
+/-- Main step lemma for `sumR`: on a finite bipartite graph with one side of degree at most 2,
+for any acceptable `M` and `1`-stable `μ`, if `M` has no `μ`-locked set and `¬ NoBWCycle p M μ`,
+then there exists a `1`-blocking pair `(u, v)` of `M` whose execution `M'` preserves
+`∀ W, ¬ IsLocked G c p M' μ W` and strictly decreases `sumR p c`. -/
+theorem exists_safe_sumR_step_of_not_noBWCycle {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v) (hdegL : ∀ u, c u = true → G.degree u ≤ 2)
+    {p : GraphProfile G} {M μ : Matching α} (hM : IsAcceptable G M) (hstab : IsKStable G p.rank 1 μ)
+    (hno : ∀ W, ¬ IsLocked G c p M μ W) (hcyc_ex : ¬ NoBWCycle p M μ) :
+    ∃ (u v : α) (hbp : IsKBlockingPair G p.rank 1 M u v),
+      (∀ W, ¬ IsLocked G c p (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) μ W) ∧
+      sumR p c (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) < sumR p c M := by
+  rcases exists_safe_rMatched_step_of_not_noBWCycle hc hdegL hM hstab hno hcyc_ex with
+    ⟨u, v, hbp, hcu, hMv, hsafe⟩
+  exact ⟨u, v, hbp, hsafe, sumR_lt_of_rMatched_step hc p hM hcu hMv hbp⟩
+
+/-- Main step lemma (Lemma B): if `M` has no `μ`-locked set and `¬ NoBWCycle p M μ`, then there
+exists a `1`-blocking pair `(u, v)` of `M` whose execution `M'` preserves
+`∀ W, ¬ IsLocked G c p M' μ W` and strictly decreases `pot p c`. -/
+theorem exists_safe_mono_step_of_not_noBWCycle {G : SimpleGraph α} [DecidableRel G.Adj]
+    {c : α → Bool} (hc : ∀ u v, G.Adj u v → c u ≠ c v)
+    (hdegL : ∀ u, c u = true → G.degree u ≤ 2)
+    {p : GraphProfile G} {M μ : Matching α}
+    (hM : IsAcceptable G M) (hstab : IsKStable G p.rank 1 μ)
+    (hno : ∀ W, ¬ IsLocked G c p M μ W)
+    (hcyc_ex : ¬ NoBWCycle p M μ) :
+    ∃ (u v : α) (hbp : IsKBlockingPair G p.rank 1 M u v),
+      (∀ W, ¬ IsLocked G c p (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) μ W) ∧
+      pot p c (blockingMove M (G.ne_of_adj hbp.1) hbp.2.1) < pot p c M := by
+  rcases exists_safe_rMatched_step_of_not_noBWCycle hc hdegL hM hstab hno hcyc_ex with
+    ⟨u, v, hbp, hcu, hMv, hsafe⟩
+  exact ⟨u, v, hbp, hsafe, pot_lt_of_rMatched_step hc p hM hcu hMv hbp⟩
 
 end Deg2LStep
