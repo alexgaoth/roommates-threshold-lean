@@ -893,9 +893,9 @@ Also proved in Lean:
   `6k - 6 + ∑_{v ∈ M} deg_Bot(v) = ∑_{v ∈ M} deg_Q(v) + 2|R_d|`, the zero-`IP` two-`Q` one-way
   rank-gap law `oneWay_two_q_wB`, exact `W2_out` cancellation in `degBot_of_Sgood_sharp`
   (`|S| ≤ 1 + deg_Bot(v)` for Pure-Good vertices), `degBot_at_Z_sharp`
-  (`|S| ≤ 1 + deg_Bot(z) + |W_bad|` for `z ∈ Z`), the swap-to-Pure-Good cap
-  `degQ_add_eU_le_of_Qnbr_pg`, and `M''`-neighborhood disjointness `z2_disj_AB` (with
-  `z2_g2_allk_arith` giving `6k - 6 ≤ 6k - 12` for `k ≥ 5`), establishing `K(G) ≤ k` for every
+  (`|S| ≤ 1 + deg_Bot(z) + |W_bad|` for `z ∈ Z`), and the swap-to-Pure-Good cap
+  `degQ_add_eU_le_of_Qnbr_pg` (with `z2_g2_allk_arith` giving `6k - 6 ≤ 6k - 12` for `k ≥ 5`),
+  establishing `K(G) ≤ k` for every
   `2k`-regular `(2k + 4)`-vertex graph and every even-order `2k`-regular graph on `|V| ≤ 2k + 4`
   vertices for **all `k ≥ 2`** (`graphBound_of_twoK_regular_order_add_four`,
   `graphThreshold_le_of_twoK_regular_order_add_four`,
