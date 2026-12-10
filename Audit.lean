@@ -362,6 +362,11 @@ import RoommatesGraph
 #check @Roommates.graphThreshold_completeTripartite_three_eq_all
 #check @Roommates.graphThreshold_completeTripartite_eq_except_seven_lines_ge_five
 #check @Roommates.graphThreshold_completeTripartite_le_four_eq
+#check @Roommates.k3k3_forces_ge_six
+#check @Roommates.graphBound_of_twoK_regular_order_add_four_le_five
+#check @Roommates.graphThreshold_le_of_twoK_regular_order_add_four_le_five
+#check @Roommates.graphBound_of_twoK_regular_even_card_le_add_four_le_five
+#check @Roommates.graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_five
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -940,3 +945,8 @@ import RoommatesGraph
 #print axioms Roommates.graphThreshold_completeTripartite_three_eq_all
 #print axioms Roommates.graphThreshold_completeTripartite_eq_except_seven_lines_ge_five
 #print axioms Roommates.graphThreshold_completeTripartite_le_four_eq
+#print axioms Roommates.k3k3_forces_ge_six
+#print axioms Roommates.graphBound_of_twoK_regular_order_add_four_le_five
+#print axioms Roommates.graphThreshold_le_of_twoK_regular_order_add_four_le_five
+#print axioms Roommates.graphBound_of_twoK_regular_even_card_le_add_four_le_five
+#print axioms Roommates.graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_five
