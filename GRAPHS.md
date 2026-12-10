@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-10): hand proofs audited; Lean library `RoommatesGraph/` complete (64 modules,
-87,668 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-10): hand proofs audited; Lean library `RoommatesGraph/` complete (65 modules,
+89,081 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-10 03:36 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-10 06:14 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -550,11 +550,15 @@ New in this text (prior-work novelty checked 2026-12-10 03:36 UTC; see `README.m
 53. **Theorem 60 (Interlocking multi-trap obstruction, explicit `2k`-regular `6k − 11` family for `k = 4` and `k ≥ 6`, and exact settlement `f(4) = 13`) [LEAN + HAND + COMPUTED].** Breaks the `6k − 9` minimality barrier of disjoint-mate traps (Theorem 24) by `2` vertices (`TrapObstruction.lean`, `InterlockingTight.lean`):
     - **Interlocking multi-trap obstruction lemma (`not_isKStable_of_interlocking_traps`, `not_graphBound_of_interlocking_traps` in `TrapObstruction.lean`):** drops Theorem 22's mate-disjointness hypothesis `mate(a) ∉ T_s` (requiring only pairwise disjointness `T_r ∩ T_s = ∅` for `r ≠ s`) and relaxes trap closure for active `w ∈ R_r` to `mate(y) ∈ T_r ∨ y = mate(w)` (using a fast-path case split on `mate(w) ∈ Good`, which directly puts `mate(w) ∈ D ∩ T_r ∩ Both`). This replaces `2 ∑ |A_r ∩ Both| ≤ |Both|` by `∑ |A_r ∩ Both| ≤ |Both|`, which is still strong enough to force `SD = ∅`, `D_0 = ⋃_{r ∈ Active} (A_r ∩ D_0)`, and `|Active| + |NonR| ∈ {0, 2}`, ruling out every `k`-stable matching. Theorem 22 (`not_isKStable_of_traps`) becomes a direct `3`-line corollary.
     - **Explicit `2k`-regular `6k − 11` family (`InterlockingTight.G k` in `InterlockingTight.lean`):** uses `|R_0| = 2`, `|R_1| = 1`, `|R_2| = 1` with `3` straddling mate pairs (`(r0a, t0a)` across `T_1, T_0`; `(r0b, t0b)` across `T_2, T_0`; `(s1, s2)` across `T_1, T_2`) on `10` core pads plus `3(k − 4)` extension mate pairs `(extA r j, extW r j)`, totaling `3 + 10 + 6(k − 4) = 6k − 11` vertices (`InterlockingTight.card_V`, `4 ≤ k`). For `k = 4` and every `k ≥ 6`, every vertex has exact degree `2k` (`InterlockingTight.degree_eq`), `InterlockingTight.profile k` admits no `k`-stable matching (`InterlockingTight.not_graphBound`), and **`K(InterlockingTight.G k) = k + 1`** (`InterlockingTight.graphThreshold_eq`, `exists_regular_card_six_mul_sub_eleven`). This improves the best general upper bound on `f(k)` to **`f(k) ≤ 6k − 11`** for `k = 4` and all `k ≥ 6` (leaving `SmallTight.G 5` as the current best at `k = 5`, `f(5) ≤ 21`).
-    - **Exact settlement `f(4) = 13` (`exists_eight_regular_thirteen_threshold_five` [LEAN] + item 55 [COMPUTED]):** at `k = 4`, `InterlockingTight.G 4` is an explicit `8`-regular `13`-vertex graph (complement `K_{13} − G` is `4`-regular with `26` edges) with `K(InterlockingTight.G 4) = 5` (**LEAN**, standard axioms only; independently corroborated via `tools/interlocking.py` and `tools/certify_all.py` [step 11]: `tools/check_witness.c` across all `88,973` matchings, plus CaDiCaL LRAT + `lrat_check` + `cake_lpr` UNSAT proofs at `k = 4, 6` and trap-hypothesis checks for `k = 4, 6..30`). Combined with the `12`-vertex `Δ ≤ 8` lower bound `f(4) ≥ 13` (**COMPUTED** + Lean reductions, item 55), this settles **`f(4) = 13`**.
+    - **Exact settlement `f(4) = 13` (`exists_eight_regular_thirteen_threshold_five` [LEAN] + item 56 [COMPUTED]):** at `k = 4`, `InterlockingTight.G 4` is an explicit `8`-regular `13`-vertex graph (complement `K_{13} − G` is `4`-regular with `26` edges) with `K(InterlockingTight.G 4) = 5` (**LEAN**, standard axioms only; independently corroborated via `tools/interlocking.py` and `tools/certify_all.py` [step 11]: `tools/check_witness.c` across all `88,973` matchings, plus CaDiCaL LRAT + `lrat_check` + `cake_lpr` UNSAT proofs at `k = 4, 6` and trap-hypothesis checks for `k = 4, 6..30`). Combined with the `12`-vertex `Δ ≤ 8` lower bound `f(4) ≥ 13` (**COMPUTED** + Lean reductions, item 56), this settles **`f(4) = 13`**.
 54. **Theorem 61 (Exact minimality of `InterlockingTight.G k` and exact `k = 5` obstruction for interlocking multi-trap profiles) [LEAN + HAND].** Proves that the `(6k − 11)`-vertex family of Theorem 60 and `SmallTight.G 5` (`21` vertices) achieve the **exact minimum possible vertex count** among all graphs of maximum degree at most `2k` admitting an interlocking multi-trap obstruction (`not_isKStable_of_interlocking_traps` in `TrapObstruction.lean`), for every `k ≥ 4` (`InterlockingTrapMin.lean`):
     - **General `k ≥ 4` exact lower bound (`card_ge_of_interlocking_trap_obstruction`):** every finite simple graph `G` with `Δ(G) ≤ 2k` (`k ≥ 4`) admitting a profile satisfying `not_isKStable_of_interlocking_traps` (without `hT_disj_mate` and with relaxed trap closure `mate(y) ∈ T_r ∨ y = mate(w)`) has **`|V(G)| ≥ 6k − 11`**. Defining `T'_r = T_r` if `R_r ≠ ∅` else `∅`, pad-degree slack `s(x) = 2k − (1 + deg_B(x) + |outM(x)| + |inM(x)|)`, `u_r = ∑_{a ∈ T'_r} s(a)`, `db_r = ∑_{a ∈ T'_r} deg_B(a)`, and overlap `q_r = |T'_r ∩ Rall|` (`Rall = R_0 ∪ R_1 ∪ R_2`), any trap with `|R_r| ≥ 2` contains two distinct vertices with distinct mates and therefore still obeys strict trap closure `inM(a) ⊆ mate(T'_r \ {a})`, yielding `|T'_r|(k + 1) + q_r ≤ db_r + |T'_r|^2 + u_r`; the overlap term `q_r` cancels against the no-hijack slot bound `db_r + |R_{r+1}| ≤ 2|T'_r| + (k − 1) + q_r`, forcing `2(|R_0| + |R_1| + |R_2|) ≤ u_0 + u_1 + u_2 + 9` and hence `m ≥ 3k − 7` by parity (`|V| ≥ 3 + 2m ≥ 6k − 11`).
     - **Exact `k = 5` obstruction (`card_ge_of_interlocking_trap_obstruction_five`):** at `k = 5`, no graph with `Δ(G) ≤ 10` on fewer than **`21` vertices** admits a `not_isKStable_of_interlocking_traps` profile (`21 ≤ Fintype.card α`). Combining the total party-pad edge bound `db_0 + db_1 + db_2 + |Rall| ≤ 24 + (q_0 + q_1 + q_2)` with the exact `|R_r| = 1` incoming-arc bound `5|T'_r| + 1 + q_r ≤ db_r + |T'_r|^2 + u_r` eliminates every `m = 8` (`19`-vertex) parameter tuple except cyclic rotations `(i_0, j, l)` of `(r, t) = ((2, 1, 1), (3, 4, 4))` with zero trap slack (`u_0 = u_1 = u_2 = 0`), `db_{i_0} = 9`, `q_{i_0} = 0`, `db_j = 5 + q_j`, and `db_l ≤ 6 + q_l`; in that unique survivor, saturation of `T'_{i_0}` (`∑ |inM| = 6`) and `T'_j` (`∑ |inM| = 15`), near-saturation of `T'_l` (`14 ≤ ∑ |inM| ≤ 15`), and antisymmetry of top-`5` pad-pad arcs bound each part of `T'_j = U_j ∪ E_0 ∪ E_l` (classifying `a ∈ T'_j` by `mate(a) ∈ M \ Tall`, `T'_{i_0}`, or `T'_l`) by `≤ 1`, contradicting `|T'_j| = 4`. Thus the omission of `k = 5` from `InterlockingTight.G k` is forced by the interlocking trap axioms, and `SmallTight.G 5` (`21` vertices) is exact minimum-order at `k = 5`.
-55. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
+55. **Theorem 62 (Unified relaxed-donation + interlocking multi-trap obstruction, exact `K(K_{3, 5, 5}) = K(K_{3, 5, 6}) = 5`, and complete zero-exception classification of `K_{3, b, c}` and all `a ≤ 4` complete tripartite graphs) [LEAN + HAND].** Combines relaxed party donations (Theorem 43.1) and interlocking multi-traps (Theorem 60a) into a single strictly stronger lower-bound obstruction theorem (`RelaxedTrapObstruction.lean`):
+    - **Unified obstruction lemma (`not_isKStable_of_relaxed_interlocking_traps`, `not_graphBound_of_relaxed_interlocking_traps`):** allows each party vertex `b_r` to simultaneously hold low-rank donation slots `w ∈ Don_r` (`rank_{b_r}(b_{r+2}) + k ≤ rank_{b_r}(w)`) requiring no trap and mid-rank trapped slots `w ∈ R_r` (`rank_{b_r}(b_{r+1}) + k ≤ rank_{b_r}(w)`) protected by a closed trap `T_r ∋ mate(w)`. Strictly generalizes both `not_isKStable_of_party_relaxed` (`T_r = R_r = ∅`) and `not_isKStable_of_interlocking_traps` (`Don_r = ∅`), and further weakens pairwise trap disjointness `Disjoint (T_r) (T_s)` to cross-trap mate separation `r ≠ s ⇒ ∀ w ∈ R_r, mate(w) ∉ T_s` via a single union-trap pigeonhole bound on `U_NG = ⋃_{r ∈ ActTrapNG} T_r` and the vulnerability set `Vuln = {r : μ(b_r) = b_r ∨ μ(b_r) ∈ Don_r}` (`|Vuln| ≤ 1`).
+    - **Exact settlement of `K_{3, 5, 5}` and `K_{3, 5, 6}` (`not_graphBound_completeTripartite_three_five_five_four`, `graphThreshold_completeTripartite_three_five_five`, `graphThreshold_completeTripartite_three_five_six`):** an explicit `13`-vertex profile on `K_{3, 5, 5}` at `k = 4` with `T_0 = {6, 7, 8}` (in color class `1`, making `hT_no_hijack` vacuous), `R_0 = {10}`, `Don_0 = {5, 9}`, and `T_1 = T_2 = R_1 = R_2 = Don_1 = Don_2 = ∅` satisfies every hypothesis, proving `¬ GraphBound K_{3, 5, 5} 4` and hence **`K(K_{3, 5, 5}) = 5`** and **`K(K_{3, 5, 6}) = 5`** (independently corroborated by CaDiCaL `UNSAT` on the exact `13`-vertex profile).
+    - **Complete zero-exception classification of `K_{3, b, c}` and `a ≤ 4` complete tripartite graphs (`graphThreshold_completeTripartite_three_eq`, `graphThreshold_completeTripartite_three_eq_all`, `graphThreshold_completeTripartite_eq_except_seven_lines_ge_five`, `graphThreshold_completeTripartite_le_four_eq`):** closes the last two `a = 3` exceptions of Theorem 43j, giving **`K(K_{3, b, c}) = ⌊(min(b, c) + 5) / 2⌋`** for all `b, c ≥ 3` and **`K(K_{3, b, c}) = ⌊(3 + b + c − max(3, b, c) + 2) / 2⌋`** for **all** `b, c ≥ 1`. Sharpens Theorem 43g so all seven remaining open complete tripartite lines satisfy **`a ≥ 5`**, giving a complete zero-exception closed form for every `K_{a, b, c}` with `1 ≤ a ≤ b ≤ c` and **`a ≤ 4`**.
+56. **Certified data, `(n = 11, Δ ≤ 8)` settlement, `94/94` `8`-regular `12`-vertex settlement,
     and `12`-vertex `Δ ≤ 8` (`f(4) ≥ 13`) computation [COMPUTED + LEAN].** Exact `K(G)` for all `12,111` connected graphs on
     `3 ≤ n ≤ 8` vertices (`tools/certify_all.py`); a complete proof that **every graph `G`
     on `|V(G)| ≤ 11` vertices with `Δ(G) ≤ 8` satisfies `K(G) ≤ 4`** (`253` edge-maximal graphs:
@@ -738,7 +742,7 @@ Thus the complete-graph theorem gives the smallest possible order of a graph of 
   `0: 3 7 6 8 4 5; 1: 7 3 4 5 6 8; 2: 4 7 5 8 3 6; 3: 0 8 6 7 2 1; 4: 8 0 7 2 6 1;`
   `5: 6 1 0 2 7 8; 6: 5 1 2 0 3 4; 7: 1 5 3 4 2 0; 8: 2 0 1 4 5 3`.
 - `k = 1, 2`: the smallest examples are `K_3` and `K_5` (fewer than `2k + 3` vertices).
-- `k = 4`: settled, **`f(4) = 13`** (`InterlockingTight.G 4` on `13` vertices in Section 58 [**LEAN**] + `f(4) ≥ 13` across all `12`-vertex `Δ ≤ 8` graphs in Section 9 / Summary item 55 [**COMPUTED** + Lean reductions]).
+- `k = 4`: settled, **`f(4) = 13`** (`InterlockingTight.G 4` on `13` vertices in Section 58 [**LEAN**] + `f(4) ≥ 13` across all `12`-vertex `Δ ≤ 8` graphs in Section 9 / Summary item 56 [**COMPUTED** + Lean reductions]).
 - `k ≥ 5`: open. `SmallTight.G 5` (Section 21) gives `f(5) ≤ 21`, and `InterlockingTight.G k` (Section 58) gives `f(k) ≤ 6k − 11` for every `k ≥ 6` (improving `SmallTight.G k`'s `6k − 9` and `T_k`'s `6k − 3`). Section 59 (Theorem 61) proves in Lean that both are exact minimum-order among all interlocking multi-trap obstructions: `|V| ≥ 6k − 11` for all `k ≥ 4` and `|V| ≥ 21` at `k = 5`.
 
 ## 6. Data: all connected graphs with at most 8 vertices [COMPUTED + LEAN]
@@ -831,9 +835,13 @@ Observations:
    `K_{a, a + 2, a + 2}` and `K_{a, a + 2, a + 3}` for odd `a ≥ 3` — leaving zero open triples with
    `a ≤ 2`, `a = 4`, or `c ≥ a + 4`, and only `(3, 5, 5), (3, 5, 6)` with `a = 3`), and settles
    balanced even `K(K_{(2m)^r}) = (r − 1)m` for all `(r − 4)m ≤ 3` (in particular cocktail party
-   `K(K_{2^r}) = r − 1` for `3 ≤ r ≤ 7`). Open: close the remaining `1`-unit gaps on those seven
-   complete tripartite diagonal lines, on balanced even `K_{(2m)^r}` with `(r − 4)m ≥ 4` (first
-   cases `K_{8^5}, K_{4^6}, K_{2^8}`), and on balanced odd `K_{t^r}` for `r ≥ 4` (other than `K_4`).
+   `K(K_{2^r}) = r − 1` for `3 ≤ r ≤ 7`). Theorem 62 (Section 60) now closes `(3, 5, 5)` and
+   `(3, 5, 6)` (`K(K_{3, 5, 5}) = K(K_{3, 5, 6}) = 5`), settling **all** `K_{3, b, c}` (`b, c ≥ 1`)
+   and **all** `K_{a, b, c}` (`1 ≤ a ≤ b ≤ c`, `a ≤ 4`) with zero exceptions and sharpening all
+   seven remaining open lines to `a ≥ 5` (`K_{a, a + 2, a + 2}` and `K_{a, a + 2, a + 3}` now for
+   odd `a ≥ 5`). Open: close the remaining `1`-unit gaps on those seven `a ≥ 5` complete
+   tripartite diagonal lines, on balanced even `K_{(2m)^r}` with `(r − 4)m ≥ 4` (first cases
+   `K_{8^5}, K_{4^6}, K_{2^8}`), and on balanced odd `K_{t^r}` for `r ≥ 4` (other than `K_4`).
 4. Convergence (Fanelli–Moscardelli, Section 5): strong `k`-convergence on general graphs is
    settled in Part 5 (`Convergence/StrongChar.lean`, `strongConvBound_iff_highDeg_acyclic`:
    every strict profile on `G` strongly converges for `k ≥ 1` iff `G[{v : d(v) ≥ 2k}]` is
@@ -855,7 +863,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (64 modules, 87,668 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (65 modules, 89,081 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -920,6 +928,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 59 | `FactorCriticalBound` | `exists_pm_of_ore_subset`, `locally3FC_of_minDeg_subset`, `locally3FC_unmatched_bijection`, `locally3FC_unmatched_deg_le`, `locally3FC_swap_unmatched_card_bound`, `exists_goodEdge_of_dirac`, `graphBound_of_locally3FC_prune`, `graphThreshold_le_of_locally3FC_prune` |
 | Theorem 60 | `TrapObstruction`, `InterlockingTight` | `not_isKStable_of_interlocking_traps`, `not_graphBound_of_interlocking_traps`, `InterlockingTight.card_V`, `InterlockingTight.degree_eq`, `InterlockingTight.not_graphBound`, `InterlockingTight.graphThreshold_eq`, `exists_regular_card_six_mul_sub_eleven`, `exists_eight_regular_thirteen_threshold_five` |
 | Theorem 61 | `InterlockingTrapMin` | `card_ge_of_interlocking_trap_obstruction`, `card_ge_of_interlocking_trap_obstruction_five` |
+| Theorem 62 | `RelaxedTrapObstruction` | `not_isKStable_of_relaxed_interlocking_traps`, `not_graphBound_of_relaxed_interlocking_traps`, `not_graphBound_completeTripartite_three_five_five_four`, `graphThreshold_completeTripartite_three_five_five`, `graphThreshold_completeTripartite_three_five_six`, `graphThreshold_completeTripartite_three_eq`, `graphThreshold_completeTripartite_three_eq_all`, `graphThreshold_completeTripartite_eq_except_seven_lines_ge_five`, `graphThreshold_completeTripartite_le_four_eq` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
@@ -7094,7 +7103,7 @@ Specializing Theorem 60b to `k = 4` (`m = 0`) yields an explicit `8`-regular `13
 ```
 
 - **[COMPUTED] Independent corroboration (`tools/interlocking.py`, wired as step `[11/11]` in `tools/certify_all.py`):** Matches Lean `#eval` of `InterlockingTight.profile k` byte-for-byte for `k = 4, 6, 7`, verifies all `not_isKStable_of_interlocking_traps` hypotheses for `k = 4` and `k = 6..30`, confirms via `tools/check_witness.c` that `InterlockingTight.profile 4` is a valid strict profile on this `8`-regular `13`-vertex graph with all **`88,973`** matchings having a `4`-blocking edge (`0` `4`-stable matchings), and generates + checks CaDiCaL LRAT UNSAT proofs via `tools/lrat_check.c` and `cake_lpr` (`s VERIFIED UNSAT`) for `k = 4` (`494` adds) and `k = 6` (`69,285` adds).
-- **Combining with Section 9 / Summary item 55:** `f(4) ≤ 13` (**LEAN**) + `f(4) ≥ 13` (**COMPUTED** + Lean reductions across all `16,393` edge-maximal `(n = 12, Δ ≤ 8)` graphs) settles **`f(4) = 13`**.
+- **Combining with Section 9 / Summary item 56:** `f(4) ≤ 13` (**LEAN**) + `f(4) ≥ 13` (**COMPUTED** + Lean reductions across all `16,393` edge-maximal `(n = 12, Δ ≤ 8)` graphs) settles **`f(4) = 13`**.
 
 Lean: `RoommatesGraph/TrapObstruction.lean` (`931` lines: `Roommates.not_isKStable_of_interlocking_traps`, `Roommates.not_graphBound_of_interlocking_traps`) and `RoommatesGraph/InterlockingTight.lean` (`1,933` lines: `Roommates.InterlockingTight.card_V`, `Roommates.InterlockingTight.degree_eq`, `Roommates.InterlockingTight.not_graphBound`, `Roommates.InterlockingTight.graphThreshold_eq`, `Roommates.exists_regular_card_six_mul_sub_eleven`, `Roommates.exists_eight_regular_thirteen_threshold_five`).
 ## 59. Exact minimality of `InterlockingTight.G k` (`6k − 11`, `k ≥ 4`) and exact `k = 5` obstruction (`21` vertices) for interlocking multi-trap profiles (Theorem 61) **[LEAN + HAND]**
@@ -7136,3 +7145,84 @@ Set `M = {x : pad x}` (`|M| = 2m`, `B ∩ M = ∅`, so `|V| ≥ 3 + 2m`), `Rall 
    - Hence `4 = |T'_j| ≤ |U_j| + |E_0| + |E_l| ≤ 3`, contradiction. Therefore `m ≥ 9` and **`|V| ≥ 3 + 2m ≥ 21`**. ∎
 
 Lean: `RoommatesGraph/InterlockingTrapMin.lean` (`1,536` lines: `Roommates.card_ge_of_interlocking_trap_obstruction`, `Roommates.card_ge_of_interlocking_trap_obstruction_five`).
+
+## 60. Combined relaxed-donation and interlocking multi-trap obstruction, and complete `K_{3, b, c}` / `a ≤ 4` tripartite classification (Theorem 62)
+
+**Theorem 62 (Unified relaxed-donation + interlocking multi-trap obstruction and complete `K_{3, b, c}` / `a ≤ 4` tripartite classification) [LEAN + HAND].**
+
+1. **Unified obstruction lemma (`not_isKStable_of_relaxed_interlocking_traps`, `not_graphBound_of_relaxed_interlocking_traps`):**
+   Let `G` be a finite simple graph, `rank` a strict preference profile on `G`, and `k : ℕ`. Suppose there exist an injective cyclic `3`-party `b : Fin 3 → V`, a pad predicate `pad : V → Prop` disjoint from `b` (`hpb`), a pad-preserving fixed-point-free adjacency involution `mate` with `rank_x(mate(x)) = 1` (`hm`), and for each `r ∈ Fin 3` finite pad subsets `T_r`, `R_r`, `Don_r` satisfying:
+   - *(Cyclic party & neighborhood closure):* `b_r ~ b_{r+1}`, `rank_{b_r}(b_{r+1}) + k ≤ rank_{b_r}(b_{r+2})`, `rank_{b_r}(b_{r+2}) + k ≤ rank_{b_r}(b_r)` (`hbb`, `hb1`, `hb2`), and every neighbor of `b_r` or of a pad is in `B ∪ M` (`hbn`, `hpn`); every pad satisfies `k < rank_x(x)` (`hself`).
+   - *(Trap, `R`, and donation sets):* `T_r ⊆ M` (`hT_pad`), `w ∈ R_r ⇒ w ∈ M ∧ mate(w) ∈ T_r` (`hR_sub`), cross-trap mate separation `r ≠ s ⇒ ∀ w ∈ R_r, mate(w) ∉ T_s` (`hR_mate_disj` — strictly weaker than pairwise disjointness `T_r ∩ T_s = ∅`), `w ∈ R_r ⇒ w ~ b_r ∧ rank_w(b_r) ≤ k` (`hR_good`), `rank_{b_r}(b_{r+1}) + k ≤ rank_{b_r}(w)` (`hR_low`); `Don_r ⊆ M` (`hDon_pad`) with `rank_{b_r}(b_{r+2}) + k ≤ rank_{b_r}(w)` (`hDon_low`).
+   - *(Top-`k` non-mate closure):* whenever `x ∈ M`, `x ~ y`, `y ≠ mate(x)`, and `rank_x(y) ≤ k`, either `y ∈ M ∧ k < rank_y(x)` or `y = b_r` with `x ∈ R_r ∪ Don_r` (`hlow`).
+   - *(Trap blocking, relaxed trap closure, and no-hijack):* for every `r`, `w ∈ R_r`, and `a ∈ T_r`, `b_r ~ a`, `rank_{b_r}(a) + k ≤ rank_{b_r}(w)`, and `rank_a(b_r) + k ≤ rank_a(a)` (`hT_block`); for every `y ∈ M \ {mate(a)}` with `y ~ a` and `rank_y(a) ≤ k`, `mate(y) ∈ T_r ∨ y = mate(w)` (`hT_closed`); and for every `a ∈ T_r` adjacent to `b_{r+1}`, `rank_{b_{r+1}}(b_{r+2}) + k ≤ rank_{b_{r+1}}(a)` (`hT_no_hijack`).
+
+   Then `G` admits **no `k`-stable matching** under `rank` (and hence `¬ GraphBound G k`).
+
+   This single theorem strictly generalizes both `not_isKStable_of_party_relaxed` (Theorem 43.1, taking `T_r = R_r = ∅`) and `not_isKStable_of_interlocking_traps` (Theorem 60a, taking `Don_r = ∅` and weakening `Disjoint (T_r) (T_s)` to `hR_mate_disj`).
+
+2. **Exact settlement of `K_{3, 5, 5}` and `K_{3, 5, 6}` (`not_graphBound_completeTripartite_three_five_five_four`, `graphThreshold_completeTripartite_three_five_five`, `graphThreshold_completeTripartite_three_five_six`):**
+   `¬ GraphBound K_{3, 5, 5} 4`, and consequently **`K(K_{3, 5, 5}) = 5`** and **`K(K_{3, 5, 6}) = 5`**.
+
+3. **Complete zero-exception classification of `K_{3, b, c}` and all `a ≤ 4` complete tripartite graphs:**
+   - For every `b, c ≥ 3`, **`K(K_{3, b, c}) = ⌊(min(b, c) + 5) / 2⌋`** (`graphThreshold_completeTripartite_three_eq`).
+   - For **every** `b, c ≥ 1`, **`K(K_{3, b, c}) = ⌊(3 + b + c − max(3, b, c) + 2) / 2⌋`** (`graphThreshold_completeTripartite_three_eq_all`).
+   - Every complete tripartite graph `K_{a, b, c}` (`1 ≤ a ≤ b ≤ c`) outside the seven one-parameter diagonal lines — **all of which now satisfy `a ≥ 5`** (`K_{a, a, a}`, `K_{a, a, a+1}`, `K_{a, a+2, a+2}`, `K_{a, a+2, a+3}` for odd `a ≥ 5`; `K_{a, a, a+1}`, `K_{a, a, a+2}`, `K_{a, a+1, a+1}` for even `a ≥ 6`) — satisfies `K(K_{a, b, c}) = (a + b) / 2` if `2 ∣ a ∧ 2 ∣ b ∧ b = c`, and `⌊(a + b + 2) / 2⌋` otherwise (`graphThreshold_completeTripartite_eq_except_seven_lines_ge_five`).
+   - In particular, **every** complete tripartite graph `K_{a, b, c}` with `1 ≤ a ≤ b ≤ c` and **`a ≤ 4`** satisfies this exact closed form with **zero exceptions** (`graphThreshold_completeTripartite_le_four_eq`).
+
+**Proof of Part 1 (exact Lean proof in `RoommatesGraph/RelaxedTrapObstruction.lean`).**
+Suppose for contradiction that `μ` is a `k`-stable matching. Let `D = {x ∈ M : μ(x) ≠ mate(x)}` be the set of displaced pads, `Good = {x ∈ D : rank_x(μ(x)) ≤ k}`, `Both = {x ∈ D : x ∈ Good ∧ mate(x) ∈ Good}`, and partition `D` into five pairwise disjoint subsets:
+- `SD = {x ∈ D : μ(x) = x}` (unmatched displaced pads),
+- `DR = {x ∈ Good : ∃ r, μ(x) = b_r}` (happy party-matched pads),
+- `D_0 = {x ∈ D \ Good : ∃ r, μ(x) = b_r}` (unhappy party-matched pads),
+- `E_0 = {x ∈ D \ Good : μ(x) ≠ x ∧ μ(x) ∈ D \ Good}` (unhappy–unhappy displaced pad pairs),
+- `E_1 = {x ∈ D : μ(x) ∈ D ∧ (x ∈ Good ∨ μ(x) ∈ Good)}` (displaced pad pairs with at least one happy endpoint).
+
+On `Fin 3`, define the party-index sets:
+- `ActDonG = {r : μ(b_r) ∈ Don_r ∧ μ(b_r) ∈ Good}`,
+- `ActDonNG = {r : μ(b_r) ∈ Don_r ∧ μ(b_r) ∉ Good}`,
+- `ActTrap = {r : μ(b_r) ∈ R_r ∧ μ(b_r) ∉ Don_r}`,
+- `NonR = {r : pad(μ(b_r)) ∧ μ(b_r) ∉ Don_r ∧ μ(b_r) ∉ R_r}`,
+- `Vuln = {r : μ(b_r) = b_r ∨ μ(b_r) ∈ Don_r}`.
+
+1. *Golden balance equation (`hgolden`).* By stability on `{x, mate(x)}` (`hm`), every `x ∈ D` has `x ∈ Good ∨ mate(x) ∈ Good`, so `2 |Good| = |D| + |Both|`. By `hlow`, if `x ∈ Good` and `μ(x) ∉ B`, then `μ(x) ∈ D \ Good`, so `μ` bijects `Good \ DR` with `E_1 \ Good` and hence `|E_1| = 2(|Good| − |DR|)`. Combining `|D| = |SD| + |DR| + |D_0| + |E_0| + |E_1|` with `2|Good| = |D| + |Both|` gives the exact balance
+   `|SD| + |D_0| + |E_0| + |Both| = |DR|`.
+   Moreover, `r ↦ μ(b_r)` gives exact bijections `ActDonG ⊔ ActTrap ≃ DR` (by `hR_good` and `hlow`) and `NonR ⊔ ActDonNG ≃ D_0`, so `|DR| = |ActDonG| + |ActTrap|` and `|D_0| = |NonR| + |ActDonNG|`. Finally, `mate` is a fixed-point-free involution on `D` and on `Both`, and `μ` is a fixed-point-free involution on `E_0` and swaps `E_1 ∩ Good` with `E_1 \ Good`, so `|D|`, `|E_0|`, `|E_1|`, and `|Both|` are all even.
+
+2. *Union-trap pigeonhole bound without pairwise `T_r` disjointness (`hActTrap_bound`).* Split `ActTrap` into `ActTrapG = {r ∈ ActTrap : mate(μ(b_r)) ∈ Good}` and `ActTrapNG = {r ∈ ActTrap : mate(μ(b_r)) ∉ Good}`, and form the single union trap `U_NG = ⋃_{r ∈ ActTrapNG} T_r`, with `A_NG = D ∩ U_NG` and `W_NG = {y ∈ D : mate(y) ∈ U_NG}`:
+   - `B_act = {mate(μ(b_r)) : r ∈ ActTrapG}` satisfies `|B_act| = |ActTrapG|`, `B_act ⊆ Both` (since `μ(b_r) ∈ Good` by `hR_good`), and **`B_act ∩ U_NG = ∅`** by `hR_mate_disj` (if `mate(μ(b_r)) ∈ T_s` for `r ∈ ActTrapG` and `s ∈ ActTrapNG`, then `r ≠ s`, contradicting `hR_mate_disj`).
+   - On `A_NG` and `W_NG`, every `a ∈ A_NG` satisfies `a ∈ Good ∨ mate(a) ∈ Good`, giving the exact pair identity `|A_NG ∩ Good| + |W_NG ∩ Good| = |A_NG| + |A_NG ∩ Both|`.
+   - No `a ∈ A_NG` lies in `SD`: if `a ∈ T_r` (`r ∈ ActTrapNG`) were single, `{b_r, a}` would `k`-block `μ` by `hT_block`.
+   - `W_act_NG = {μ(b_r) : r ∈ ActTrapNG}` is a subset of `W_NG ∩ Good` of size `|ActTrapNG|` (by `hR_sub` and `hR_good`).
+   - For every `a ∈ A_NG ∩ (E_1 \ Good)`, picking `r ∈ ActTrapNG` with `a ∈ T_r`, its partner `y = μ(a)` lies in `D ∩ Good` and is not in `W_act_NG` (since `μ(y) = a ∈ M` is not a party vertex). By `hT_closed`, either `mate(y) ∈ T_r ⊆ U_NG` or `y = mate(μ(b_r))`; the second branch is impossible because `y ∈ Good` whereas `r ∈ ActTrapNG` means `mate(μ(b_r)) ∉ Good`! Thus `μ` injects `A_NG ∩ (E_1 \ Good)` into `(W_NG ∩ Good) \ W_act_NG`, giving `|A_NG ∩ (E_1 \ Good)| + |ActTrapNG| ≤ |W_NG ∩ Good|`.
+   - Covering `A_NG ⊆ (A_NG ∩ Good) ∪ (A_NG ∩ (E_1 \ Good)) ∪ (A_NG ∩ E_0) ∪ (A_NG ∩ D_0)` (since `A_NG ∩ SD = ∅`) and canceling `|A_NG ∩ Good| + |W_NG ∩ Good| = |A_NG| + |A_NG ∩ Both|` yields
+     `|ActTrapNG| ≤ |A_NG ∩ Both| + |A_NG ∩ E_0| + |A_NG ∩ D_0|`.
+   - Since `B_act ⊆ Both` is disjoint from `A_NG ∩ Both ⊆ U_NG`, adding `|ActTrapG| = |B_act|` gives `|ActTrap| ≤ |Both| + |E_0| + |A_NG ∩ D_0|`.
+
+3. *Vulnerability key lemma (`hVuln_pred`) and `|Vuln| ≤ 1`.* If `r ∈ Vuln`, then `rank_{b_r}(b_{r+2}) + k ≤ rank_{b_r}(μ(b_r))` (by `hb2` if `μ(b_r) = b_r`, or `hDon_low` if `μ(b_r) ∈ Don_r`). Stability on `{b_{r+2}, b_r}` therefore forces `rank_{b_{r+2}}(μ(b_{r+2})) < rank_{b_{r+2}}(b_r) + k` (as `μ(b_{r+2}) ≠ b_r`). By `hb1`, `hb2`, `hDon_low`, and `hR_low` at `b_{r+2}`, its partner `μ(b_{r+2})` must be a pad outside `Don_{r+2} ∪ R_{r+2}`, so **`r + 2 ∈ NonR`**. Furthermore, if `μ(b_{r+2}) ∈ T_{r+1}`, then `hT_no_hijack` at `r + 1` gives `rank_{b_{r+2}}(b_r) + k ≤ rank_{b_{r+2}}(μ(b_{r+2}))`, contradicting the strict bound; hence **`μ(b_{r+2}) ∉ T_{r+1}`**. Since `Vuln ∩ NonR = ∅` and `r ↦ r + 2` injects `Vuln` into `NonR`, `2|Vuln| ≤ |Vuln| + |NonR| ≤ 3`, so **`|Vuln| ≤ 1`**.
+
+4. *Case split on `|Vuln| ∈ {0, 1}`.*
+   - **Case 1 (`Vuln = ∅`):** No party vertex is single or in `ActDon`, so `|ActDonG| = |ActDonNG| = 0`, `|DR| = |ActTrap|`, and `|D_0| = |NonR|`. Since `|A_NG ∩ D_0| ≤ |D_0|`, combining `hgolden` with `hActTrap_bound` gives `|SD| = 0`. Thus `|ActTrap| + |NonR| = |DR| + |D_0| = |D| − |E_0| − |E_1|` is **even**. On the other hand, `InB = Fin 3 \ (ActTrap ∪ NonR)` consists of party vertices matched to each other by `μ`, so `|InB|` is also **even** — contradicting `|InB| + |ActTrap| + |NonR| = 3`.
+   - **Case 2 (`Vuln = {t}`):** By `hVuln_pred`, `t + 2 ∈ NonR` and `μ(b_{t+2}) ∉ T_{t+1}`. Vertex `b_{t+1}` is neither in `Vuln` nor matched to `b_t` (which is single or in `Don_t`) nor to `b_{t+2}` (which is matched to a pad), so `μ(b_{t+1})` is a pad outside `Don_{t+1}`, hence `t + 1 ∈ ActTrap ∪ NonR`. Also `ActDonG, ActDonNG ⊆ {t}` and `t, t + 2 ∉ ActTrap`.
+     - *Subcase 2a (`t + 1 ∈ NonR`):* Then `ActTrap = ∅`, so `|DR| = |ActDonG| ≤ 1`, whereas `|D_0| ≥ |NonR| ≥ 2` (`t + 1, t + 2 ∈ NonR`), contradicting `hgolden` (`|D_0| ≤ |DR|`).
+     - *Subcase 2b (`t + 1 ∈ ActTrap`):* Then `ActTrap = {t + 1}` and `NonR = {t + 2}`. If `t ∈ ActDonNG`, then `t ∉ ActDonG`, giving `|D_0| = 2 > 1 = |DR|`, contradicting `hgolden`; thus `ActDonNG = ∅`, `|D_0| = 1`, and `|DR| = |ActDonG| + 1 ≤ 2`. By `hgolden`, `|E_0| + |Both| ≤ 1`. Since `|E_0|` and `|Both|` are both even, `|E_0| = |Both| = 0`. Hence `ActTrapG = ∅` (`B_act ⊆ Both = ∅`), `ActTrapNG = {t + 1}`, and `U_NG = T_{t+1}`. Then `hActTrapNG_bound` forces `1 = |ActTrapNG| ≤ |A_NG ∩ D_0|`, so the unique element `μ(b_{t+2})` of `D_0` must belong to `U_NG = T_{t+1}` — contradicting `μ(b_{t+2}) ∉ T_{t+1}`! ∎
+
+**Proof of Parts 2–3 (`K_{3, 5, 5}`, `K_{3, 5, 6}`, and complete `K_{3, b, c}` / `a ≤ 4` classification).**
+Realize `K_{3, 5, 5}` on `Fin 13` with parts `P_0 = {0, 3, 4}` (`|P_0| = 3`), `P_1 = {1, 5, 6, 7, 8}` (`|P_1| = 5`), and `P_2 = {2, 9, 10, 11, 12}` (`|P_2| = 5`), party `b = (0, 1, 2)`, pads `M = {3, …, 12}` paired by `mate = {(3, 5), (4, 9), (6, 10), (7, 11), (8, 12)}`, single trap `T_0 = {6, 7, 8} ⊆ P_1`, `R_0 = {10}`, `Don_0 = {5, 9}`, and `T_1 = T_2 = R_1 = R_2 = Don_1 = Don_2 = ∅`. Set `k = 4` with the explicit neighbor preference lists (`k355List`):
+- `0` (`deg = 10`): `[1, 6, 7, 8, 2, 11, 12, 10, 5, 9]` (`T_0 = {6, 7, 8}` at ranks `2..4`, `b_2 = 2` at `5`, `R_0 = {10}` at `8`, `Don_0 = {5, 9}` at `9, 10`)
+- `1` (`deg = 8`): `[2, 3, 4, 9, 0, 10, 11, 12]` (`b_2 = 2` at `1`, `b_0 = 0` at `5`; non-adjacent to `T_0 ⊆ P_1`, so `hT_no_hijack` is vacuous!)
+- `2` (`deg = 8`): `[0, 3, 4, 5, 1, 6, 7, 8]` (`b_0 = 0` at `1`, `b_1 = 1` at `5`)
+- `3` (`deg = 10`): `[5, 10, 11, 12, 1, 2, 6, 7, 8, 9]`
+- `4` (`deg = 10`): `[9, 5, 10, 11, 1, 2, 6, 7, 8, 12]`
+- `5` (`deg = 8`): `[3, 0, 10, 12, 2, 4, 9, 11]`
+- `6` (`deg = 8`): `[10, 3, 4, 9, 0, 2, 11, 12]`
+- `7` (`deg = 8`): `[11, 3, 4, 9, 0, 2, 10, 12]`
+- `8` (`deg = 8`): `[12, 3, 4, 9, 0, 2, 10, 11]`
+- `9` (`deg = 8`): `[4, 0, 3, 5, 1, 6, 7, 8]`
+- `10` (`deg = 8`): `[6, 0, 7, 8, 1, 3, 4, 5]`
+- `11` (`deg = 8`): `[7, 5, 6, 8, 0, 1, 3, 4]`
+- `12` (`deg = 8`): `[8, 4, 6, 7, 0, 1, 3, 5]`
+
+Notice why neither pure relaxed donations nor pure multi-traps could settle `K_{3, 5, 5}` alone: the degree-`8` party vertices `1, 2` cannot donate any pads (`rank_1(0) = 5`, `5 + 4 = 9 > 8`), while the degree-`10` party vertex `0` has `2` donation slots (`5, 9` at ranks `9, 10`) plus `1` trapped slot (`10` at rank `8`, blocked by `T_0 = {6, 7, 8}` at ranks `2..4`). Together, those `3` slots reduce the `10`-pad top-`4` non-mate out-degree demand from `30` to `27`, which fits inside the `27` non-mate pad–pad edges of `K_{2, 4, 4}`! Every hypothesis of Part 1 is verified by kernel reduction (`decide`) on `Fin 13`, proving `¬ GraphBound K_{3, 5, 5} 4` (`not_graphBound_completeTripartite_three_five_five_four`). Combining with `K(K_{3, 5, 5}) ≤ ⌊(3 + 5 + 2) / 2⌋ = 5` and `K(K_{3, 5, 6}) ≤ 5` (Theorem 40) plus subgraph monotonicity `K_{3, 5, 5} ↪ K_{3, 5, 6}` gives **`K(K_{3, 5, 5}) = 5`** and **`K(K_{3, 5, 6}) = 5`**. Plugging these last two `a = 3` cases into Theorem 43j (`graphThreshold_completeTripartite_three_eq_of_ne`), Theorem 39 (`a = 1`), Theorem 41 (`a = 2`), and Theorem 43g (`graphThreshold_completeTripartite_eq_except_seven_lines`) immediately yields `graphThreshold_completeTripartite_three_eq`, `graphThreshold_completeTripartite_three_eq_all`, `graphThreshold_completeTripartite_eq_except_seven_lines_ge_five`, and `graphThreshold_completeTripartite_le_four_eq`. ∎
+
+Lean: `RoommatesGraph/RelaxedTrapObstruction.lean` (`1,412` lines: `Roommates.not_isKStable_of_relaxed_interlocking_traps`, `Roommates.not_graphBound_of_relaxed_interlocking_traps`, `Roommates.not_graphBound_completeTripartite_three_five_five_four`, `Roommates.graphThreshold_completeTripartite_three_five_five`, `Roommates.graphThreshold_completeTripartite_three_five_six`, `Roommates.graphThreshold_completeTripartite_three_eq`, `Roommates.graphThreshold_completeTripartite_three_eq_all`, `Roommates.graphThreshold_completeTripartite_eq_except_seven_lines_ge_five`, `Roommates.graphThreshold_completeTripartite_le_four_eq`).
