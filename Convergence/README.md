@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, fifty-nine on 2026-12-10. One hundred and twenty-three Lean files (191,607 lines, 2,553 public theorems). They import
+2026-12-06, twenty on 2026-12-09, sixty-four on 2026-12-10. One hundred and twenty-eight Lean files (193,635 lines, 2,584 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -78,7 +78,10 @@ it, `K1TargetDeg3Comp.lean` imports the two, and `K1TargetDeg3.lean` imports
 `FragmentGenAlgoSound.lean`, `FragmentGenStrictSound.lean`, `FragmentGen.lean` each import the one
 before; `FragmentGenTest.lean` imports `FragmentGenStrictSound.lean`; `FragmentGenConv.lean`
 imports `FragmentGenCore.lean`, `FragmentGenSound.lean`, `BipartiteK1Target.lean` and
-`NearestStable.lean`.
+`NearestStable.lean`; `RoommatesAnyCore.lean` imports `Defs.lean` and `FragmentGenCore.lean`,
+`RoommatesAnySound.lean` and `RoommatesAnyConv.lean` import it and `FragmentGenConv.lean` (and
+`BipartiteK1Target.lean`, `NearestStable.lean`), `RoommatesAnyEx.lean` imports the three, and
+`RoommatesAny.lean` imports the four.
 
 | File | Content |
 |---|---|
@@ -96,6 +99,7 @@ imports `FragmentGenCore.lean`, `FragmentGenSound.lean`, `BipartiteK1Target.lean
 | `FragmentGen.lean` (with its parts `FragmentGenCore.lean`, `FragmentGenSound.lean`, `FragmentGenEx.lean`, `FragmentGenAlgo.lean`, `FragmentGenAlgoSound.lean`, `FragmentGenStrictSound.lean`) | Two sides of ANY sizes, lists complete or not. A written-out fragment condition (`HasGeneralizedFragment`: a strict fragment inside the matched agents, or one matched pair with single "guards"); it is the known condition for complete lists and equal sides (`hasGeneralizedFragment_iff_hasNontrivialFragment`); with it some stable matching is not reached from some unstable matching (`not_any_of_hasGeneralizedFragment`; by floor sets, which are for each graph: `not_kReachable_of_isFloorSet`); an example with 4 firms and 3 workers that has no strict fragment (`ex43_not_kReachable`, `ex43_no_strict_nontrivial_fragment`); a computed Boolean that is sound (`hasGeneralizedFragmentBool_sound`). ONE direction only |
 | `FragmentGenTest.lean` | Two sides of ANY sizes, lists complete or not. The computed Boolean of `FragmentGenAlgo.lean` is `true` exactly when a generalized fragment exists (`hasGeneralizedFragment_iff_algo`). With two KNOWN textbook facts proved again for this: all stable matchings have the same matched agents (`rural_hospitals`); an agent has one partner in all stable matchings exactly when it has the same partner in the two extremal ones (`fixed_iff_extremal_eq_gen`) |
 | `FragmentGenConv.lean` | Two sides of ANY sizes, lists complete or not. Each matching that is not stable reaches each stable matching exactly when there is no generalized fragment (`all_stable_reached_iff_not_hasGeneralizedFragment`), and then by at most `n² / 4 + 2 n + 1` moves for `n` agents (`kReachable_short_of_not_hasGeneralizedFragment`). For complete lists and equal sides this is the KNOWN theorem of Rudov's paper. With a KNOWN statement proved again, for each graph: all stable matchings have the same matched agents (`stable_matched_iff`) |
+| `RoommatesAny.lean` (with its parts `RoommatesAnyCore.lean`, `RoommatesAnySound.lean`, `RoommatesAnyConv.lean`, `RoommatesAnyEx.lean`) | ONE set of agents, each graph (the stable roommates problem, lists complete or not). Each matching that is not stable reaches each stable matching exactly when there is no "roommates fragment" (`all_stable_reached_iff_not_hasRoommatesFragment`), and then by at most `n² / 4 + 2 n + 2` moves; for a 2-coloured graph the condition is the two-sided one (`hasRoommatesFragment_iff_hasGeneralizedFragment`); examples on 6 and 7 agents that are not bipartite. That SOME stable matching is reached, and that not each one need be, are KNOWN (Diamantoudi, Miyagawa and Xue) |
 | `BipartiteK1Target.lean` (with its parts `BipartiteK1TargetCore.lean`, `BipartiteK1TargetFire.lean`) | Ordinary blocking pairs (`k = 1`), a GIVEN stable target, on each graph: from a start that is a part of a stable matching, the target is reached exactly when a condition on a digraph of that stable matching holds (`kReachable_iff_dReach_of_submatching_kStable`), and then by at most `n² / 4 + n` moves (`kReachable_short_of_submatching_kStable`); on a bipartite graph, with two more hypotheses, from each unstable start by at most `3n² / 4 + n` moves. The digraph is the jealousy graph of Hoffman, Moeller and Paturi (2013); the question for each start stays open |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
@@ -450,6 +454,180 @@ the supervisor checked):
   two given matchings, for general strict lists)? For the class "one side of degree at
   most 2" see `K1ShortPath.lean`, below (added later on 2026-12-10).
 
+**ONE set of agents, each graph (the stable roommates problem, lists complete or not): each unstable matching reaches each stable matching exactly when there is no "roommates fragment", with a bound and examples (`RoommatesAny.lean` with four parts, added on 2026-12-10).**
+First what is known. E. Diamantoudi, E. Miyagawa and L. Xue, "Random paths to stability
+in the roommate problem": with strict lists and a stable matching, from each matching
+SOME stable matching is reached by blocking pairs (their Theorem 1; in Lean with a
+count: `NearestStable.lean`). At the end of their Section 2 they note that NOT each
+stable matching need be reached, with a marriage example of 3 men and 3 women with
+lists that are not complete: a matching that has one blocking pair only, and that
+pair leads to one of the two stable matchings (the supervisor read these places in
+the working-paper version). For two sides the exact condition is in
+`FragmentGenConv.lean` (the next section; for complete lists and equal sides it is the
+theorem of K. Rudov). **That some stable matching is reached, and that not each one
+need be, are not discoveries.**
+
+What these files do. They write out a condition for EACH finite graph
+(`HasRoommatesFragment`: a strict part and a guarded part; the definitions are of this
+library) and prove in Lean that each acceptable matching that is not stable reaches
+each stable matching exactly when the condition does not hold, with a bound on the
+number of moves. For a 2-coloured graph the condition is the two-sided one. A graph
+that is not bipartite is the roommates case; there a stable matching need not
+exist, and then both sides of the equivalence hold for an empty reason.
+
+```lean
+namespace Roommates.Convergence.RoommatesAny
+
+-- `KReachable`, `IsKDynamics`, `IsKStable`, `IsAcceptable` are in `Defs.lean`; `HasGeneralizedFragment`
+-- in `FragmentGenCore.lean`.
+structure IsStrictRoommatesFragmentInducedBy (G : SimpleGraph α) [DecidableRel G.Adj]
+    (p : GraphProfile G) (S : Finset α) (μ : Matching α) : Prop where
+  stable : IsKStable G p.rank 1 μ
+  nonempty : S.Nonempty
+  proper_matched : ∃ y : α, μ.val y ≠ y ∧ y ∉ S
+  maps_closed : ∀ x ∈ S, μ.val x ≠ x ∧ μ.val x ∈ S
+  dom : ∀ x ∈ S, ∀ y : α, G.Adj x y → y ∉ S → p.rank x (μ.val x) < p.rank x y
+
+def IsStrictRoommatesFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (p : GraphProfile G) (S : Finset α) : Prop :=
+  ∃ μ : Matching α, IsStrictRoommatesFragmentInducedBy G p S μ
+
+def IsTrivialRoommatesFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (p : GraphProfile G) (S : Finset α) : Prop :=
+  ∀ μ₁ μ₂ : Matching α, IsKStable G p.rank 1 μ₁ → IsKStable G p.rank 1 μ₂ →
+    ∀ x ∈ S, μ₁.val x = μ₂.val x
+
+def IsNontrivialStrictRoommatesFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (p : GraphProfile G) (S : Finset α) : Prop :=
+  IsStrictRoommatesFragment G p S ∧ ¬ IsTrivialRoommatesFragment G p S
+
+def HasNontrivialStrictRoommatesFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (p : GraphProfile G) : Prop :=
+  ∃ S : Finset α, IsNontrivialStrictRoommatesFragment G p S
+
+structure IsGuardedRoommatesFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (p : GraphProfile G) (μ : Matching α) (a b uA uB : α) : Prop where
+  stable : IsKStable G p.rank 1 μ
+  ne_pair : a ≠ b
+  matched : μ.val a = b
+  other_matched : ∃ x : α, μ.val x ≠ x ∧ x ≠ a ∧ x ≠ b
+  uA_guard : uA = a ∨ (μ.val uA = uA ∧ G.Adj a uA)
+  uB_guard : uB = b ∨ (μ.val uB = uB ∧ G.Adj b uB)
+  guards_ne : uA ≠ a → uB ≠ b → uA ≠ uB
+  a_guarded : ∀ x : α, μ.val x ≠ x → x ≠ a → x ≠ b → G.Adj x a →
+    p.rank x a < p.rank x (μ.val x) → uA ≠ a ∧ p.rank a uA < p.rank a x
+  b_guarded : ∀ x : α, μ.val x ≠ x → x ≠ a → x ≠ b → G.Adj x b →
+    p.rank x b < p.rank x (μ.val x) → uB ≠ b ∧ p.rank b uB < p.rank b x
+  uA_tri : uA ≠ a → G.Adj uA b → p.rank uA b < p.rank uA a →
+    uB ≠ b ∧ p.rank b uB < p.rank b uA
+  uB_tri : uB ≠ b → G.Adj uB a → p.rank uB a < p.rank uB b →
+    uA ≠ a ∧ p.rank a uA < p.rank a uB
+
+def HasNontrivialGuardedRoommatesFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (p : GraphProfile G) : Prop :=
+  ∃ μ μ₂ : Matching α, ∃ a b uA uB : α,
+    IsGuardedRoommatesFragment G p μ a b uA uB ∧
+    IsKStable G p.rank 1 μ₂ ∧
+    ∃ x : α, μ.val x ≠ x ∧ x ≠ a ∧ x ≠ b ∧ μ₂.val x ≠ μ.val x
+
+def HasRoommatesFragment (G : SimpleGraph α) [DecidableRel G.Adj]
+    (p : GraphProfile G) : Prop :=
+  HasNontrivialStrictRoommatesFragment G p ∨ HasNontrivialGuardedRoommatesFragment G p
+
+theorem all_stable_reached_iff_not_hasRoommatesFragment
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : GraphProfile G) :
+    (∀ lam mu : Matching α, IsAcceptable G lam → ¬ IsKStable G p.rank 1 lam →
+      IsKStable G p.rank 1 mu → KReachable G p.rank 1 lam mu) ↔
+      ¬ HasRoommatesFragment G p
+
+theorem kReachable_short_of_not_hasRoommatesFragment
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : GraphProfile G)
+    (hno : ¬ HasRoommatesFragment G p)
+    {lam mu : Matching α} (hacc : IsAcceptable G lam)
+    (hunstab : ¬ IsKStable G p.rank 1 lam) (hstab : IsKStable G p.rank 1 mu) :
+    ∃ (h : ℕ) (σ : Fin (h + 1) → Matching α),
+      h ≤ Fintype.card α ^ 2 / 4 + 2 * Fintype.card α + 2 ∧
+      IsKDynamics G p.rank 1 σ ∧ σ 0 = lam ∧ σ (Fin.last h) = mu
+
+theorem not_any_of_hasRoommatesFragment
+    {G : SimpleGraph α} [DecidableRel G.Adj] {p : GraphProfile G}
+    (hR : HasRoommatesFragment G p) :
+    ∃ M₀ μ₂ : Matching α, IsAcceptable G M₀ ∧ ¬ IsKStable G p.rank 1 M₀ ∧
+      IsKStable G p.rank 1 μ₂ ∧ ¬ KReachable G p.rank 1 M₀ μ₂
+
+theorem hasRoommatesFragment_iff_hasGeneralizedFragment
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hc : ∀ u v, G.Adj u v → c u ≠ c v) (p : GraphProfile G) :
+    HasRoommatesFragment G p ↔ HasGeneralizedFragment G c p
+```
+
+In words:
+
+- The agents are the vertices of a graph; each has a strict list of its neighbours
+  (`GraphProfile`). A matching is a set of disjoint pairs of neighbours; agents can be
+  single. "Unstable": not `IsKStable G p.rank 1`. A move: one blocking pair is matched,
+  their old partners become single.
+- The strict part: a set `S` that is a union of pairs of a stable matching `μ`, not
+  empty, with a matched agent outside, in which each agent likes its partner more
+  than each neighbour outside; and two stable matchings differ on `S`.
+- The guarded part: ONE pair `a`, `b` of a stable matching `μ`, with two guards: `uA` is
+  `a` itself or a single neighbour of `a`; `uB` is `b` itself or a single neighbour of
+  `b`. Each other matched agent that likes `a` more than its partner must have a real
+  guard `uA` that `a` likes more (`a_guarded`; the same for `b`). The two "triangle"
+  clauses are for graphs that are not bipartite: a guard `uA` that is also a
+  neighbour of `b` and likes `b` more than `a` must be liked by `b` less than `uB`
+  (`uA_tri`; the same for `uB`). And some stable matching differs from `μ` on a matched
+  agent outside the pair. The start that does not reach it: `μ` with `a` moved to `uA`
+  and `b` moved to `uB`.
+- `all_stable_reached_iff_not_hasRoommatesFragment`: for each finite graph, from EACH
+  acceptable matching that is not stable EACH stable matching is reached, exactly
+  when there is no roommates fragment.
+- `kReachable_short_of_not_hasRoommatesFragment`: then by at most `card² / 4 + 2 card + 2`
+  moves.
+- `not_any_of_hasRoommatesFragment`: with the condition there are an acceptable matching
+  that is not stable and a stable matching that it does not reach (by floor sets:
+  `FragmentGenCore.lean`).
+- `hasRoommatesFragment_iff_hasGeneralizedFragment`: for a 2-coloured graph the condition
+  is the one of `FragmentGen.lean`.
+- The examples (`RoommatesAnyEx.lean`): a graph on 6 agents with triangles and two stable
+  matchings, with one profile in which each reaches each (`ex6Pos_any`) and one in
+  which not (`ex6Neg_not_any`); a graph on 7 agents with a profile that has a guarded
+  fragment and no strict one (`ex7Neg_no_strict`, `ex7Neg_not_any`), and the same
+  profile with the list of one agent changed, in which each reaches each
+  (`ex7Pos_any`): the triangle clause at work.
+- The proof of the hard direction is the one of `FragmentGenConv.lean`, with one more
+  case: when a triangle clause fails at the matching one move before the stable
+  matching `μ₁`, one more move comes first (so `+ 2` in the bound, not `+ 1`).
+
+What this is, and what it is not (the judgments of the audit of these files, and
+what the supervisor checked):
+
+- **Earlier work.** That some stable matching is reached, and the example in which
+  not each one is, are known (above). For the exact condition and the equivalence
+  the search of the audit (40 minutes, 68 queries, 26 texts opened) found no earlier
+  result. By its own list the audit saw only the abstracts of several papers on the
+  roommates problem (among them the ones on absorbing sets), so this judgment is
+  weaker than it looks. **No person of the field has read these files.**
+- The guarded part is less than it looks (COMPUTED by the audit on 7,500 instances,
+  not in Lean): it holds exactly when there are two or more stable matchings and
+  some acceptable matching has one blocking pair only, which leads to a stable
+  matching. That such a matching stops the dynamics is plain; the content of the
+  theorem is the other direction.
+- Not all clauses are needed (the audit): `guards_ne` and `other_matched` of the guarded
+  part and two clauses of the strict part follow from the others. The definitions
+  are public as they were judged.
+- The statement does not follow from the two-sided one by the usual doubling of the
+  instance (COMPUTED by the audit: 7 of 400 instances differ; the smallest has 4
+  agents).
+- The bound is an upper bound only: the largest least number of moves that the audit
+  saw with no condition is 11 for 10 agents, where the bound is 47 (COMPUTED).
+- NOT in Lean: a computed test for the condition (for two sides there is one:
+  `FragmentGenTest.lean`); a running time; the dynamics with best blocking pairs.
+- Of the 31 public theorems 13 are helper statements (the audit's count); 31 theorems
+  are private.
+- What was read: by the record of its session the audit opened each of the 2,020
+  lines that it judged. The Lean kernel checks each proof.
+
 **Two sides of any sizes, lists complete or not: each unstable matching reaches each stable matching exactly when there is no generalized fragment, with a bound on the number of moves (`FragmentGenConv.lean`, added on 2026-12-10).**
 First what is known. K. Rudov, "Fragile stable matchings" (arXiv:2403.12183), Theorem 1:
 for complete lists and as many firms as workers, each unstable matching reaches each
@@ -548,7 +726,8 @@ the supervisor checked):
   is 9 for 9 agents and 10 for 11 agents, where the bounds are 39 and 53 (COMPUTED).
 - NOT in Lean: the dynamics with "best" blocking pairs; a running time of the test.
 - Two sides only. For one set of agents (the stable roommates problem) this file has
-  only the matched-set statement.
+  only the matched-set statement. (Added later on 2026-12-10: for one set of agents see
+  `RoommatesAny.lean`, the section above.)
 - Of the 4 public theorems 1 is a short form of another; 10 theorems are private.
 - What was read: by the record of its session the audit opened each of the 540 lines
   that it judged. The Lean kernel checks each proof.
@@ -822,7 +1001,16 @@ what the supervisor checked):
 - **Earlier work.** For complete lists and equal sides the condition is the known one
   (Rudov). For other shapes the search of the audit (40 minutes, 130 queries) found
   no earlier text that writes a fragment condition out, no earlier floor-set
-  statement for each graph, and no earlier example of this kind. The paper says that
+  statement for each graph, and no earlier example of this kind.
+  (CORRECTION, added later on 2026-12-10: an earlier example of a stable matching that is
+  not reached exists. E. Diamantoudi, E. Miyagawa and L. Xue, "Random paths to stability
+  in the roommate problem", note at the end of their Section 2 that not each stable
+  matching is reached, with a marriage example of 3 men and 3 women with lists that
+  are not complete: a matching with one blocking pair only, which leads to one of the
+  two stable matchings. It is a case of the guarded part. The audit's search did not
+  name it; the supervisor read it. The example of these files has complete lists and
+  sides of different sizes.)
+  The paper says that
   its definitions and results can be extended to such markets: this library makes no
   statement that the paper is wrong; it gives one written form and proves one
   direction for it. No person of the field has read these files.
@@ -5270,6 +5458,12 @@ statement:
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
   pairs, in the search of the audit of these files (20 minutes, 18 queries, 5 papers
   opened).
+- `RoommatesAny.lean` and its four parts (one set of agents, each graph): E. Diamantoudi, E.
+  Miyagawa and L. Xue, "Random paths to stability in the roommate problem": some stable
+  matching is reached (Theorem 1); not each one need be (a remark with an example at
+  the end of Section 2). No earlier exact condition or proof of the equivalence found
+  in the search of the audit of these files (40 minutes, 68 queries; several papers
+  on the roommates problem seen as abstracts only).
 - `FragmentGenConv.lean` (sides of any sizes, lists complete or not): for complete lists and
   equal sides the theorem is Theorem 1 of K. Rudov, "Fragile stable matchings"
   (arXiv:2403.12183), whose footnotes say that the results can be extended. No earlier
@@ -5292,6 +5486,14 @@ statement:
   floor-set statement for each graph and no earlier example of this kind found in the
   search of the audit of these files (40 minutes, 130 queries). One direction only is
   in Lean.
+  (CORRECTION, added later on 2026-12-10: an earlier example of a stable matching that is
+  not reached exists. E. Diamantoudi, E. Miyagawa and L. Xue, "Random paths to stability
+  in the roommate problem", note at the end of their Section 2 that not each stable
+  matching is reached, with a marriage example of 3 men and 3 women with lists that
+  are not complete: a matching with one blocking pair only, which leads to one of the
+  two stable matchings. It is a case of the guarded part. The audit's search did not
+  name it; the supervisor read it. The example of these files has complete lists and
+  sides of different sizes.)
 - `FragmentDyn.lean` (complete lists): the theorem is Theorem 1 of K. Rudov, "Fragile stable
   matchings" (arXiv:2403.12183); the proof goes another way than the paper's. No earlier
   bound on the number of moves to a GIVEN stable matching in this setting found in the
@@ -5481,7 +5683,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,553 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,584 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -7141,5 +7343,66 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   and the largest least number of moves is 9; 12,676 other instances: the condition
   against "each reaches each": 0 differences; the matched-set statement on 4,000 different
   graphs (3,478 not bipartite): 0 failures.
+- `RoommatesAny.lean` and its four parts (`RoommatesAnyCore.lean`,
+  `RoommatesAnySound.lean`, `RoommatesAnyConv.lean`, `RoommatesAnyEx.lean`): the
+  fifty-ninth audit judged their statements. Each of the 31 public theorems holds: for
+  2-coloured graphs the condition is the two-sided one; with the condition some stable
+  matching is not reached; with no condition each acceptable matching that is not stable
+  reaches each stable matching, by at most `card² / 4 + 2 card + 2` moves; the equivalence
+  for EACH finite graph; the examples on 6 and 7 agents. By the record of its session the
+  audit opened each of the 2,020 lines. The Lean kernel checks each proof; the audit's
+  axiom check of the 251 constants of the five modules found the three standard axioms
+  only. The audit checked by a program that each library theorem that the proofs call is
+  stated for each graph (the files named "Bipartite…" have such theorems). What the
+  statement says in special cases (the audit): with no stable matching both sides hold for
+  an empty reason; with one stable matching it is the known theorem of Diamantoudi,
+  Miyagawa and Xue with a bound. Its judgment on earlier work (40 minutes, 68 queries, 26
+  texts opened; by its own list it saw only abstracts of several papers on the roommates
+  problem, among them the ones on absorbing sets): no earlier result found for the
+  equivalence, for the condition, and for the examples. **The supervisor adds what the
+  audit did not name:** the paper of Diamantoudi, Miyagawa and Xue itself notes, with a
+  marriage example of 3 men and 3 women with lists that are not complete, that not each
+  stable matching is reached; that example is a case of the guarded part (a matching with
+  one blocking pair only, which leads to a stable matching). The usual doubling of a
+  roommates instance into a two-sided one does not give the statement (COMPUTED by the
+  audit: in 7 of 400 instances the doubled instance has a fragment and the instance has
+  none; the smallest has 4 agents). Clauses of the definitions (the audit took each one
+  away): the fields `guards_ne` and `other_matched` of the guarded part and two clauses of
+  the strict part follow from the others (for `guards_ne` the audit has a Lean proof; the
+  others: 0 failures in 6,000 instances and a short argument); each other clause is needed
+  (an instance for each; for the rank comparison in the two "triangle" clauses an instance
+  on 8 agents). A shorter form of the guarded part (COMPUTED by the audit on 7,500
+  instances, 190 with a guarded fragment; not in Lean): "there are two or more stable
+  matchings, and some acceptable matching has one blocking pair only, which leads to a
+  stable matching". Its own tests (programs written from `Defs.lean` and the Lean
+  definitions; complete searches): all 1,296 profiles on the complete graph on 4 agents
+  (150 with two or more stable matchings: the condition never holds there, and each
+  reaches each); 19,348 different instances with a stable matching on 4 to 8 agents
+  (18,363 not bipartite; 5,813 with two or more stable matchings; the condition holds in
+  1,654: 54 with a strict fragment only, 120 with a guarded one only): the condition and
+  "each reaches each" together: 0; neither: 0; the bound holds; 2,752 more with 9 and 10
+  agents (946 with two or more stable matchings), also from a search that climbs towards
+  counterexamples: none found; the largest least number of moves with no condition is 8
+  for 9 agents and 11 for 10 agents (bounds 40 and 47); 2,500 different 2-coloured
+  instances: the same answer as the two-sided condition. 7 findings, none in a proof or a
+  statement: "polynomial-time" in a header with no test in Lean; "characterization" as a
+  word of praise, an exclamation mark, letters of the worker's plan, a journal year that
+  the worker's copy does not show (all repaired); the files needed two sets of files that
+  were not public then (they are now); the redundant clauses; instances counted twice in a
+  test of the worker and four broken downloads of the worker (no effect on Lean); 13 of
+  the 31 public theorems are helper statements (kept; code is not changed after an audit).
+  The public files are the audit's own repaired files, which the audit compiled, with one
+  correction of the supervisor (the header of `RoommatesAny.lean` is written again with
+  only what the supervisor read, and it names the remark and the example of the earlier
+  paper). A program that removes comments found the code of each of the five files
+  identical to its frozen file. A rerun of the audit's 13 programs from a copy gave the
+  same output for 11 of the 13 files; the other two differ in one line each, which is the
+  elapsed time. Checks of the supervisor with no model (the moves from `Defs.lean`; the
+  strict and the guarded part by complete searches written from the Lean definitions;
+  different instances only): 20,100 instances with a stable matching on 5 to 8 agents
+  (18,719 not bipartite; 6,290 with two or more stable matchings; the condition holds in
+  1,644) and 14,000 more with two or more stable matchings on 8 to 10 agents (13,682 not
+  bipartite; the condition holds in 6,356): the condition and "each reaches each"
+  together: 0; neither: 0; with no condition never more moves than the bound.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).

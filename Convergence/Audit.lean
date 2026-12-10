@@ -2800,3 +2800,42 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.FragmentGenConv.kReachable_short_of_not_hasGeneralizedFragment
 #print axioms Roommates.Convergence.FragmentGenConv.kReachable_of_not_hasGeneralizedFragment
 #print axioms Roommates.Convergence.FragmentGenConv.all_stable_reached_iff_not_hasGeneralizedFragment
+
+-- `Convergence/RoommatesAnyCore.lean`
+#print axioms Roommates.Convergence.RoommatesAny.IsGuardedRoommatesFragment.symm
+#print axioms Roommates.Convergence.RoommatesAny.hasNontrivialStrictRoommatesFragment_iff_bipartite
+#print axioms Roommates.Convergence.RoommatesAny.hasNontrivialGuardedRoommatesFragment_iff_bipartite
+#print axioms Roommates.Convergence.RoommatesAny.hasRoommatesFragment_iff_hasGeneralizedFragment
+
+-- `Convergence/RoommatesAnySound.lean`
+#print axioms Roommates.Convergence.RoommatesAny.not_any_of_hasNontrivialStrictRoommatesFragment
+#print axioms Roommates.Convergence.RoommatesAny.not_any_of_hasNontrivialGuardedRoommatesFragment
+#print axioms Roommates.Convergence.RoommatesAny.not_any_of_hasRoommatesFragment
+
+-- `Convergence/RoommatesAnyConv.lean`
+#print axioms Roommates.Convergence.RoommatesAny.kReachable_short_of_not_hasRoommatesFragment
+#print axioms Roommates.Convergence.RoommatesAny.kReachable_of_not_hasRoommatesFragment
+#print axioms Roommates.Convergence.RoommatesAny.all_stable_reached_iff_not_hasRoommatesFragment
+
+-- `Convergence/RoommatesAnyEx.lean`
+#print axioms Roommates.Convergence.RoommatesAny.ex6Graph_not_bipartite
+#print axioms Roommates.Convergence.RoommatesAny.ex6μ₁_ne_ex6μ₂
+#print axioms Roommates.Convergence.RoommatesAny.ex6μ₁_stable_pos
+#print axioms Roommates.Convergence.RoommatesAny.ex6μ₂_stable_pos
+#print axioms Roommates.Convergence.RoommatesAny.ex6μ₁_stable_neg
+#print axioms Roommates.Convergence.RoommatesAny.ex6μ₂_stable_neg
+#print axioms Roommates.Convergence.RoommatesAny.ex6Neg_hasRoommatesFragment
+#print axioms Roommates.Convergence.RoommatesAny.ex6Neg_not_any
+#print axioms Roommates.Convergence.RoommatesAny.ex6Pos_not_hasRoommatesFragment
+#print axioms Roommates.Convergence.RoommatesAny.ex6Pos_any
+#print axioms Roommates.Convergence.RoommatesAny.ex7Graph_not_bipartite
+#print axioms Roommates.Convergence.RoommatesAny.ex7μ₁_ne_ex7μ₂
+#print axioms Roommates.Convergence.RoommatesAny.ex7μ₁_stable_neg
+#print axioms Roommates.Convergence.RoommatesAny.ex7μ₂_stable_neg
+#print axioms Roommates.Convergence.RoommatesAny.ex7μ₁_stable_pos
+#print axioms Roommates.Convergence.RoommatesAny.ex7μ₂_stable_pos
+#print axioms Roommates.Convergence.RoommatesAny.ex7Neg_hasGuarded
+#print axioms Roommates.Convergence.RoommatesAny.ex7Neg_not_any
+#print axioms Roommates.Convergence.RoommatesAny.ex7Neg_no_strict
+#print axioms Roommates.Convergence.RoommatesAny.ex7Pos_not_hasRoommatesFragment
+#print axioms Roommates.Convergence.RoommatesAny.ex7Pos_any
