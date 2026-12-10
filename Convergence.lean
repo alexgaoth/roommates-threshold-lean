@@ -62,3 +62,11 @@ import Convergence.ShortestPathExpBipSteps1
 import Convergence.ShortestPathExpBipRet
 import Convergence.ShortestPathExpBipFlip
 import Convergence.ShortestPathExpBip
+import Convergence.ReachQBFLowerHT
+import Convergence.ReachQBFLowerDefs
+import Convergence.ReachQBFLowerComp
+import Convergence.ReachQBFLowerCallAuto
+import Convergence.ReachQBFLowerSoundCall
+import Convergence.ReachQBFLowerSoundBit
+import Convergence.ReachQBFLowerSound
+import Convergence.ReachQBFLower
