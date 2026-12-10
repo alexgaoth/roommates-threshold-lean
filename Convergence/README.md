@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, twenty-two on 2026-12-10. Eighty-six Lean files (171,746 lines, 2,163 public theorems). They import
+2026-12-06, twenty on 2026-12-09, twenty-four on 2026-12-10. Eighty-eight Lean files (172,821 lines, 2,174 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -51,7 +51,8 @@ and `BipartiteShort.lean`; `ReachTargetBipCore.lean` imports `Defs.lean` and Mat
 `ReachTargetBip.lean` imports `ReachTargetBipComp.lean` and `ReachTargetBipSound.lean`;
 `ReachTargetBip2kCore.lean` imports `Defs.lean` and Mathlib only, `ReachTargetBip2kDyn.lean`
 imports it, and `ReachTargetBip2k.lean` imports `ReachTargetBip2kDyn.lean` and
-`Complexity/NPComplete.lean` (the 3-SAT type).
+`Complexity/NPComplete.lean` (the 3-SAT type); `ReachTargetBelowCore.lean` imports
+`Defs.lean` and `SingleInstance.lean`, and `ReachTargetBelow.lean` imports it.
 
 | File | Content |
 |---|---|
@@ -109,6 +110,7 @@ imports it, and `ReachTargetBip2k.lean` imports `ReachTargetBip2kDyn.lean` and
 | `ShortestPathExpBip.lean` (with its parts `ShortestPathExpBipCore.lean`, `ShortestPathExpBipDead.lean`, `ShortestPathExpBipCfg.lean`, `ShortestPathExpBipSteps1.lean`, `ShortestPathExpBipRet.lean`, `ShortestPathExpBipFlip.lean`) | On a BIPARTITE graph of maximum degree `2k + 1` ONE given `k`-stable matching can be exponentially far: for each `k ≥ 2`, a graph with a 2-colouring on `(18m + 6)(4k − 3)` agents, a start and one reached `k`-stable matching with exactly `28 · 2^m − 2m − 26` moves in each sequence between them (`exists_bipartite_deg_two_mul_add_one_exp_shortest_path`, `length_eq_of_dynamics_to_bipTarget`); another `k`-stable matching is near |
 | `ReachTargetBip.lean` (with its parts `ReachTargetBipCore.lean`, `ReachTargetBipDefs.lean`, `ReachTargetBipBit.lean`, `ReachTargetBipComp.lean`, `ReachTargetBipFrozen.lean`, `ReachTargetBipFlip.lean`, `ReachTargetBipSound.lean`) | On a BIPARTITE graph of maximum degree `2k + 1`, the question "is this GIVEN `k`-stable matching reached from this start": for each quantified Boolean formula and each `k ≥ 2`, a graph with a 2-colouring on at most `(4k − 3) · 42 · Φ.size` vertices, a start, and a target that is `k`-stable for each formula and is reached exactly when the formula is true (`reach_target_bip_iff`, `bipQBFTarget_isKStable`, `bipQBFGraph_degree_le`) |
 | `ReachTargetBip2k.lean` (with its parts `ReachTargetBip2kCore.lean`, `ReachTargetBip2kDyn.lean`) | On a BIPARTITE graph of maximum degree `2k`, the question "is this GIVEN `k`-stable matching reached from this start": for each 3-SAT formula with `m` clauses and each `k ≥ 2`, a graph with a 2-colouring on `(4k − 3) · 28m` vertices, a start, and a target that is `k`-stable for each formula and is reached exactly when the formula is satisfiable (`reach_target_bip2k_iff`, `bip2kTarget_isKStable`, `bip2kGraph_degree_le`); the gadgets follow a known reduction for `k = 1` |
+| `ReachTargetBelow.lean` (with its part `ReachTargetBelowCore.lean`) | At maximum degree BELOW `2k` (each graph, each `k ≥ 1`), the question "is this matching reached from this start": an exact condition with four clauses that a program can test (`kReachable_iff_reachBelowCond_of_degree_le`), and each sequence between the two matchings has the same number of moves, at most `n / 2` (`length_eq_newEdgeCount_of_isKDynamics_of_degree_le`); that each agent moves at most once there is Theorem 1 of the source paper |
 | `WeakProfileDeg3kNP.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`): each start converges exactly when the formula is satisfiable (the instance of `WeakProfileDegNP.lean` has maximum degree `4k + 3`); and, with the instance of `WeakProfileEachDeg.lean`, the pair statement (the first formula satisfiable and the second not) at maximum degree `3k` |
 | `WeakProfileDeg3kPi2.lean` | ONE profile from EACH start at maximum degree `3k` (6 for `k = 2`), two groups of variables: each start converges exactly when for EACH value of the first group SOME value of the second makes the formula true, for each formula (the instance of `WeakProfileDegPi2.lean` has maximum degree `4k + 3` and needs a normal form) |
 
@@ -3311,8 +3313,8 @@ reduction from quantified Boolean formulas (`ReachTargetBip.lean`, above). With 
 that are NOT in Lean (3-SAT is NP-complete: Cook 1971, Karp 1972; the instance and the
 two matchings are made in polynomial time for a fixed `k`; a sequence of moves is checked
 in polynomial time; and the facts named in the section above), that question is
-NP-complete at maximum degree `2k` and PSPACE-complete at maximum degree `2k + 1`. Maximum
-degree below `2k` is not treated in the library.
+NP-complete at maximum degree `2k` and PSPACE-complete at maximum degree `2k + 1`. For
+maximum degree below `2k` see `ReachTargetBelow.lean`, below (added on 2026-12-10).
 
 What this is, and what it is not (the judgments of the audit of these files, and what
 the supervisor checked):
@@ -3345,7 +3347,129 @@ the supervisor checked):
   on the instance built for `k = 2`, the target of the unsatisfiable formula above is
   reached by 28 moves (COMPUTED by the audit). Each fixed `k` (or `k` in unary).
   Incomplete lists.
-- Open: the same question at maximum degree below `2k`.
+- The same question at maximum degree below `2k`: see `ReachTargetBelow.lean`, below.
+
+**Maximum degree BELOW `2k`: "is this matching reached from this start?" is decided by four conditions (`ReachTargetBelow.lean` and `ReachTargetBelowCore.lean`, added on 2026-12-10).**
+First what is known. Theorem 1 of the source paper (Fanelli and Moscardelli, ECAI 2025):
+when each agent `i` has a gap `k_i` with `k_i ≥ ⌈(δ_i + 1) / 2⌉` (its degree `δ_i` is below
+`2 k_i`), each agent is in at most one move, so each sequence of moves has at most
+`⌊n / 2⌋` moves (the supervisor read the statement and its proof of five lines). The two
+files prove that fact again in Lean, in the form "a pair that a move makes stays for
+ever", for each instance with no "active jump" (the relation `activeJumpRel` of
+`SingleInstance.lean` is empty), and they add WHICH matchings are reached: an exact
+condition, and the exact number of moves. The files import `Defs.lean`,
+`SingleInstance.lean` and Mathlib only.
+
+```lean
+namespace Roommates.Convergence.ReachTargetBelow
+
+-- `KReachable`, `IsKDynamics`, `IsAcceptable` are in `Defs.lean`; in these files the gap `k` is a
+-- function of the agent (`k : α → ℕ`); the end statements take the constant function.
+def IsNewVert (μ₀ μ : Matching α) (u : α) : Prop :=
+  μ.val u ≠ u ∧ μ.val u ≠ μ₀.val u
+
+def waitDep (rank : α → α → ℕ) (k : α → ℕ) (μ₀ μ : Matching α) (x y : α) : Prop :=
+  ∃ z : α, (z = x ∨ z = μ.val x) ∧ IsNewVert μ₀ μ z ∧
+    rank z (μ₀.val z) < rank z (μ.val z) + k z ∧ y = μ₀.val z
+
+def ReachBelowCond (G : SimpleGraph α) [DecidableRel G.Adj]
+    (rank : α → α → ℕ) (k : α → ℕ) (μ₀ μ : Matching α) : Prop :=
+  (∀ u : α, μ₀.val u ≠ u → μ₀.val u ≠ μ.val u → μ.val u ≠ u ∨ μ.val (μ₀.val u) ≠ μ₀.val u) ∧
+  (∀ u : α, IsNewVert μ₀ μ u → rank u (μ.val u) + k u ≤ G.degree u + 1) ∧
+  (∀ u : α, IsNewVert μ₀ μ u → rank u (μ₀.val u) < rank u (μ.val u) + k u →
+    μ.val (μ₀.val u) ≠ μ₀.val u) ∧
+  (∀ u : α, ¬ Relation.TransGen (waitDep rank k μ₀ μ) u u)
+
+def newEdgeCount (μ₀ μ : Matching α) : ℕ :=
+  (Finset.univ.filter (fun u : α => μ.val u ≠ u ∧ μ.val u ≠ μ₀.val u)).card / 2
+
+theorem kReachable_iff_reachBelowCond_of_degree_le
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : GraphProfile G) {k : ℕ} (hk : 1 ≤ k)
+    (hdeg : ∀ v : α, G.degree v ≤ 2 * k - 1) {μ₀ μ : Matching α}
+    (hacc₀ : IsAcceptable G μ₀) (hacc : IsAcceptable G μ) :
+    KReachable G p.rank k μ₀ μ ↔ ReachBelowCond G p.rank (fun _ => k) μ₀ μ
+
+theorem length_eq_newEdgeCount_of_isKDynamics_of_degree_le
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : GraphProfile G) {k : ℕ} (hk : 1 ≤ k)
+    (hdeg : ∀ v : α, G.degree v ≤ 2 * k - 1) {μ₀ μ : Matching α}
+    {h : ℕ} {σ : Fin (h + 1) → Matching α}
+    (hdyn : IsKDynamics G p.rank k σ) (h0 : σ 0 = μ₀) (hlast : σ (Fin.last h) = μ) :
+    h = newEdgeCount μ₀ μ ∧ newEdgeCount μ₀ μ ≤ Fintype.card α / 2
+
+theorem checkReachBelow_iff_kReachable_of_degree_le
+    {G : SimpleGraph α} [DecidableRel G.Adj] (p : GraphProfile G) {k : ℕ} (hk : 1 ≤ k)
+    (hdeg : ∀ v : α, G.degree v ≤ 2 * k - 1) {μ₀ μ : Matching α}
+    (hacc₀ : IsAcceptable G μ₀) (hacc : IsAcceptable G μ) :
+    checkReachBelow G p.rank (fun _ => k) μ₀ μ = true ↔ KReachable G p.rank k μ₀ μ
+```
+
+In words (`μ₀` the start, `μ` the target, both acceptable; a "new" agent is matched in `μ`
+to a partner that it does not have in `μ₀`):
+
+- `ReachBelowCond` has four clauses. (1) Each pair of `μ₀` that is not a pair of `μ` has an
+  agent that is matched in `μ` (a pair cannot end: one of its agents must leave it for a
+  new partner). (2) Each new agent `u` has `rank u (μ u) + k ≤ degree u + 1`: the pair of
+  `μ` gains at least `k` ranks for `u` when `u` is single. (3) A new agent `u` that does not
+  gain `k` ranks from its partner in `μ₀` to its partner in `μ` must be left first: its
+  partner in `μ₀` is matched in `μ`. (4) The relation `waitDep` ("the pair of `x` in `μ` can
+  be made only after `y` has left its partner") has no cycle.
+- `kReachable_iff_reachBelowCond_of_degree_le`: for each graph of maximum degree at most
+  `2k − 1`, each `k ≥ 1`, each strict profile and each two acceptable matchings: `μ` is
+  reached from `μ₀` exactly when the four clauses hold. The target need not be `k`-stable
+  (`kReachable_iff_reachBelowCond_of_degree_le_kStable` is the form for a `k`-stable one).
+- `length_eq_newEdgeCount_of_isKDynamics_of_degree_le`: EACH sequence of moves from `μ₀` to
+  `μ` has exactly `newEdgeCount μ₀ μ` moves (the number of pairs of `μ` that are not pairs
+  of `μ₀`), at most `n / 2`.
+- `checkReachBelow`: a Boolean function (it follows `waitDep` at most `n` times from each
+  agent) with `checkReachBelow … = true ↔ KReachable …` under the degree bound
+  (`checkReachBelow_iff_kReachable_of_degree_le`).
+- The forms for a gap that depends on the agent:
+  `vecKReachable_iff_reachBelowCond_of_degree_lt` (`degree v < 2 * k v` for each `v`) and
+  `vecKReachable_iff_reachBelowCond_of_noActiveJump` (any degrees, with the hypothesis that
+  no active jump exists).
+- The proof. Reached ⇒ clauses: a pair that a move makes stays, so each new pair is made
+  exactly once, and the moves give an order with no cycle. Clauses ⇒ reached: make the
+  new pairs one by one, each time one whose agents wait for no pair that is not yet
+  made (`exists_sink_of_acyclic`, `stageMatching`).
+
+What the library has for the question "is this GIVEN matching reached from this start",
+for each fixed `k ≥ 2`, by the maximum degree (each part is a Lean statement): below `2k`,
+the four clauses (these files; each graph); at `2k`, a reduction from 3-SAT on bipartite
+graphs (`ReachTargetBip2k.lean`) and at most `n³` moves (`ReachDeg2kShort.lean`); at
+`2k + 1`, a reduction from quantified Boolean formulas on bipartite graphs
+(`ReachTargetBip.lean`). With the facts that are NOT in Lean (the four clauses are tested
+in polynomial time: clause 4 is a search for a cycle in a digraph in which each agent
+has at most 2 arrows; and the facts named in the two sections above), the question is
+decided in polynomial time below `2k`, is NP-complete at `2k` and is PSPACE-complete at
+`2k + 1`.
+
+What this is, and what it is not (the judgments of the audit of these files, and what
+the supervisor checked):
+
+- **PARTLY KNOWN** (the first paragraph). By the audit: the statement on the number of
+  moves is a short step from Theorem 1 of the source paper and from `SingleInstance.lean`;
+  the equivalence with the four clauses is the part for which its search (20 minutes, 21
+  queries, 7 papers opened) found no earlier statement.
+- A short idea and a long proof: about 1,000 lines, most of them for the order of the
+  moves.
+- No statement on running time is in Lean: `checkReachBelow` is a function that is proved
+  equal to the condition, not a program with a time bound.
+- The degree bound is needed. At maximum degree `2k` the equivalence fails in tests of
+  the audit and of the supervisor (the target is reached with a clause false; the
+  smallest instance of the audit has 5 vertices), and two sequences between the same
+  two matchings can have different lengths. In those tests the other direction (the
+  four clauses hold and the target is not reached) did not occur: COMPUTED, not a
+  theorem.
+- Each of the four clauses is needed: the audit has, for each, an instance where the
+  three others hold and the target is not reached (2, 4, 3 and 4 vertices).
+- For `k = 1` the bound is maximum degree 1 (single edges): no relation to the NP-hardness
+  for `k = 1` on graphs of larger degree.
+- Instances with a vertex of degree `2k` or more and no active jump are covered by the
+  general form, but they are rare in random instances (the audit record below).
+- What was read: by the record of its session the audit opened each of the 1,055 lines.
+  The Lean kernel checks each proof.
+- Open: the instances that have an active jump (for example at maximum degree `2k`, where
+  the question is NP-complete on bipartite graphs for `k ≥ 2`).
 
 **Thresholds for weak convergence (`WeakThresholds.lean`).** `weakConvergenceThreshold G` is
 the least `k ≥ 1` such that each strict profile on `G` converges weakly for `k`;
@@ -3500,6 +3624,10 @@ statement:
 - `WeakProfileDegPi2.lean`: the earlier work is the one named for `WeakProfilePi2.lean` and
   `WeakProfileDegNP.lean` (the audit of this file made no search of its own; it notes
   that no earlier search used the words "bounded degree" and "`Π₂ᵖ`" together).
+- `ReachTargetBelow.lean` and `ReachTargetBelowCore.lean`: Theorem 1 of the source paper (each
+  agent is in at most one move when its degree is below `2k`; at most `⌊n / 2⌋` moves). No
+  earlier statement found of the condition for WHICH matchings are reached, in the
+  search of the audit of these files (20 minutes, 21 queries, 7 papers opened).
 - `ReachTargetBip2k.lean` and its two parts: the variable gadget and the clause gadget follow
   the proof of Hoefer and Wagner for `k = 1` (arXiv:1409.4304, Theorem 3 of Section 2.2 in
   the PDF, Theorem 2.3 in the HTML form; appendix A.5). No earlier statement found for
@@ -3663,7 +3791,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,163 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,174 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -4649,5 +4777,55 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   satisfiable): the count of vertices, symmetric lists, the 2-colouring, maximum degree at
   most `2k`, the target has no `k`-blocking pair, and the instance read back from the
   lists is satisfiable exactly when the formula is.
+- `ReachTargetBelow.lean` and `ReachTargetBelowCore.lean`: the forty-fourth audit judged
+  their statements. Each of the 11 public theorems holds and uses the public definitions
+  (`KReachable`, `IsKDynamics`, `IsAcceptable`; `activeJumpRel` of `SingleInstance.lean`);
+  the equivalence is for acceptable matchings `μ₀` and `μ` (the target need not be
+  `k`-stable); the length statement is for EACH sequence. By the record of its session the
+  audit opened each of the 1,055 lines. Its judgment on earlier work: PARTLY KNOWN: that
+  each agent is in at most one move when its degree is below `2k`, and the bound `⌊n/2⌋`
+  on the number of moves, are Theorem 1 of the source paper (the supervisor read that
+  theorem and its proof); the statement on the length is a short step from it; the
+  equivalence with the four clauses is the part for which its search (20 minutes, 21
+  queries, 7 papers opened) found no earlier statement. Its own tests (a program written
+  from the Lean definitions): complete searches on 355 random instances with up to 9
+  vertices and maximum degree `2k − 1`, `k = 2, 3, 4`, ALL pairs of acceptable matchings:
+  8,687,024 pairs, 100,463 reached: "reached" equals the four clauses in each, and each
+  sequence has `newEdgeCount` moves; each clause is needed: for each clause an instance
+  where the three others hold and the target is not reached (2, 4, 3 and 4 vertices); the
+  degree bound is needed: at maximum degree `2k` (`k = 2`) the target is reached with a
+  clause false in 2,155 of 461,630 pairs (smallest: 5 vertices), and two sequences between
+  the same two matchings can have 1 and 2 moves; in these pairs the other direction (the
+  four clauses hold, the target is not reached) did not occur; instances of larger degree
+  with no active jump are rare (at most 16% of random instances at maximum degree `2k`),
+  and on 5 of them the equivalence held for 506,802 pairs; Lean's own `checkReachBelow`
+  and `newEdgeCount` by `#eval` on 60 triples: equal to its program in 60; 7 changed
+  programs, each found; in Lean, the field `rank_inj` of a profile is used by none of the
+  11 theorems. 5 findings, none in a proof or a statement: the header did not name the
+  source paper for the part that is known (repaired); a sentence on `k = 1` and instances
+  of larger degree was misleading (with `k = 1` for each agent, no active jump means
+  maximum degree 1; repaired); clause 2 was said as "the edge is active", which needs the
+  target to be acceptable (repaired); the word "thresholds" and the order of the header
+  (repaired); the note that the length statement is a short step. Code not changed. Each
+  public file is the audit's own repaired file, which the audit compiled;
+  `ReachTargetBelow.lean` has one comment correction of the supervisor (the sentence on
+  maximum degree `2k` names `ReachTargetBip2k.lean`, which became public while the audit
+  ran). A program that removes comments found the code of each of the two files identical
+  to the frozen file. A rerun of the audit's programs from a copy gave the same output for
+  10 of 13 files; of the three others, one is the audit's summary of its own rerun (the
+  supervisor ran the 12 programs one by one), one differs in two time stamps, and the
+  output of the integrity script differs in two places: one search tool of that script is
+  not installed in the supervisor's shell (its list of declarations is not printed), and
+  the public README changed after the audit began (the files of maximum degree `2k` were
+  added); the hashes in it are equal, and the supervisor's own search for the forbidden
+  words found none. Checks of the supervisor with no model (a program written from
+  `Defs.lean` and the definitions of the four clauses): complete searches on 1,830 random
+  instances with 4 to 8 vertices for each of `k = 1, 2, 3, 4` at maximum degree `2k − 1`,
+  ALL pairs of acceptable matchings: 45,904,318 pairs, 523,876 reached: 0 pairs where
+  "reached" differs from the four clauses, and the least and the largest number of moves
+  equal `newEdgeCount` in each reached pair; at maximum degree `2k` (`k = 2, 3`): 14,680
+  mismatches in 6,338,294 pairs; Lean's own `checkReachBelow` and `newEdgeCount` by
+  `#eval` on 240 triples written by that program: equal to the program's clauses and count
+  in 240, and equal to the complete search in the 160 triples below `2k`.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
