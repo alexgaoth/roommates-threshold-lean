@@ -1075,7 +1075,7 @@ theorem Roommates.Ties.tiesCompleteThreshold_comp {N : ℕ} (hN : 1 ≤ N) :
 
 The source paper studies the dynamics in which a `k`-blocking pair leaves its partners and
 matches; an instance is `k`-convergent when no sequence of such moves visits one matching two
-times. Library `Convergence/` (2,437 audited statements) has, in Lean: each strict profile on a
+times. Library `Convergence/` (2,487 audited statements) has, in Lean: each strict profile on a
 graph `G` converges for `k` exactly when the vertices of degree at least `2k` span a forest
 (the paper's Theorems 1 and 4 are special cases; also with one threshold for each agent); on a
 forest each dynamics has at most `|A| · |B| ≤ ⌊n²/4⌋` moves, and paths attain `⌊n²/4⌋` (the
@@ -1197,7 +1197,11 @@ a paper of Rudov); and, for `k = 1` on bipartite graphs in which each agent has
 degree at most 3, "is this given stable matching reached" as a reduction from
 3-SAT (added on 2026-12-10; the agents of a variable are those of the known instance
 of Hoefer and Wagner; the clause gadget and the chain of splitters are other
-ones).
+ones); and, for complete lists with as many firms as workers, "a non-trivial
+fragment exists" (a notion of a paper of Rudov) is equivalent to a computed
+Boolean that uses Gale-Shapley runs and no list of all stable matchings (added on
+2026-12-10; the structure statements are known ones; the running time and the link
+to the dynamics, a theorem of that paper, are not in Lean).
 No earlier result found for
 these statements, except where the text names one; no person of the field has read them. The
 statements, the earlier work and the limits are in
