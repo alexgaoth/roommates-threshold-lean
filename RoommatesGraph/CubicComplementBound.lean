@@ -1758,8 +1758,10 @@ private lemma k3k3_oneWay_kill [DecidableEq α] {G : SimpleGraph α} [DecidableR
 
 /-- **Two-`Q` one-way elimination for `K_3 ⊔ K_3` (`k3k3_oneWay_two_q`)**: For any one-way top-`k`
 arc `y' → v` in `M` (`rank_{y'}(v) ≤ k < rank_v(y')`) and ANY two distinct `M_k`-neighbors
-`q₁ ≠ q₂` of `v` in `M` (including `μ₀(v)`), at most three `swapTwo_maxGood` moves put `v` with
-`q₁` and `y'` with `q₂`, forcing `rank_v(q₁) + k ≤ rank_v(y') ∨ rank_v(q₂) + k ≤ rank_v(y')`. -/
+`q₁ ≠ q₂` of `v` in `M` (including `μ₀(v)`), either `rank_v(q₁) + k ≤ rank_v(y')` already holds
+from `μ₁` (after at most one `swapTwo_maxGood` move), or at most three `swapTwo_maxGood` moves
+construct `μ₂` with `μ₂(v) = q₁` and `μ₂(y') = q₂`, forcing
+`rank_v(q₁) + k ≤ rank_v(y') ∨ rank_v(q₂) + k ≤ rank_v(y')`. -/
 private lemma k3k3_oneWay_two_q [DecidableEq α] {G : SimpleGraph α} [DecidableRel G.Adj]
     (p : GraphProfile G) {k : ℕ} (hk : 2 ≤ k)
     (hreg : ∀ v, G.degree v = 2 * k)
@@ -4804,8 +4806,9 @@ private lemma pureGood_U_gap (ctx : K3K1Ctx G p k) {v : α} (hv : v ∈ ctx.M)
 `v ∉ R_d`, `μ₀(v)` has `adjB ∧ ∉ R_d`, `v` is `B`-adjacent or `y` has `adjB ∧ ∉ R_d`, `x' = μ₀(y)`
 has `adjB ∧ ∉ R_d`, and `q₁ ≠ q₂` are two `M_k`-neighbors of `v` in `M` with `adjB ∧ ∉ R_d`, then
 `rank_v(q₁) + k ≤ rank_v(y) ∨ rank_v(q₂) + k ≤ rank_v(y)`.
-Uses at most three `swapTwo_maxGood` moves to construct `μ₂` with `μ₂(v) = q₁` and `μ₂(y) = q₂`,
-then applies `oneWay_kill_wB`. -/
+Either `rank_v(q₁) + k ≤ rank_v(y)` already holds from `μ₁` (after at most one `swapTwo_maxGood`
+move), or at most three `swapTwo_maxGood` moves construct `μ₂` with `μ₂(v) = q₁` and `μ₂(y) = q₂`,
+where `oneWay_kill_wB` gives the disjunction. -/
 private lemma oneWay_two_q_wB (ctx : K3K1Ctx G p k) {v y q₁ q₂ : α}
     (hv : v ∈ ctx.M) (hvnRd : k < p.rank v ctx.d)
     (hwB : ctx.adjB (ctx.μ₀.val v)) (hwnRd : k < p.rank (ctx.μ₀.val v) ctx.d)
