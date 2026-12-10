@@ -1,7 +1,7 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
 Status (2026-12-10): hand proofs audited; Lean library `RoommatesGraph/` complete (66 modules,
-96,798 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+95,633 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-10 16:26 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-10 18:45 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -747,7 +747,7 @@ Thus the complete-graph theorem gives the smallest possible order of a graph of 
   `5: 6 1 0 2 7 8; 6: 5 1 2 0 3 4; 7: 1 5 3 4 2 0; 8: 2 0 1 4 5 3`.
 - `k = 1, 2`: the smallest examples are `K_3` and `K_5` (fewer than `2k + 3` vertices).
 - `k = 4`: settled, **`f(4) = 13`** (`InterlockingTight.G 4` on `13` vertices in Section 58 [**LEAN**] + `f(4) ≥ 13` across all `12`-vertex `Δ ≤ 8` graphs in Section 9 / Summary item 57 [**COMPUTED** + Lean reductions, with all `94/94` `8`-regular `12`-vertex graphs now purely **LEAN** by Section 61 / Theorem 63]).
-- `k ≥ 5`: open. `SmallTight.G 5` (Section 21) gives `f(5) ≤ 21`, and `InterlockingTight.G k` (Section 58) gives `f(k) ≤ 6k − 11` for every `k ≥ 6` (improving `SmallTight.G k`'s `6k − 9` and `T_k`'s `6k − 3`). Section 59 (Theorem 61) proves in Lean that both are exact minimum-order among all interlocking multi-trap obstructions: `|V| ≥ 6k − 11` for all `k ≥ 4` and `|V| ≥ 21` at `k = 5`. For `2 ≤ k ≤ 7`, Section 61 (Theorem 63) proves purely in Lean that every even-order `2k`-regular graph on at most `2k + 4` vertices satisfies `K(G) ≤ k` (in particular all `540` `10`-regular `14`-vertex cubic complements at `k = 5`, all `4,207` `12`-regular `16`-vertex cubic complements at `k = 6`, and all `42,110` `14`-regular `18`-vertex cubic complements at `k = 7`, i.e., `46,978` cubic complements across `2 ≤ k ≤ 7`).
+- `k ≥ 5`: open. `SmallTight.G 5` (Section 21) gives `f(5) ≤ 21`, and `InterlockingTight.G k` (Section 58) gives `f(k) ≤ 6k − 11` for every `k ≥ 6` (improving `SmallTight.G k`'s `6k − 9` and `T_k`'s `6k − 3`). Section 59 (Theorem 61) proves in Lean that both are exact minimum-order among all interlocking multi-trap obstructions: `|V| ≥ 6k − 11` for all `k ≥ 4` and `|V| ≥ 21` at `k = 5`. For **every `k ≥ 2`**, Section 61 (Theorem 63) proves purely in Lean that every even-order `2k`-regular graph on at most `2k + 4` vertices satisfies `K(G) ≤ k` (in particular all `540` `10`-regular `14`-vertex cubic complements at `k = 5`, all `4,207` `12`-regular `16`-vertex cubic complements at `k = 6`, all `42,110` `14`-regular `18`-vertex cubic complements at `k = 7`, and every cubic complement of order `2k + 4 ≥ 8`).
 
 ## 6. Data: all connected graphs with at most 8 vertices [COMPUTED + LEAN]
 
@@ -814,16 +814,16 @@ Observations:
    pairs), while `SmallTight.G 5` gives `f(5) ≤ 21` (with `f(5) ≥ 13` from Corollary 4); Section 59
    (Theorem 61) proves both are exact minimum-order among interlocking multi-trap obstructions
    (`|V| ≥ 6k − 11` for `k ≥ 4` and `|V| ≥ 21` at `k = 5`), so any further improvement to `f(k)`
-   must move beyond interlocking multi-trap profiles. For `2 ≤ k ≤ 7`, Section 61 (Theorem 63) proves
-   purely in Lean that every even-order `2k`-regular graph on at most `2k + 4` vertices (all
-   `540/540` `10`-regular `14`-vertex cubic complements at `k = 5`, all `4,207/4,207` `12`-regular
-   `16`-vertex cubic complements at `k = 6`, all `42,110/42,110` `14`-regular `18`-vertex cubic
-   complements at `k = 7`, and upgrading all `94/94` `8`-regular `12`-vertex graphs at `k = 4` to
-   pure Lean; `46,978` cubic complements total) satisfies `K(G) ≤ k`, narrowing any `14`-vertex
-   witness for `f(5)` to non-regular graphs. Open:
+   must move beyond interlocking multi-trap profiles. For **every `k ≥ 2`**, Section 61 (Theorem 63)
+   proves purely in Lean that every even-order `2k`-regular graph on at most `2k + 4` vertices (all
+   cubic complements of order `2k + 4 ≥ 8`, including all `540/540` `10`-regular `14`-vertex cubic
+   complements at `k = 5`, all `4,207/4,207` at `k = 6`, all `42,110/42,110` at `k = 7`, every
+   `k ≥ 8`, and upgrading all `94/94` `8`-regular `12`-vertex graphs at `k = 4` to pure Lean)
+   satisfies `K(G) ≤ k`, narrowing any `14`-vertex witness for `f(5)` (and any `(2k + 4)`-vertex
+   witness for `f(k)`, `k ≥ 5`) to non-regular graphs. Open:
    determine `f(5) ∈ [13, 21]`, whether `f(k) > 2k + 3` holds for all `k ≥ 4`, whether Theorem 63
-   extends to `k ≥ 8` (with `K_3 ⊔ K_3` already eliminated for `k ≤ 9`), and the asymptotic
-   growth `liminf_{k → ∞} f(k) / k ∈ [2, 6]`.
+   extends to non-regular `(2k + 4)`-vertex graphs or `(2k + 5)`-vertex `2k`-regular graphs, and the
+   asymptotic growth `liminf_{k → ∞} f(k) / k ∈ [2, 6]`.
 3. `K` for the complete multipartite graphs. Proved in Sections 11 and 17: `K(K_{a_1,…,a_r}) = 2`
    whenever `r ≥ 3`, `a_i ≥ 1`, and cover `≤ 3` (Theorem 6); `t ≤ K(K_{t,t,t}) ≤ t + 1` for
    `t ≥ 3` (Theorem 7); **`K(K_{t,t,t}) = t` for all even `t ≥ 2` (in particular
@@ -874,7 +874,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (66 modules, 96,798 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (66 modules, 95,633 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -940,7 +940,7 @@ only; zero `sorry`, zero `axiom`, zero `native_decide`).
 | Theorem 60 | `TrapObstruction`, `InterlockingTight` | `not_isKStable_of_interlocking_traps`, `not_graphBound_of_interlocking_traps`, `InterlockingTight.card_V`, `InterlockingTight.degree_eq`, `InterlockingTight.not_graphBound`, `InterlockingTight.graphThreshold_eq`, `exists_regular_card_six_mul_sub_eleven`, `exists_eight_regular_thirteen_threshold_five` |
 | Theorem 61 | `InterlockingTrapMin` | `card_ge_of_interlocking_trap_obstruction`, `card_ge_of_interlocking_trap_obstruction_five` |
 | Theorem 62 | `RelaxedTrapObstruction` | `not_isKStable_of_relaxed_interlocking_traps`, `not_graphBound_of_relaxed_interlocking_traps`, `not_graphBound_completeTripartite_three_five_five_four`, `graphThreshold_completeTripartite_three_five_five`, `graphThreshold_completeTripartite_three_five_six`, `graphThreshold_completeTripartite_three_eq`, `graphThreshold_completeTripartite_three_eq_all`, `graphThreshold_completeTripartite_eq_except_seven_lines_ge_five`, `graphThreshold_completeTripartite_le_four_eq` |
-| Theorem 63 | `CubicComplementBound` | `k3k3_forces_ge_ten`, `k3k3_forces_ge_nine`, `k3k3_forces_ge_six`, `graphBound_of_twoK_regular_order_add_four_le_seven`, `graphThreshold_le_of_twoK_regular_order_add_four_le_seven`, `graphBound_of_twoK_regular_even_card_le_add_four_le_seven`, `graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_seven`, `graphBound_of_twoK_regular_order_add_four_le_six`, `graphThreshold_le_of_twoK_regular_order_add_four_le_six`, `graphBound_of_twoK_regular_even_card_le_add_four_le_six`, `graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_six`, `graphBound_of_twoK_regular_order_add_four_le_five`, `graphThreshold_le_of_twoK_regular_order_add_four_le_five`, `graphBound_of_twoK_regular_even_card_le_add_four_le_five`, `graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_five` |
+| Theorem 63 | `CubicComplementBound` | `not_k3k3_of_twoK_regular_order_add_four`, `graphBound_of_twoK_regular_order_add_four`, `graphThreshold_le_of_twoK_regular_order_add_four`, `graphBound_of_twoK_regular_even_card_le_add_four`, `graphThreshold_le_of_twoK_regular_even_card_le_add_four`, `k3k3_forces_ge_ten`, `k3k3_forces_ge_nine`, `k3k3_forces_ge_six`, `graphBound_of_twoK_regular_order_add_four_le_seven`, `graphThreshold_le_of_twoK_regular_order_add_four_le_seven`, `graphBound_of_twoK_regular_even_card_le_add_four_le_seven`, `graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_seven`, `graphBound_of_twoK_regular_order_add_four_le_six`, `graphThreshold_le_of_twoK_regular_order_add_four_le_six`, `graphBound_of_twoK_regular_even_card_le_add_four_le_six`, `graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_six`, `graphBound_of_twoK_regular_order_add_four_le_five`, `graphThreshold_le_of_twoK_regular_order_add_four_le_five`, `graphBound_of_twoK_regular_even_card_le_add_four_le_five`, `graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_five` |
 | End statements | `Main` | `degreeBound_of_le`, `not_degreeBound`, `degreeThreshold_eq`, `stabilityThreshold_lt_degreeThreshold`, `graphThreshold_mono`, `graphThreshold_le_of_injective`, `graphThreshold_disjointUnion`, `graphThreshold_le_of_degree`, `graphThreshold_le_of_card`, `graphThreshold_tight` |
 
 ```lean
