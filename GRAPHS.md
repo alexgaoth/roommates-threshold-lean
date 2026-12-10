@@ -1,13 +1,13 @@
 # Approximate stability on acceptability graphs: the degree bound is attained for every degree
 
-Status (2026-12-09): hand proofs audited; Lean library `RoommatesGraph/` complete (63 modules,
-86,131 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
+Status (2026-12-10): hand proofs audited; Lean library `RoommatesGraph/` complete (64 modules,
+87,668 lines, standard axioms `[propext, Classical.choice, Quot.sound]` only; see Section 8); all
 computed results certified by independent C witness/LRAT checkers (`check_witness`, `lrat_check`,
 and CakeML `cake_lpr`) and independent enumeration implementations (one-command census verifier:
 `python3 tools/certify_all.py`; `(n = 11, Δ ≤ 8)` verifier:
 `python3 tools/certify_n11.py --verify-enum --jobs 4`; `8`-regular `12`-vertex verifier:
 `python3 tools/certify_n12_reg8.py --verify-data`; `12`-vertex non-regular log verifier: `python3 tools/summarize_n12_nonreg.py` (single-graph / replay verifiers: `tools/certify_n12_nonreg.py`, `tools/run_n12_nonreg_batch.py`); `6k − 9` family verifier:
-`python3 tools/smalltight.py`). Every claim below carries a label:
+`python3 tools/smalltight.py`; `6k − 11` family verifier: `python3 tools/interlocking.py`). Every claim below carries a label:
 **LEAN**, **HAND**, **COMPUTED**, **EXTERNAL (not built here)**, or **SEARCH (no conclusion)**.
 No external human referee has reviewed this text.
 
@@ -34,7 +34,7 @@ Known before this text:
 - Fanelli and Moscardelli list as open (Section 5): the value of `k` that guarantees existence
   "in general graph topologies".
 
-New in this text (prior-work novelty checked 2026-12-09 23:51 UTC; see `README.md`):
+New in this text (prior-work novelty checked 2026-12-10 03:36 UTC; see `README.md`):
 
 1. **Theorem 2 (the degree bound is attained for every degree) [LEAN + HAND].** For each `k ≥ 1`
    there is a `2k`-regular graph `T_k` with `6k − 3` vertices and a profile with no `k`-stable
@@ -855,7 +855,7 @@ Observations:
 
 ## 8. Lean
 
-Library `RoommatesGraph/` (63 modules, 86,131 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
+Library `RoommatesGraph/` (64 modules, 87,668 lines; Lean 4.24.0, Mathlib `v4.24.0`), on top of
 `RoommatesEven/`. Audited in `Audit.lean` (`[propext, Classical.choice, Quot.sound]`
 only; zero `sorry`, zero `axiom`, zero `native_decide`).
 
@@ -7110,7 +7110,7 @@ Let `G = (V, E)` be a finite simple graph with `Δ(G) ≤ 2k` (`k ≥ 4`) admitt
 In particular, `InterlockingTight.G k` (`6k − 11` vertices, `k = 4` and `k ≥ 6`) and `SmallTight.G 5` (`21` vertices, `k = 5`) attain the exact minimum possible vertex count among all graphs of maximum degree at most `2k` admitting an interlocking multi-trap obstruction for every `k ≥ 4`.
 
 **Proof sketch (exact Lean proof in `RoommatesGraph/InterlockingTrapMin.lean`).**
-Set `M = {x : pad x}` (`|M| = 2m`, `B ∩ M = ∅`, so `|V| ≥ 3 + 2m`), `Rall = R_0 ∪ R_1 ∪ R_2` (pairwise disjoint by `hlow` and `hR_good`), `T'_r = T_r` if `R_r ≠ ∅` else `∅`, and `Tall = T'_0 ∪ T'_1 ∪ T'_2 ⊆ M`. For each pad `x ∈ M`, let `deg_B(x) = |N(x) ∩ B|`, `outM(x) = {y ∈ N(x) ∩ M : y ≠ mate(x) ∧ rank_x(y) ≤ k}`, `inM(x) = {y ∈ N(x) ∩ M : x ≠ mate(y) ∧ rank_y(x) ≤ k}`, and `s(x) = 2k − (1 + deg_B(x) + |outM(x)| + |inM(x)|) ≥ 0` (disjointness of `{mate(x)}`, `N(x) ∩ B`, `outM(x)`, `inM(x)` follows from `hpb` and `hlow`, which also gives antisymmetry `y ∈ inM(x) ⇒ x ∉ inM(y)`). Define `u_r = ∑_{a ∈ T'_r} s(a)`, `db_r = ∑_{a ∈ T'_r} deg_B(a)`, and the overlap count `q_r = |T'_r ∩ Rall|`.
+Set `M = {x : pad x}` (`|M| = 2m`, `B ∩ M = ∅`, so `|V| ≥ 3 + 2m`), `Rall = R_0 ∪ R_1 ∪ R_2` (pairwise disjoint by `hT_disj` and `hR_sub`, since `w ∈ R_r ∩ R_s ⇒ mate(w) ∈ T_r ∩ T_s`), `T'_r = T_r` if `R_r ≠ ∅` else `∅`, and `Tall = T'_0 ∪ T'_1 ∪ T'_2 ⊆ M`. For each pad `x ∈ M`, let `deg_B(x) = |N(x) ∩ B|`, `outM(x) = {y ∈ N(x) ∩ M : y ≠ mate(x) ∧ rank_x(y) ≤ k}`, `inM(x) = {y ∈ N(x) ∩ M : x ≠ mate(y) ∧ rank_y(x) ≤ k}`, and `s(x) = 2k − (1 + deg_B(x) + |outM(x)| + |inM(x)|) ≥ 0` (disjointness of `{mate(x)}`, `N(x) ∩ B`, `outM(x)`, `inM(x)` follows from `hpb` and `hlow`, which also gives antisymmetry `y ∈ inM(x) ⇒ x ∉ inM(y)`). Define `u_r = ∑_{a ∈ T'_r} s(a)`, `db_r = ∑_{a ∈ T'_r} deg_B(a)`, and the overlap count `q_r = |T'_r ∩ Rall|`.
 
 1. *Global pad-slack and per-trap balance.* Every party vertex `b_r` has `deg(b_r) = 2k` (`2k − 2` pad neighbors), `|outM(x)| = k − 2` if `x ∈ Rall` else `k − 1`, and `∑_{x ∈ M} |inM(x)| = ∑_{x ∈ M} |outM(x)|`. Summing `s(x)` over `M` yields the global slack bound
    `6k − 6 + (u_0 + u_1 + u_2) ≤ 2m + 2(|R_0| + |R_1| + |R_2|)` (`hslack`).
