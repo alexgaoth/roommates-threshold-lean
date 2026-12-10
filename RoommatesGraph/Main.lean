@@ -55,6 +55,7 @@ import RoommatesGraph.PathwidthThreshold
 import RoommatesGraph.FactorCriticalBound
 import RoommatesGraph.InterlockingTight
 import RoommatesGraph.InterlockingTrapMin
+import RoommatesGraph.RelaxedTrapObstruction
 
 /-!
 # End statements: the degree bound is attained for every maximum degree
