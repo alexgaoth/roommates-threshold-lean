@@ -57,17 +57,17 @@ blocking pairs (`KReachable G p.rank 1`).
   (`ex43_strict_algo_false`, `ex43_guarded_algo_true`, `ex43_gen_algo_true`).
 
 ## What is not in Lean (in these seven files)
-- The other direction: "no generalized fragment, then ANY". Computed, not in Lean: on 13,176
-  different markets with at most 5 agents on a side (all 288 complete markets with 3 firms
-  and 2 workers, all 288 with 2 and 3, and samples with lists complete and not) the
-  condition holds exactly when ANY fails.
-- That each Boolean is `true` when its condition holds. Computed, not in Lean: on the same
-  13,176 markets each of the two Booleans is `true` exactly when its condition holds.
+- In these seven files: the other direction, "no generalized fragment, then ANY". It is
+  proved in `Convergence.FragmentGenConv`, which imports two of them. (Computed before that
+  proof: on 13,176 different markets with at most 5 agents on a side the condition holds
+  exactly when ANY fails.)
+- In these seven files: that each Boolean is `true` when its condition holds. It is proved
+  in `Convergence.FragmentGenTest`, which imports them.
 - A running time of the Booleans.
 
 ## Limits
-- One direction only: these files do not prove in Lean when ANY holds for sides of different
-  sizes or for lists that are not complete.
+- One direction only in these seven files. The equivalence for sides of any sizes and lists
+  complete or not is in `Convergence.FragmentGenConv`.
 - The theorem that each stable matching has the same matched agents is not proved and not
   used here: each definition names one stable matching `μ`.
 - Two sides; ordinary stability (`IsKStable G p.rank 1`); each blocking pair can move (no
