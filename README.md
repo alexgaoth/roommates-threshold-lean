@@ -1005,7 +1005,7 @@ exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail par
 `"complete tripartite"`, `"complete multipartite"`, `"claw-free"`, `"isolated claw"`,
 `"6k - 3"`, `"6k - 9"`, `"6k - 11"`, `8`-regular `12`-, `13`-, and `15`-vertex results (`f(4) = 13`), multi-trap and interlocking-trap obstructions,
 `"treewidth"`, `"2-degenerate"`, `"series-parallel"`, `"feedback vertex"`, `"complete split"`,
-`"3-colorable"`, `"high girth"`, `"triangle-free"`, `"forbidden subgraph"`, `"matching number"`, `"block degree"`, `"cactus"`, `"circumference"`, `"outerplanar"`, `"chordal"`, `"strong coloring"`, `"K_{2,t}-free"`, `"2-core"`, `"pseudoforest"`, `"feedback edge"`, `"edge count"`, `"cyclomatic"`, `"ear decomposition"`, `"edge bipartization"`, `"odd cycle transversal"`, `"frustration index"`, `"unique odd cycle"`, `"block threshold"`, `"degree exceedance"`, `"shared blocker"`, `"K(G)^2"`, `"treedepth"`, `"elimination forest"`, `"pathwidth"`, `"path decomposition"`, `"K_{3,5,5}"`, relaxed-donation + interlocking traps, `"cubic complement"`, `"2k+4"`, `"10-regular"`, `"12-regular"`, and `"almost stable"` on graph classes); last run on 2026-12-10 at 12:48 UTC
+`"3-colorable"`, `"high girth"`, `"triangle-free"`, `"forbidden subgraph"`, `"matching number"`, `"block degree"`, `"cactus"`, `"circumference"`, `"outerplanar"`, `"chordal"`, `"strong coloring"`, `"K_{2,t}-free"`, `"2-core"`, `"pseudoforest"`, `"feedback edge"`, `"edge count"`, `"cyclomatic"`, `"ear decomposition"`, `"edge bipartization"`, `"odd cycle transversal"`, `"frustration index"`, `"unique odd cycle"`, `"block threshold"`, `"degree exceedance"`, `"shared blocker"`, `"K(G)^2"`, `"treedepth"`, `"elimination forest"`, `"pathwidth"`, `"path decomposition"`, `"K_{3,5,5}"`, relaxed-donation + interlocking traps, `"cubic complement"`, `"2k+4"`, `"10-regular"`, `"12-regular"`, `"14-regular"`, and `"almost stable"` on graph classes); last run on 2026-12-10 at 16:26 UTC
 (covering Theorems 4–63, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`,
 `EvenDense4MaxDeg.lean`, `HighDegBipartite.lean`, `EvenDense5.lean`, `HighDegSharp.lean`,
 `OddTripartiteThree.lean`, `EvenBipartiteJoin.lean`, `EvenAlphaTwo.lean`, `CoreClique.lean`,
@@ -2011,7 +2011,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 66 files and 95,404 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 66 files and 96,798 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
