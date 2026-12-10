@@ -2268,3 +2268,73 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ReachTargetBip.reach_target_bip_2_iff
 #print axioms Roommates.Convergence.ReachTargetBip.exists_bipartite_deg2k1_reach_target_kStable_iff_qbf
 #print axioms Roommates.Convergence.ReachTargetBip.exists_bipartite_deg5_reach_target_2Stable_iff_qbf
+
+-- `Convergence/ReachTargetBip2kCore.lean`
+#print axioms Roommates.Convergence.ReachTargetBip2k.card_liftV
+#print axioms Roommates.Convergence.ReachTargetBip2k.mem_padRange
+#print axioms Roommates.Convergence.ReachTargetBip2k.padRange_length
+#print axioms Roommates.Convergence.ReachTargetBip2k.mem_extVars_iff
+#print axioms Roommates.Convergence.ReachTargetBip2k.extVars_len_le
+#print axioms Roommates.Convergence.ReachTargetBip2k.mem_liftList_var_of_var
+#print axioms Roommates.Convergence.ReachTargetBip2k.mem_liftList_cl_of_var
+#print axioms Roommates.Convergence.ReachTargetBip2k.mem_liftList_var_of_cl
+#print axioms Roommates.Convergence.ReachTargetBip2k.mem_liftList_cl_of_cl
+#print axioms Roommates.Convergence.ReachTargetBip2k.mem_liftList_padA_of_core
+#print axioms Roommates.Convergence.ReachTargetBip2k.mem_liftList_padB_of_core
+#print axioms Roommates.Convergence.ReachTargetBip2k.liftList_side_ne
+#print axioms Roommates.Convergence.ReachTargetBip2k.liftList_length_le
+#print axioms Roommates.Convergence.ReachTargetBip2k.idxOfDec_lt_length_of_mem
+#print axioms Roommates.Convergence.ReachTargetBip2k.getElem_idxOfDec
+#print axioms Roommates.Convergence.ReachTargetBip2k.idxOfDec_append_of_mem
+#print axioms Roommates.Convergence.ReachTargetBip2k.idxOfDec_append_of_notMem
+#print axioms Roommates.Convergence.ReachTargetBip2k.liftGraph_bipartite
+#print axioms Roommates.Convergence.ReachTargetBip2k.liftGraph_degree_eq
+#print axioms Roommates.Convergence.ReachTargetBip2k.liftGraph_degree_le
+#print axioms Roommates.Convergence.ReachTargetBip2k.startMatching_apply
+#print axioms Roommates.Convergence.ReachTargetBip2k.targetMatching_apply
+#print axioms Roommates.Convergence.ReachTargetBip2k.startMatching_isAcceptable
+#print axioms Roommates.Convergence.ReachTargetBip2k.targetMatching_isAcceptable
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_eq_idxOfDec_add_one
+#print axioms Roommates.Convergence.ReachTargetBip2k.targetMatching_isKStable
+
+-- `Convergence/ReachTargetBip2kDyn.lean`
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_padA_padB
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_padB_padA
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_var_mate
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_var_port
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_var_opp_some
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_var_opp_none
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_var_opp_ge
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_var_opp_le
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_cl_ext_le
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_x1_y2
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_x2_y1
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_x1_y1
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_x2_y2
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_y1_x2
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_y2_x1
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_y1_x1
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_y2_x2
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_self_var_some
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_self_var_ge
+#print axioms Roommates.Convergence.ReachTargetBip2k.rank_self_cl
+#print axioms Roommates.Convergence.ReachTargetBip2k.soundInv_start
+#print axioms Roommates.Convergence.ReachTargetBip2k.soundInv_step
+#print axioms Roommates.Convergence.ReachTargetBip2k.core_sound
+#print axioms Roommates.Convergence.ReachTargetBip2k.core_complete
+#print axioms Roommates.Convergence.ReachTargetBip2k.core_reach_iff
+
+-- `Convergence/ReachTargetBip2k.lean`
+#print axioms Roommates.Convergence.ReachTargetBip2k.formulaToInst_sat_iff
+#print axioms Roommates.Convergence.ReachTargetBip2k.card_Bip2kV_eq
+#print axioms Roommates.Convergence.ReachTargetBip2k.card_Bip2kV_2_eq
+#print axioms Roommates.Convergence.ReachTargetBip2k.bip2kGraph_bipartite
+#print axioms Roommates.Convergence.ReachTargetBip2k.bip2kGraph_degree_le
+#print axioms Roommates.Convergence.ReachTargetBip2k.bip2kGraph_2_degree_le
+#print axioms Roommates.Convergence.ReachTargetBip2k.bip2kStart_isAcceptable
+#print axioms Roommates.Convergence.ReachTargetBip2k.bip2kTarget_isAcceptable
+#print axioms Roommates.Convergence.ReachTargetBip2k.bip2kTarget_isKStable
+#print axioms Roommates.Convergence.ReachTargetBip2k.reach_target_bip2k_iff
+#print axioms Roommates.Convergence.ReachTargetBip2k.reach_target_bip2k_2_iff
+#print axioms Roommates.Convergence.ReachTargetBip2k.exists_bipartite_deg2k_reach_target_kStable_iff_3sat
+#print axioms Roommates.Convergence.ReachTargetBip2k.exists_bipartite_deg4_reach_target_2Stable_iff_3sat

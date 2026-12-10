@@ -81,3 +81,6 @@ import Convergence.ReachTargetBipFrozen
 import Convergence.ReachTargetBipFlip
 import Convergence.ReachTargetBipSound
 import Convergence.ReachTargetBip
+import Convergence.ReachTargetBip2kCore
+import Convergence.ReachTargetBip2kDyn
+import Convergence.ReachTargetBip2k
