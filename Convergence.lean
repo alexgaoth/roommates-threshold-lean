@@ -137,3 +137,6 @@ import Convergence.TargetLinear
 import Convergence.RoommatesShort
 import Convergence.TargetLowerDef
 import Convergence.TargetLower
+import Convergence.RoommatesTestCore
+import Convergence.RoommatesTestPhase1
+import Convergence.RoommatesTest
