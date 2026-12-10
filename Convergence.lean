@@ -99,3 +99,7 @@ import Convergence.ReachTargetIndep2k
 import Convergence.K1CompleteTargetProj
 import Convergence.K1CompleteTargetRed
 import Convergence.K1CompleteTarget
+import Convergence.K1ShortPathNF
+import Convergence.K1ShortPathDeg2LCore
+import Convergence.K1ShortPathDeg2LStep
+import Convergence.K1ShortPath
