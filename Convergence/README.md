@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, thirty-four on 2026-12-10. Ninety-eight Lean files (180,657 lines, 2,341 public theorems). They import
+2026-12-06, twenty on 2026-12-09, thirty-seven on 2026-12-10. One hundred and one Lean files (182,564 lines, 2,376 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -61,7 +61,9 @@ type) and Mathlib, `ReachTargetForestDyn.lean` imports it, and `ReachTargetFores
 imports `ReachTargetForestDyn.lean` and `StrongChar.lean`; `ReachTargetIndep2kCore.lean`
 imports `Defs.lean`, `Complexity/NPComplete.lean` and Mathlib, `ReachTargetIndep2kSound.lean`
 and `ReachTargetIndep2kComp.lean` import it, and `ReachTargetIndep2k.lean` imports the
-three and `AcyclicHighDegLength.lean`.
+three and `AcyclicHighDegLength.lean`; `K1CompleteTargetProj.lean` imports
+`ReachTargetBipCompleteCore.lean`, `K1CompleteTargetRed.lean` imports it and
+`Complexity/NPComplete.lean`, and `K1CompleteTarget.lean` imports `K1CompleteTargetRed.lean`.
 
 | File | Content |
 |---|---|
@@ -71,6 +73,7 @@ three and `AcyclicHighDegLength.lean`.
 | `BipartiteWeak.lean` | Theorem 3: a path to a `k`-stable matching on a bipartite graph |
 | `BipartiteShort.lean` | Theorem 3 with a bound: on a bipartite graph, for each rank function and each `k ≥ 1`, a `k`-stable matching is reached from each acceptable matching by at most `n² / 2` moves (`kStable_reached_short_of_isBipartite`); for `k = 1` this is a known theorem, and the proof is the known proof with `k` added |
 | `NearestStable.lean` | Ordinary blocking pairs (`k = 1`), a KNOWN theorem with a count: on each graph with a stable matching, SOME stable matching is reached from each acceptable matching by at most `n` moves (`k1Stable_reached_linear`); on a bipartite graph with no hypothesis (`k1Stable_reached_linear_of_isBipartite`) |
+| `K1CompleteTarget.lean` (with its parts `K1CompleteTargetProj.lean`, `K1CompleteTargetRed.lean`) | Ordinary blocking pairs (`k = 1`), the marriage model with COMPLETE strict lists and two sides of the same size, the question "is this GIVEN stable matching reached from this matching": a KNOWN reduction from 3-SAT for incomplete lists (Hoefer and Wagner) proved again in Lean (`k1_reach_inc_iff`), a general lemma (for `k = 1`, lists made complete at their end reach the same acceptable matchings: `kReachable_k1_bipComplete_iff`), and with the two the statement for complete lists (`reach_target_k1_completeBip_iff`; sides of size `2n + 2m`) |
 | `BipartiteK1Target.lean` (with its parts `BipartiteK1TargetCore.lean`, `BipartiteK1TargetFire.lean`) | Ordinary blocking pairs (`k = 1`), a GIVEN stable target, on each graph: from a start that is a part of a stable matching, the target is reached exactly when a condition on a digraph of that stable matching holds (`kReachable_iff_dReach_of_submatching_kStable`), and then by at most `n² / 4 + n` moves (`kReachable_short_of_submatching_kStable`); on a bipartite graph, with two more hypotheses, from each unstable start by at most `3n² / 4 + n` moves. The digraph is the jealousy graph of Hoffman, Moeller and Paturi (2013); the question for each start stays open |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
@@ -287,6 +290,142 @@ supervisor read):
   matching (`k ≥ 1`); on a graph that is not bipartite, of maximum degree `2k + 1`, it
   can be `2^m` moves away (`k ≥ 2`, `(52m + 7)(2k − 1)` vertices).
 - No statement on the complexity of a decision problem.
+
+**Ordinary blocking pairs (`k = 1`), the marriage model with COMPLETE lists: "is this GIVEN stable matching reached from this matching?" as a reduction from 3-SAT (`K1CompleteTarget.lean` and two files with its parts, added on 2026-12-10).**
+First what is known. (1) With INCOMPLETE strict lists the question is NP-hard: M. Hoefer
+and L. Wagner, "Matching dynamics with constraints" (arXiv:1409.4304), Theorem 3 of
+Section 2.2, case 5 (numbered 2.3 in the arXiv HTML form), proof in appendix A.5.
+`K1CompleteTargetRed.lean` proves THAT theorem again in Lean, with their instance: the
+audit built the instance from the paper for 13 formulas and found the same vertices,
+edges, start and target. It is not a result of this library. (2) With complete lists
+and two sides of the same size (the model of these files): A. Roth and J. Vande Vate
+(Econometrica 58, 1990): each matching reaches SOME stable matching, and each stable
+matching is reached from the empty matching. K. Rudov, "Fragile stable matchings"
+(arXiv:2403.12183), Theorem 1: EACH unstable matching reaches EACH stable matching
+exactly when the market has no non-trivial fragment (the supervisor read the model and
+the theorem in the paper). That theorem does not say, for a market WITH such a
+fragment, which pairs of a start and a stable matching are reached.
+
+What is added: a general lemma (`K1CompleteTargetProj.lean`). For `k = 1`, when each list
+is made complete by adding the other agents of the other side at its END, in any fixed
+order, the matchings of acceptable pairs that are reached from a matching of acceptable
+pairs are the same as before. With it the known reduction gives the statement for
+complete lists. The lemma has a short proof (a move with the complete lists becomes one
+move or no move when the pairs that are not acceptable are taken away). In the audit's
+search (35 minutes) no earlier statement of the lemma or of the statement for complete
+lists was found; a person of the field may see the lemma as a simple step. The three
+files import `ReachTargetBipCompleteCore.lean`, `Complexity/NPComplete.lean` and, through
+them, Mathlib.
+
+```lean
+namespace Roommates.Convergence.K1CompleteTarget
+
+-- `KReachable`, `IsKStable`, `IsAcceptable` are in `Defs.lean`; `bipListGraph`, `bipListProfile` (the
+-- graph and the profile of the lists `pref`), `completeBipGraph`, `bipCompleteProfile` (each list
+-- `pref u`, then the other vertices of the other colour in the order `master`) and
+-- `completeBipSumGraph` are in `ReachTargetBipCompleteCore.lean`. `α` is a finite type.
+theorem kReachable_k1_bipComplete_iff [Fintype α]
+    {pref : α → List α} {color : α → Bool} {master : List α}
+    (hnodup_p : ∀ u, (pref u).Nodup)
+    (hcol : ∀ u v, v ∈ pref u → color u ≠ color v)
+    (hsymm : ∀ u v, v ∈ pref u → u ∈ pref v)
+    (hnodup_m : master.Nodup) (hmem : ∀ z, z ∈ master)
+    {μ₀ μ' : Matching α}
+    (hacc0 : IsAcceptable (bipListGraph pref color hcol hsymm) μ₀)
+    (hacc' : IsAcceptable (bipListGraph pref color hcol hsymm) μ') :
+    KReachable (completeBipGraph color)
+      (bipCompleteProfile pref color master hnodup_p hcol hnodup_m hmem).rank 1 μ₀ μ' ↔
+    KReachable (bipListGraph pref color hcol hsymm)
+      (bipListProfile pref color hnodup_p hcol hsymm).rank 1 μ₀ μ'
+
+theorem isKStable_k1_bipComplete_iff_of_perfect [Fintype α]
+    {pref : α → List α} {color : α → Bool} {master : List α}
+    (hnodup_p : ∀ u, (pref u).Nodup)
+    (hcol : ∀ u v, v ∈ pref u → color u ≠ color v)
+    (hsymm : ∀ u v, v ∈ pref u → u ∈ pref v)
+    (hnodup_m : master.Nodup) (hmem : ∀ z, z ∈ master)
+    {μ : Matching α}
+    (hacc : IsAcceptable (bipListGraph pref color hcol hsymm) μ)
+    (hperf : ∀ u : α, μ.val u ≠ u) :
+    IsKStable (completeBipGraph color)
+      (bipCompleteProfile pref color master hnodup_p hcol hnodup_m hmem).rank 1 μ ↔
+    IsKStable (bipListGraph pref color hcol hsymm)
+      (bipListProfile pref color hnodup_p hcol hsymm).rank 1 μ
+
+-- The known reduction (incomplete lists), proved again:
+theorem k1_reach_inc_iff (φ : Formula) :
+    KReachable (k1IncGraph φ) (k1IncProfile φ).rank 1 (k1Start φ) (k1Target φ) ↔
+    φ.Satisfiable
+
+-- Complete lists:
+theorem card_k1Side_eq (φ : Formula) :
+    Fintype.card (K1Side φ) = 2 * φ.numVars + 2 * φ.clauses.length
+
+theorem k1Target_isKStable_compSum (φ : Formula) :
+    IsKStable (completeBipSumGraph (K1Side φ) (K1Side φ))
+      (k1CompSumProfile φ).rank 1 (k1Target φ)
+
+theorem reach_target_k1_completeBip_iff (φ : Formula) :
+    KReachable (completeBipSumGraph (K1Side φ) (K1Side φ))
+      (k1CompSumProfile φ).rank 1 (k1Start φ) (k1Target φ) ↔
+    φ.Satisfiable
+```
+
+In words (`n` variables, `m` clauses):
+
+- `kReachable_k1_bipComplete_iff` (the general lemma): lists `pref` on a finite set with
+  two colours (no repeat, symmetric, each entry of the other colour), any order `master`
+  of all vertices, and two matchings that are acceptable for the lists `pref`: one is
+  reached from the other with the complete lists exactly when it is reached with the
+  lists `pref`. No other hypothesis: the two sides may have different sizes and a list
+  may be empty. For `k = 2` the statement is false (the audit: 747 of 800 random
+  instances; the smallest has two agents on each side), which is why the file for
+  `k ≥ 2`, `ReachTargetBipComplete.lean`, needs an invariant.
+- `isKStable_k1_bipComplete_iff_of_perfect`: for a PERFECT matching of acceptable pairs,
+  "1-stable" is the same with the complete lists and with the lists `pref`. Without
+  "perfect" it is false (two single agents of different sides block with complete
+  lists).
+- `k1_reach_inc_iff`: the known theorem. Sides of size `2n + 2m`; the target is reached
+  from the start exactly when the formula is satisfiable (incomplete lists).
+- `reach_target_k1_completeBip_iff`: on the complete bipartite graph between the two
+  sides, with the profile `k1CompSumProfile φ` (each agent ranks each agent of the other
+  side), the matching `k1Target φ` is reached from `k1Start φ` exactly when the formula is
+  satisfiable. `k1Target φ` is 1-stable for each formula (`k1Target_isKStable_compSum`). In
+  `k1Start φ` each agent is matched (by its definition; not a theorem of the files).
+
+With the facts that are NOT in Lean (3-SAT is NP-complete; the instance is computed in
+polynomial time), the question "is this given stable matching reached from this given
+matching by blocking pairs" is NP-hard in the marriage model with complete strict lists
+and two sides of the same size. The word "NP-complete" is NOT used here: this project
+knows no polynomial bound on the length of a shortest sequence between two given
+matchings for general strict lists (the bound in the text of Hoefer, Vaz and Wagner,
+its Theorem 2, is for correlated preferences).
+
+What this is, and what it is not (the judgments of the audit of these files, and what
+the supervisor checked):
+
+- **PARTLY KNOWN** (the first paragraph): the reduction is a known theorem, proved again
+  in Lean with the instance of its authors. Added: the lemma, and with it the statement
+  for complete lists. Do not read it as a reduction of this library.
+- Next to Rudov's theorem: each tested instance with a clause has a non-trivial fragment
+  in the sense of that paper (COMPUTED by the audit, 11 of 11 instances). So the
+  instances are markets in which not each pair is reached, and the statement says that
+  to decide which pairs are reached is NP-hard there (with the facts not in Lean).
+- ONE given target. In each tested instance SOME stable matching is `2n` moves from the
+  start, and the target, when it is reached, is `2n + 3m` moves from the start (COMPUTED
+  by the audit, 146 formulas).
+- `k = 1` only. For `k ≥ 2` with complete lists: `ReachTargetBipComplete.lean` (quantified
+  Boolean formulas).
+- Two sides (the marriage model), not one set of agents (roommates).
+- The lemma is a statement on WHICH matchings are reached. That it also keeps the least
+  number of moves follows from its two step lemmas (and agrees with a test of the
+  worker), but is not a Lean statement.
+- 17 of the 35 public theorems are helper lemmas and 11 are small lemmas on the
+  instance (code, not changed).
+- What was read: by the record of its session the audit opened each of the 1,885 lines
+  that it judged. The Lean kernel checks each proof.
+- Open: is the question in NP (a polynomial bound on the least number of moves between
+  two given matchings, for general strict lists)?
 
 **Ordinary blocking pairs (`k = 1`): on each graph with a stable matching, SOME stable matching is reached by at most `n` moves (`NearestStable.lean`, added on 2026-12-10).**
 First what is known. The statement "if a stable matching exists, some stable matching is
@@ -3442,7 +3581,9 @@ the supervisor checked):
   with INCOMPLETE strict lists the same question is known to be NP-hard (Hoefer and
   Wagner, arXiv:1409.4304, Theorem 3 of Section 2.2, case 5; numbered 2.3 in the arXiv
   HTML form). For `k = 1` with complete lists the search of the audit found no
-  complexity result for a given start and target; Rudov (arXiv:2403.12183, Theorem 1)
+  complexity result for a given start and target (since then the library has
+  `K1CompleteTarget.lean`, added later on 2026-12-10: the known reduction and a lemma on
+  lists made complete); Rudov (arXiv:2403.12183, Theorem 1)
   characterizes when EACH unstable matching reaches EACH stable matching. The instance
   of these files does not work for `k = 1`: its target has two 1-blocking pairs in the
   tests (COMPUTED).
@@ -4105,6 +4246,14 @@ statement:
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
   pairs, in the search of the audit of these files (20 minutes, 18 queries, 5 papers
   opened).
+- `K1CompleteTarget.lean` and its two parts (`k = 1`): the reduction for incomplete lists is
+  the theorem of Hoefer and Wagner (arXiv:1409.4304, Theorem 3 of Section 2.2, case 5;
+  appendix A.5; also Theorem 3, case 6, of the text with Vaz), proved again in Lean. For
+  complete lists: Roth and Vande Vate (Econometrica 58, 1990) and Rudov (arXiv:2403.12183,
+  Theorem 1) are the closest statements that were read. No earlier statement found of
+  the lemma on lists made complete at their end, or of the statement for complete
+  lists, in the search of the audit of these files (35 minutes; 164 queries and
+  look-ups of citing papers).
 - `NearestStable.lean` (`k = 1`): the theorem of Diamantoudi, Miyagawa and Xue (Games and
   Economic Behavior 48, 2004, Theorem 1), whose proof gives at most `3n` moves by counting
   (not stated there). No earlier text found that STATES a linear number of moves, in the
@@ -4262,7 +4411,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,341 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,376 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -5510,5 +5659,62 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   150,000,000 matchings with the target not reached, which is no result. So the tests of
   formulas that are not satisfiable are for 2 clauses only; for larger formulas the
   statement rests on the Lean proof.
+- `K1CompleteTarget.lean` and its two parts: the forty-eighth audit judged their
+  statements. Each end statement holds and uses the public definitions; the graph of the
+  end statement is the complete bipartite graph between two sides of the same size, each
+  agent ranks each agent of the other side, the target is 1-stable for each formula, the
+  start is a matching in which each agent is matched; the definitions do not use the
+  answer. By the record of its session the audit opened each of the 1,885 lines. The Lean
+  kernel checks each proof. Its judgment on earlier work, in three parts: the reduction
+  with incomplete lists (`K1CompleteTargetRed.lean`) is KNOWN (the audit built the
+  instance of appendix A.5 of Hoefer and Wagner from the paper for 13 formulas: the same
+  vertices, edges, start and target; the order inside two blocks of the lists is fixed
+  here in one way); for the general lemma on lists made complete at their end, and for the
+  statement with complete lists, its search of 35 minutes (164 queries and look-ups of
+  citing papers; the two texts of Hoefer, Wagner and Vaz, the paper of Rudov and others
+  opened) found no earlier statement; the whole: PARTLY KNOWN. Its own tests (programs
+  written from the Lean definitions): the general lemma on 3,500 random instances with
+  incomplete lists (2,355 with sides of different size, 2,043 with an empty list):
+  2,076,862 pairs (start, target), 0 with a different answer; 1,444 perfect matchings, 0
+  with a different answer on 1-stability; of 47,876 matchings that are not perfect, 1,644
+  differ; with the moves of `k = 2` the lemma fails on 747 of 800 instances (the smallest
+  has two agents on each side); the instance for 146 formulas with 1 to 5 clauses (42 not
+  satisfiable) by a COMPLETE search with the complete lists (at most 1,922,215 reached
+  matchings): the target is reached exactly when the formula is satisfiable in 146 of 146;
+  the least number of moves to the target is `2n + 3m` for each satisfiable formula and
+  the least number of moves to SOME stable matching is `2n` for each formula; each tested
+  instance with a clause has a non-trivial fragment in the sense of Rudov's paper (11 of
+  11); the count for sides of size 3 (each of the 46,656 profiles: 4,104 pairs not
+  reached); 7 of 7 changed instances or hypotheses caught. 6 findings, none in a proof or
+  a statement: two sentences of the worker's notes are wrong (a journal for Rudov's
+  working paper; "the incomplete lists are essential", which the worker's own lemma
+  refutes); "unconditional" in 5 places, the class word in a title, the known theorem not
+  named as known in the header (repaired); a conference and a journal volume that are not
+  in the texts that the worker had (repaired); the worker's notes say that the lemma keeps
+  the least number of moves, which is not a Lean statement; 17 of the 35 public theorems
+  are helper lemmas and 11 are small lemmas on the instance (code, not changed). Each
+  public file is the audit's own repaired file, which the audit compiled; two have comment
+  corrections of the supervisor (the two texts of Hoefer, Wagner and Vaz are cited as the
+  supervisor read them, with no journal volume, date or pages; the paper of Ackermann and
+  others as in this README). A program that removes comments found the code of each of the
+  three files identical to the frozen file. A rerun of the audit's 12 programs from a copy
+  gave the same output for each of the 12 files. Checks of the supervisor with no model:
+  (1) Lean printed the incomplete list, the complete list, the side, the start partner and
+  the target partner of each vertex (the enumeration of the vertices was checked against
+  `Fintype.card`); on these lists, for 223 different formulas with 1 to 4 clauses: each
+  complete list has each agent of the other side once and begins with the incomplete list,
+  start and target are perfect matchings of acceptable pairs, and the target has no
+  1-blocking pair with the complete lists, in each; complete searches with the complete
+  lists AND with the incomplete lists ended for 200 of them (98 not satisfiable; at most
+  2,690,950 reached matchings with complete lists): the target is reached exactly when the
+  formula is satisfiable, in both, and the acceptable matchings reached with the complete
+  lists are exactly those reached with the incomplete lists, in 200 of 200; for 23
+  satisfiable formulas with 4 clauses the search with complete lists stopped at 3,000,000
+  matchings (the search with incomplete lists ended and is right for each). (2) The
+  general lemma on 4,000 random instances of the supervisor (another seed): 2,233,184
+  pairs, 0 with a different answer; 1,669 perfect matchings, 0 with a different answer on
+  1-stability. (3) A count with no relation to the Lean files: each of the 46,656 profiles
+  with sides of size 3: 4,104 of 1,961,172 pairs (a start that is not stable, a stable
+  target) are not reached; the audit's count and the worker's count are the same.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
