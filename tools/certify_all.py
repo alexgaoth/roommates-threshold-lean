@@ -36,9 +36,13 @@ Checks:
      bijection against `data/results_n12_reg8.jsonl.gz` (88/88 `LRAT_UNSAT`, 303 `K_3 u K_1` +
      2 `K_3 u K_3` = 305 orbits, 97,934,219 LRAT adds, `cake_lpr_checked = True`), and runs
      the `n = 12, k = 4` `K_3 u K_1` positive control (`SAT` + `check_witness` PASS).
+ 11. Verifies the explicit `6k - 11` interlocking family (`interlocking.py`): interlocking
+     trap-obstruction hypotheses for `k = 4` and `k = 6..30`, exhaustive `check_witness`
+     verification for `k = 4` (`n = 13`, `88,973` matchings), and CaDiCaL LRAT UNSAT proofs
+     for `k = 4, 6`.
 
 When the environment variable `CAKE_LPR` is set to the `cake_lpr` executable, every LRAT proof in
-steps 5–8 is also verified by `cake_lpr` (accepting ONLY the exact stdout line `s VERIFIED UNSAT`).
+steps 5–8 and 11 is also verified by `cake_lpr` (accepting ONLY the exact stdout line `s VERIFIED UNSAT`).
 
 By default deletes each temporary `.cnf`/`.lrat` file immediately after verification succeeds
 so disk usage stays negligible. Pass `--keep-lrat DIR` to retain `.cnf` and `.lrat.gz` files.
@@ -66,6 +70,7 @@ import certify_n11
 import certify_n12_reg8
 import certify_sec9_11
 import gen
+import interlocking
 import kg
 import smalltight
 
@@ -263,7 +268,7 @@ def main():
             )
             if res.returncode != 0:
                 raise RuntimeError(f"Failed compiling {src}:\n{res.stderr}")
-        print("[1/10] Compiled check_witness.c and lrat_check.c (-Wall -Wextra -Werror clean).", flush=True)
+        print("[1/11] Compiled check_witness.c and lrat_check.c (-Wall -Wextra -Werror clean).", flush=True)
 
         # 2. Load all 12,111 connected graphs on 3 <= n <= 8 and check basic properties.
         by_n = {}
@@ -333,7 +338,7 @@ def main():
 
         assert total_graphs == 12111
         print(
-            f"[2/10] Loaded {total_graphs} connected graphs (n=3..8, OEIS A001349 exact; "
+            f"[2/11] Loaded {total_graphs} connected graphs (n=3..8, OEIS A001349 exact; "
             f"bipartite K=1: {sum(bip_counts.values())}, all 2-colorings verified).",
             flush=True,
         )
@@ -351,7 +356,7 @@ def main():
         rec8, m8 = parse_witness_stdout(r8.stdout)
         assert rec7 == 924 and rec8 == 10935 and rec7 + rec8 == 11859
         print(
-            f"[3/10] Verified {rec7 + rec8} lower-bound witnesses (n<=7: {rec7}, n=8: {rec8}; "
+            f"[3/11] Verified {rec7 + rec8} lower-bound witnesses (n<=7: {rec7}, n=8: {rec8}; "
             f"total matchings checked: {m7 + m8}).",
             flush=True,
         )
@@ -374,7 +379,7 @@ def main():
                 rc, mc = parse_witness_stdout(res.stdout)
                 assert rc == expected_recs, f"{fname}: got {rc}, expected {expected_recs}"
                 extra_summary.append(f"{label}={rc} ({mc} matchings)")
-        print(f"[4/10] Extra witnesses verified: {', '.join(extra_summary) or 'none present'}.", flush=True)
+        print(f"[4/11] Extra witnesses verified: {', '.join(extra_summary) or 'none present'}.", flush=True)
 
         # 5. Regenerate and LRAT-check all 550 directly LRAT-checked n <= 7 upper bounds.
         le7_lean_k2 = le7_lean_k2_upper_only + le7_lean_k2_vc_only + le7_lean_k2_both
@@ -401,7 +406,7 @@ def main():
             for _ in pool.imap_unordered(run_lrat_job, le7_lrat_jobs):
                 done += 1
         print(
-            f"[5/10] Regenerated & LRAT-checked {done} proofs for n<=7 in {time.time()-t5:.1f}s "
+            f"[5/11] Regenerated & LRAT-checked {done} proofs for n<=7 in {time.time()-t5:.1f}s "
             f"(70 K=1 bipartite [also Bipartite.lean] + 480 K=2 [216 also TwoHighDeg.lean, "
             f"264 LRAT-only]; omitted 444 LEAN: 300 K=2 [40 Upper.lean only, 227 VertexCover.lean "
             f"only, 33 both] + 144 K=3 [6 Upper.lean on n<=6, 138 Card.lean on n=7]).",
@@ -505,7 +510,7 @@ def main():
             for _ in pool.imap_unordered(run_lrat_job, n8_lrat_jobs):
                 done8 += 1
         print(
-            f"[6/10] Verified {n8_k2_verified} n=8 K=2 embeddings and regenerated & LRAT-checked "
+            f"[6/11] Verified {n8_k2_verified} n=8 K=2 embeddings and regenerated & LRAT-checked "
             f"{done8} maximal proofs (of 309; {n8_lean_max} LEAN tau=3) in {time.time()-t6:.1f}s.",
             flush=True,
         )
@@ -517,7 +522,7 @@ def main():
         )
         done911 = n9 + n11p + n11s
         print(
-            f"[7/10] Regenerated & LRAT-checked {done911} Section 9/11 proofs "
+            f"[7/11] Regenerated & LRAT-checked {done911} Section 9/11 proofs "
             f"({n9} sec9 fixed-shape probes + {n11p} sec11 plain + {n11s} sec11 twin-part symmetry) "
             f"in {dt7:.1f}s.",
             flush=True,
@@ -544,7 +549,7 @@ def main():
             )
             st_lrat_done += 1
         print(
-            f"[8/10] Verified SmallTight 6k-9 family (k=4..30 trap hypotheses, k=4 check_witness "
+            f"[8/11] Verified SmallTight 6k-9 family (k=4..30 trap hypotheses, k=4 check_witness "
             f"[{st_m} matchings], k=4,5,6 LRAT{' + cake_lpr' if cake_lpr else ''}) in {time.time()-t8:.1f}s.",
             flush=True,
         )
@@ -578,7 +583,7 @@ def main():
                 pos_ctrl_ok += 1
         assert pos_ctrl_ok == 8
         print(
-            f"[9/10] Positive control PASS: all 4 6-regular 9-vertex graphs at k=3 returned SAT + "
+            f"[9/11] Positive control PASS: all 4 6-regular 9-vertex graphs at k=3 returned SAT + "
             f"check_witness PASS in both default and forced-TRI3 modes (8/8 runs) in {time.time()-t9:.1f}s.",
             flush=True,
         )
@@ -590,11 +595,38 @@ def main():
             cadical_bin, lrat_check_bin, check_witness_bin, cake_lpr, n12_dir
         )
         print(
-            f"[10/10] Verified n=12 8-regular settlement data ({n12_sum['total_cubic']} cubic graphs: "
+            f"[10/11] Verified n=12 8-regular settlement data ({n12_sum['total_cubic']} cubic graphs: "
             f"{n12_sum['lean_thm20']} LEAN Thm 20 + {n12_sum['open_certified']} LRAT_UNSAT, "
             f"{n12_sum['k3k1_orbits']} K3K1 + {n12_sum['k3k3_orbits']} K3K3 = {n12_sum['total_orbits']} orbits, "
             f"{n12_sum['total_lrat_adds']:,} LRAT adds) + positive control PASS ({n12_sum['pos_ctrl_out']}) "
             f"in {n12_sum['elapsed_s']:.1f}s.",
+            flush=True,
+        )
+
+        # 11. Verify InterlockingTight.G k (6k - 11 family): trap hypotheses k=4 and k=6..30,
+        #     check_witness k=4 (88,973 matchings), and CaDiCaL LRAT k=4,6.
+        t11 = time.time()
+        for k_it in interlocking.valid_ks(30):
+            inst_it = interlocking.build_interlocking(k_it)
+            interlocking.check_interlocking_trap_hypotheses(inst_it)
+        inst_it_k4 = interlocking.build_interlocking(4)
+        it_k4_wit = os.path.join(tmpdir, "interlocking_k4.wit")
+        with open(it_k4_wit, "w") as f:
+            f.write(interlocking.format_witness_record(inst_it_k4))
+        it_wres = subprocess.run([check_witness_bin, it_k4_wit], capture_output=True, text=True, check=True)
+        it_recs, it_m = parse_witness_stdout(it_wres.stdout)
+        assert it_recs == 1 and it_m == 88973, f"interlocking k=4 check_witness records={it_recs} matchings={it_m}"
+        keep_it = os.path.join(args.keep_lrat, "interlocking") if args.keep_lrat else None
+        it_lrat_done = 0
+        for k_it in (4, 6):
+            inst_it = interlocking.build_interlocking(k_it)
+            interlocking.verify_lrat_unsat(
+                inst_it, lrat_check_bin, cadical_bin, cake_lpr=cake_lpr, keep_dir=keep_it
+            )
+            it_lrat_done += 1
+        print(
+            f"[11/11] Verified InterlockingTight 6k-11 family (k=4,6..30 trap hypotheses, k=4 check_witness "
+            f"[{it_m} matchings], k=4,6 LRAT{' + cake_lpr' if cake_lpr else ''}) in {time.time()-t11:.1f}s.",
             flush=True,
         )
 
@@ -614,13 +646,14 @@ def main():
             f"{n11p} sec11 plain + {n11s} sec11 twin-part symmetry)"
         )
         print(f"lrat_checked_smalltight   = {st_lrat_done} (k=4,5,6; k=4..30 trap check; k=4 check_witness {st_m} matchings)")
+        print(f"lrat_checked_interlocking = {it_lrat_done} (k=4,6; k=4,6..30 trap check; k=4 check_witness {it_m} matchings)")
         print(f"positive_control_n9_k3    = {pos_ctrl_ok}/8 (4 6-regular graphs x default + force_tri3)")
         print(
             f"n12_reg8_verified         = {n12_sum['total_cubic']} cubic ({n12_sum['lean_thm20']} LEAN + "
             f"{n12_sum['open_certified']} LRAT_UNSAT, {n12_sum['total_orbits']} orbits, "
             f"{n12_sum['total_lrat_adds']} adds; pos_ctrl: {n12_sum['pos_ctrl_out']})"
         )
-        print(f"total_lrat_checked        = {done + done8 + done911 + st_lrat_done}")
+        print(f"total_lrat_checked        = {done + done8 + done911 + st_lrat_done + it_lrat_done}")
         print(f"cake_lpr_checked          = {bool(cake_lpr)}")
         print(f"n8_lean_k1_bipartite      = {bip_counts[8]}")
         print(f"n8_lean_k3_card           = {k_counts[8][3]}")

@@ -169,8 +169,9 @@ Also proved in Lean:
   breaks the `6k − 9` barrier by `2` vertices: `InterlockingTight.lean` constructs an explicit
   `2k`-regular graph `InterlockingTight.G k` on **`6k − 11` vertices** with `K = k + 1` for `k = 4`
   and every `k ≥ 6` (`exists_regular_card_six_mul_sub_eleven`), including an `8`-regular `13`-vertex
-  graph with `K = 5` (`exists_eight_regular_thirteen_threshold_five`, **LEAN**; all `88,973` matchings
-  independently checked by `tools/check_witness.c`). Combined with the `12`-vertex `Δ ≤ 8` lower
+  graph with `K = 5` (`exists_eight_regular_thirteen_threshold_five`, **LEAN**; independently corroborated
+  by [`tools/interlocking.py`](tools/interlocking.py) in `tools/certify_all.py`: all `88,973` matchings
+  checked by `tools/check_witness.c`, plus CaDiCaL LRAT + `cake_lpr` proofs at `k = 4, 6`). Combined with the `12`-vertex `Δ ≤ 8` lower
   bound `f(4) ≥ 13` below (**COMPUTED** + Lean reductions), this settles **`f(4) = 13`** (while
   `SmallTight.G 5` remains the sharpest bound `f(5) ≤ 21` at `k = 5`).
 - **Vertex-cover bound.** Any finite graph with a vertex cover of size at most `3` satisfies
@@ -846,8 +847,9 @@ Also proved in Lean:
   `InterlockingTight.not_graphBound`, `InterlockingTight.graphThreshold_eq`,
   `exists_regular_card_six_mul_sub_eleven`), breaking Theorem 24's `6k − 9` disjoint-mate barrier
   by `2` vertices. At `k = 4`, `exists_eight_regular_thirteen_threshold_five` proves `f(4) ≤ 13`
-  in Lean (independently confirmed across all `88,973` matchings by `tools/check_witness.c`),
-  settling **`f(4) = 13`** together with the `12`-vertex `Δ ≤ 8` computation (`f(4) ≥ 13`).
+  in Lean (independently corroborated via [`tools/interlocking.py`](tools/interlocking.py) in
+  `tools/certify_all.py` across all `88,973` matchings by `tools/check_witness.c`, plus `k = 4, 6`
+  LRAT + `cake_lpr`), settling **`f(4) = 13`** together with the `12`-vertex `Δ ≤ 8` computation (`f(4) ≥ 13`).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
@@ -881,17 +883,19 @@ What Part 2 does not add:
 `K(G)` for all `12,111` connected graphs on `3 ≤ n ≤ 8` vertices (`138` on `n = 7` and `3,586` on
 `n = 8` have `K = 3`), independently verified end-to-end by one command
 (`python3 tools/certify_all.py`, compiling and running standalone C checkers
-[`tools/check_witness.c`](tools/check_witness.c) on all `11,874` witnesses (`11,859` `K ≥ 2`
-census witnesses, `14` extra witnesses in `tools/data/`, and `1` `SmallTight` `k = 4` witness),
-and [`tools/lrat_check.c`](tools/lrat_check.c) on all `875` CaDiCaL LRAT proofs: all `550`
+[`tools/check_witness.c`](tools/check_witness.c) on all `11,875` witnesses (`11,859` `K ≥ 2`
+census witnesses, `14` extra witnesses in `tools/data/`, `1` `SmallTight` `k = 4` witness, and `1`
+`InterlockingTight` `k = 4` witness),
+and [`tools/lrat_check.c`](tools/lrat_check.c) on all `877` CaDiCaL LRAT proofs: all `550`
 `n ≤ 7` graphs not already covered by `Upper.lean`, `VertexCover.lean`, or `Card.lean` (the `444`
 omitted `n ≤ 7` graphs are `300` `K = 2` [`40` `Upper.lean` only, `227` `VertexCover.lean` only,
 `33` both] plus `144` `K = 3` [`6` `Upper.lean` on `n ≤ 6`, `138` `Card.lean` on `n = 7`]; the
 `550` LRAT-checked graphs split into `70` bipartite `K = 1` graphs also covered by
 `Bipartite.lean`, `216` `K = 2` graphs also covered by `TwoHighDeg.lean`, and `264` LRAT-only
 `K = 2` graphs), all `308` non-LEAN edge-maximal `K ≤ 2` graphs on `n = 8`, all `14` Section
-9/11 proofs via [`tools/certify_sec9_11.py`](tools/certify_sec9_11.py), and the `3`
-`SmallTight` `k = 4, 5, 6` proofs via [`tools/smalltight.py`](tools/smalltight.py), plus the
+9/11 proofs via [`tools/certify_sec9_11.py`](tools/certify_sec9_11.py), the `3`
+`SmallTight` `k = 4, 5, 6` proofs via [`tools/smalltight.py`](tools/smalltight.py), and the `2`
+`InterlockingTight` `k = 4, 6` proofs via [`tools/interlocking.py`](tools/interlocking.py), plus the
 `8/8` `n = 9, k = 3` positive control via `tools/certify_n11.py`), Lean's `Bipartite.lean` / `Upper.lean` /
 `Card.lean` / `VertexCover.lean` / `TwoHighDeg.lean`, and a second independent Python verifier
 [`tools/mono_indep.py`](tools/mono_indep.py). Each of the four 6-regular graphs with 9 vertices
@@ -914,7 +918,10 @@ public tools at `fac02bf`, 18,906 LRAT proofs covered the 18,359 cubes; `lrat_ch
 updated general certifier uses a deterministic conflict limit `cadical -c` so proof counts and
 split-cube counts are also fixed across runs). Furthermore, `tools/smalltight.py` independently
 verifies `SmallTight.G k` (`k = 4..30` structure, `k = 4` `check_witness`, and `k = 4, 5, 6`
-LRAT proofs under both `lrat_check` and `cake_lpr`), and `tools/certify_n12_reg8.py` (with
+LRAT proofs under both `lrat_check` and `cake_lpr`), `tools/interlocking.py` independently
+verifies `InterlockingTight.G k` (`k = 4, 6..30` interlocking trap hypotheses, `k = 4`
+`check_witness` [`88,973` matchings], and `k = 4, 6` LRAT proofs under both `lrat_check` and
+`cake_lpr`), and `tools/certify_n12_reg8.py` (with
 `tools/data/results_n12_reg8.jsonl.gz`) independently enumerates and certifies all `94`
 `8`-regular `12`-vertex graphs at `k = 4` (`6` **LEAN** Theorem 20 + `88` `LRAT_UNSAT` across
 `305` orbits = `303` `K_3 ⊔ K_1` + `2` `K_3 ⊔ K_3`, `97,934,219` LRAT clause additions, all
