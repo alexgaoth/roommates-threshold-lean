@@ -6,8 +6,8 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # Combined Relaxed-Donation and Interlocking Multi-Trap Obstruction, and Complete `K_{3, b, c}` Classification (Theorem 62)
 
-Unifies the two main lower-bound obstruction mechanisms of this repository into a single
-strictly stronger theorem:
+Unifies the two main lower-bound obstruction mechanisms of this repository on neighborhood-closed
+instances (`hpn : N(M) ⊆ B ∪ M`):
 
 1. **Relaxed party donations** (`RoommatesGraph.RelaxedOrientation`, Theorem 43.1): party vertex
    `b r` may donate low-rank slots `w ∈ Don r` satisfying `rank (b r) (b (r + 2)) + k ≤ rank (b r) w`,
@@ -97,9 +97,9 @@ private theorem even_card_of_fpf_invol' {α : Type*} [DecidableEq α] (S : Finse
       exact ⟨m + 1, by omega⟩
 
 /-- **Unified Relaxed-Donation and Interlocking Multi-Trap Obstruction Lemma (Theorem 62a).**
-Strictly generalizes both `not_isKStable_of_party_relaxed` (Theorem 43.1, taking `T = R = ∅`) and
-`not_isKStable_of_interlocking_traps` (Theorem 60.1, taking `Don = ∅` and weakening
-`∀ r ≠ s, Disjoint (T r) (T s)` to `∀ r ≠ s, ∀ w ∈ R r, mate w ∉ T s`). -/
+Strictly generalizes `not_isKStable_of_interlocking_traps` (Theorem 60.1, taking `Don = ∅` and
+weakening `Disjoint (T r) (T s)` to `∀ w ∈ R r, mate w ∉ T s`), and generalizes
+`not_isKStable_of_party_relaxed` (Theorem 43.1, `T = R = ∅`) when `hpn` (`N(M) ⊆ B ∪ M`) holds. -/
 theorem not_isKStable_of_relaxed_interlocking_traps {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) (rank : α → α → ℕ) (k : ℕ)
     (b : Fin 3 → α) (hb : Function.Injective b)
