@@ -73,3 +73,11 @@ import Convergence.ReachQBFLower
 import Convergence.BipartiteK1TargetCore
 import Convergence.BipartiteK1TargetFire
 import Convergence.BipartiteK1Target
+import Convergence.ReachTargetBipCore
+import Convergence.ReachTargetBipDefs
+import Convergence.ReachTargetBipBit
+import Convergence.ReachTargetBipComp
+import Convergence.ReachTargetBipFrozen
+import Convergence.ReachTargetBipFlip
+import Convergence.ReachTargetBipSound
+import Convergence.ReachTargetBip
