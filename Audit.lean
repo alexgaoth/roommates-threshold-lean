@@ -343,6 +343,14 @@ import RoommatesGraph
 #check @Roommates.graphThreshold_eq_one_of_connected_matchingNumber_le_one
 #check @Roommates.graphThreshold_le_two_of_connected_matchingNumber_le_two
 #check @Roommates.exists_matchingNumber_graphThreshold_eq
+#check @Roommates.not_isKStable_of_interlocking_traps
+#check @Roommates.not_graphBound_of_interlocking_traps
+#check @Roommates.InterlockingTight.card_V
+#check @Roommates.InterlockingTight.degree_eq
+#check @Roommates.InterlockingTight.not_graphBound
+#check @Roommates.InterlockingTight.graphThreshold_eq
+#check @Roommates.exists_regular_card_six_mul_sub_eleven
+#check @Roommates.exists_eight_regular_thirteen_threshold_five
 
 #print axioms Roommates.degreeThreshold_eq
 #print axioms Roommates.stabilityThreshold_lt_degreeThreshold
@@ -902,3 +910,11 @@ import RoommatesGraph
 #print axioms Roommates.exists_goodEdge_of_dirac
 #print axioms Roommates.graphBound_of_locally3FC_prune
 #print axioms Roommates.graphThreshold_le_of_locally3FC_prune
+#print axioms Roommates.not_isKStable_of_interlocking_traps
+#print axioms Roommates.not_graphBound_of_interlocking_traps
+#print axioms Roommates.InterlockingTight.card_V
+#print axioms Roommates.InterlockingTight.degree_eq
+#print axioms Roommates.InterlockingTight.not_graphBound
+#print axioms Roommates.InterlockingTight.graphThreshold_eq
+#print axioms Roommates.exists_regular_card_six_mul_sub_eleven
+#print axioms Roommates.exists_eight_regular_thirteen_threshold_five

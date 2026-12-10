@@ -86,10 +86,14 @@ private theorem even_card_of_fpf_invol {α : Type*} [DecidableEq α] (S : Finset
           (fun y hy => hne y (hsub hy)) rfl
       exact ⟨m + 1, by omega⟩
 
-/-- **Multi-trap obstruction lemma (Theorem 22).**
-A cyclic 3-party with mated pads and three pairwise disjoint closed traps `T 0, T 1, T 2`
-protecting the `R`-sets `R 0, R 1, R 2` admits no `k`-stable matching. -/
-theorem not_isKStable_of_traps {α : Type*} [Fintype α] [DecidableEq α]
+/-- **Interlocking multi-trap obstruction lemma.**
+Generalizes `not_isKStable_of_traps` (Theorem 22) in two ways:
+1. Mate pairs may straddle distinct traps `T r, T s` (no `hT_disj_mate` hypothesis).
+2. Trap closure allows a top-`k` incoming pad arc `y → a` (`a ∈ T r`) from `y = mate w`
+   (`w ∈ R r`): if `mate w ∈ Good` when `μ(b r) = w`, then `mate w ∈ D ∩ T r ∩ Both`
+   immediately supplies the required `1` unit for trap `r`; otherwise `mate w ∉ Good`
+   excludes `μ(a) = mate w` for every `a ∈ Ar_E1NG`. -/
+theorem not_isKStable_of_interlocking_traps {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) (rank : α → α → ℕ) (k : ℕ)
     (b : Fin 3 → α) (hb : Function.Injective b)
     (pad : α → Prop) (mate : α → α)
@@ -104,7 +108,6 @@ theorem not_isKStable_of_traps {α : Type*} [Fintype α] [DecidableEq α]
     (hself : ∀ x, pad x → k < rank x x)
     (hT_pad : ∀ r, ∀ a ∈ T r, pad a)
     (hT_disj : ∀ r s, r ≠ s → Disjoint (T r) (T s))
-    (hT_disj_mate : ∀ r s, ∀ a ∈ T r, mate a ∉ T s)
     (hR_sub : ∀ r, ∀ w ∈ R r, pad w ∧ mate w ∈ T r)
     (hR_good : ∀ r, ∀ w ∈ R r, G.Adj w (b r) ∧ rank w (b r) ≤ k)
     (hR_low : ∀ r, ∀ w ∈ R r, rank (b r) (b (r + 1)) + k ≤ rank (b r) w)
@@ -112,8 +115,8 @@ theorem not_isKStable_of_traps {α : Type*} [Fintype α] [DecidableEq α]
       (pad y ∧ k < rank y x) ∨ (∃ r : Fin 3, y = b r ∧ x ∈ R r))
     (hT_block : ∀ r, ∀ w ∈ R r, ∀ a ∈ T r,
       G.Adj (b r) a ∧ rank (b r) a + k ≤ rank (b r) w ∧ rank a (b r) + k ≤ rank a a)
-    (hT_closed : ∀ r, ∀ a ∈ T r, ∀ y, pad y → y ≠ mate a → G.Adj y a → rank y a ≤ k →
-      mate y ∈ T r)
+    (hT_closed : ∀ r, ∀ w ∈ R r, ∀ a ∈ T r, ∀ y, pad y → y ≠ mate a → G.Adj y a → rank y a ≤ k →
+      mate y ∈ T r ∨ y = mate w)
     (hT_no_hijack : ∀ r, ∀ a ∈ T r, G.Adj (b (r + 1)) a →
       rank (b (r + 1)) (b (r + 2)) + k ≤ rank (b (r + 1)) a)
     (μ : Matching α) : ¬ IsKStable G rank k μ := by
@@ -485,6 +488,15 @@ theorem not_isKStable_of_traps {α : Type*} [Fintype α] [DecidableEq α]
       change rank w (μ.val (μ.val (b r))) ≤ k
       rw [hinv]
       exact (hR_good r w hwR).2
+    -- Fast path: if `mate w ∈ Good`, then `mate w ∈ D ∩ T r ∩ Both` directly supplies `1`!
+    by_cases hmwG : mate w ∈ Good
+    · have hmw_mem : mate w ∈ D ∩ T r ∩ Both := by
+        refine Finset.mem_inter.mpr ⟨Finset.mem_inter.mpr ⟨hD_mate w hwD, hmwT⟩,
+          Finset.mem_filter.mpr ⟨hD_mate w hwD, hmwG, ?_⟩⟩
+        rw [(hm w hpw).2.1]; exact hwG
+      have hpos : 0 < (D ∩ T r ∩ Both).card := Finset.card_pos.mpr ⟨mate w, hmw_mem⟩
+      omega
+    -- Otherwise `mate w ∉ Good`, so no `y ∈ Good` can equal `mate w`, and trap closure forces `mate y ∈ T r`.
     let Ar : Finset α := D ∩ T r
     let Wr : Finset α := D.filter (fun y => mate y ∈ T r)
     -- `w ∈ Wr ∩ Good`.
@@ -539,7 +551,7 @@ theorem not_isKStable_of_traps {α : Type*} [Fintype α] [DecidableEq α]
       rw [hAG_eq] at h1
       rw [hAB_eq, hAN_eq] at h2
       omega
-    -- No `a ∈ Ar` is unmatched (`a ∉ SD`) and no `a ∈ Ar` is in `DR`.
+    -- No `a ∈ Ar` is unmatched (`a ∉ SD`).
     have hAr_no_SD : ∀ a ∈ Ar, a ∉ SD := by
       intro a ha haSD
       have haT : a ∈ T r := (Finset.mem_inter.mp ha).2
@@ -550,12 +562,6 @@ theorem not_isKStable_of_traps {α : Type*} [Fintype α] [DecidableEq α]
         have h' : b r = a := by rw [← hinv (b r), h, hfix]
         exact hpb a r (hT_pad r a haT) h'.symm
       exact hnb (b r) a ⟨hadj, hne, hbr_gain, by rw [hfix]; exact ha_gain⟩
-    have hAr_no_DR : ∀ a ∈ Ar, a ∉ DR := by
-      intro a ha haDR
-      have haT : a ∈ T r := (Finset.mem_inter.mp ha).2
-      obtain ⟨-, s, -, haRs⟩ := Finset.mem_filter.mp haDR
-      have hmaTs : mate a ∈ T s := (hR_sub s a haRs).2
-      exact hT_disj_mate r s a haT hmaTs
     -- Every `a ∈ Ar ∩ (E1 \ Good)` maps via `μ.val` into `(Wr ∩ Good).erase w`!
     let Ar_E1NG : Finset α := Ar.filter (fun a => a ∈ E1 ∧ a ∉ Good)
     have hinj_E1 : Ar_E1NG.card ≤ ((Wr ∩ Good).erase w).card := by
@@ -581,8 +587,10 @@ theorem not_isKStable_of_traps {α : Type*} [Fintype α] [DecidableEq α]
         have hy_le : rank (μ.val a) a ≤ k := by
           have := (Finset.mem_filter.mp hyG).2
           rwa [hinv] at this
-        have hmyT : mate (μ.val a) ∈ T r :=
-          hT_closed r a haT (μ.val a) (hD_pad _ hyD) (hD_ne_mate a haD) hy_adj hy_le
+        have hmyT : mate (μ.val a) ∈ T r := by
+          rcases hT_closed r w hwR a haT (μ.val a) (hD_pad _ hyD) (hD_ne_mate a haD) hy_adj hy_le with h | h
+          · exact h
+          · exact absurd (h ▸ hyG) hmwG
         exact Finset.mem_erase.mpr ⟨hy_ne_w, Finset.mem_inter.mpr
           ⟨Finset.mem_filter.mpr ⟨hyD, hmyT⟩, hyG⟩⟩
       · intro a1 _ a2 _ h
@@ -600,7 +608,7 @@ theorem not_isKStable_of_traps {α : Type*} [Fintype α] [DecidableEq α]
       · rcases hD_partner a haD with hfix | ⟨s, hs⟩ | hyD
         · exact absurd (show a ∈ SD from Finset.mem_filter.mpr ⟨haD, hfix⟩) (hAr_no_SD a ha)
         · by_cases haRs : a ∈ R s
-          · exact absurd (show a ∈ DR from Finset.mem_filter.mpr ⟨haD, s, hs, haRs⟩) (hAr_no_DR a ha)
+          · exact absurd (hDR_sub_Good (Finset.mem_filter.mpr ⟨haD, s, hs, haRs⟩)) haG
           · exact Finset.mem_union_right _ (Finset.mem_inter.mpr
               ⟨ha, Finset.mem_filter.mpr ⟨haD, s, hs, haRs⟩⟩)
         · by_cases hfix : μ.val a = a
@@ -643,46 +651,15 @@ theorem not_isKStable_of_traps {α : Type*} [Fintype α] [DecidableEq α]
       Finset.inter_subset_left Finset.inter_subset_left
   have hD0_hit_sub : D0_hit ⊆ D0 := Finset.biUnion_subset.mpr fun _ _ => Finset.inter_subset_right
   have hD0_hit_le : D0_hit.card ≤ D0.card := Finset.card_le_card hD0_hit_sub
-  -- `2 * ∑_{r ∈ Active} (D ∩ T r ∩ Both).card ≤ Both.card` because `T r` and `mate '' T s` are disjoint!
-  have hsum_Both : 2 * Active.sum (fun r => (D ∩ T r ∩ Both).card) ≤ Both.card := by
-    let B_in : Finset α := Active.biUnion (fun r => D ∩ T r ∩ Both)
-    have hB_in_card : B_in.card = Active.sum (fun r => (D ∩ T r ∩ Both).card) :=
-      Finset.card_biUnion fun r _ s _ hrs =>
-        ((hT_disj r s hrs).mono Finset.inter_subset_right Finset.inter_subset_right).mono
-          Finset.inter_subset_left Finset.inter_subset_left
-    let B_mate : Finset α := B_in.image mate
-    have hB_mate_card : B_mate.card = B_in.card := by
-      refine Finset.card_image_of_injOn fun x hx y hy hxy => ?_
-      have hxD : x ∈ D := (Finset.mem_filter.mp (Finset.biUnion_subset.mpr
-        (fun _ _ => Finset.inter_subset_right) hx)).1
-      have hyD : y ∈ D := (Finset.mem_filter.mp (Finset.biUnion_subset.mpr
-        (fun _ _ => Finset.inter_subset_right) hy)).1
-      have := congrArg mate hxy
-      rwa [(hm x (hD_pad x hxD)).2.1, (hm y (hD_pad y hyD)).2.1] at this
-    have hB_in_sub : B_in ⊆ Both := Finset.biUnion_subset.mpr fun _ _ => Finset.inter_subset_right
-    have hB_mate_sub : B_mate ⊆ Both := by
-      intro y hy
-      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-      have hxBoth : x ∈ Both := hB_in_sub hx
-      obtain ⟨hxD, hxG, hmxG⟩ := Finset.mem_filter.mp hxBoth
-      refine Finset.mem_filter.mpr ⟨hD_mate x hxD, hmxG, ?_⟩
-      rw [(hm x (hD_pad x hxD)).2.1]; exact hxG
-    have hdisj_B : Disjoint B_in B_mate := by
-      rw [Finset.disjoint_left]
-      intro y hy1 hy2
-      obtain ⟨r, -, hyr⟩ := Finset.mem_biUnion.mp hy1
-      have hyTr : y ∈ T r := (Finset.mem_inter.mp (Finset.mem_inter.mp hyr).1).2
-      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy2
-      obtain ⟨s, -, hxs⟩ := Finset.mem_biUnion.mp hx
-      have hxTs : x ∈ T s := (Finset.mem_inter.mp (Finset.mem_inter.mp hxs).1).2
-      exact hT_disj_mate s r x hxTs hyTr
-    have hle : (B_in ∪ B_mate).card ≤ Both.card :=
-      Finset.card_le_card (Finset.union_subset hB_in_sub hB_mate_sub)
-    rw [Finset.card_union_of_disjoint hdisj_B, hB_mate_card, hB_in_card] at hle
-    omega
+  -- `∑_{r ∈ Active} (D ∩ T r ∩ Both).card ≤ Both.card` using only pairwise disjointness of `T r`.
+  have hsum_Both : Active.sum (fun r => (D ∩ T r ∩ Both).card) ≤ Both.card := by
+    rw [← Finset.card_biUnion]
+    · exact Finset.card_le_card (Finset.biUnion_subset.mpr fun _ _ => Finset.inter_subset_right)
+    · intro r _ s _ hrs
+      exact ((hT_disj r s hrs).mono Finset.inter_subset_right Finset.inter_subset_right).mono
+        Finset.inter_subset_left Finset.inter_subset_left
   -- Combine golden equation with the summed per-trap bound!
   have hSD_zero : SD.card = 0 := by omega
-  have hBoth_zero : Both.card = 0 := by omega
   have hD0_hit_eq : D0_hit.card = D0.card := by omega
   have hD0_eq : D0_hit = D0 := Finset.eq_of_subset_of_card_le hD0_hit_sub (by omega)
   -- Parity: `D.card`, `E0.card`, `E1.card` are all even, and `SD.card = 0`, so `DR.card + D0.card` is even!
@@ -829,6 +806,75 @@ theorem not_isKStable_of_traps {α : Type*} [Fintype α] [DecidableEq α]
         (by rwa [fin3_add_one_add_one])
       rw [fin3_add_one_add_one, fin3_add_one_add_two] at hgain
       exact party_block_of_unmatched t ht_fix hgain
+
+/-- Direct `GraphBound` corollary of the interlocking multi-trap obstruction lemma. -/
+theorem not_graphBound_of_interlocking_traps {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) [DecidableRel G.Adj] (p : GraphProfile G) (k : ℕ)
+    (b : Fin 3 → α) (hb : Function.Injective b)
+    (pad : α → Prop) (mate : α → α)
+    (T R : Fin 3 → Finset α)
+    (hbb : ∀ r, G.Adj (b r) (b (r + 1)))
+    (hb1 : ∀ r, p.rank (b r) (b (r + 1)) + k ≤ p.rank (b r) (b (r + 2)))
+    (hb2 : ∀ r, p.rank (b r) (b (r + 2)) + k ≤ p.rank (b r) (b r))
+    (hbn : ∀ r y, G.Adj (b r) y → (∃ s, y = b s) ∨ pad y)
+    (hpn : ∀ x y, pad x → G.Adj x y → (∃ s, y = b s) ∨ pad y)
+    (hpb : ∀ x r, pad x → x ≠ b r)
+    (hm : ∀ x, pad x → pad (mate x) ∧ mate (mate x) = x ∧ G.Adj x (mate x) ∧ p.rank x (mate x) = 1)
+    (hself : ∀ x, pad x → k < p.rank x x)
+    (hT_pad : ∀ r, ∀ a ∈ T r, pad a)
+    (hT_disj : ∀ r s, r ≠ s → Disjoint (T r) (T s))
+    (hR_sub : ∀ r, ∀ w ∈ R r, pad w ∧ mate w ∈ T r)
+    (hR_good : ∀ r, ∀ w ∈ R r, G.Adj w (b r) ∧ p.rank w (b r) ≤ k)
+    (hR_low : ∀ r, ∀ w ∈ R r, p.rank (b r) (b (r + 1)) + k ≤ p.rank (b r) w)
+    (hlow : ∀ x y, pad x → G.Adj x y → y ≠ mate x → p.rank x y ≤ k →
+      (pad y ∧ k < p.rank y x) ∨ (∃ r : Fin 3, y = b r ∧ x ∈ R r))
+    (hT_block : ∀ r, ∀ w ∈ R r, ∀ a ∈ T r,
+      G.Adj (b r) a ∧ p.rank (b r) a + k ≤ p.rank (b r) w ∧ p.rank a (b r) + k ≤ p.rank a a)
+    (hT_closed : ∀ r, ∀ w ∈ R r, ∀ a ∈ T r, ∀ y, pad y → y ≠ mate a → G.Adj y a → p.rank y a ≤ k →
+      mate y ∈ T r ∨ y = mate w)
+    (hT_no_hijack : ∀ r, ∀ a ∈ T r, G.Adj (b (r + 1)) a →
+      p.rank (b (r + 1)) (b (r + 2)) + k ≤ p.rank (b (r + 1)) a) :
+    ¬ GraphBound G k := by
+  intro hgb
+  obtain ⟨μ, hμ⟩ := hgb p
+  exact not_isKStable_of_interlocking_traps G p.rank k b hb pad mate T R hbb hb1 hb2 hbn hpn hpb
+    hm hself hT_pad hT_disj hR_sub hR_good hR_low hlow hT_block hT_closed hT_no_hijack μ hμ
+
+/-- **Multi-trap obstruction lemma (Theorem 22).**
+A cyclic 3-party with mated pads and three pairwise disjoint closed traps `T 0, T 1, T 2`
+protecting the `R`-sets `R 0, R 1, R 2` admits no `k`-stable matching. -/
+theorem not_isKStable_of_traps {α : Type*} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) (rank : α → α → ℕ) (k : ℕ)
+    (b : Fin 3 → α) (hb : Function.Injective b)
+    (pad : α → Prop) (mate : α → α)
+    (T R : Fin 3 → Finset α)
+    (hbb : ∀ r, G.Adj (b r) (b (r + 1)))
+    (hb1 : ∀ r, rank (b r) (b (r + 1)) + k ≤ rank (b r) (b (r + 2)))
+    (hb2 : ∀ r, rank (b r) (b (r + 2)) + k ≤ rank (b r) (b r))
+    (hbn : ∀ r y, G.Adj (b r) y → (∃ s, y = b s) ∨ pad y)
+    (hpn : ∀ x y, pad x → G.Adj x y → (∃ s, y = b s) ∨ pad y)
+    (hpb : ∀ x r, pad x → x ≠ b r)
+    (hm : ∀ x, pad x → pad (mate x) ∧ mate (mate x) = x ∧ G.Adj x (mate x) ∧ rank x (mate x) = 1)
+    (hself : ∀ x, pad x → k < rank x x)
+    (hT_pad : ∀ r, ∀ a ∈ T r, pad a)
+    (hT_disj : ∀ r s, r ≠ s → Disjoint (T r) (T s))
+    (_hT_disj_mate : ∀ r s, ∀ a ∈ T r, mate a ∉ T s)
+    (hR_sub : ∀ r, ∀ w ∈ R r, pad w ∧ mate w ∈ T r)
+    (hR_good : ∀ r, ∀ w ∈ R r, G.Adj w (b r) ∧ rank w (b r) ≤ k)
+    (hR_low : ∀ r, ∀ w ∈ R r, rank (b r) (b (r + 1)) + k ≤ rank (b r) w)
+    (hlow : ∀ x y, pad x → G.Adj x y → y ≠ mate x → rank x y ≤ k →
+      (pad y ∧ k < rank y x) ∨ (∃ r : Fin 3, y = b r ∧ x ∈ R r))
+    (hT_block : ∀ r, ∀ w ∈ R r, ∀ a ∈ T r,
+      G.Adj (b r) a ∧ rank (b r) a + k ≤ rank (b r) w ∧ rank a (b r) + k ≤ rank a a)
+    (hT_closed : ∀ r, ∀ a ∈ T r, ∀ y, pad y → y ≠ mate a → G.Adj y a → rank y a ≤ k →
+      mate y ∈ T r)
+    (hT_no_hijack : ∀ r, ∀ a ∈ T r, G.Adj (b (r + 1)) a →
+      rank (b (r + 1)) (b (r + 2)) + k ≤ rank (b (r + 1)) a)
+    (μ : Matching α) : ¬ IsKStable G rank k μ :=
+  not_isKStable_of_interlocking_traps G rank k b hb pad mate T R hbb hb1 hb2 hbn hpn hpb hm hself
+    hT_pad hT_disj hR_sub hR_good hR_low hlow hT_block
+    (fun r _ _ a ha y hy hne hadj hle => Or.inl (hT_closed r a ha y hy hne hadj hle))
+    hT_no_hijack μ
 
 /-- Direct `GraphBound` corollary of the multi-trap obstruction lemma. -/
 theorem not_graphBound_of_traps {α : Type*} [Fintype α] [DecidableEq α]
