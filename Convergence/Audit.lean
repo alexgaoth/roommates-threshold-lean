@@ -2716,3 +2716,14 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.isMuClosed_union
 #print axioms Roommates.Convergence.isMuClosed_inter
 #print axioms Roommates.Convergence.fragment_proper_union
+
+-- `Convergence/K1ShortPathDeg2LStep.lean` and `Convergence/K1ShortPath.lean`: added on 2026-12-10 (the change)
+#print axioms Roommates.Convergence.K1ShortPath.exists_safe_sumR_step_of_not_noBWCycle
+#print axioms Roommates.Convergence.K1ShortPath.kReachable_linear_of_degL_le_two
+#print axioms Roommates.Convergence.K1ShortPath.exists_round_le_card_lockStep
+#print axioms Roommates.Convergence.K1ShortPath.lockedCore_isFixedPoint
+#print axioms Roommates.Convergence.K1ShortPath.lockStep_iterate_eq_lockedCore
+#print axioms Roommates.Convergence.K1ShortPath.isPreLocked_lockedCore
+#print axioms Roommates.Convergence.K1ShortPath.subset_lockedCore_of_isPreLocked
+#print axioms Roommates.Convergence.K1ShortPath.exists_isLocked_iff_lockedCore
+#print axioms Roommates.Convergence.K1ShortPath.kReachable_iff_lockedCore_of_degL_le_two
