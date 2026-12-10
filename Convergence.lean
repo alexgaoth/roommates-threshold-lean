@@ -96,3 +96,6 @@ import Convergence.ReachTargetIndep2kCore
 import Convergence.ReachTargetIndep2kSound
 import Convergence.ReachTargetIndep2kComp
 import Convergence.ReachTargetIndep2k
+import Convergence.K1CompleteTargetProj
+import Convergence.K1CompleteTargetRed
+import Convergence.K1CompleteTarget

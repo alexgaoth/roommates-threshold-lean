@@ -2540,3 +2540,44 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ReachTargetIndep2k.reach_target_indep2k_2_iff
 #print axioms Roommates.Convergence.ReachTargetIndep2k.exists_bipartite_indep2k_reach_target_kStable_iff_3sat
 #print axioms Roommates.Convergence.ReachTargetIndep2k.exists_bipartite_indep4_reach_target_2Stable_iff_3sat
+
+-- `Convergence/K1CompleteTargetProj.lean`
+#print axioms Roommates.Convergence.K1CompleteTarget.projIncFun_involutive
+#print axioms Roommates.Convergence.K1CompleteTarget.projInc_apply
+#print axioms Roommates.Convergence.K1CompleteTarget.projInc_isAcceptable
+#print axioms Roommates.Convergence.K1CompleteTarget.projInc_eq_of_isAcceptable
+#print axioms Roommates.Convergence.K1CompleteTarget.projInc_step
+#print axioms Roommates.Convergence.K1CompleteTarget.kBlockingStep_inc_to_bipComplete
+#print axioms Roommates.Convergence.K1CompleteTarget.kReachable_k1_bipComplete_iff
+#print axioms Roommates.Convergence.K1CompleteTarget.isKStable_k1_bipComplete_iff_of_perfect
+
+-- `Convergence/K1CompleteTargetRed.lean`
+#print axioms Roommates.Convergence.K1CompleteTarget.card_k1Side_eq
+#print axioms Roommates.Convergence.K1CompleteTarget.litInClause_eq_true
+#print axioms Roommates.Convergence.K1CompleteTarget.mem_allLits
+#print axioms Roommates.Convergence.K1CompleteTarget.allLits_nodup
+#print axioms Roommates.Convergence.K1CompleteTarget.mem_clLits
+#print axioms Roommates.Convergence.K1CompleteTarget.clLits_nodup
+#print axioms Roommates.Convergence.K1CompleteTarget.mem_litClauses
+#print axioms Roommates.Convergence.K1CompleteTarget.litClauses_nodup
+#print axioms Roommates.Convergence.K1CompleteTarget.k1Pref_nodup
+#print axioms Roommates.Convergence.K1CompleteTarget.k1Pref_color
+#print axioms Roommates.Convergence.K1CompleteTarget.k1Pref_symm
+#print axioms Roommates.Convergence.K1CompleteTarget.k1StartFun_involutive
+#print axioms Roommates.Convergence.K1CompleteTarget.k1Start_isAcceptable
+#print axioms Roommates.Convergence.K1CompleteTarget.k1TargetFun_involutive
+#print axioms Roommates.Convergence.K1CompleteTarget.k1Target_isAcceptable
+#print axioms Roommates.Convergence.K1CompleteTarget.k1Target_perfect
+#print axioms Roommates.Convergence.K1CompleteTarget.k1Target_isKStable_inc
+#print axioms Roommates.Convergence.K1CompleteTarget.k1_sound
+#print axioms Roommates.Convergence.K1CompleteTarget.k1_complete
+#print axioms Roommates.Convergence.K1CompleteTarget.k1_reach_inc_iff
+
+-- `Convergence/K1CompleteTarget.lean`
+#print axioms Roommates.Convergence.K1CompleteTarget.mem_k1Master
+#print axioms Roommates.Convergence.K1CompleteTarget.k1Master_nodup
+#print axioms Roommates.Convergence.K1CompleteTarget.k1Start_isAcceptable_compSum
+#print axioms Roommates.Convergence.K1CompleteTarget.k1Target_isAcceptable_compSum
+#print axioms Roommates.Convergence.K1CompleteTarget.k1Target_isKStable_compSum
+#print axioms Roommates.Convergence.K1CompleteTarget.reach_target_k1_completeBip_iff
+#print axioms Roommates.Convergence.K1CompleteTarget.exists_completeBip_balanced_reach_target_k1_iff_sat
