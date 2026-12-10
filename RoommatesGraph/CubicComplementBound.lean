@@ -6739,7 +6739,7 @@ private lemma z2_g2_low_arith {k t1 t2 qzz q12 qxx sumM botM botS4 dz1 dz2 : ℕ
 
 /-- Pure arithmetic closure for `elim_Z2_nonmates` (`g = 2`, `k ∈ {6, 7}`):
 - `qxx + q12 ≥ 1`: `72 ≤ 68` (`k = 7`) and `60 ≤ 44` (`k = 6`);
-- `qxx = q12 = qzz = 0` with disjoint `A₁ ∪ B₁`, `A₂ ∪ B₂`: `72 ≤ 60` (`k = 7`) and `60 ≤ 38` (`k = 6`). -/
+- `qxx = q12 = qzz = 0` with disjoint `A₁ ∪ B₁`, `A₂ ∪ B₂`: `72 ≤ 60` (`k = 7`) and `60 ≤ 40` (`k = 6`). -/
 private lemma z2_g2_arith
     {k t1 t2 qzz q12 qxx sumM botM botS4 bz1 bx1 bz2 bx2 o1 o2 w1 w2 c1 c2 dz1 dz2 : ℕ}
     (hk : k = 6 ∨ k = 7)
