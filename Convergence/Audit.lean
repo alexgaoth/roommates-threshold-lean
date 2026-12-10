@@ -2338,3 +2338,18 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ReachTargetBip2k.reach_target_bip2k_2_iff
 #print axioms Roommates.Convergence.ReachTargetBip2k.exists_bipartite_deg2k_reach_target_kStable_iff_3sat
 #print axioms Roommates.Convergence.ReachTargetBip2k.exists_bipartite_deg4_reach_target_2Stable_iff_3sat
+
+-- `Convergence/ReachTargetBelowCore.lean`
+#print axioms Roommates.Convergence.ReachTargetBelow.noActiveJump_of_degree_lt_two_mul
+#print axioms Roommates.Convergence.ReachTargetBelow.length_eq_newEdgeCount_of_isVecKDynamics
+#print axioms Roommates.Convergence.ReachTargetBelow.reachBelowCond_of_isVecKDynamics
+#print axioms Roommates.Convergence.ReachTargetBelow.reachBelowCond_of_vecKReachable
+
+-- `Convergence/ReachTargetBelow.lean`
+#print axioms Roommates.Convergence.ReachTargetBelow.checkReachBelow_eq_true_iff_reachBelowCond
+#print axioms Roommates.Convergence.ReachTargetBelow.vecKReachable_iff_reachBelowCond_of_noActiveJump
+#print axioms Roommates.Convergence.ReachTargetBelow.vecKReachable_iff_reachBelowCond_of_degree_lt
+#print axioms Roommates.Convergence.ReachTargetBelow.kReachable_iff_reachBelowCond_of_degree_le
+#print axioms Roommates.Convergence.ReachTargetBelow.kReachable_iff_reachBelowCond_of_degree_le_kStable
+#print axioms Roommates.Convergence.ReachTargetBelow.length_eq_newEdgeCount_of_isKDynamics_of_degree_le
+#print axioms Roommates.Convergence.ReachTargetBelow.checkReachBelow_iff_kReachable_of_degree_le
