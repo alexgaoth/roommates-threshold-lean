@@ -107,3 +107,7 @@ import Convergence.K1TargetDeg3Core
 import Convergence.K1TargetDeg3Sound
 import Convergence.K1TargetDeg3Comp
 import Convergence.K1TargetDeg3
+import Convergence.FragmentDefs
+import Convergence.FragmentGS
+import Convergence.FragmentCore
+import Convergence.Fragment

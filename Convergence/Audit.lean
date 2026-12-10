@@ -2658,3 +2658,61 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.K1TargetDeg3.deg3Target_perfect
 #print axioms Roommates.Convergence.K1TargetDeg3.deg3_reach_iff
 #print axioms Roommates.Convergence.K1TargetDeg3.exists_bipartite_deg3_k1_reach_target_iff_3sat
+
+-- `Convergence/FragmentDefs.lean`
+#print axioms Roommates.Convergence.mem_firms
+#print axioms Roommates.Convergence.mem_workers
+#print axioms Roommates.Convergence.IsMarriageMarket.stable_isPerfect
+#print axioms Roommates.Convergence.IsMarriageMarket.stable_maps_firms
+#print axioms Roommates.Convergence.IsMarriageMarket.stable_maps_workers
+
+-- `Convergence/FragmentGS.lean`
+#print axioms Roommates.Convergence.edgesToAvail_availToEdges
+#print axioms Roommates.Convergence.edgesToAvail_gsIterE
+#print axioms Roommates.Convergence.gsAvail_eq_iterate
+#print axioms Roommates.Convergence.iterate_fixed_of_measure
+#print axioms Roommates.Convergence.pickOrSelf_eq
+#print axioms Roommates.Convergence.pickOrSelf_empty
+#print axioms Roommates.Convergence.isBest_exists
+#print axioms Roommates.Convergence.isBest_unique
+#print axioms Roommates.Convergence.gsStep_subset
+#print axioms Roommates.Convergence.gsStep_iterate_subset
+#print axioms Roommates.Convergence.gsAvail_fixed
+#print axioms Roommates.Convergence.gsAvail_mem_acc
+#print axioms Roommates.Convergence.gsAvail_best_unique_worker
+#print axioms Roommates.Convergence.gsAvail_best_unique_firm
+#print axioms Roommates.Convergence.gsFun_apply_of_best
+#print axioms Roommates.Convergence.gsFun_involutive
+#print axioms Roommates.Convergence.gsStep_best_proposer_survives
+#print axioms Roommates.Convergence.gsStep_rej_inv
+#print axioms Roommates.Convergence.gsBipartite_isKStable
+#print axioms Roommates.Convergence.gsStep_stable_inv
+#print axioms Roommates.Convergence.gsBipartite_proposer_optimal
+#print axioms Roommates.Convergence.isKStable_subGraph_full_iff
+#print axioms Roommates.Convergence.firmOptimal_isKStable
+#print axioms Roommates.Convergence.workerOptimal_isKStable
+#print axioms Roommates.Convergence.fixed_iff_extremal_eq
+
+-- `Convergence/FragmentCore.lean`
+#print axioms Roommates.Convergence.fragment_subgraph_bijection
+#print axioms Roommates.Convergence.rudov_lemma1
+#print axioms Roommates.Convergence.prunedAcc_symm
+#print axioms Roommates.Convergence.prunedAcc_sub
+#print axioms Roommates.Convergence.prunedGS_isKStable
+#print axioms Roommates.Convergence.fragIter_eq_iterate
+#print axioms Roommates.Convergence.maxFragAvoiding_eq_iterate
+#print axioms Roommates.Convergence.fragStep_sub
+#print axioms Roommates.Convergence.fragStep_iterate_sub
+#print axioms Roommates.Convergence.maxFragAvoiding_fixed
+#print axioms Roommates.Convergence.fragment_subset_maxFragAvoiding
+#print axioms Roommates.Convergence.maxFragAvoiding_isFragment
+#print axioms Roommates.Convergence.hasNontrivialFragment_iff_algo
+
+-- `Convergence/Fragment.lean`
+#print axioms Roommates.Convergence.spliceFun_involutive
+#print axioms Roommates.Convergence.restrictFun_involutive
+#print axioms Roommates.Convergence.splice_stable
+#print axioms Roommates.Convergence.isFragment_iff_exists_stable_closed
+#print axioms Roommates.Convergence.isMuClosed_union
+#print axioms Roommates.Convergence.isMuClosed_inter
+#print axioms Roommates.Convergence.fragment_proper_union
