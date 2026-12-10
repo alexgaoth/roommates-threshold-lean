@@ -2902,3 +2902,23 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.RoommatesShort.ex7Neg_not_hasStrictBlockedSubmatching
 #print axioms Roommates.Convergence.RoommatesShort.ex7Pos_not_hasUniqueBlockingPred
 #print axioms Roommates.Convergence.RoommatesShort.ex6Neg_hasStrictBlockedSubmatching
+
+-- `Convergence/TargetLowerDef.lean`
+#print axioms Roommates.Convergence.TargetLower.card_V
+#print axioms Roommates.Convergence.TargetLower.color_valid
+#print axioms Roommates.Convergence.TargetLower.mu1_apply
+#print axioms Roommates.Convergence.TargetLower.mu_apply
+#print axioms Roommates.Convergence.TargetLower.mu0_apply
+#print axioms Roommates.Convergence.TargetLower.mu1_isKStable
+#print axioms Roommates.Convergence.TargetLower.mu_isKStable
+#print axioms Roommates.Convergence.TargetLower.mu0_isSubmatching
+#print axioms Roommates.Convergence.TargetLower.mu0_isAcceptable
+#print axioms Roommates.Convergence.TargetLower.mu0_not_isKStable
+#print axioms Roommates.Convergence.TargetLower.mu0_to_mu_exact
+#print axioms Roommates.Convergence.TargetLower.mu0_kReachable_mu
+
+-- `Convergence/TargetLower.lean`
+#print axioms Roommates.Convergence.TargetLower.lower_bound_of_dynamics
+#print axioms Roommates.Convergence.TargetLower.lower_bound_card_of_dynamics
+#print axioms Roommates.Convergence.TargetLower.target_lower_bound_family
+#print axioms Roommates.Convergence.TargetLower.exists_two_colored_target_lower_bound
