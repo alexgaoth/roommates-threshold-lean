@@ -997,7 +997,7 @@ theorem Roommates.Ties.tiesCompleteThreshold_comp {N : ℕ} (hN : 1 ≤ N) :
 
 The source paper studies the dynamics in which a `k`-blocking pair leaves its partners and
 matches; an instance is `k`-convergent when no sequence of such moves visits one matching two
-times. Library `Convergence/` (1,873 audited statements) has, in Lean: each strict profile on a
+times. Library `Convergence/` (1,900 audited statements) has, in Lean: each strict profile on a
 graph `G` converges for `k` exactly when the vertices of degree at least `2k` span a forest
 (the paper's Theorems 1 and 4 are special cases; also with one threshold for each agent); on a
 forest each dynamics has at most `|A| · |B| ≤ ⌊n²/4⌋` moves, and paths attain `⌊n²/4⌋` (the
@@ -1005,6 +1005,10 @@ paper's bound is `|N|³/8`); on a bipartite graph a sequence of `k`-blocking mov
 `k`-stable matching from each matching, for each `k ≥ 1` (`k = 1`: Roth and Vande Vate 1990),
 and a sequence of at most `n²/2` moves does (added on 2026-12-09; for `k = 1` a known
 theorem of Ackermann et al. 2011, and the proof here is that proof with `k` added);
+for `k = 1` and a start that is a part of a stable matching, an exact condition for
+reaching a GIVEN stable matching, and then at most `n²/4 + n` moves (added on
+2026-12-10; partly known: the digraph of the condition is the jealousy graph of
+Hoffman, Moeller and Paturi 2013; the question for each start stays open);
 this weak convergence is not monotone in `k` (explicit profiles on `K_6` and `K_8`); for
 `N ≥ 7` and `k = (N - 1) / 2` each profile on `K_N` has a `k`-stable matching, and some profile
 has no path of `k`-blocking moves from the empty matching to one; one instance (a graph, a

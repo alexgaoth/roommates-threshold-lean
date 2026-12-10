@@ -2020,3 +2020,36 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.ReachQBFLower.reach_qbfLower_2_iff
 #print axioms Roommates.Convergence.ReachQBFLower.exists_deg2k1_profile_start_reach_kStable_iff_qbf
 #print axioms Roommates.Convergence.ReachQBFLower.exists_deg5_profile_start_reach_2Stable_iff_qbf
+
+-- `Convergence/BipartiteK1TargetCore.lean`
+#print axioms Roommates.Convergence.BipartiteK1Target.kReachableIn_refl
+#print axioms Roommates.Convergence.BipartiteK1Target.kReachableIn_head
+#print axioms Roommates.Convergence.BipartiteK1Target.kReachableIn_single
+#print axioms Roommates.Convergence.BipartiteK1Target.kReachableIn_trans
+#print axioms Roommates.Convergence.BipartiteK1Target.kReachable_of_kReachableIn
+#print axioms Roommates.Convergence.BipartiteK1Target.subMatching_apply_mem
+#print axioms Roommates.Convergence.BipartiteK1Target.subMatching_apply_not_mem
+#print axioms Roommates.Convergence.BipartiteK1Target.subMatching_isAcceptable
+#print axioms Roommates.Convergence.BipartiteK1Target.missingVerts_isMatchInv
+#print axioms Roommates.Convergence.BipartiteK1Target.subMatching_missingVerts
+#print axioms Roommates.Convergence.BipartiteK1Target.isMatchInv_even
+#print axioms Roommates.Convergence.BipartiteK1Target.dEdgeStep_partner_left
+#print axioms Roommates.Convergence.BipartiteK1Target.dEdgeStep_partner_right
+#print axioms Roommates.Convergence.BipartiteK1Target.dReach_partner
+#print axioms Roommates.Convergence.BipartiteK1Target.locked_step_invariant
+#print axioms Roommates.Convergence.BipartiteK1Target.dReach_of_kReachable
+#print axioms Roommates.Convergence.BipartiteK1Target.rank_le_self_of_acc
+#print axioms Roommates.Convergence.BipartiteK1Target.wSet_or_bSet_of_ne
+#print axioms Roommates.Convergence.BipartiteK1Target.partner_mem_wSet_of_bSet
+#print axioms Roommates.Convergence.BipartiteK1Target.acyclic_unraveling
+
+-- `Convergence/BipartiteK1TargetFire.lean`
+#print axioms Roommates.Convergence.BipartiteK1Target.fire_step
+#print axioms Roommates.Convergence.BipartiteK1Target.phase1_cover_cycles_of_diff
+
+-- `Convergence/BipartiteK1Target.lean`
+#print axioms Roommates.Convergence.BipartiteK1Target.kReachable_iff_dReach_of_submatching_kStable
+#print axioms Roommates.Convergence.BipartiteK1Target.kReachable_short_of_submatching_kStable
+#print axioms Roommates.Convergence.BipartiteK1Target.exists_short_of_unstable_bipartite_perfect_no_fragment
+#print axioms Roommates.Convergence.BipartiteK1Target.kReachable_short_of_bipartite_perfect_no_fragment
+#print axioms Roommates.Convergence.BipartiteK1Target.kReachable_short_of_complete_bipartite_no_fragment
