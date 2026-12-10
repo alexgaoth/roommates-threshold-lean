@@ -92,3 +92,7 @@ import Convergence.ReachTargetBipComplete
 import Convergence.ReachTargetForestCore
 import Convergence.ReachTargetForestDyn
 import Convergence.ReachTargetForest
+import Convergence.ReachTargetIndep2kCore
+import Convergence.ReachTargetIndep2kSound
+import Convergence.ReachTargetIndep2kComp
+import Convergence.ReachTargetIndep2k
