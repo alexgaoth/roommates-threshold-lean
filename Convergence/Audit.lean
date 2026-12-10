@@ -2716,3 +2716,12 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.isMuClosed_union
 #print axioms Roommates.Convergence.isMuClosed_inter
 #print axioms Roommates.Convergence.fragment_proper_union
+
+-- `Convergence/FragmentDyn.lean`
+#print axioms Roommates.Convergence.FragmentDyn.exists_almostStable_unreachable_of_hasNontrivialFragment
+#print axioms Roommates.Convergence.FragmentDyn.exists_unstable_unreachable_of_hasNontrivialFragment
+#print axioms Roommates.Convergence.FragmentDyn.kReachable_short_of_not_hasNontrivialFragment
+#print axioms Roommates.Convergence.FragmentDyn.kReachable_of_not_hasNontrivialFragment
+#print axioms Roommates.Convergence.FragmentDyn.all_stable_reached_iff_not_hasNontrivialFragment
+#print axioms Roommates.Convergence.FragmentDyn.all_stable_reached_iff_almostStable
+#print axioms Roommates.Convergence.FragmentDyn.all_stable_reached_iff_algo_false

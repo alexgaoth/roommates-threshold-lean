@@ -37,8 +37,9 @@ import Convergence.FragmentCore
 ## What is not in Lean
 - A running time. By a hand count the Boolean needs a number of rank comparisons that is
   polynomial in the number of agents.
-- Theorem 1 of Rudov. The sentence "the Boolean decides whether each stable matching is reached
-  from each unstable matching" rests on that theorem.
+- In this file: Theorem 1 of Rudov. The sentence "the Boolean decides whether each stable
+  matching is reached from each unstable matching" rests on that theorem; it is proved again in
+  `Convergence.FragmentDyn`, which imports this file.
 
 ## Limits
 - Complete strict lists and the same number of agents on the two sides (`IsMarriageMarket`);

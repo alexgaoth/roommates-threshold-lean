@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, forty-nine on 2026-12-10. One hundred and thirteen Lean files (187,858 lines, 2,487 public theorems). They import
+2026-12-06, twenty on 2026-12-09, fifty on 2026-12-10. One hundred and fourteen Lean files (188,292 lines, 2,494 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -72,7 +72,8 @@ it, `K1TargetDeg3Comp.lean` imports the two, and `K1TargetDeg3.lean` imports
 `K1TargetDeg3Sound.lean` and `K1TargetDeg3Comp.lean`; `FragmentDefs.lean` imports
 `RoommatesGraph/Defs.lean` and Mathlib (not `Defs.lean`: it has no moves),
 `FragmentGS.lean` imports it, `FragmentCore.lean` imports `FragmentGS.lean`, and
-`Fragment.lean` imports `FragmentCore.lean`.
+`Fragment.lean` imports `FragmentCore.lean`; `FragmentDyn.lean` imports `Fragment.lean`,
+`BipartiteK1Target.lean` and `NearestStable.lean`.
 
 | File | Content |
 |---|---|
@@ -86,6 +87,7 @@ it, `K1TargetDeg3Comp.lean` imports the two, and `K1TargetDeg3.lean` imports
 | `K1ShortPath.lean` (with its parts `K1ShortPathNF.lean`, `K1ShortPathDeg2LCore.lean`, `K1ShortPathDeg2LStep.lean`) | Ordinary blocking pairs (`k = 1`). On each graph: a normal form (a sequence of `L` moves to a matching can be changed, with at most `L` moves, into one in which the moves of two single agents come last: `k1_normal_form`). On a bipartite graph in which EACH agent of ONE side has degree at most 2: a given stable matching is reached exactly when no "locked set" exists (`kReachable_iff_no_locked_of_degL_le_two`), and then by at most `2 nL² + 3 nL + n / 2` moves (`kReachable_short_of_degL_le_two`); the locked sets follow the fragments of Rudov's paper |
 | `K1TargetDeg3.lean` (with its parts `K1TargetDeg3Core.lean`, `K1TargetDeg3Sound.lean`, `K1TargetDeg3Comp.lean`) | Ordinary blocking pairs (`k = 1`), bipartite graphs in which EACH agent has degree at most 3: for each 3-CNF formula an instance with `4 numVars + 12 m` agents, a perfect start and a perfect 1-stable target that is reached exactly when the formula is satisfiable (`deg3_reach_iff`); the agents of a variable are those of the known instance of Hoefer and Wagner, the clause gadget and the chain of splitters are other ones |
 | `Fragment.lean` (with its parts `FragmentDefs.lean`, `FragmentGS.lean`, `FragmentCore.lean`) | Complete lists, as many firms as workers. "A non-trivial fragment exists" (the notion of Rudov's paper; by his Theorem 1, which is NOT in Lean, the same as "some stable matching is not reached from some unstable matching") holds exactly when a computed Boolean is true (`hasNontrivialFragment_iff_algo`); the Boolean uses Gale-Shapley runs and no list of all stable matchings. The structure statements of the file are known ones, proved again |
+| `FragmentDyn.lean` | Complete lists, as many firms as workers. A KNOWN theorem (Theorem 1 of Rudov's paper, for ordinary blocking pairs), proved again by another route: each matching that is not stable reaches each stable matching exactly when there is no non-trivial fragment (`all_stable_reached_iff_not_hasNontrivialFragment`), so exactly when the computed Boolean of `Fragment.lean` is `false` (`all_stable_reached_iff_algo_false`); then by at most `n² / 4 + 2 n` moves for `n` agents |
 | `BipartiteK1Target.lean` (with its parts `BipartiteK1TargetCore.lean`, `BipartiteK1TargetFire.lean`) | Ordinary blocking pairs (`k = 1`), a GIVEN stable target, on each graph: from a start that is a part of a stable matching, the target is reached exactly when a condition on a digraph of that stable matching holds (`kReachable_iff_dReach_of_submatching_kStable`), and then by at most `n² / 4 + n` moves (`kReachable_short_of_submatching_kStable`); on a bipartite graph, with two more hypotheses, from each unstable start by at most `3n² / 4 + n` moves. The digraph is the jealousy graph of Hoffman, Moeller and Paturi (2013); the question for each start stays open |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
@@ -440,6 +442,120 @@ the supervisor checked):
   two given matchings, for general strict lists)? For the class "one side of degree at
   most 2" see `K1ShortPath.lean`, below (added later on 2026-12-10).
 
+**Complete lists, as many firms as workers: a KNOWN theorem in Lean (Theorem 1 of Rudov: each unstable matching reaches each stable matching exactly when there is no non-trivial fragment), joined to the computed Boolean of `Fragment.lean`, with a bound on the number of moves (`FragmentDyn.lean`, added on 2026-12-10).**
+First what is known: the theorem. K. Rudov, "Fragile stable matchings"
+(arXiv:2403.12183), Theorem 1: for complete strict lists and as many firms as workers,
+these are the same: (i) from each unstable matching each stable matching is reached by
+a sequence of blocking pairs; (ii) the same from each "almost stable" matching (one
+move away from a stable matching); (iii) there is no non-trivial fragment. The paper
+proves the hard direction by induction on the size of the market, with its Lemma 2,
+its Lemma 3 and the "breakmarriage" operation of McVitie and Wilson (the supervisor
+saw these in the text). **This file is not a discovery: it proves that theorem again,**
+for ordinary blocking pairs, by another route, through public theorems of this
+library: some stable matching is reached within `n` moves (`NearestStable.lean`: a known
+theorem with a count); from a part of a stable matching, a given stable matching is
+reached exactly when a reachability condition in a directed graph holds
+(`BipartiteK1Target.lean`: this library's theorem on the jealousy graph of Hoffman,
+Moeller and Paturi); a fragment is a closed set of a stable matching (`Fragment.lean`:
+known). What the file adds to the public library: the Boolean of `Fragment.lean` now
+decides, in Lean, a statement on the dynamics; and a bound on the number of moves, for
+which the search of the audit of this file (20 minutes, 64 queries) found no earlier
+statement (the known bounds are to SOME stable matching, or for other processes).
+The file imports `Fragment.lean`, `BipartiteK1Target.lean`, `NearestStable.lean`.
+
+```lean
+namespace Roommates.Convergence.FragmentDyn
+
+-- `IsMarriageMarket`, `HasNontrivialFragment`, `hasNontrivialFragmentBool` are in the files of
+-- `Fragment.lean`; `KBlockingStep`, `KReachable`, `IsKDynamics`, `IsKStable`, `IsAcceptable` in `Defs.lean`.
+def IsAlmostStable (G : SimpleGraph α) (rank : α → α → ℕ) (k : ℕ) (lam : Matching α) : Prop :=
+  ∃ μ₁ : Matching α, KBlockingStep G rank k lam μ₁ ∧ IsKStable G rank k μ₁
+
+theorem exists_almostStable_unreachable_of_hasNontrivialFragment
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hM : IsMarriageMarket G c) (p : GraphProfile G)
+    (hfrag : HasNontrivialFragment G c p) :
+    ∃ lam mu : Matching α, IsAcceptable G lam ∧ IsAlmostStable G p.rank 1 lam ∧
+      ¬ IsKStable G p.rank 1 lam ∧ IsKStable G p.rank 1 mu ∧
+      ¬ KReachable G p.rank 1 lam mu
+
+theorem kReachable_short_of_not_hasNontrivialFragment
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hM : IsMarriageMarket G c) (p : GraphProfile G)
+    (hno : ¬ HasNontrivialFragment G c p)
+    {lam mu : Matching α} (hacc : IsAcceptable G lam)
+    (hunstab : ¬ IsKStable G p.rank 1 lam) (hstab : IsKStable G p.rank 1 mu) :
+    ∃ (h : ℕ) (σ : Fin (h + 1) → Matching α),
+      h ≤ Fintype.card α ^ 2 / 4 + 2 * Fintype.card α ∧
+      IsKDynamics G p.rank 1 σ ∧ σ 0 = lam ∧ σ (Fin.last h) = mu
+
+theorem all_stable_reached_iff_not_hasNontrivialFragment
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hM : IsMarriageMarket G c) (p : GraphProfile G) :
+    (∀ lam mu : Matching α, IsAcceptable G lam → ¬ IsKStable G p.rank 1 lam →
+      IsKStable G p.rank 1 mu → KReachable G p.rank 1 lam mu) ↔
+    ¬ HasNontrivialFragment G c p
+
+theorem all_stable_reached_iff_almostStable
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hM : IsMarriageMarket G c) (p : GraphProfile G) :
+    (∀ lam mu : Matching α, IsAcceptable G lam → ¬ IsKStable G p.rank 1 lam →
+      IsKStable G p.rank 1 mu → KReachable G p.rank 1 lam mu) ↔
+    (∀ lam mu : Matching α, IsAcceptable G lam → IsAlmostStable G p.rank 1 lam →
+      IsKStable G p.rank 1 mu → KReachable G p.rank 1 lam mu)
+
+theorem all_stable_reached_iff_algo_false
+    {G : SimpleGraph α} [DecidableRel G.Adj] {c : α → Bool}
+    (hM : IsMarriageMarket G c) (p : GraphProfile G) :
+    (∀ lam mu : Matching α, IsAcceptable G lam → ¬ IsKStable G p.rank 1 lam →
+      IsKStable G p.rank 1 mu → KReachable G p.rank 1 lam mu) ↔
+    hasNontrivialFragmentBool hM p = false
+```
+
+In words:
+
+- A matching here is any set of disjoint firm-worker pairs: agents can be single
+  (`IsAcceptable`). "Unstable": not `IsKStable G p.rank 1`. A move: one blocking pair is
+  matched, their old partners become single (`KBlockingStep … 1`).
+- `exists_almostStable_unreachable_of_hasNontrivialFragment`: with a non-trivial fragment
+  there is an almost stable start (the inducing matching on the fragment, a stable
+  matching outside with ONE pair taken away) and a stable matching that it does not
+  reach: no blocking pair ever touches the pairs of the fragment.
+- `kReachable_short_of_not_hasNontrivialFragment`: with no non-trivial fragment, each
+  matching that is not stable reaches each stable matching by at most
+  `card² / 4 + 2 card` moves, where `card` is the number of agents (twice the number of
+  firms).
+- `all_stable_reached_iff_not_hasNontrivialFragment`, `all_stable_reached_iff_almostStable`:
+  the three statements of the theorem.
+- `all_stable_reached_iff_algo_false`: "each matching that is not stable reaches each
+  stable matching" holds exactly when `hasNontrivialFragmentBool hM p = false`.
+- The proof of the hard direction: the start reaches SOME stable matching `μ₁`; the
+  matching one move before it is `μ₁` without one pair; if the target were not reached
+  from there, the agents that the directed graph of `μ₁` does not reach from the
+  missing pair would be a proper closed set of `μ₁` on which `μ₁` and the target differ:
+  a non-trivial fragment.
+
+What this is, and what it is not (the judgments of the audit of this file, and what
+the supervisor checked):
+
+- **A KNOWN theorem, proved again.** The route is another one than the paper's; its
+  parts are known or are public theorems of this library (PARTLY KNOWN, by the audit).
+- The bound `card² / 4 + 2 card` is the sum of two bounds of the library. It is an upper
+  bound only: the largest least number of moves that the audit and the supervisor saw
+  with no non-trivial fragment is 9 for 10 agents, where the bound is 45 (COMPUTED).
+- NOT in Lean: the form of the theorem with "best" blocking pairs (the paper has it);
+  a running time of the Boolean.
+- Starts with single agents are needed: with starts that match everyone only, the
+  statement is false (COMPUTED by the audit: a market of the paper's online appendix
+  has a non-trivial fragment although each such start reaches each stable matching).
+- Complete lists and as many firms as workers only. For other shapes the equivalence
+  with the definition as it stands fails on small markets (COMPUTED by the audit and
+  by the supervisor); the file does not claim it.
+- Of the 7 public theorems 3 are short forms of the others; 4 theorems are private.
+- What was read: by the record of its session the audit opened each of the 414 lines
+  that it judged, and the statements (not the proofs) of the 33 public theorems that
+  the file calls. The Lean kernel checks each proof.
+
 **Complete lists, as many firms as workers: "is there a non-trivial fragment" decided by a computed Boolean with Gale-Shapley runs (`Fragment.lean` and three files with its parts, added on 2026-12-10).**
 First what is known. K. Rudov, "Fragile stable matchings" (arXiv:2403.12183), Section
 3.1: proper subsets of the firms and of the workers of the same size are a FRAGMENT
@@ -638,7 +754,8 @@ the supervisor checked):
   (Lean runs it by `#eval`), with no search over subsets and none over all stable
   matchings, and the number of rounds is at most the number of agents. By a hand
   count the number of rank comparisons is polynomial in the number of agents.
-- **The link to the dynamics is NOT in Lean.** It is Theorem 1 of Rudov. COMPUTED: on
+- **The link to the dynamics is NOT in these four files.** (Added later on 2026-12-10: it is
+  proved again in `FragmentDyn.lean`, the section above.) It is Theorem 1 of Rudov. COMPUTED: on
   3,150 different markets with 2 to 5 firms (the supervisor) and on 2,016 with 2 to 4
   firms (the audit), "each unstable matching reaches each stable matching by
   blocking-pair moves" holds exactly when the Boolean is `false`.
@@ -4755,6 +4872,10 @@ statement:
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
   pairs, in the search of the audit of these files (20 minutes, 18 queries, 5 papers
   opened).
+- `FragmentDyn.lean` (complete lists): the theorem is Theorem 1 of K. Rudov, "Fragile stable
+  matchings" (arXiv:2403.12183); the proof goes another way than the paper's. No earlier
+  bound on the number of moves to a GIVEN stable matching in this setting found in the
+  search of the audit of this file (20 minutes, 64 queries).
 - `Fragment.lean` and its three parts (complete lists): fragments, Lemma 1 and Theorem 1
   are those of K. Rudov, "Fragile stable matchings" (arXiv:2403.12183, Section 3.1; the
   online appendix, Lemma 4); the closed sets of one stable matching and the splice of
@@ -4940,7 +5061,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,487 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,494 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -6402,5 +6523,53 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   on 14 markets: 14 of 14 the same; the four files load together with the 105 modules of
   the library at that time (no clash of names, though the files put their names directly
   in `Roommates.Convergence`).
+- `FragmentDyn.lean`: the fifty-fifth audit judged its statements. The theorem is KNOWN:
+  it is Theorem 1 of Rudov's paper, for ordinary blocking pairs; the audit compared each
+  term of the Lean statements with the paper (the market, matchings with single agents,
+  the move, "almost stable", the fragment) and found them the same; the form of the
+  theorem with "best" blocking pairs is not in Lean. Each of the 7 public theorems holds.
+  By the record of its session the audit opened each of the 414 lines; it also read the
+  statements of the 33 public theorems of this library that the file calls (not their
+  proofs again). The Lean kernel checks each proof. Its judgment on earlier work, in three
+  parts. The theorem: KNOWN; no proof in a proof assistant found. The route: PARTLY KNOWN;
+  the paper goes by induction on the size of the market with the breakmarriage operation
+  of McVitie and Wilson; this file goes through three public theorems of the library (some
+  stable matching is reached within `n` moves: a known theorem; from a part of a stable
+  matching, a given stable matching is reached exactly when a condition on a directed
+  graph holds: this library's theorem, on the jealousy graph of Hoffman, Moeller and
+  Paturi; a fragment is a closed set of a stable matching: known) and one closed-set
+  argument; its search found no earlier proof by this route. The bound on the number of
+  moves: no earlier bound found for a GIVEN stable target in this setting (20 minutes, 64
+  queries; the known bounds are to SOME stable matching, or for other processes). Its own
+  tests (programs written from `Defs.lean` and the paper): 3,266 different markets with 2
+  to 5 firms (832 with a non-trivial fragment): the two equivalences, the form with the
+  Boolean, the direction with an almost stable start and the bound: 0 differences; the
+  largest least number of moves with no non-trivial fragment is 5, 7, 8 for 3, 4, 5 firms
+  in that batch, and 9 for 5 firms in a further search (bounds 21, 32, 45): the bound is
+  far from what is seen; 8 of 8 changed statements are false on some market (among them:
+  starts with no single agent only: a market of the paper's online appendix has a
+  non-trivial fragment although each PERFECT unstable matching reaches each stable
+  matching; "some stable matching" in place of "each"; "one stable matching only" in place
+  of "no non-trivial fragment"); for sides of different sizes or lists that are not
+  complete the equivalence with the definition as it stands fails on small markets in both
+  directions (the file does not claim it). 4 findings, none in a proof or a statement: the
+  header was a plain comment, did not say that the proof goes another way than the
+  paper's, did not name the earlier work behind the public theorems that it uses, and gave
+  the bound without saying that it is an upper bound only (repaired); letters of the
+  worker's plan in docstrings (repaired); a bound written with `n` not defined (repaired:
+  `n` is the number of agents, twice the number of firms); wrong labels in a test file of
+  the worker (no effect on Lean). The public file is the audit's own repaired file, which
+  the audit compiled, with comment corrections of the supervisor (the sentence on the
+  paper's proof keeps what the supervisor saw in the text: induction on the size of the
+  market, its Lemma 2, its Lemma 3, breakmarriage; the jealousy-graph paper is cited with
+  no venue and no year; two names of other papers are replaced by a pointer to the header
+  of `NearestStable.lean`). A program that removes comments found the code identical to
+  the frozen file. A rerun of the audit's 14 programs from a copy gave the same output for
+  each of the 14 files (one of them as a sorted list: its lines come in the order of a
+  hash table). Checks of the supervisor with no model (the moves from `Defs.lean`; the
+  fragments by a complete search from the text of the definition; different markets only):
+  3,100 markets with 2 to 5 firms (300 with a non-trivial fragment): the two equivalences,
+  the direction with an almost stable start, and the bound: 0 differences; the largest
+  least number of moves seen is 8 for 5 firms.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
