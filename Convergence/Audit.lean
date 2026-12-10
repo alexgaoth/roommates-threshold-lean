@@ -2627,3 +2627,34 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.K1ShortPath.kReachable_iff_no_locked_of_degL_le_two
 #print axioms Roommates.Convergence.K1ShortPath.kReachable_short_of_degL_le_two
 #print axioms Roommates.Convergence.K1ShortPath.kReachable_quadratic_of_degL_le_two
+
+-- `Convergence/K1TargetDeg3Core.lean`
+#print axioms Roommates.Convergence.K1TargetDeg3.card_Deg3V_eq
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Pref_nodup
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Pref_color
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Pref_irrefl
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Pref_symm
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Pref_length_le
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Graph_color_ne
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Graph_degree_le
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3StartFun_involutive
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Start_apply
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3TargetFun_involutive
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Target_apply
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Start_isAcceptable
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Target_isAcceptable
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Target_rank_one_of_R
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Target_isKStable
+
+-- `Convergence/K1TargetDeg3Sound.lean`
+#print axioms Roommates.Convergence.K1TargetDeg3.exists_isKDynamics_of_kReachable
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3_sound
+
+-- `Convergence/K1TargetDeg3Comp.lean`
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3_complete
+
+-- `Convergence/K1TargetDeg3.lean`
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Start_perfect
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3Target_perfect
+#print axioms Roommates.Convergence.K1TargetDeg3.deg3_reach_iff
+#print axioms Roommates.Convergence.K1TargetDeg3.exists_bipartite_deg3_k1_reach_target_iff_3sat

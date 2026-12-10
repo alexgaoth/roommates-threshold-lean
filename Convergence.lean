@@ -103,3 +103,7 @@ import Convergence.K1ShortPathNF
 import Convergence.K1ShortPathDeg2LCore
 import Convergence.K1ShortPathDeg2LStep
 import Convergence.K1ShortPath
+import Convergence.K1TargetDeg3Core
+import Convergence.K1TargetDeg3Sound
+import Convergence.K1TargetDeg3Comp
+import Convergence.K1TargetDeg3
