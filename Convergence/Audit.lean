@@ -2942,3 +2942,27 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.RoommatesTest.exVar6_perMatching_varies_phase1_agrees
 #print axioms Roommates.Convergence.RoommatesTest.exVar6_not_all_stable_reached
 #print axioms Roommates.Convergence.RoommatesTest.ex6_ex7_phase1Bool_values
+
+-- `Convergence/TargetLowerMoreDef.lean`
+#print axioms Roommates.Convergence.TargetLowerMore.card_V
+#print axioms Roommates.Convergence.TargetLowerMore.prevIdx_nextIdx
+#print axioms Roommates.Convergence.TargetLowerMore.nextIdx_prevIdx
+#print axioms Roommates.Convergence.TargetLowerMore.prevIdx_ne
+#print axioms Roommates.Convergence.TargetLowerMore.nextIdx_ne
+#print axioms Roommates.Convergence.TargetLowerMore.prevIdx_eq_iff
+#print axioms Roommates.Convergence.TargetLowerMore.color_valid
+#print axioms Roommates.Convergence.TargetLowerMore.mu1_apply
+#print axioms Roommates.Convergence.TargetLowerMore.mu_apply
+#print axioms Roommates.Convergence.TargetLowerMore.mu0_apply
+#print axioms Roommates.Convergence.TargetLowerMore.mu1_isKStable
+#print axioms Roommates.Convergence.TargetLowerMore.mu_isKStable
+#print axioms Roommates.Convergence.TargetLowerMore.mu0_isSubmatching
+#print axioms Roommates.Convergence.TargetLowerMore.mu0_isAcceptable
+#print axioms Roommates.Convergence.TargetLowerMore.mu0_not_isKStable
+#print axioms Roommates.Convergence.TargetLowerMore.mu0_to_mu_exact
+
+-- `Convergence/TargetLowerMore.lean`
+#print axioms Roommates.Convergence.TargetLowerMore.lower_bound_of_dynamics
+#print axioms Roommates.Convergence.TargetLowerMore.lower_bound_card_of_dynamics
+#print axioms Roommates.Convergence.TargetLowerMore.target_lower_more_family
+#print axioms Roommates.Convergence.TargetLowerMore.exists_two_colored_target_lower_more
