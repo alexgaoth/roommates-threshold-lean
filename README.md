@@ -958,19 +958,19 @@ exceptional vertices, `"stable roommates"` with `"vertex cover"`, `"cocktail par
 `"complete tripartite"`, `"complete multipartite"`, `"claw-free"`, `"isolated claw"`,
 `"6k - 3"`, `"6k - 9"`, `"6k - 11"`, `8`-regular `12`-, `13`-, and `15`-vertex results (`f(4) = 13`), multi-trap and interlocking-trap obstructions,
 `"treewidth"`, `"2-degenerate"`, `"series-parallel"`, `"feedback vertex"`, `"complete split"`,
-`"3-colorable"`, `"high girth"`, `"triangle-free"`, `"forbidden subgraph"`, `"matching number"`, `"block degree"`, `"cactus"`, `"circumference"`, `"outerplanar"`, `"chordal"`, `"strong coloring"`, `"K_{2,t}-free"`, `"2-core"`, `"pseudoforest"`, `"feedback edge"`, `"edge count"`, `"cyclomatic"`, `"ear decomposition"`, `"edge bipartization"`, `"odd cycle transversal"`, `"frustration index"`, `"unique odd cycle"`, `"block threshold"`, `"degree exceedance"`, `"shared blocker"`, `"K(G)^2"`, `"treedepth"`, `"elimination forest"`, `"pathwidth"`, `"path decomposition"`, and `"almost stable"` on graph classes); last run on 2026-12-09 at 23:51 UTC
-(covering Theorems 4–60, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`,
+`"3-colorable"`, `"high girth"`, `"triangle-free"`, `"forbidden subgraph"`, `"matching number"`, `"block degree"`, `"cactus"`, `"circumference"`, `"outerplanar"`, `"chordal"`, `"strong coloring"`, `"K_{2,t}-free"`, `"2-core"`, `"pseudoforest"`, `"feedback edge"`, `"edge count"`, `"cyclomatic"`, `"ear decomposition"`, `"edge bipartization"`, `"odd cycle transversal"`, `"frustration index"`, `"unique odd cycle"`, `"block threshold"`, `"degree exceedance"`, `"shared blocker"`, `"K(G)^2"`, `"treedepth"`, `"elimination forest"`, `"pathwidth"`, `"path decomposition"`, and `"almost stable"` on graph classes); last run on 2026-12-10 at 03:36 UTC
+(covering Theorems 4–61, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`,
 `EvenDense4MaxDeg.lean`, `HighDegBipartite.lean`, `EvenDense5.lean`, `HighDegSharp.lean`,
 `OddTripartiteThree.lean`, `EvenBipartiteJoin.lean`, `EvenAlphaTwo.lean`, `CoreClique.lean`,
 `VertexCoverGeneral.lean`, `HighDegCapSharp.lean`, `ApexTripartite.lean`,
 `TwoDegenerateUnbounded.lean`, `VertexCoverTight.lean`, `ThreeColorableBound.lean`,
-`ThreeColorableSharp.lean`, `EvenTripartite.lean`, `BalancedOrientation.lean`, `RelaxedOrientation.lean`, `VertexCoverSubTwo.lean`, `HighGirthThreshold.lean`, `MatchingNumber.lean`, `BlockBound.lean`, `TreewidthCodegree.lean`, `OuterC4FreeK4.lean`, `TwoCoreThreshold.lean`, `FeedbackEdgeThreshold.lean`, `SmallFeedbackEdge.lean`, `FeedbackVertexSet.lean`, `FeedbackVertexTight.lean`, `EdgeBipartization.lean`, `DegreeExceedance.lean`, `TreedepthThreshold.lean`, `TreedepthSix.lean`, `PathwidthThreshold.lean`, `FactorCriticalBound.lean`, `InterlockingTight.lean`, the `94/94` `8`-regular `12`-vertex settlement, and the `12`-vertex `Δ ≤ 8` (`f(4) ≥ 13`) computation). Found: forests and
+`ThreeColorableSharp.lean`, `EvenTripartite.lean`, `BalancedOrientation.lean`, `RelaxedOrientation.lean`, `VertexCoverSubTwo.lean`, `HighGirthThreshold.lean`, `MatchingNumber.lean`, `BlockBound.lean`, `TreewidthCodegree.lean`, `OuterC4FreeK4.lean`, `TwoCoreThreshold.lean`, `FeedbackEdgeThreshold.lean`, `SmallFeedbackEdge.lean`, `FeedbackVertexSet.lean`, `FeedbackVertexTight.lean`, `EdgeBipartization.lean`, `DegreeExceedance.lean`, `TreedepthThreshold.lean`, `TreedepthSix.lean`, `PathwidthThreshold.lean`, `FactorCriticalBound.lean`, `InterlockingTight.lean`, `InterlockingTrapMin.lean`, the `94/94` `8`-regular `12`-vertex settlement, and the `12`-vertex `Δ ≤ 8` (`f(4) ≥ 13`) computation). Found: forests and
 even cycles (`K = 1`), odd cycles (`K = 2`, Chen), the bipartite characterisation (Gale–Shapley,
 Abeledo–Isaak), and monotonicity for complete graphs; unrelated `"almost stable"`, coalition-size
 `"k-stable"` (ACM TEAC 2025), and vertex-cover roommates papers study different stability notions
 rather than Fanelli–Moscardelli's rank-gap threshold `K(G)`. All five competing repositories and
 all `formal-conjectures` PRs address only complete graphs `K_N`. Nothing was found on `Δ ≥ 6`, on
-monotonicity for general graphs, on Theorems 4–60 (beyond `K(G) = 1 ↔ G bipartite` by Gale–Shapley and Abeledo–Isaak, and `K(C_{2m+1}) = 2` for `k = 1` by Chen) (`ObstructionMin.lean`, `VertexCover.lean`,
+monotonicity for general graphs, on Theorems 4–61 (beyond `K(G) = 1 ↔ G bipartite` by Gale–Shapley and Abeledo–Isaak, and `K(C_{2m+1}) = 2` for `k = 1` by Chen) (`ObstructionMin.lean`, `VertexCover.lean`,
 `Multipartite.lean`, `TwoHighDeg.lean`, `MaxDegBound.lean`, `Tri3Bound.lean`, `DenseBound.lean`,
 `OddDenseBound.lean`, `EvenMultipartite.lean`, `EvenDense4.lean`, `Tri3QBound.lean`,
 `TrapObstruction.lean`, `SmallTight.lean`, `TrapObstructionMin.lean`, `EvenDense4Struct.lean`,
@@ -978,7 +978,7 @@ monotonicity for general graphs, on Theorems 4–60 (beyond `K(G) = 1 ↔ G bipa
 `OddTripartiteThree.lean`, `EvenBipartiteJoin.lean`, `EvenAlphaTwo.lean`, `CoreClique.lean`,
 `VertexCoverGeneral.lean`, `HighDegCapSharp.lean`, `ApexTripartite.lean`,
 `TwoDegenerateUnbounded.lean`, `VertexCoverTight.lean`, `ThreeColorableBound.lean`,
-`ThreeColorableSharp.lean`, `EvenTripartite.lean`, `BalancedOrientation.lean`, `RelaxedOrientation.lean`, `VertexCoverSubTwo.lean`, `HighGirthThreshold.lean`, `MatchingNumber.lean`, `BlockBound.lean`, `TreewidthCodegree.lean`, `OuterC4FreeK4.lean`, `TwoCoreThreshold.lean`, `FeedbackEdgeThreshold.lean`, `SmallFeedbackEdge.lean`, `FeedbackVertexSet.lean`, `FeedbackVertexTight.lean`, `EdgeBipartization.lean`, `DegreeExceedance.lean`, `TreedepthThreshold.lean`, `TreedepthSix.lean`, `PathwidthThreshold.lean`, `FactorCriticalBound.lean`, `InterlockingTight.lean`), on the `(n = 11, Δ ≤ 8)` settlement, on
+`ThreeColorableSharp.lean`, `EvenTripartite.lean`, `BalancedOrientation.lean`, `RelaxedOrientation.lean`, `VertexCoverSubTwo.lean`, `HighGirthThreshold.lean`, `MatchingNumber.lean`, `BlockBound.lean`, `TreewidthCodegree.lean`, `OuterC4FreeK4.lean`, `TwoCoreThreshold.lean`, `FeedbackEdgeThreshold.lean`, `SmallFeedbackEdge.lean`, `FeedbackVertexSet.lean`, `FeedbackVertexTight.lean`, `EdgeBipartization.lean`, `DegreeExceedance.lean`, `TreedepthThreshold.lean`, `TreedepthSix.lean`, `PathwidthThreshold.lean`, `FactorCriticalBound.lean`, `InterlockingTight.lean`, `InterlockingTrapMin.lean`), on the `(n = 11, Δ ≤ 8)` settlement, on
 the `8`-regular `12`-vertex settlement, or on the `12`-vertex `Δ ≤ 8` (`f(4) ≥ 13`) computation. If you know earlier work, please open an issue.
 
 ## Part 3: complexity (added on 2026-12-01)
@@ -1843,6 +1843,9 @@ theorem exists_regular_card_six_mul_sub_eleven {k : ℕ} (hk : k = 4 ∨ 6 ≤ k
 theorem exists_eight_regular_thirteen_threshold_five :
     ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V) (_ : DecidableRel G.Adj),
       Fintype.card V = 13 ∧ (∀ v, G.degree v = 8) ∧ graphThreshold G = 5
+-- RoommatesGraph/InterlockingTrapMin.lean (exact minimality of interlocking multi-trap obstructions: 6k − 11 for k ≥ 4 and 21 at k = 5):
+theorem card_ge_of_interlocking_trap_obstruction ...
+theorem card_ge_of_interlocking_trap_obstruction_five ...
 ```
 
 ## The proof of Part 1 in one page
@@ -1886,7 +1889,7 @@ Odd `N = 2m + 1`: add one agent that all others rank last, use the even case, de
 | 7 | `Sec7` | `Residual.false` |
 | Corollaries | `Main` | `stabilityThreshold_le_half` |
 
-17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 63 files and 86,131 lines;
+17 files, about 4,540 lines. Part 2 (`RoommatesGraph/`) has 64 files and 87,668 lines;
 the table of its modules is in [GRAPHS.md](GRAPHS.md), Section 8.
 
 ## Limits
