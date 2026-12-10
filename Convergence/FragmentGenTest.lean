@@ -42,8 +42,8 @@ import Convergence.FragmentGenStrictSound
 
 ## What is not in Lean
 - A running time of the Booleans.
-- In this file: the link from the condition to the dynamics (one direction is
-  `not_any_of_hasGeneralizedFragment` of `Convergence.FragmentGenSound`).
+- In this file: the link from the condition to the dynamics (it is in
+  `Convergence.FragmentGenSound` and `Convergence.FragmentGenConv`).
 
 ## Limits
 - Finite 2-colored graphs with strict lists (`GraphProfile G`); ordinary stability

@@ -2794,3 +2794,9 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.FragmentGenTest.hasGuardedFragmentBool_complete
 #print axioms Roommates.Convergence.FragmentGenTest.hasGuardedFragmentBool_iff
 #print axioms Roommates.Convergence.FragmentGenTest.hasGeneralizedFragment_iff_algo
+
+-- `Convergence/FragmentGenConv.lean`
+#print axioms Roommates.Convergence.FragmentGenConv.stable_matched_iff
+#print axioms Roommates.Convergence.FragmentGenConv.kReachable_short_of_not_hasGeneralizedFragment
+#print axioms Roommates.Convergence.FragmentGenConv.kReachable_of_not_hasGeneralizedFragment
+#print axioms Roommates.Convergence.FragmentGenConv.all_stable_reached_iff_not_hasGeneralizedFragment
