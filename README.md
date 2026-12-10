@@ -897,8 +897,9 @@ Also proved in Lean:
   `graphThreshold_le_of_twoK_regular_even_card_le_add_four_le_five`; sharp at `k = 1`,
   `K_3 ⊔ K_3`). Settles purely in Lean all `6` (`k = 2`), `21` (`k = 3`), **`94` (`k = 4`,
   upgrading the former `88`-graph / `305`-orbit / `97.9M`-add LRAT proof in
-  `tools/certify_n12_reg8.py` to pure Lean)**, and **`540` (`k = 5`, `509` connected + `31`
-  disconnected, directly on the open `f(5)` frontier)** cubic complements (`661` graphs total).
+  `tools/certify_n12_reg8.py` to pure Lean)**, and **`540` (`k = 5`, complements of the `509`
+  connected + `31` disconnected `3`-regular `14`-vertex graphs, directly on the open `f(5)`
+  frontier)** cubic complements (`661` graphs total).
 - On complete graphs the definition used here is the threshold of the problem statement
   (`graphThreshold_top`).
 
