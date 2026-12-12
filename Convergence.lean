@@ -143,3 +143,6 @@ import Convergence.RoommatesTest
 import Convergence.TargetLowerMoreDef
 import Convergence.TargetLowerMore
 import Convergence.BestPairsSeparation
+import Convergence.TargetUpperDecomp
+import Convergence.TargetUpperMoves
+import Convergence.TargetUpper

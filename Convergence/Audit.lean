@@ -2976,3 +2976,37 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.BestPairsSeparation.ex8_bestStep_no_kReach_mu
 #print axioms Roommates.Convergence.BestPairsSeparation.ex8_separation
 #print axioms Roommates.Convergence.BestPairsSeparation.exists_nonbipartite_fin8_separation
+
+-- `Convergence/TargetUpperDecomp.lean`
+#print axioms Roommates.Convergence.TargetUpper.matched_of_wSet
+#print axioms Roommates.Convergence.TargetUpper.matched_of_bSet
+#print axioms Roommates.Convergence.TargetUpper.CycleData.prev_next
+#print axioms Roommates.Convergence.TargetUpper.CycleData.hw_B
+#print axioms Roommates.Convergence.TargetUpper.CycleData.hw_inj
+#print axioms Roommates.Convergence.TargetUpper.CycleData.m_ne_w
+#print axioms Roommates.Convergence.TargetUpper.CycleData.mu_w
+#print axioms Roommates.Convergence.TargetUpper.CycleData.mu_m
+#print axioms Roommates.Convergence.TargetUpper.CycleData.card_verts
+#print axioms Roommates.Convergence.TargetUpper.Comp.card_verts
+#print axioms Roommates.Convergence.TargetUpper.CompTree.card_verts
+#print axioms Roommates.Convergence.TargetUpper.CompTree.edge_props
+#print axioms Roommates.Convergence.TargetUpper.exists_compForest
+
+-- `Convergence/TargetUpperMoves.lean`
+#print axioms Roommates.Convergence.TargetUpper.step_frame
+#print axioms Roommates.Convergence.TargetUpper.CycleData.mu1_w
+#print axioms Roommates.Convergence.TargetUpper.CycleData.mu1_m
+#print axioms Roommates.Convergence.TargetUpper.CycleData.m_mem_verts
+#print axioms Roommates.Convergence.TargetUpper.CycleData.w_mem_verts
+#print axioms Roommates.Convergence.TargetUpper.CycleData.mem_verts_iff
+#print axioms Roommates.Convergence.TargetUpper.cycle_unravel_full
+#print axioms Roommates.Convergence.TargetUpper.proc_static
+#print axioms Roommates.Convergence.TargetUpper.proc_cycle_general
+#print axioms Roommates.Convergence.TargetUpper.chain_wrap
+#print axioms Roommates.Convergence.TargetUpper.proc_chain_pivot
+#print axioms Roommates.Convergence.TargetUpper.cycle_unravel_leaf_multi
+
+-- `Convergence/TargetUpper.lean`
+#print axioms Roommates.Convergence.TargetUpper.kReachable_three_halves_minus_four_of_submatching_kStable_ne
+#print axioms Roommates.Convergence.TargetUpper.kReachable_three_halves_minus_four_of_submatching_kStable
+#print axioms Roommates.Convergence.TargetUpper.kReachable_three_halves_of_submatching_kStable
