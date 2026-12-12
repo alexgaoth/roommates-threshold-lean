@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, seventy-seven on 2026-12-10, three on 2026-12-12. One hundred and forty-eight Lean files (208,557 lines, 2,715 public theorems). They import
+2026-12-06, twenty on 2026-12-09, seventy-seven on 2026-12-10, four on 2026-12-12. One hundred and forty-nine Lean files (208,854 lines, 2,723 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -95,7 +95,8 @@ two also `FragmentGenConv.lean`), and `FragmentBest.lean` imports the four and
 and `RoommatesTest.lean` imports the two and `RoommatesAnyEx.lean`; `TargetLowerMoreDef.lean` imports `Defs.lean`
 and `BipartiteK1TargetCore.lean`, and `TargetLowerMore.lean` imports it; `BestPairsSeparation.lean` imports
 `FragmentBestCore.lean`; `TargetUpperDecomp.lean` imports `BipartiteK1TargetCore.lean` and `BipartiteK1Target.lean`,
-`TargetUpperMoves.lean` imports it, and `TargetUpper.lean` imports the two.
+`TargetUpperMoves.lean` imports it, and `TargetUpper.lean` imports the two; `TargetExact.lean` imports `TargetUpper.lean`
+and `TargetLowerMore.lean`.
 
 | File | Content |
 |---|---|
@@ -123,6 +124,7 @@ and `BipartiteK1TargetCore.lean`, and `TargetLowerMore.lean` imports it; `BestPa
 | `TargetLower.lean` (with its part `TargetLowerDef.lean`) | A LOWER bound for the same question: for each `r ≥ 2` a 2-coloured instance on `n = 2 r + 4` agents (each with at most 3 neighbours), a part of a stable matching and a stable matching that is reached from it by `3 r + 1 = (3/2) n − 5` moves and by NO FEWER (`lower_bound_of_dynamics`, `mu0_to_mu_exact`, `exists_two_colored_target_lower_bound`). With the upper bound `2 n` of `TargetLinear.lean`: the largest least number of moves is between `(3/2) n − 5` and `2 n` (since 2026-12-12: at most `(3/2) n − 4`, `TargetUpper.lean`). The family is not the largest case (COMPUTED: 14 moves at 12 agents) |
 | `TargetLowerMore.lean` (with its part `TargetLowerMoreDef.lean`) | A SECOND family for the same lower bound, with ONE move more: for each `r ≥ 2` a 2-coloured instance on `n = 2 r + 8` agents (each with at most 3 neighbours), a part of a stable matching and a stable matching that is reached from it by `3 r + 8 = (3/2) n − 4` moves and by no fewer (`lower_bound_of_dynamics`, `mu0_to_mu_exact`, `exists_two_colored_target_lower_more`). It makes the computed 12-agent instance with 14 moves a theorem for each even `n ≥ 12`. NOT proved in this file: that no instance needs more (in Lean since 2026-12-12: `TargetUpper.lean`) |
 | `TargetUpper.lean` (with its parts `TargetUpperDecomp.lean`, `TargetUpperMoves.lean`) | An UPPER bound for the same question, on each graph, with the hypotheses of the `2 n` bound of `TargetLinear.lean`: from a part of a stable matching to a stable matching that is reached there is a sequence of at most `(3/2) n − 4` moves when `n ≥ 4` or the two stable matchings differ (`kReachable_three_halves_minus_four_of_submatching_kStable`, `…_ne`), and of at most `3 n / 2` moves always (`kReachable_three_halves_of_submatching_kStable`). With the family of `TargetLowerMore.lean`: for each even `n ≥ 12` the largest least number of moves is `(3/2) n − 4`. Open: odd `n`, and `n` = 6, 8, 10 (one move between the bounds) |
+| `TargetExact.lean` | The upper bound of `TargetUpper.lean` and the family of `TargetLowerMore.lean` as ONE statement: for each `r ≥ 2`, on EACH set of `n = 2 r + 8` agents a stable matching that is reached from a part of a stable matching is reached by at most `3 r + 8 = (3/2) n − 4` moves, and on one 2-coloured instance with `n` agents no fewer moves do it (`exact_worst_case_of_even`); the same with the function `leastMoves` (`exact_leastMoves_of_even`); and 4 agents: the value is 2 (`exact_worst_case_four`). A short file: for `n ≥ 12` each proof applies the two public theorems |
 | `BipartiteK1Target.lean` (with its parts `BipartiteK1TargetCore.lean`, `BipartiteK1TargetFire.lean`) | Ordinary blocking pairs (`k = 1`), a GIVEN stable target, on each graph: from a start that is a part of a stable matching, the target is reached exactly when a condition on a digraph of that stable matching holds (`kReachable_iff_dReach_of_submatching_kStable`), and then by at most `n² / 4 + n` moves (`kReachable_short_of_submatching_kStable`); on a bipartite graph, with two more hypotheses, from each unstable start by at most `3n² / 4 + n` moves. The digraph is the jealousy graph of Hoffman, Moeller and Paturi (2013); the question for each start stays open |
 | `NonMonotone.lean` | Theorem 4: weak convergence is not monotone in `k` |
 | `WeakThresholds.lean` | Thresholds for weak convergence on cycles and complete graphs |
@@ -477,6 +479,121 @@ the supervisor checked):
   two given matchings, for general strict lists)? For the class "one side of degree at
   most 2" see `K1ShortPath.lean`, below (added later on 2026-12-10).
 
+**The largest least number of moves to a GIVEN stable matching from a part of a stable matching, as ONE Lean statement: `(3/2) n − 4` for each even `n ≥ 12`, and 2 for `n = 4` (`TargetExact.lean`, added on 2026-12-12).**
+First what is known. The two halves are public theorems of this library: the upper
+bound `(3/2) n − 4` on each graph (`TargetUpper.lean`, 2026-12-12; see the next section for the
+earlier work on bounds) and a family of instances that needs that many moves for
+each even `n ≥ 12` (`TargetLowerMore.lean`, 2026-12-10). **This file puts the two halves
+into one statement, with the same number in both parts, and adds the case of 4
+agents. It is a short file: for `n ≥ 12` each proof applies the two theorems.**
+
+```lean
+namespace Roommates.Convergence.TargetExact
+
+-- `IsKStable`, `KReachable`, `IsKDynamics` are in `Defs.lean`; `IsSubmatching` in `BipartiteK1TargetCore.lean`.
+theorem exact_worst_case_of_even {r : ℕ} (hr : 2 ≤ r) :
+    (∀ (α : Type u) [Fintype α] [DecidableEq α] (G : SimpleGraph α) [DecidableRel G.Adj]
+      (p : GraphProfile G) (μ₀ μ₁ μ : Matching α),
+      Fintype.card α = 2 * r + 8 →
+      IsKStable G p.rank 1 μ₁ → IsKStable G p.rank 1 μ →
+      IsSubmatching μ₀ μ₁ → KReachable G p.rank 1 μ₀ μ →
+      ∃ (h' : ℕ) (σ : Fin (h' + 1) → Matching α),
+        h' ≤ 3 * r + 8 ∧ IsKDynamics G p.rank 1 σ ∧ σ 0 = μ₀ ∧ σ (Fin.last h') = μ) ∧
+    (∃ (G : SimpleGraph (Fin (2 * r + 8))) (inst : DecidableRel G.Adj)
+      (c : Fin (2 * r + 8) → Bool) (p : @GraphProfile _ _ G inst)
+      (μ₁ μ μ₀ : Matching (Fin (2 * r + 8))),
+      (∀ u v, G.Adj u v → c u ≠ c v) ∧
+      IsKStable G p.rank 1 μ₁ ∧ IsKStable G p.rank 1 μ ∧
+      IsSubmatching μ₀ μ₁ ∧ KReachable G p.rank 1 μ₀ μ ∧
+      (∀ (h : ℕ) (σ : Fin (h + 1) → Matching (Fin (2 * r + 8))),
+        IsKDynamics G p.rank 1 σ → σ 0 = μ₀ → σ (Fin.last h) = μ → 3 * r + 8 ≤ h))
+
+noncomputable def leastMoves {α : Type*} [DecidableEq α]
+    (G : SimpleGraph α) (rank : α → α → ℕ) (μ₀ μ : Matching α) : ℕ :=
+  sInf { h : ℕ | ∃ σ : Fin (h + 1) → Matching α,
+    IsKDynamics G rank 1 σ ∧ σ 0 = μ₀ ∧ σ (Fin.last h) = μ }
+
+theorem exact_leastMoves_of_even {r : ℕ} (hr : 2 ≤ r) :
+    (∀ (α : Type u) [Fintype α] [DecidableEq α] (G : SimpleGraph α) [DecidableRel G.Adj]
+      (p : GraphProfile G) (μ₀ μ₁ μ : Matching α),
+      Fintype.card α = 2 * r + 8 →
+      IsKStable G p.rank 1 μ₁ → IsKStable G p.rank 1 μ →
+      IsSubmatching μ₀ μ₁ → KReachable G p.rank 1 μ₀ μ →
+      leastMoves G p.rank μ₀ μ ≤ 3 * r + 8) ∧
+    (∃ (G : SimpleGraph (Fin (2 * r + 8))) (inst : DecidableRel G.Adj)
+      (c : Fin (2 * r + 8) → Bool) (p : @GraphProfile _ _ G inst)
+      (μ₁ μ μ₀ : Matching (Fin (2 * r + 8))),
+      (∀ u v, G.Adj u v → c u ≠ c v) ∧
+      IsKStable G p.rank 1 μ₁ ∧ IsKStable G p.rank 1 μ ∧
+      IsSubmatching μ₀ μ₁ ∧ KReachable G p.rank 1 μ₀ μ ∧
+      leastMoves G p.rank μ₀ μ = 3 * r + 8)
+
+theorem exact_worst_case_four :
+    (∀ (α : Type u) [Fintype α] [DecidableEq α] (G : SimpleGraph α) [DecidableRel G.Adj]
+      (p : GraphProfile G) (μ₀ μ₁ μ : Matching α),
+      Fintype.card α = 4 →
+      IsKStable G p.rank 1 μ₁ → IsKStable G p.rank 1 μ →
+      IsSubmatching μ₀ μ₁ → KReachable G p.rank 1 μ₀ μ →
+      (∃ (h' : ℕ) (σ : Fin (h' + 1) → Matching α),
+        h' ≤ 2 ∧ IsKDynamics G p.rank 1 σ ∧ σ 0 = μ₀ ∧ σ (Fin.last h') = μ) ∧
+      leastMoves G p.rank μ₀ μ ≤ 2) ∧
+    (∃ (G : SimpleGraph (Fin 4)) (inst : DecidableRel G.Adj)
+      (c : Fin 4 → Bool) (p : @GraphProfile _ _ G inst)
+      (μ₁ μ μ₀ : Matching (Fin 4)),
+      (∀ u v, G.Adj u v → c u ≠ c v) ∧
+      IsKStable G p.rank 1 μ₁ ∧ IsKStable G p.rank 1 μ ∧ μ₁ ≠ μ ∧
+      IsSubmatching μ₀ μ₁ ∧ KReachable G p.rank 1 μ₀ μ ∧
+      (∀ (h : ℕ) (σ : Fin (h + 1) → Matching (Fin 4)),
+        IsKDynamics G p.rank 1 σ → σ 0 = μ₀ → σ (Fin.last h) = μ → 2 ≤ h) ∧
+      leastMoves G p.rank μ₀ μ = 2)
+```
+
+In words:
+
+- `exact_worst_case_of_even`: let `r ≥ 2` and `n = 2 r + 8`, so `3 r + 8 = (3/2) n − 4`. First
+  part: for EACH type with `n` agents, each graph on it, each strict profile, each
+  stable matching `μ₁`, each part `μ₀` of `μ₁` and each stable matching `μ` that is reached
+  from `μ₀`, there is a sequence of at most `3 r + 8` moves from `μ₀` to `μ`. Second part:
+  there is ONE instance on `Fin n`, 2-coloured, with such `μ₁`, `μ₀`, `μ`, in which each
+  sequence of moves from `μ₀` to `μ` has at least `3 r + 8` moves.
+- `leastMoves G rank μ₀ μ`: the least length of a sequence of moves from `μ₀` to `μ` (an
+  infimum of natural numbers; it is 0 when there is no sequence).
+  `leastMoves_spec` (in the file): when a sequence exists, one of length `leastMoves`
+  exists and none is shorter.
+- `exact_leastMoves_of_even`: the same statement with this function: `leastMoves ≤ 3 r + 8`
+  for each instance with `n` agents, and `leastMoves = 3 r + 8` on one 2-coloured
+  instance.
+- `exact_worst_case_four`: with 4 agents: at most 2 moves for each instance, and one
+  2-coloured instance on `Fin 4`, with two different stable matchings, that needs 2.
+- The file also has the two parts by themselves (`upper_bound_of_even`, which holds for
+  each `r`, so for each even `n ≥ 8`; `lower_bound_of_even`) and the value on the family
+  itself (`leastMoves_targetLowerMore`).
+
+What this is, and what it is not (the judgments of the audit of this file, and what
+the supervisor checked):
+
+- **An exact value, for one kind of start.** The start is a part of a stable matching
+  (each of its pairs is a pair of one stable matching). The value is a maximum over
+  all graphs (two sides or one set of agents), all strict lists (complete or not),
+  all such starts and all stable matchings that are reached. COMPUTED by the audit
+  (complete search, 4 agents): with ANY acceptable start, 3 moves can be needed, so
+  the hypothesis on the start is needed for the value 2 at 4 agents.
+- **What is NOT decided.** Odd `n ≥ 5`; `n` = 6, 8, 10 (the upper bound of
+  `upper_bound_of_even` holds for 8 and 10; the largest values known are one below it:
+  see the next section). The largest least number of moves for a start that is not a
+  part of a stable matching.
+- **The mathematics is in the two halves.** For `n ≥ 12` this file has no argument of
+  its own beyond moving the family to `Fin n` by a bijection. The audit took the two
+  halves as given; each has an audit of its own.
+- **Earlier work.** The search of the audit of this file (12 minutes, 35 entries of
+  queries, 22 texts) found no earlier statement of this value. No person of the field
+  has read this file.
+- Of the 8 public theorems 3 are the end statements above; 5 are the property of
+  `leastMoves`, the two parts by themselves, the upper part with `leastMoves`, and the
+  value on the family; 1 theorem is private.
+- What was read: by the record of its session the audit opened each of the 292 lines
+  that it judged. The Lean kernel checks each proof.
+
 **An UPPER bound on the number of moves to a GIVEN stable matching: at most `(3/2) n − 4` from a part of a stable matching, on each graph; with `TargetLowerMore.lean` this is the largest least number of moves for each even `n ≥ 12` (`TargetUpper.lean`, `TargetUpperDecomp.lean`, `TargetUpperMoves.lean`, added on 2026-12-12).**
 First what is known. To SOME stable matching: A. E. Roth and J. H. Vande Vate, "Random
 paths to stability in two-sided matching" (two sides: a finite sequence of blocking
@@ -565,6 +682,7 @@ the supervisor checked):
   give this together: the bound of these files, and the family of `TargetLowerMore.lean`
   (2-coloured, each agent with at most 3 neighbours). One Lean statement that has both
   parts is NOT in these files.
+  (Added later on the same day: `TargetExact.lean` has it, and the case of 4 agents.)
 - **What these files do NOT decide.** Odd `n`: the bound of these files is `(3 n − 9) / 2`
   there; a hand argument on parity (not in Lean) gives one less. `n` = 6, 8, 10: the
   largest values known are 4, 7 and 10 (for 8 and 10: `TargetLower.lean`, in Lean; for 6:
@@ -6289,6 +6407,10 @@ statement:
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
   pairs, in the search of the audit of these files (20 minutes, 18 queries, 5 papers
   opened).
+- `TargetExact.lean` (the largest least number of moves as one statement): its two halves
+  are theorems of this library (`TargetUpper.lean`, `TargetLowerMore.lean`). No earlier
+  statement of this value found in the search of the audit of this file (12 minutes,
+  35 entries of queries).
 - `TargetUpperDecomp.lean`, `TargetUpperMoves.lean`, `TargetUpper.lean` (an upper bound on the number of
   moves to a given stable matching): the known bounds are to SOME stable matching (A. E.
   Roth and J. H. Vande Vate, "Random paths to stability in two-sided matching"; P. Biró
@@ -6573,7 +6695,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,715 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,723 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -8688,5 +8810,40 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   the same output for 20 of the 21 output files; the other 1: the output of the audit's
   own rerun driver, which starts the other programs again; each of those programs was
   rerun here by itself.
+- `TargetExact.lean`: the seventieth audit judged its statements. Each of the 8 public
+  theorems holds, and the definition `leastMoves` says what its name says (the least
+  length of a sequence of moves from `μ₀` to `μ`; it is 0 when there is no sequence, and
+  each theorem that uses it has a hypothesis or a construction that gives a sequence).
+  **The two parts of each end statement speak of the same number: the first part holds for
+  each type of agents with that number of agents, each graph and each strict profile, with
+  no hypothesis on colours; the second part gives one 2-coloured instance on `Fin n`.**
+  The audit printed the 8 statements with their universes and full names: only public
+  definitions (`IsKStable`, `IsKDynamics`, `KReachable`, `IsSubmatching`). Its axiom check
+  of the 73 constants of the module found the three standard axioms only. By the record of
+  its session the audit opened each of the 292 lines. What the proofs are: for `n ≥ 12`
+  each is an application of the public upper bound (`TargetUpper.lean`) and of the public
+  family (`TargetLowerMore.lean`, moved to `Fin n` by a bijection); the instance on 4
+  agents is checked by `decide` and a short argument. The audit took the proofs of those
+  two files as given (they have audits of their own). Tests of the audit: the 4-agent
+  instance and the 12-agent instance of the family, printed by Lean and checked by a
+  program that does not use Lean: least number of moves 2 and 14, as stated; 4 of 4
+  deliberate errors detected for each. A complete search of all 2,634 profiles on the 64
+  graphs with 4 agents (2,506 with a stable matching; 11,617 triples of a start that is a
+  part of a stable matching, that stable matching and a target): largest value 2. **In the
+  same search, with ANY acceptable start in place of a part of a stable matching, 3 moves
+  are needed in 216 cases: the hypothesis on the start is needed for the value 2 at 4
+  agents.** The supervisor: its own Lean statements of the two parts, written before this
+  file existed, compile with the standard axioms; its own program found the largest value
+  2 on all 2,634 profiles with 4 agents. The audit's judgment on earlier work (12 minutes
+  of search, 35 entries of queries, 22 texts, after the searches of the audits of the two
+  halves): no earlier statement of this value found. Its judgment on worth: YES. Of the 8
+  public theorems the audit calls 5 the content (the property of `leastMoves`; the upper
+  part; the lower part; the statement with `leastMoves`; 4 agents) and 3 restatements for
+  convenience. 2 findings, none in a proof or a statement: one wording rule on how the
+  upper-bound file is named in the header; loose words in the header and in two docstrings
+  (both repaired). The public file is the audit's own repaired file, which the audit
+  compiled; a program that removes comments found its code identical to the frozen file. A
+  rerun of the audit's programs from a copy gave the same output for each of the 14 output
+  files.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
