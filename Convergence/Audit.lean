@@ -2966,3 +2966,13 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.TargetLowerMore.lower_bound_card_of_dynamics
 #print axioms Roommates.Convergence.TargetLowerMore.target_lower_more_family
 #print axioms Roommates.Convergence.TargetLowerMore.exists_two_colored_target_lower_more
+
+-- `Convergence/BestPairsSeparation.lean`
+#print axioms Roommates.Convergence.BestPairsSeparation.k44Graph_complete_bipartite_4_4
+#print axioms Roommates.Convergence.BestPairsSeparation.k44_bestStep_no_kReach_mu
+#print axioms Roommates.Convergence.BestPairsSeparation.k44_separation
+#print axioms Roommates.Convergence.BestPairsSeparation.exists_complete_bipartite_4_4_separation
+#print axioms Roommates.Convergence.BestPairsSeparation.ex8Graph_not_bipartite
+#print axioms Roommates.Convergence.BestPairsSeparation.ex8_bestStep_no_kReach_mu
+#print axioms Roommates.Convergence.BestPairsSeparation.ex8_separation
+#print axioms Roommates.Convergence.BestPairsSeparation.exists_nonbipartite_fin8_separation

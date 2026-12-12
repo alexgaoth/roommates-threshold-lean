@@ -1,7 +1,7 @@
 # Convergence: when do `k`-blocking moves stop?
 
 Added on 2026-12-03; fourteen files were added on 2026-12-04, twenty on 2026-12-05, three on
-2026-12-06, twenty on 2026-12-09, seventy-six on 2026-12-10. One hundred and forty-four Lean files (203,457 lines, 2,679 public theorems). They import
+2026-12-06, twenty on 2026-12-09, seventy-seven on 2026-12-10. One hundred and forty-five Lean files (203,862 lines, 2,687 public theorems). They import
 Part 2 (`RoommatesGraph.Defs`;
 `WeakThresholds.lean` also imports `RoommatesGraph.CompleteLower`). `WeakHardness.lean` also
 imports the formula type of `Complexity/NPComplete.lean`; `WeakProfileDeg2k.lean` imports
@@ -93,7 +93,8 @@ two also `FragmentGenConv.lean`), and `FragmentBest.lean` imports the four and
 `TargetLower.lean` imports it; `RoommatesTestCore.lean` imports `Defs.lean`, `FragmentGenConv.lean`,
 `RoommatesAnyCore.lean`, `RoommatesAnyConv.lean` and `RoommatesShort.lean`, `RoommatesTestPhase1.lean` imports it,
 and `RoommatesTest.lean` imports the two and `RoommatesAnyEx.lean`; `TargetLowerMoreDef.lean` imports `Defs.lean`
-and `BipartiteK1TargetCore.lean`, and `TargetLowerMore.lean` imports it.
+and `BipartiteK1TargetCore.lean`, and `TargetLowerMore.lean` imports it; `BestPairsSeparation.lean` imports
+`FragmentBestCore.lean`.
 
 | File | Content |
 |---|---|
@@ -115,6 +116,7 @@ and `BipartiteK1TargetCore.lean`, and `TargetLowerMore.lean` imports it.
 | `RoommatesShort.lean` | SHORT forms of the condition of `RoommatesAny.lean` (each graph; other forms of a public theorem). Each matching that is not stable reaches each stable matching exactly when (1) no acceptable matching has exactly one blocking pair that leads to a stable matching while two stable matchings exist, and (2) no proper part of a stable matching has all its blocking pairs between single agents while another stable matching differs on a matched agent (`all_stable_reached_iff_one_step`). (1) is the guarded part (`hasNontrivialGuardedRoommatesFragment_iff`): the phenomenon of the KNOWN example of Diamantoudi, Miyagawa and Xue. With the redundant clauses as theorems |
 | `RoommatesTest.lean` (with its parts `RoommatesTestCore.lean`, `RoommatesTestPhase1.lean`) | A TEST for the condition of `RoommatesAny.lean` (one set of agents, each graph): GIVEN one stable matching `μ₀` and the set `NF` of the agents whose partner is not the same in all stable matchings, each unstable matching reaches each stable matching exactly when a computed Boolean of the lists, `μ₀` and `NF` is false (`all_stable_reached_iff_phase1Bool_false`). The Boolean prunes lists in the manner of the first phase of Irving's algorithm; it has the same value at each stable matching. NOT in Lean: how `μ₀` and `NF` are found (KNOWN algorithms), and any running time |
 | `FragmentBest.lean` (with its parts `FragmentBestCore.lean`, `FragmentBestWeak.lean`, `FragmentBestBreak.lean`, `FragmentBestMarriage.lean`) | Two sides of ANY sizes, lists complete or not, moves by BEST blocking pairs only (a blocking pair that is the best one for one of its two agents). Each matching that is not stable reaches each stable matching by best moves exactly when there is no generalized fragment (`all_stable_bestReached_iff_not_hasGeneralizedFragment`): the same condition as for all blocking pairs (`all_stable_bestReached_iff_all_stable_reached`). For complete lists and equal sides KNOWN (Rudov). With a KNOWN theorem proved again: some stable matching is reached by best moves (`bestReachable_k1Stable`) |
+| `BestPairsSeparation.lean` | Two EXAMPLES: a stable matching that is reached from a given matching by blocking pairs and NOT by best blocking pairs; after each best move it is lost. One with two sides, 4 + 4 agents and COMPLETE lists (`exists_complete_bipartite_4_4_separation`); one on one set of 8 agents (`exists_nonbipartite_fin8_separation`). The theorems of `FragmentBest.lean` say that for ALL starts and ALL stable matchings at once the two kinds of moves do the same; these examples show that for ONE start and ONE stable matching they do not |
 | `FragmentGenDecide.lean` | Two sides of ANY sizes. One statement that joins two public theorems: each matching that is not stable reaches each stable matching exactly when the computed Boolean is `false` (`all_stable_reached_iff_algo_false`), with a `Decidable` definition |
 | `TargetLinear.lean` (with its part `TargetLinearCore.lean`) | LINEAR bounds on the number of moves to a GIVEN stable matching, in place of the quadratic bounds of this library, with the same hypotheses: from a part of a stable matching to a stable matching that is reached, at most `2 n` moves on each graph (`kReachable_linear_of_submatching_kStable`); when each unstable matching reaches a stable matching, at most `3 n + 5` moves (`kReachable_linear_of_universal_kStable`; `3 n + 1` for two sides); and linear forms of the bounds of `FragmentDyn.lean`, `FragmentGenConv.lean`, `RoommatesAnyConv.lean`, `BipartiteK1Target.lean`. Upper bounds; the order `n` is right (COMPUTED: a family with `(3/2) n − 5` moves) |
 | `TargetLower.lean` (with its part `TargetLowerDef.lean`) | A LOWER bound for the same question: for each `r ≥ 2` a 2-coloured instance on `n = 2 r + 4` agents (each with at most 3 neighbours), a part of a stable matching and a stable matching that is reached from it by `3 r + 1 = (3/2) n − 5` moves and by NO FEWER (`lower_bound_of_dynamics`, `mu0_to_mu_exact`, `exists_two_colored_target_lower_bound`). With the upper bound `2 n` of `TargetLinear.lean`: the largest least number of moves is between `(3/2) n − 5` and `2 n`. The family is not the largest case (COMPUTED: 14 moves at 12 agents) |
@@ -472,6 +474,80 @@ the supervisor checked):
 - Open: is the question in NP (a polynomial bound on the least number of moves between
   two given matchings, for general strict lists)? For the class "one side of degree at
   most 2" see `K1ShortPath.lean`, below (added later on 2026-12-10).
+
+**Best blocking pairs against all blocking pairs, for ONE start and ONE stable matching: two EXAMPLES (`BestPairsSeparation.lean`, added on 2026-12-10).**
+First what is known. For two sides, some stable matching is reached by best blocking
+pairs (best responses: H. Ackermann and others, "Uncoordinated two-sided matching
+markets"; in this library `FragmentBest.lean`, proved again). K. Rudov, "Fragile stable
+matchings" (arXiv:2403.12183), Theorem 1, holds for best blocking pairs too: for
+complete lists and as many firms as workers, "EACH unstable matching reaches EACH
+stable matching" is true for best blocking pairs exactly when it is true for all
+blocking pairs (in this library for each 2-coloured graph: `FragmentBest.lean`). **So for
+all starts and all stable matchings at once the two kinds of moves do the same. These
+examples show that for ONE start and ONE stable matching they do not, in the setting
+of that theorem (two sides, 4 + 4 agents, complete lists).**
+
+```lean
+namespace Roommates.Convergence.BestPairsSeparation
+
+-- `IsAcceptable`, `IsKStable`, `KReachable` are in `Defs.lean`; `BestBlockingStep`, `BestReachable` in `FragmentBestCore.lean`.
+theorem exists_complete_bipartite_4_4_separation :
+    ∃ (G : SimpleGraph (Fin 8)) (_ : DecidableRel G.Adj) (c : Fin 8 → Bool) (p : GraphProfile G)
+      (lam mu : Matching (Fin 8)),
+      (Finset.univ.filter (fun u : Fin 8 => c u = true)).card = 4 ∧
+      (Finset.univ.filter (fun u : Fin 8 => c u = false)).card = 4 ∧
+      (∀ u v : Fin 8, G.Adj u v ↔ c u ≠ c v) ∧
+      IsAcceptable G lam ∧ IsKStable G p.rank 1 mu ∧
+      KReachable G p.rank 1 lam mu ∧ ¬ BestReachable G p.rank lam mu ∧
+      ∀ μ', BestBlockingStep G p.rank lam μ' → ¬ KReachable G p.rank 1 μ' mu
+
+theorem exists_nonbipartite_fin8_separation :
+    ∃ (G : SimpleGraph (Fin 8)) (_ : DecidableRel G.Adj) (p : GraphProfile G)
+      (lam mu : Matching (Fin 8)),
+      (¬ ∃ c : Fin 8 → Bool, ∀ u v : Fin 8, G.Adj u v → c u ≠ c v) ∧
+      IsAcceptable G lam ∧ IsKStable G p.rank 1 mu ∧
+      KReachable G p.rank 1 lam mu ∧ ¬ BestReachable G p.rank lam mu ∧
+      ∀ μ', BestBlockingStep G p.rank lam μ' → ¬ KReachable G p.rank 1 μ' mu
+```
+
+In words:
+
+- `exists_complete_bipartite_4_4_separation`: there are 4 firms and 4 workers with complete
+  strict lists, an acceptable matching `lam` and a STABLE matching `mu`, such that `mu` is
+  reached from `lam` by moves of blocking pairs, `mu` is NOT reached from `lam` by moves of
+  best blocking pairs (a blocking pair is best when one of its two agents has no
+  better blocking partner), and after EACH best move from `lam` the matching `mu` is not
+  reached even with all blocking pairs.
+- `exists_nonbipartite_fin8_separation`: the same on one set of 8 agents (a graph with a
+  triangle).
+- The file also has the two instances by name (`k44Graph`, `k44Prof`, `k44Lam`, `k44Mu`;
+  `ex8Graph`, `ex8Prof`, `ex8Lam`, `ex8Mu`) with the statements for them.
+
+What this is, and what it is not (the judgments of the audit of this file, and what
+the supervisor checked):
+
+- **Two examples, each checked by the Lean kernel.** They answer one plain question with
+  "no": "is a stable matching that is reached by blocking pairs also reached by best
+  blocking pairs?". They do NOT answer the two open questions for one set of agents:
+  whether best moves always reach SOME stable matching, and whether "each reaches
+  each" is the same for both kinds of moves there.
+- In both examples each matching does reach SOME stable matching by best moves, and
+  "each reaches each" is false for both kinds of moves (COMPUTED by the supervisor).
+- **Is 8 the least number of agents? COMPUTED, not in Lean.** Complete searches found no
+  example with two sides and at most 7 agents, and none on one set of at most 5 agents
+  (sizes in the note below). For one set of 6 or 7 agents no complete search was made.
+- **Earlier work.** Two searches (94 queries, then 33 more; 15 and 11 texts opened) found
+  no earlier example of this kind. The known theorems are about all starts and all
+  stable matchings at once, or about best responses of one side from the empty
+  matching. No person of the field has read this file.
+- Where the examples come from: a worker session tested the statement "reached by
+  blocking pairs, so reached by best blocking pairs" on 1,753,087 pairs and found 5
+  failures; the supervisor's own test of 8,000 instances had found none. The two-sided
+  example with complete lists was found by the audit of that session's files.
+- Of the 8 public theorems 2 are the end statements, 4 are the same for the named
+  instances, 2 are facts on the two graphs; 14 theorems are private.
+- What was read: by the record of its session the audit opened each of the 403 lines
+  that it judged. The Lean kernel checks each proof.
 
 **A SECOND lower-bound family: `(3/2) n − 4` moves to a given stable matching, for each even `n ≥ 12` (`TargetLowerMore.lean`, `TargetLowerMoreDef.lean`, added on 2026-12-10).**
 First what is known. The public bounds of this library: at most `2 n` moves from a part
@@ -1071,6 +1147,10 @@ the supervisor checked):
   fails (Proposition 4 of the paper's online appendix says this for such dynamics).
 - NOT in Lean: a bound on the number of best moves; a running time of the Boolean; one
   set of agents (the roommates case) with best moves.
+  (Added later on 2026-12-10: `BestPairsSeparation.lean` has examples in which ONE stable
+  matching is reached from ONE matching by blocking pairs and not by best blocking
+  pairs, with two sides and complete lists too. For one set of agents it is still
+  open whether best moves always reach SOME stable matching.)
 - Of the 18 public theorems 5 are small facts on the definitions; 25 theorems are
   private.
 - What was read: by the record of its session the audit opened each of the 1,807
@@ -6088,6 +6168,12 @@ statement:
   `k ≥ 2`, or with a PSPACE-hardness result for reaching a given matching by blocking
   pairs, in the search of the audit of these files (20 minutes, 18 queries, 5 papers
   opened).
+- `BestPairsSeparation.lean` (best blocking pairs against all blocking pairs, for one start
+  and one stable matching): the theorems for all starts at once are Theorem 1 of K.
+  Rudov, "Fragile stable matchings" (arXiv:2403.12183), and, for some stable matching,
+  H. Ackermann, P. W. Goldberg, V. S. Mirrokni, H. Röglin and B. Vöcking, "Uncoordinated
+  two-sided matching markets". No earlier example of this kind found in the searches
+  of the two audits of this question (94 and 33 queries).
 - `TargetLowerMoreDef.lean`, `TargetLowerMore.lean` (a second lower-bound family): it comes from
   the 12-agent instance with 14 moves that was computed in the check of the first
   family; it is not from a paper. No earlier lower bound above `n` on the least number
@@ -6357,7 +6443,7 @@ lake build Convergence
 lake env lean Convergence/Audit.lean
 ```
 
-`Convergence/Audit.lean` prints the axioms of the 2,679 public theorems. The CI runs it and fails
+`Convergence/Audit.lean` prints the axioms of the 2,687 public theorems. The CI runs it and fails
 if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
 
 ## Limits
@@ -8378,5 +8464,47 @@ if an axiom other than `propext`, `Classical.choice`, `Quot.sound` appears.
   audit's programs from a copy gave the same output for 29 of the 31 output files; one
   more differs in elapsed times only; the last one is the output of the audit's own script
   that runs each of its programs once more, which the supervisor did not run.
+- `BestPairsSeparation.lean`: the sixty-eighth audit judged its statements. Each of the 8
+  public theorems holds and says what is claimed: the graph of the first example is the
+  complete bipartite graph between two sets of 4 agents; `lam` is acceptable; `mu` is
+  stable; `mu` is reached from `lam` by blocking pairs and not by best blocking pairs
+  ("best" for one of the two agents, the public definition); and after EACH best move from
+  `lam`, `mu` is not reached even by all moves. That `lam` is not stable is not a clause
+  of the statements and follows. By the record of its session the audit opened each of the
+  403 lines. The Lean kernel checks each proof ("not reached" is proved with a set of
+  matchings that no move leaves); the audit's axiom check of the 86 constants of the
+  module found the three standard axioms only. The file imports one public module; no
+  public theorem and no public definition has a private name in its type (the two graphs
+  and the two profiles are written with private helper functions, and the two instances of
+  decidability have generated names, as in other public files; the two `exists_…`
+  statements name no definition of the file). Its judgment on earlier work (10 minutes, 33
+  queries, 11 texts opened, after the 94 queries of an earlier check of the same
+  question): no earlier example found of a stable matching that is reached by blocking
+  pairs and not by best blocking pairs from a given matching; the known theorems are about
+  ALL starts and ALL stable matchings at once, or about best responses of one side from
+  the empty matching. Its judgment on worth: YES. **Is 8 the least number of agents?
+  COMPUTED, not in Lean:** complete searches (a program in C of an earlier check, run
+  again by this audit and by the supervisor) found no example with two sides and at most 7
+  agents (71 connected bipartite graphs, 20,582,213 profiles; with the symmetry of the
+  larger side used for 3 + 4 agents) and none on one set of at most 5 agents (30 connected
+  graphs, 8,552,513 profiles). For one set of 6 or 7 agents no complete search was made.
+  The supervisor's own complete searches with another program: all 134,986 two-sided
+  instances with at most 3 + 3 agents and all 2,634 instances on one set of at most 4
+  agents: no example. Its own tests (programs written from `Defs.lean` and the public
+  definition of best blocking pairs): the two instances as Lean evaluates them, each
+  clause; 8 changed cases (a rank swapped so that `mu` IS reached by best moves; "best for
+  both agents"; other starts and targets): each behaves as it should. 4 findings, none in
+  a proof or a statement: the word "characterization" in the header (repaired); the header
+  counted 74 bipartite graphs where 71 are different as graphs and 74 with the two sides
+  named (repaired; no graph was missed); the two notes above (generated instance names;
+  `lam` not stable). The public file is the audit's own repaired file, which the audit
+  compiled, byte for byte. A program that removes comments found the code identical to the
+  frozen file. A rerun of the audit's programs from a copy gave the same output for 10 of
+  the 16 output files; 2 more as sorted lists; the other 4 differ in a line of elapsed
+  time (and one in the folder name of the copy). Check of the supervisor with no model, on
+  the instances that Lean evaluates: two sides: 4 + 4 agents, each list complete, 209
+  matchings, 3 stable matchings, `mu` at a least number of 5 moves, 9 matchings reached by
+  best moves; one set: 9 edges, a triangle, 48 matchings, 2 stable matchings, 6 moves, 3
+  matchings; in both, each matching reaches SOME stable matching by best moves.
 - The proof search and the formalization were done with AI agents (Factory Droid sessions;
   Claude Code as the supervisor).
