@@ -3020,3 +3020,19 @@ Run: `lake env lean Convergence/Audit.lean`. -/
 #print axioms Roommates.Convergence.TargetExact.leastMoves_targetLowerMore
 #print axioms Roommates.Convergence.TargetExact.exact_leastMoves_of_even
 #print axioms Roommates.Convergence.TargetExact.exact_worst_case_four
+
+-- `Convergence/TargetUpperMatchedCore.lean`
+#print axioms Roommates.Convergence.TargetExactAll.proc_root_matched
+
+-- `Convergence/TargetUpperMatched.lean`
+#print axioms Roommates.Convergence.TargetExactAll.kReachable_three_halves_minus_four_matched_ne
+#print axioms Roommates.Convergence.TargetExactAll.kReachable_three_halves_floor_minus_four
+#print axioms Roommates.Convergence.TargetExactAll.kReachable_three_halves_floor_minus_five_small
+
+-- `Convergence/TargetExactAll.lean`
+#print axioms Roommates.Convergence.TargetExactAll.addIsolated_invariance
+#print axioms Roommates.Convergence.TargetExactAll.lower_bound_of_odd_ge_thirteen
+#print axioms Roommates.Convergence.TargetExactAll.exact_worst_case_ge_twelve
+#print axioms Roommates.Convergence.TargetExactAll.exact_worst_case_four_five
+#print axioms Roommates.Convergence.TargetExactAll.exact_worst_case_six_to_eleven
+#print axioms Roommates.Convergence.TargetExactAll.exact_worst_case_all

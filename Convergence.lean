@@ -147,3 +147,6 @@ import Convergence.TargetUpperDecomp
 import Convergence.TargetUpperMoves
 import Convergence.TargetUpper
 import Convergence.TargetExact
+import Convergence.TargetUpperMatchedCore
+import Convergence.TargetUpperMatched
+import Convergence.TargetExactAll
